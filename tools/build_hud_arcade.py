@@ -617,16 +617,20 @@ def build(lb_dir, files, fspr, go_key, ko_key, fnt_v1, sff_imgs, fnt_v2_sff,
 
     # --- HDMA colour tables for CGRAM 9 / 10 / 11 -------------------------
     black = (0, 0, 0)
-    lines = []
-    rest = (black, (255, 160, 32), (120, 60, 8))
+    # P1 life bar frame blue = (32, 70, 245), P2 life bar frame red = (220, 32, 22)
+    p1_blue = (32, 70, 245)
+    p2_red = (220, 32, 22)
+    # rest = (CGRAM9 outline, CGRAM10 fill/left, CGRAM11 shade/right)
+    rest = (black, p1_blue, p2_red)
     cur = rest
+    lines = []
     for y in range(HDMA_LINES):
         if TIMER_Y <= y < TIMER_Y + 24:
             c = t_grad[y - TIMER_Y]
             cur = (black, c, shade(c, 0.6))
         elif NAME_Y <= y < NAME_Y + 8:
             c = lerp((255, 236, 96), (232, 40, 16), 7)[min(6, y - NAME_Y)]
-            cur = ((40, 8, 4), c, c)
+            cur = (black, c, c)
         elif COMBO_Y <= y < COMBO_Y + 24:
             c = c_grad[y - COMBO_Y]
             cur = ((16, 32, 168), c, shade(c, 0.62))
