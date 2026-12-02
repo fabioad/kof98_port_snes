@@ -154,7 +154,7 @@ PMT_last:
     rep #$20
     .ACCU 16
     tya
-    sta fofs
+    sta scr0                            ; save victim offset; fofs is clobbered by EnterState
     lda #S_DOWN.w
     phx
     jsr EnterState
@@ -168,17 +168,16 @@ PMT_last:
     lda #0
     bra ++
 +   ; SPK_VX is zeroed by ProjPinIfMultiFar once the shot latches onto the
-    ; victim, so the final launch direction comes from SPK_ATTR bit4 (the
-    ; firing facing).  Otherwise a right-side caster pulled the victim in.
-    lda.w SPARKS+SPK_ATTR,x
-    and #$0010.w
+    ; victim.  The firing facing was saved to RT_PROJFACING at first contact
+    ; (SPK_ATTR bit4) so PMT_last can use it after the spark slot is recycled.
+    lda.w RT_PROJFACING,x
     beq +
     lda #$FC00.w
     bra ++
 +   lda #$0400.w
 ++  sta scr5
     phx                                 ; keep the slot for PH_fx
-    ldx fofs
+    ldx scr0                            ; victim offset saved in scr0
     lda #LIEDOWN.w
     sta FP+F_HTIMER,x
     lda #KOVY.w

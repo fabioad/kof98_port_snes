@@ -851,10 +851,12 @@
                                         ;   projectile hits still to land
 .DEFINE RT_PROJCD   $4FC4               ; per spark slot (0/1): per-hit
                                         ;   cooldown for those supers
-.DEFINE RT_PROJHIT  $4FC6               ; per spark slot (indexed by the
+.DEFINE RT_PROJHIT   $4FC6              ; per spark slot (indexed by the
                                         ;   20-byte spark offset): shot has
                                         ;   contacted once (pin only after)
-.DEFINE RT_OAMDROP  $5106               ; cells culled after OAM reaches 128
+.DEFINE RT_PROJFACING $4FC8             ; per spark slot: saved SPK_ATTR bit4
+                                        ;   (firing facing) at first contact
+.DEFINE RT_OAMDROP   $5106              ; cells culled after OAM reaches 128
 .DEFINE RT_GHOSTGEN $5108               ; generation for P1a/P1b/P2a/P2b
 .DEFINE RT_FXUPLOAD $510C               ; cosmetic FX pages per presentation
                                         ;   (projectiles may also use the 2nd)
@@ -4588,6 +4590,8 @@ SF_full:
     sta.w RT_PROJCD+1
     sta.w RT_PROJHIT
     sta.w RT_PROJHIT+SPK_SIZE
+    sta.w RT_PROJFACING
+    sta.w RT_PROJFACING+SPK_SIZE
     rep #$20
     .ACCU 16
     stz.w SPARKS+SPK_ANIM               ; clear both hit-spark slots
@@ -14312,8 +14316,13 @@ PH_hit:
     .ACCU 8
     lda #1
     sta.w RT_PROJHIT,x
+    ; Save the firing facing (SPK_ATTR bit4) at first contact so
+    ; PMT_last can use it after the spark slot is recycled.
+    lda.w SPARKS+SPK_ATTR,x
+    and #$10.b
     rep #$20
     .ACCU 16
+    sta.w RT_PROJFACING,x
     ; --- a defender holding back blocks a guardable shot ---
     lda scr6
     sta fofs
