@@ -806,9 +806,18 @@
                                         ;   no port1 echo back and spcLoad's
                                         ;   handshake then hangs forever
 .DEFINE animT       $94                 ; stage-anim timers: 8 words $94-$A3
-.DEFINE animP       $A4                 ; stage-anim poses:  8 bytes $A4-$AB
+                                        ;   (DP slots 0..7 all fit here)
+; Poses must NOT live in DP next to animT: slots are indexed X=slot*2, so
+; pose bytes for slots 4..7 would land on $AC-$B3 -- overwriting sacnt/saofs
+; (the very loop counter of StageAnimTickFar) and qtab.  That corruption only
+; shows on stages with 5+ animation bands (anim512 JpnStreet/JpnTemple), and
+; was the black-screen class of failure.  WRAM beside animQ/C/R instead.
 .DEFINE sacnt       $AC                 ; StageAnimTick clip counter (word)
 .DEFINE saofs       $AE                 ; StageAnimTick clip-ptr offset (word)
+; animS start-slot rotation is kept in WRAM (slot order is round-robin per
+; frame so late clips are not starved by the shared vblank budget).
+.DEFINE animS       $7E52D0             ; word, next first clip slot
+.DEFINE animN       $7E52D2             ; word, nclips*2 for the current frame
 ; Stage-anim pose commits are spread across frames: a 255-cell clip costs far
 ; more than one vblank (two descriptor reads + two VRAM port writes per cell).
 ; animQ = pending pose+1 (0 = nothing pending), animC = running cell offset,
@@ -816,6 +825,7 @@
 .DEFINE animQ       $7E5290             ; 8 words, pending target pose+1
 .DEFINE animC       $7E52A0             ; 8 words, byte offset of next cell
 .DEFINE animR       $7E52B0             ; 8 words, cells left in this commit
+.DEFINE animP       $7E52C0             ; 8 words, current pose (low byte used)
 .DEFINE stageidx    $87                 ; last random stage loaded
 .DEFINE rng         $88                 ; free-running entropy for stage pick
 .DEFINE camx        $89                 ; stage camera x, pixels (word)
@@ -15901,17 +15911,18 @@ StageAnimInit:
     .ACCU 16
     lda #0
     ldx #0
--   sta animT,x                         ; word-clear $94-$B3: animT words AND
-    inx                                 ;   animP bytes are contiguous below
-    inx                                 ;   sacnt (DP $AC)
-    cpx #32.w
-    bne -
-    ldx #0                              ; animQ/animC/animR: drop any pending
--   sta.l animQ,x                       ;   commit from the previous stage
+-   sta animT,x                         ; word-clear animT timers (8 words)
     inx
     inx
-    cpx #48.w
+    cpx #16.w
     bne -
+    ldx #0                              ; animQ/animC/animR/animP: drop any
+-   sta.l animQ,x                       ;   pending commit or pose from the
+    inx                                 ;   previous stage
+    inx
+    cpx #64.w                           ;   4 word-arrays x 8 slots
+    bne -
+    sta.l animS                         ; round-robin restarts at clip 0
     sep #$20
     .ACCU 8
     lda stageidx
@@ -24245,7 +24256,7 @@ GCHoldsBack:
 ; Per-stage BG1 animations, moved out of the full Fight bank into the free
 ; bank-$3E window.  The entry is reached with jsl; StageAnimOne stays local.
 .BANK 126 SLOT 0
-.ORGA $E700
+.ORGA $E620                          ; free gap after MsuChrPageClamp ($E618)
 .SECTION "StageAnimFar" FORCE
 ; ---------------------------------------------------------------------------
 ; Per-stage BG1 anims (tools/build_stages.py:build_anims).  StgAnimTab maps
@@ -24259,8 +24270,10 @@ GCHoldsBack:
 ; into the visible picture.  Commits are therefore budgeted by remaining
 ; scanlines and resumed on the next frame (animQ/animC/animR).  Cells whose
 ; word is identical to the pose already on screen are skipped, which is most
-; of a clip between adjacent poses.  animT: 8 word timers ($94..), animP: 8
-; pose bytes ($A4..), both indexed by slot*2 so one X serves both arrays.
+; of a clip between adjacent poses.  animT: 8 word timers in DP ($94..);
+; animP/animQ/animC/animR are WRAM word arrays at $52C0/$5290/$52A0/$52B0,
+; all indexed by slot*2 so one X serves them.  Slot order round-robins per
+; frame (animS) so the shared vblank budget cannot starve the late bands.
 StageAnimTickFar:
     sep #$20
     .ACCU 8
@@ -24272,9 +24285,11 @@ StageAnimTickFar:
     cmp #4.b                              ;   their own art.
     beq SAI_ok
     cmp #0.b
-    bne SAI_skip
-    lda nextflag
-    beq SAI_skip
+    beq +
+    jmp SAI_skip                          ; too far for an 8-bit branch now
++   lda nextflag
+    bne SAI_ok
+    jmp SAI_skip
 SAI_ok:
     rep #$10
     .INDEX 16
@@ -24282,14 +24297,16 @@ SAI_ok:
     rep #$20
     .ACCU 16
     lda scr4
-    beq SAI_skip
-    lda stageidx
+    bne +
+    jmp SAI_skip
++   lda stageidx
     and #$00FF.w
     asl
     tax
     lda.l StgAnimTab,x                  ; -> clip list (0 = no anims)
-    beq SA_exit
-    sta lptr
+    bne +
+    jmp SA_exit
++   sta lptr
     sep #$20
     .ACCU 8
     lda #:StgAnimTab
@@ -24299,30 +24316,58 @@ SAI_ok:
     .ACCU 16
     lda [lptr],y                        ; nclips
     and #$00FF.w
-    beq SA_exit
-    sta sacnt
-    lda #1
-    sta saofs                           ; offset of clip-ptr list
-    ldx #0                              ; clip slot (animT/animP, slot*2)
+    bne +
+    jmp SA_exit
++   sta sacnt                           ; iteration count in clips
+    asl
+    sta.l animN                         ; byte length of all slots (nclips*2)
+    ; Round-robin start slot.  Without this the shared vblank budget is
+    ; consumed in slot order every frame, so wide 7-8 band stages (anim512
+    ; USAWharf-B/JpnTemple) starve the last bands forever.  animS counts in
+    ; bytes (slot*2), matching X.
+    lda.l animS
+    cmp.l animN
+    bcc +
+    lda #0.w
++   sta saofs                           ; current byte slot
 SA_clip:
     rep #$20
     .ACCU 16
-    ldy saofs
+    ; Descriptor offset derives from the slot itself: slot/2 is the clip
+    ; index, the ptr list starts at list+1, so the offset is slot+1.  It
+    ; wraps WITH the slot -- running it ahead without a wrap used to read
+    ; past the list once the rotation started mid-list.
+    lda saofs
+    inc a
+    tay
     lda [lptr],y
     sta boxp
     sep #$20
     .ACCU 8
     lda #:StgAnimTab
     sta boxp+2
+    rep #$20
+    .ACCU 16
+    ldx saofs                           ; actual clip slot for this band
     jsr StageAnimOne                    ; NOTE: clobbers scr0-scr6
     rep #$20
     .ACCU 16
-    inc saofs
-    inc saofs
-    inx
-    inx
+    lda saofs                           ; next slot, wrapping at nclips*2
+    clc
+    adc #2
+    cmp.l animN
+    bcc +
+    lda #0.w
++   sta saofs
     dec sacnt
     bne SA_clip
+    lda saofs                           ; rotation resumes one slot later
+    clc
+    adc #2
+    cmp.l animN
+    bcc +
+    lda #0.w
++   sta.l animS
 SA_exit:
 SAI_skip:
     rep #$10
@@ -24404,11 +24449,7 @@ StageAnimOne:
     clc
     adc #1
     sta animT,x
-    sep #$20
-    .ACCU 8
-    lda animP,x
-    rep #$20
-    .ACCU 16
+    lda.l animP,x                       ; word array: low byte is the pose
     and #$00FF.w
     asl
     sta scr6                            ; pose*2
@@ -24426,14 +24467,12 @@ StageAnimOne:
     lda [boxp],y                        ; clip+1 = nposes (clip+0 = ncells)
     and #$00FF.w
     sta scr5
-    sep #$20
-    .ACCU 8
-    lda animP,x
-    clc
-    adc #1
+    lda.l animP,x                       ; pose as word (nposes <= 6)
+    and #$00FF.w
+    inc a
     cmp scr5
     bcc +
-    lda #0.b
+    lda #0.w
 +   inc a                               ; pending pose + 1
     sta.l animQ,x
     rep #$20
@@ -24442,17 +24481,15 @@ StageAnimOne:
     sta.l animC,x                       ; start at the first cell
     sta.l animR,x
 SAO_commit:
-    sep #$20
-    .ACCU 8
-    lda.l animQ,x
-    dec a
-    sta scr0                            ; target pose
-    stz scr0+1
-    lda animP,x
-    sta scr1                            ; pose currently on screen
-    stz scr1+1
     rep #$20
     .ACCU 16
+    lda.l animQ,x                       ; word array: dec the pending target
+    dec a
+    and #$00FF.w
+    sta scr0                            ; target pose
+    lda.l animP,x                       ; word array, pose in the low byte
+    and #$00FF.w
+    sta scr1                            ; pose currently on screen
     lda scr0
     asl
     sta scr6                            ; target pose*2
@@ -24544,16 +24581,14 @@ SAO_skip:
     .ACCU 16
     bra SAO_cell
 SAO_finish:
-    sep #$20
-    .ACCU 8
-    lda.l animQ,x                       ; now the map shows this pose
-    dec a
-    sta animP,x
-    lda #0.b
-    sta.l animQ,x
     rep #$20
     .ACCU 16
+    lda.l animQ,x                       ; now the map shows this pose
+    dec a
+    and #$00FF.w
+    sta.l animP,x
     lda #0
+    sta.l animQ,x
     sta.l animC,x
     sta.l animR,x
 SAO_out:

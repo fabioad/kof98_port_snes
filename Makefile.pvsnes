@@ -95,6 +95,36 @@ BUILD_INC := build/tiny
 PROFILE_DEFINE := -D KOF_TINY
 CUSTOM_OBJECT := 1
 FIGHT_ENV := KOF_TINY=1
+else ifeq ($(STATIC_STAGES),1)
+# Test-only sweep of the PRO layout with every arcade-derived v2 stage clip
+# disabled.  It has its own generated tree/object because build_stages.py is
+# shared with the normal build; the final artifacts are moved aside by the
+# convenience target so they never overwrite the main kof98-snes pair.
+export ROMNAME := kof98-snes
+export ROMTITLE := KOF SNESFEST
+GEN_DIR := build/kof98-arcade-static/gen_fight
+MSU_NAME := kof98-snes
+BUILD_INC := build/kof98-arcade-static
+PROFILE_DEFINE := -D KOF_STATIC_STAGES
+CUSTOM_OBJECT := 1
+FIGHT_ENV := KOF_OUT_DIR=$(GEN_DIR) KOF_MSU_NAME=$(MSU_NAME) \
+	KOF_CHAR_SCALE=1.0 KOF_SCALE_CAPS=pro KOF_STATIC_STAGES=1 \
+	KOF_OAM_TRUNCATE=1 KOF_SPRITE_BBOX_TRUNCATE=1
+else ifeq ($(ANIM512),1)
+# 512x224 native-stage build: original v2 arcade art (full tilemap width,
+# camera scroll intact) with EVERY v2 background animation enabled, including
+# JpnStreet/JpnTemple/Rugal which the main build keeps disabled.  Own output
+# directory; never touches the root kof98-snes pair (moved by arcade-anim512).
+export ROMNAME := kof98-snes
+export ROMTITLE := KOF SNESFEST
+GEN_DIR := build/kof98-arcade-anim512/gen_fight
+MSU_NAME := kof98-snes
+BUILD_INC := build/kof98-arcade-anim512
+PROFILE_DEFINE :=
+CUSTOM_OBJECT := 1
+FIGHT_ENV := KOF_OUT_DIR=$(GEN_DIR) KOF_MSU_NAME=$(MSU_NAME) \
+	KOF_CHAR_SCALE=1.0 KOF_SCALE_CAPS=pro KOF_ANIM512=1 \
+	KOF_OAM_TRUNCATE=1 KOF_SPRITE_BBOX_TRUNCATE=1
 else
 # Default profile: PRO scale.  Full 1.0 art except the documented per-char
 # caps (see KOF_SCALE_CAPS=pro in tools/build_fight.py).  It is the main
@@ -187,7 +217,9 @@ include $(PVSNESLIB_HOME)/devkitsnes/snes_rules
 .PHONY: all assets audio validate-snesmod verify clean cleanSpcAudio \
 	hi hi-verify hi-clean hi10 hi10-verify hi10-clean \
 	mid mid-verify mid-clean \
-	old old-verify old-clean
+	old old-verify old-clean \
+	arcade-static arcade-static-verify arcade-static-clean \
+	arcade-anim512 arcade-anim512-clean
 
 all: assets audio $(ROMNAME).sfc $(ROMNAME).msu
 
@@ -402,6 +434,87 @@ mid-clean:
 	rm -rf build/mid
 	rm -f kof98-snes-mid.sfc kof98-snes-mid.msu \
 		kof98-snes-mid.sym kof98-snes-mid.symfull kof98-snes-mid.log
+
+# Arcade-resized static-stage test ROM.  The recursive build with STATIC_STAGES=1
+# writes its output to the root (kof98-snes.sfc/.msu), same as the default build,
+# so we generate into a temporary directory and then move the finished pair into
+# build/kof98-arcade-static while leaving the root untouched for the main build.
+STATIC_OUT := build/kof98-arcade-static
+STATIC_TMP := /tmp/kof98-stages-static-$$.tmp
+STATIC_PNG_DIR := assets/stages/stages_v2_static_256
+
+# When STATIC_STAGES=1, crop arcade PNGs to 256-wide (SNES viewport)
+# before running build_stages.py.  This keeps the 3-palette/15-colour quantizer
+# working on the correct viewport width while still disabling animation clips.
+ifeq ($(STATIC_STAGES),1)
+  $(STATIC_PNG_DIR): assets/stages/stages_v2/*.png
+	@mkdir -p $(STATIC_PNG_DIR)
+	@python3 -c \"\nimport glob, os\nfrom PIL import Image\nfor f in sorted(glob.glob('assets/stages/stages_v2/KOF98-*.png')):\n    img = Image.open(f)\n    cropped = img.crop((0, 0, 256, 224))\n    cropped.save(os.path.join('$(STATIC_PNG_DIR)', os.path.basename(f)))\nprint('Cropped PNGs ready')\n\"\n
+
+# Override PNG_DIR for build_stages.py when STATIC_STAGES=1
+ export PNG_DIR_OVERRIDE := $(STATIC_PNG_DIR)
+endif
+
+arcade-static:
+	@mkdir -p $(STATIC_OUT) $(STATIC_TMP)
+	@# Save any pre-existing main artifacts so we can restore them later
+	@if [ -e kof98-snes.sfc ];   then mv -f kof98-snes.sfc   $(STATIC_TMP)/kof98-snes.sfc;   fi || true
+	@if [ -e kof98-snes.msu ];   then mv -f kof98-snes.msu   $(STATIC_TMP)/kof98-snes.msu;   fi || true
+	@if [ -e kof98-snes.sym ];    then mv -f kof98-snes.sym    $(STATIC_TMP)/kof98-snes.sym;    fi || true
+	@if [ -e kof98-snes.symfull ]; then mv -f kof98-snes.symfull $(STATIC_TMP)/kof98-snes.symfull; fi || true
+	@status=0; \
+	PVSNESLIB_HOME="$$PVSNESLIB_HOME" $(MAKE) -f Makefile.pvsnes STATIC_STAGES=1 verify || status=$$?; \
+	@# Move the freshly-built static pair into the static output dir
+	@if [ -e kof98-snes.sfc ];   then mv -f kof98-snes.sfc   $(STATIC_OUT)/kof98-snes.sfc;   fi
+	@if [ -e kof98-snes.msu ];   then mv -f kof98-snes.msu   $(STATIC_OUT)/kof98-snes.msu;   fi
+	@if [ -e kof98-snes.sym ];    then mv -f kof98-snes.sym    $(STATIC_OUT)/kof98-snes.sym;    fi
+	@if [ -e kof98-snes.symfull ]; then mv -f kof98-snes.symfull $(STATIC_OUT)/kof98-snes.symfull; fi
+	@exit $$status
+	@# Restore the main build artifacts (they may already exist from a prior run)
+	@if [ -e $(STATIC_TMP)/kof98-snes.sfc ];   then mv -f $(STATIC_TMP)/kof98-snes.sfc   kof98-snes.sfc;   fi || true
+	@if [ -e $(STATIC_TMP)/kof98-snes.msu ];   then mv -f $(STATIC_TMP)/kof98-snes.msu   kof98-snes.msu;   fi || true
+	@if [ -e $(STATIC_TMP)/kof98-snes.sym ];    then mv -f $(STATIC_TMP)/kof98-snes.sym    kof98-snes.sym;    fi || true
+	@if [ -e $(STATIC_TMP)/kof98-snes.symfull ]; then mv -f $(STATIC_TMP)/kof98-snes.symfull kof98-snes.symfull; fi || true
+	@rm -rf $(STATIC_TMP)
+
+arcade-static-verify: arcade-static
+	python3 tools/test_static_stages.py \
+		--rom $(STATIC_OUT)/kof98-snes.sfc \
+		--msu $(STATIC_OUT)/kof98-snes.msu \
+		--sym $(STATIC_OUT)/kof98-snes.symfull \
+		--output $(STATIC_OUT)/static-stages-report.json
+
+# 512x224 animated build: native v2 art, all clips on.  Same root-artifact
+# dance as arcade-static so the main ROM pair is never overwritten.
+ANIM512_OUT := build/kof98-arcade-anim512
+ANIM512_TMP := /tmp/kof98-anim512-$$.tmp
+
+arcade-anim512:
+	@mkdir -p $(ANIM512_OUT) $(ANIM512_TMP)
+	@if [ -e kof98-snes.sfc ];   then mv -f kof98-snes.sfc   $(ANIM512_TMP)/kof98-snes.sfc;   fi || true
+	@if [ -e kof98-snes.msu ];   then mv -f kof98-snes.msu   $(ANIM512_TMP)/kof98-snes.msu;   fi || true
+	@if [ -e kof98-snes.sym ];    then mv -f kof98-snes.sym    $(ANIM512_TMP)/kof98-snes.sym;    fi || true
+	@if [ -e kof98-snes.symfull ]; then mv -f kof98-snes.symfull $(ANIM512_TMP)/kof98-snes.symfull; fi || true
+	@status=0; \
+	$(MAKE) -f Makefile.pvsnes ANIM512=1 verify || status=$$?; \
+	if [ -e kof98-snes.sfc ];   then mv -f kof98-snes.sfc   $(ANIM512_OUT)/kof98-snes.sfc;   fi; \
+	if [ -e kof98-snes.msu ];   then mv -f kof98-snes.msu   $(ANIM512_OUT)/kof98-snes.msu;   fi; \
+	if [ -e kof98-snes.sym ];    then mv -f kof98-snes.sym    $(ANIM512_OUT)/kof98-snes.sym;    fi; \
+	if [ -e kof98-snes.symfull ]; then mv -f kof98-snes.symfull $(ANIM512_OUT)/kof98-snes.symfull; fi; \
+	if [ -e $(ANIM512_TMP)/kof98-snes.sfc ];   then mv -f $(ANIM512_TMP)/kof98-snes.sfc   kof98-snes.sfc;   fi; \
+	if [ -e $(ANIM512_TMP)/kof98-snes.msu ];   then mv -f $(ANIM512_TMP)/kof98-snes.msu   kof98-snes.msu;   fi; \
+	if [ -e $(ANIM512_TMP)/kof98-snes.sym ];    then mv -f $(ANIM512_TMP)/kof98-snes.sym    kof98-snes.sym;    fi; \
+	if [ -e $(ANIM512_TMP)/kof98-snes.symfull ]; then mv -f $(ANIM512_TMP)/kof98-snes.symfull kof98-snes.symfull; fi; \
+	rm -rf $(ANIM512_TMP); \
+	exit $$status
+
+arcade-anim512-clean:
+	rm -rf $(ANIM512_OUT)
+
+arcade-static-clean:
+	rm -rf $(STATIC_OUT)
+	rm -rf $(STATIC_TMP) 2>/dev/null || true
+	rm -rf $(STATIC_PNG_DIR)
 
 old:
 	@$(MAKE) -f Makefile.pvsnes OLD=1

@@ -42,7 +42,10 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 # v2: stages rebuilt from the arcade.  The static PNGs keep the exact
 # 512x224 / 3x15-colour format consumed by emit_stage; the per-stage clips
 # and dynamic tile pool live under anim/.
-PNG_DIR = os.path.join(ROOT, "assets/stages/stages_v2")
+if os.environ.get("KOF_STATIC_STAGES") == "1":
+    PNG_DIR = os.path.join(ROOT, "assets/stages/stages_bitmap_256")
+else:
+    PNG_DIR = os.path.join(ROOT, "assets/stages/stages_v2")
 ANIM_DIR = os.path.join(PNG_DIR, "anim")
 OUT = os.path.join(ROOT, "build/gen_fight")
 
@@ -110,6 +113,27 @@ V2_ANIM_DISABLE = {
     "KOF98-JpnTempleStage",
     "KOF98-RugalStage",
 }
+if os.environ.get("KOF_ANIM512") == "1":
+    # Build 512x224 completo: arte nativa do tilemap com TODAS as animacoes
+    # v2 ligadas (inclusive os 3 estagios que o build principal mantem
+    # desligados por seguranca).
+    V2_ANIM_DISABLE = set()
+elif os.environ.get("KOF_STATIC_STAGES") == "1":
+    # Test-only static build: every arcade-resized v2 stage keeps its art but
+    # emits an empty clip list.  The dynamic pool is still uploaded because
+    # resident intro/effect tiles share that VRAM window.
+    V2_ANIM_DISABLE = {
+        "KOF98-ChinaStage",
+        "KOF98-JpnStreetStage",
+        "KOF98-JpnTempleStage",
+        "KOF98-KoreaStage",
+        "KOF98-Mid.EastStage",
+        "KOF98-RugalStage",
+        "KOF98-SpainStage",
+        "KOF98-USAWharfStage-B",
+        "KOF98-USAWharfStage",
+        "KOF98-USAYardStage",
+    }
 
 
 def _flip(tile, h, v):
@@ -209,6 +233,99 @@ def emit_stage(path):
     return b"".join(order), bytes(wide), pal, pix
 
 
+
+
+def emit_stage_256(path):
+    """256x224 indexed PNG -> (chr, map64x32, pal96B, pixel indices).
+
+    BITMAP MODE: SNES-native resolution with maximum unique tiles.
+    Reads a pre-quantized 256x224 PNG (each 8x8 tile in one palette group)
+    and emits the SNES CHR/MAP/PAL format."""
+    from PIL import Image
+    import numpy as np
+
+    img = Image.open(path)
+    assert img.mode == "P" and img.size == (256, 224), \
+        f"{path}: needs a 256x224 indexed PNG"
+    cols = img.getcolors(1 << 24)
+    assert len(cols) <= STAGE_NCOL * STAGE_NPAL, \
+        f"{path}: {len(cols)} colours > {STAGE_NCOL * STAGE_NPAL}"
+    sp = img.getpalette()
+    rgb = [tuple(sp[i * 3:i * 3 + 3]) for i in range(STAGE_NCOL * STAGE_NPAL)]
+    pal = b""
+    for p in range(STAGE_NPAL):
+        group = [(0, 0, 0)] + rgb[p * STAGE_NCOL:(p + 1) * STAGE_NCOL]
+        group += [(0, 0, 0)] * (16 - len(group))
+        pal += snes_pal(group, 16)
+    raw = img.tobytes()
+    pix = raw
+
+    # Extract tiles (32 wide x 28 high = 896 tiles)
+    tileset = {}   # 4bpp tile bytes -> tile number
+    order = []     # list of (tile_bytes, grp)
+    flipset = {}   # raw tile bytes (0..14) -> tile number (stored unflipped)
+
+    tiles = [0] * (28 * 64)  # fill full 64x32 map (right half mirrored)
+
+    for ty in range(28):
+        for tx in range(32):  # process left 32 columns (our 256px content)
+            rows = [raw[(ty * 8 + r) * 256 + tx * 8:
+                        (ty * 8 + r) * 256 + tx * 8 + 8] for r in range(8)]
+            grp = rows[0][0] // STAGE_NCOL
+            assert all(v // STAGE_NCOL == grp for r in rows for v in r), \
+                f"{path}: tile {tx},{ty} spans palette groups"
+            tile = bytes(v - grp * STAGE_NCOL for r in rows for v in r)  # 0..14
+
+            # Check flips against stored tiles
+            hit = None
+            for f in range(4):
+                k = _flip(tile, f & 1, f & 2)
+                if k in flipset:
+                    hit = (flipset[k], f)
+                    break
+
+            if hit is None:
+                t4 = tiles4bpp(bytes(v + 1 for v in tile), 8, 8)[0]
+                if t4 not in tileset:
+                    tileset[t4] = len(order)
+                    order.append((t4, grp))
+                hit = (tileset[t4], 0)
+                flipset[tile] = hit[0]
+
+            tile_val = (hit[0] | ((STAGE_BG_PALETTE + grp) << 10) |
+                        FLIPBITS[hit[1]])
+            tiles[ty * 64 + tx] = tile_val           # left half
+            tiles[ty * 64 + tx + 32] = tile_val      # right half (mirror)
+
+    # Vertical placement
+    name = os.path.splitext(os.path.basename(path))[0]
+    yofs = STAGE_YOFS.get(name, 0)
+    if yofs:
+        assert 0 <= yofs <= 32 - 28, f"{path}: yofs {yofs} exceeds map"
+        shifted = []
+        for ty in range(32):
+            src = min(27, max(0, ty - yofs))
+            shifted.extend(tiles[src * 64:(src + 1) * 64])
+        tiles = shifted
+    else:
+        tiles += [0] * (32 * 64 - len(tiles))
+
+    assert len(order) <= MAX_TILES, \
+        f"{path}: {len(order)} tiles > BG1 budget {MAX_TILES}"
+
+    tilemap = struct.pack("<%dH" % len(tiles), *tiles)
+
+    # Interleave planes for 64x32 map (two 32x32 planes)
+    wide = bytearray()
+    for plane in (0, 1):
+        for ty in range(32):
+            for tx in range(32):
+                wide += tilemap[(ty * 64 + plane * 32 + tx) * 2:
+                                (ty * 64 + plane * 32 + tx) * 2 + 2]
+
+    chr_data = b"".join(t4 for t4, _ in order)
+    return chr_data, bytes(wide), pal, pix
+
 def build_anims(stage_names):
     """Emit v2 per-stage BG1 clip descriptors.
 
@@ -258,8 +375,32 @@ def build_anims(stage_names):
             assert max(ticks, default=0) < 65536
             # The engine stores ncells as a byte.  Split wide clips; every
             # split runs in parallel from its own timer slot.
-            for base in range(0, len(cells), 255):
-                chunk = list(range(base, min(base + 255, len(cells))))
+            #
+            # Wide clips are partitioned into column bands.  A big pose
+            # commit cannot fit one vblank, so it used to tear mid-art for
+            # 1-2 frames.  Sorted left-to-right, each band commits in the
+            # order the slots are ticked, turning the tear into an
+            # intentional-looking cascade wipe that reads as part of the
+            # animation.  Bands share the same pose timings, so after the
+            # first commit frame they advance in lockstep.
+            #
+            # The engine has 8 timer slots per stage, so the band count is
+            # capped by the slots left after the other clips.  The 64-cell
+            # target (about one vblank of commit work) grows as needed:
+            # USAWharf-B's 535-cell water becomes 4x134 instead of 9x60.
+            SLOT_CAP = 8
+            used = len(ptrs)
+            remaining_clips = len(clips) - clips.index(c) - 1
+            max_bands = max(1, SLOT_CAP - used - remaining_clips)
+            if len(cells) > 64:
+                col_order = sorted(range(len(cells)),
+                                   key=lambda i: (cells[i][1], cells[i][0]))
+                band = max(64, -(-len(cells) // max_bands))
+                chunks = [col_order[b:b + band]
+                          for b in range(0, len(col_order), band)]
+            else:
+                chunks = [list(range(len(cells)))]
+            for chunk in chunks:
                 flat = []
                 for ci in chunk:
                     ty, tx = cells[ci]
@@ -272,7 +413,7 @@ def build_anims(stage_names):
                 label = f"StgAnimC{clip_id}"
                 body += [
                     f"{label}:                       ; {c.get('id', 'clip')} "
-                    f"cells {base}..{base + len(chunk) - 1}",
+                    f"band of {len(chunk)} cells",
                     f"    .DB {len(chunk)}, {nposes}, 0",
                     "    .DW " + ", ".join(str(v) for v in ticks),
                     "    .DW " + ", ".join(f"${w:04X}" for w in flat),
@@ -312,7 +453,10 @@ def build():
     for path in paths:
         name = os.path.splitext(os.path.basename(path))[0]
         try:
-            chr_b, map_b, pal_b, _pix = emit_stage(path)
+            if os.environ.get("KOF_STATIC_STAGES") == "1":
+                chr_b, map_b, pal_b, _pix = emit_stage_256(path)
+            else:
+                chr_b, map_b, pal_b, _pix = emit_stage(path)
         except AssertionError as exc:
             print(f"{name}: skipped ({exc})")
             continue
