@@ -711,6 +711,7 @@ OVERRIDES.update({
         # shares the same tail after the final forward press.
         "cmd_priority": ["SUP1_MAX", "SUP2_MAX", "SUP1_X", "SUP1_Y",
                          "SUP2_X"],
+        "wire_dash": True,
         # The source super root holds its last pose for 255 ticks after the
         # projectile left.  Keep the launch and a short recovery only.
         "tail_ticks": {3000: 6},

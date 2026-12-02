@@ -4,6 +4,26 @@
 
 ;=========================[ Command definitions ]============================
 [Command]
+name = "SUP1_MAX"
+command = ~D, DF, F, D, DF, F, x+y
+
+[Command]
+name = "SUP2_MAX"
+command = ~D, DF, F, DF, D, DB, B, x+y
+
+[Command]
+name = "SUP1_X"
+command = ~D, DF, F, D, DF, F, x
+
+[Command]
+name = "SUP1_Y"
+command = ~D, DF, F, D, DF, F, y
+
+[Command]
+name = "SUP2_X"
+command = ~D, DF, F, DF, D, DB, B, x
+
+[Command]
 name = "GRAB_A"
 command = ~B, DB, D, DF, F, a
 
@@ -50,26 +70,6 @@ command = ~F, D, DF, a
 [Command]
 name = "DP_B"
 command = ~F, D, DF, b
-
-[Command]
-name = "SUP1_X"
-command = ~D, DF, F, D, DF, F, x
-
-[Command]
-name = "SUP1_Y"
-command = ~D, DF, F, D, DF, F, y
-
-[Command]
-name = "SUP1_MAX"
-command = ~D, DF, F, D, DF, F, x+y
-
-[Command]
-name = "SUP2_X"
-command = ~D, DF, F, DF, D, DB, B, x
-
-[Command]
-name = "SUP2_MAX"
-command = ~D, DF, F, DF, D, DB, B, x+y
 
 [Command]
 name = "FF"
@@ -199,6 +199,41 @@ command = D
 
 [Statedef -1]
 
+[State -1, special_87]
+type = ChangeState
+value = 3050
+triggerall = command = "SUP1_MAX"
+triggerall = statetype != A
+trigger1 = ctrl
+
+[State -1, special_89]
+type = ChangeState
+value = 3150
+triggerall = command = "SUP2_MAX"
+triggerall = statetype != A
+trigger1 = ctrl
+
+[State -1, special_85]
+type = ChangeState
+value = 3000
+triggerall = command = "SUP1_X"
+triggerall = statetype != A
+trigger1 = ctrl
+
+[State -1, special_86]
+type = ChangeState
+value = 3000
+triggerall = command = "SUP1_Y"
+triggerall = statetype != A
+trigger1 = ctrl
+
+[State -1, special_88]
+type = ChangeState
+value = 3100
+triggerall = command = "SUP2_X"
+triggerall = statetype != A
+trigger1 = ctrl
+
 [State -1, special_48]
 type = ChangeState
 value = 1200
@@ -283,39 +318,18 @@ triggerall = command = "DP_B"
 triggerall = statetype != A
 trigger1 = ctrl
 
-[State -1, special_85]
+[State -1, sys_45]
 type = ChangeState
-value = 3000
-triggerall = command = "SUP1_X"
-triggerall = statetype != A
+value = 100
+triggerall = command = "FF"
+triggerall = statetype = S
 trigger1 = ctrl
 
-[State -1, special_86]
+[State -1, sys_46]
 type = ChangeState
-value = 3000
-triggerall = command = "SUP1_Y"
-triggerall = statetype != A
-trigger1 = ctrl
-
-[State -1, special_87]
-type = ChangeState
-value = 3050
-triggerall = command = "SUP1_MAX"
-triggerall = statetype != A
-trigger1 = ctrl
-
-[State -1, special_88]
-type = ChangeState
-value = 3100
-triggerall = command = "SUP2_X"
-triggerall = statetype != A
-trigger1 = ctrl
-
-[State -1, special_89]
-type = ChangeState
-value = 3150
-triggerall = command = "SUP2_MAX"
-triggerall = statetype != A
+value = 105
+triggerall = command = "BB"
+triggerall = statetype = S
 trigger1 = ctrl
 
 [State -1, sys_95]

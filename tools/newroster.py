@@ -1134,6 +1134,7 @@ NEW_CHARS = {
         'cmd_priority': ['SUP1_MAX', 'SUP2_MAX', 'SUP1_X', 'SUP1_Y', 'SUP2_X'],
         'tail_ticks': {3000: 6},
         'frame_cap': {85: 5, 86: 5, 87: 5},
+        'wire_dash': True,
     },
     'duckking': {
         'sff': 'assets/characters/DUCK/Duck_XI.sff',
