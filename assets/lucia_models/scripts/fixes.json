@@ -1,0 +1,13 @@
+{
+  "_doc": "Correcoes manuais por quadro (coordenadas em pixels do sprite). skin: regioes que NUNCA sao cabelo; hair: regioes onde pele escura (idx 3-6) e tons do top (7/8) viram cabelo; rect = [x0,y0,x1,y1], poligono = [[x,y],...]. Quadros identicos herdam a correcao.",
+  "1300_2": {"skin": [[28, 44, 50, 55]], "hair": [[28, 56, 51, 85]]},
+  "1300_5": {"skin": [[18, 50, 40, 62]], "hair": [[17, 63, 40, 95]]},
+  "1310_0": {"skin": [[18, 52, 40, 62]], "hair": [[14, 63, 40, 94]]},
+  "1310_1": {"skin": [[20, 56, 33, 73]],
+             "hair": [[12, 74, 34, 96], [[12, 64], [20, 64], [20, 74], [12, 74]]]},
+  "1310_2": {"hair": [[[13, 66], [21, 66], [21, 75], [32, 75], [33, 97], [13, 97]]]},
+  "1310_3": {"hair": [[17, 78, 40, 101]]},
+  "1310_4": {"hair": [[[16, 69], [24, 69], [24, 77], [34, 77], [36, 96], [16, 96]]]},
+  "1310_7": {"skin": [[22, 58, 37, 69]], "hair": [[17, 70, 37, 99]]},
+  "46_2": {"skin": [[18, 18, 27, 34]]}
+}

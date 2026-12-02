@@ -113,3 +113,10 @@ music/ffg_energy/ouvir.html
 
 # Ambiente local de teste do Mr. Karate (Ikemen GO)
 /assets/robert_mrkarate/ikemen-test/
+
+# Lucia: PNGs intermediarios (o .sff final ja esta versionado; os PNGs sao
+# regenerados por assets/lucia_models/scripts/write_sff.py)
+/assets/lucia_models/sprites/
+/assets/lucia_models/sprites_original/
+/assets/lucia_models/*.png
+/assets/lucia_models/*.jpg
