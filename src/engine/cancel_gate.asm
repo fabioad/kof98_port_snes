@@ -153,12 +153,12 @@ PMT_slot1:
 PMT_last:
     rep #$20
     .ACCU 16
-    tya
-    sta scr0                            ; save victim offset; fofs is clobbered by EnterState
+    phy                                 ; save victim offset (Y) on stack; EnterState clobbers DP
     lda #S_DOWN.w
     phx
     jsr EnterState
     plx                                 ; restore spark slot
+    ply                                 ; restore victim offset to Y
     ; A stationary tall pillar (Terry's Power Geyser / Geese's Raging
     ; Storm) must not launch the victim sideways on the final contact:
     ; that slid them to the wall and panned the camera onto the stage edge.
@@ -177,7 +177,7 @@ PMT_last:
 +   lda #$0400.w
 ++  sta scr5
     phx                                 ; keep the slot for PH_fx
-    ldx scr0                            ; victim offset saved in scr0
+    txy                                 ; victim offset from Y to X
     lda #LIEDOWN.w
     sta FP+F_HTIMER,x
     lda #KOVY.w
