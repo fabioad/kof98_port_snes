@@ -355,6 +355,11 @@ PROJECTILE_TORSO_SIDS = {
     # per-character ballistic height.
     "cj": {53},
     "geese": {58},
+    # John: Mega Smash (48/49) and Mega Smasher supers (85/86/87) launch from
+    # the raised hand; Flame Raid (56/57) is a ground wave and stays in
+    # GROUND_PROJECTILES.  The helper in state 1020 spawns at pos = 64, -76
+    # (roughly hand height), so the torso row (GROUND_Y-60 = 130) aligns.
+    "john": {48, 49, 85, 86, 87},
 }
 
 # Recovery kept after the shot leaves the fighter's hands, in animation ticks.
@@ -402,7 +407,11 @@ PROJECTILE_X_OFFSET = {
     # the short-burst profile (the guard-byte low nibble >= 8 forces a
     # 12-tick lifetime).  Code 4 spawns the flame 32 px ahead with the
     # ordinary 90-tick shot lifetime, giving it full-screen reach.
-    "john": {56: 32, 57: 32},
+    # Mega Smash (48/49) and supers (85/86/87) launch from helper at x=64.
+    # Code 8 (64/8) forces 12-tick lifetime; use code 7 (56px) as closest
+    # travelling-projectile-safe value. Flame Raid (56/57) is a floor wave
+    # with code 4 (32px).
+    "john": {48: 56, 49: 56, 56: 32, 57: 32, 85: 56, 86: 56, 87: 56},
     # Raising Storm erupts in front of Geese's hands, like Terry's geyser.
     "geese": {85: 48, 86: 48, 87: 48},
 }
@@ -423,7 +432,7 @@ PROJECTILE_RELEASE = {
     "kasumi": {52: 6, 53: 6, 56: 7, 57: 7, 85: 4, 86: 4, 87: 4},
     # Flame Raid spawns the wave on AnimElem 7 (the ground punch); the
     # compiled launch clip has 7 poses, so the punch is its last frame.
-    "john": {56: 6, 57: 6},
+    "john": {48: 6, 49: 6, 56: 6, 57: 6, 85: 6, 86: 6, 87: 6},
 }
 
 # Source-aligned release frames (audit 2026-11-15).
