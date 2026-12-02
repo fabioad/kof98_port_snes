@@ -4216,12 +4216,49 @@ if "kim" in CHARS:
     _kim.setdefault("slice_damage", {}).update({
         107: 15, 108: 25, 109: 16, 110: 10,
         111: 16, 112: 16, 113: 45})
+    # Multi-hit supers: the source re-arms its HitDef after each strike
+    # element.  The native engine needs explicit MoveHitReset (ActTab op18)
+    # at each hit frame or the first hit latches and the rest never connect.
+    # Houou Kyaku normal (3010): hits at AnimElems 3,8,15,20,26,32,38
+    # Houou Kyaku finisher (3012): hits at AnimElems 6,7,8,15
+    # MAX Houou Kyaku (3030): hits at AnimElems 2,4,8,13,20,25,29,35,39,40,45,53
+    # MAX Houou Kyaku finisher (3035): hits at AnimElems 7,9,14,16,20,24,25,31
+    _kim.setdefault("hit_resets", {}).update({
+        3010: [3, 8, 15, 20, 26, 32],   # all but last (38)
+        3012: [6, 7, 8],                 # all but last (15)
+        3030: [2, 4, 8, 13, 20, 25, 29, 35, 39, 40, 45],  # all but last (53)
+        3035: [7, 9, 14, 16, 20, 24, 25],  # all but last (31)
+    })
     _kim.setdefault("hitdef_override", {}).update({
+        107: {"active": 24, "damage": 15, "gdamage": 2, "fall": 1,
+              "gvx": -4, "gvy": -6, "avx": 0, "avy": 0},
+        108: {"active": 24, "damage": 25, "gdamage": 2, "fall": 1,
+              "gvx": -4, "gvy": -6, "avx": 0, "avy": 0},
+        109: {"active": 8, "damage": 16, "gdamage": 2, "fall": 1,
+              "gvx": 0, "gvy": 0, "avx": 0, "avy": 0},
+        110: {"active": 6, "damage": 10, "gdamage": 2, "fall": 1,
+              "gvx": 0, "gvy": 0, "avx": 0, "avy": 0},
+        111: {"active": 8, "damage": 16, "gdamage": 2, "fall": 1,
+              "gvx": 0, "gvy": 0, "avx": 0, "avy": 0},
         112: {"fall": 0, "gvx": 0, "gvy": 0, "avx": 0, "avy": 0},
         113: {"active": 11, "damage": 45, "gdamage": 2, "fall": 1,
               "gvx": 0, "gvy": 0},
+        114: {"active": 12, "damage": 15, "gdamage": 2, "fall": 1,
+              "gvx": -4, "gvy": -6, "avx": 0, "avy": 0},
+        115: {"active": 12, "damage": 25, "gdamage": 2, "fall": 1,
+              "gvx": -4, "gvy": -6, "avx": 0, "avy": 0},
     })
-    _kim.setdefault("extra_trans", []).append((112, 113, 0, 0))
+    # Wire the Houou/Hiten state chains so the dash/grab/finisher phases
+    # transition correctly instead of terminating early.
+    _kim.setdefault("extra_trans", []).extend([
+        (107, 114, 0, 0),              # Houou startup -> dash/grab
+        (108, 115, 0, 0),              # MAX Houou startup -> dash/grab
+        (114, 0, 0, 1),                # Houou dash -> finisher (on contact)
+        (115, 0, 0, 1),                # MAX Houou dash -> finisher
+        (109, 110, 3, 0),              # Hiten weak startup -> followup
+        (110, 111, 3, 0),              # Hiten weak followup -> finisher
+        (112, 113, 0, 0),              # MAX Hiten startup -> finisher
+    ])
     _kim.setdefault("cmd_extra", []).extend([
         {"name": "HOUOU_W", "label": "HOUOU KYAKU",
          "state": 3000, "posture": 3, "time": 26,
