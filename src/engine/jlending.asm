@@ -1,18 +1,20 @@
 ; ---------------------------------------------------------------------------
 ; Jason & Lucia's exclusive campaign ending.
 ;
-; Same route as CJ's (cjending.asm): CjLatchFar remembers a campaign played
-; as Jason or Lucia (CJ_ISCJ = 2), CjEndRouteFar takes over at the last beat
-; of ending1's ship explosion and the ending runs as gs 18, with
-; CjEndTickFar handing each frame to JlEndTickFar.
+; Same route as CJ's (cjending.asm): CjLatchFar remembers that Jason or
+; Lucia beat the final boss (CJ_ISCJ = 2), CjEndRouteFar takes over at the
+; last beat of ending1's ship explosion and the ending runs as gs 18, with
+; CjEndTickFar handing each frame to JlEndTickFar.  Afterwards the
+; campaign's own ending follows (CjResumeEndingFar): the traditional credits
+; or the special SURVIVOR ending, which shows the PRODUCED BY SNK card.
 ;
 ; The scenes are full-screen stills (assets/jason_lucia_ending, converted by
 ; tools/build_jl_ending.py) timed to SONG_JL (music/gta6op.mid with the
 ; Capcom instruments, tools/build_jl_music.py): every cut sits on a bar, the
-; last scene holds twice as long, and the ending returns to the title when
-; the song ends.  Around each cut the screen fades out and back in
-; (brightness = frames to/from the cut / 2, written after FightPresent like
-; BossFadeTickFar).  START leaves for the title at any time.
+; last scene holds twice as long, and the next ending starts when the song
+; ends.  Around each cut the screen fades out and back in (brightness =
+; frames to/from the cut / 2, written after FightPresent like
+; BossFadeTickFar).  START skips straight to the next ending.
 ;
 ; RAM: the CJ block is reused -- CJ_FRAME is the clock since the song
 ; started, CJ_SCENE the scene; CJ_DIRTY stays 0 so CjEndPresentFar never
@@ -49,7 +51,7 @@ JlEndTickFar:
     .INDEX 16
     stz.b huddirty
     inc.w CJ_FRAME
-    lda.w FP+F_JOYPR                     ; START: straight to the title
+    lda.w FP+F_JOYPR                     ; START: straight to the next ending
     and #JOY_ST.w
     bne JLT_finish
     lda.w CJ_SCENE
@@ -93,10 +95,7 @@ JLT_finish:
     sep #$20
     .ACCU 8
 JLT_finish8:
-    lda #$80.b
-    sta.l INIDISP                        ; black until the title takes over
-    jsl YLFar_CampReset
-    jsl YLFar_TitleEnter                 ; loads the title song itself
+    jsl CjResumeEndingFar                ; credits or the special ending
     plp
     rtl
 

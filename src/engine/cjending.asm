@@ -1,12 +1,14 @@
 ; ---------------------------------------------------------------------------
 ; CJ's exclusive campaign ending (Chun-Li homage).
 ;
-; After ending1 (Rugal's ship exploding) a campaign cleared with CJ replaces
-; the credits sequence with two stills -- the cemetery and the hero outfit --
-; each with its own SNESMOD song (SONG_CJ1/SONG_CJ2: the SF2 Chun-Li ending
-; themes transcribed to MIDI and converted with the Capcom BRR instruments,
-; tools/build_cj_music.py) and localized subtitles, finishing on the
-; end21.png "PRODUCED BY SNK" card.  The subtitles reuse the victory-quote
+; After ending1 (Rugal's ship exploding), a campaign whose final boss fell to
+; CJ plays two stills -- the cemetery and the hero outfit -- each with its own
+; SNESMOD song (SONG_CJ1/SONG_CJ2: the SF2 Chun-Li ending themes transcribed
+; to MIDI and converted with the Capcom BRR instruments,
+; tools/build_cj_music.py) and localized subtitles.  Then the campaign's own
+; ending carries on (CjResumeEndingFar): the traditional credits, or the
+; special SURVIVOR ending after a perfect run that met Mr. Karate.  Only that
+; last ending shows the PRODUCED BY SNK card.  The subtitles reuse the victory-quote
 ; language packs (Q_LANG) and the same HUD typeface, baked to tile ids at
 ; build time by tools/build_cj_ending.py (5 languages, ASCII + kana).
 ;
@@ -27,22 +29,33 @@
 .ORGA $8000
 .SECTION "CjEndCode" FORCE
 
-; Latch whether the campaign was played as CJ (CJ_ISCJ = 1) or as Jason /
-; Lucia (2, jlending.asm) while the fighter structs are still valid (gs 1).
-; The ending clears FP, so this must happen earlier.
+; Latch who won the last decided round: CJ (CJ_ISCJ = 1), Jason or Lucia
+; (2, jlending.asm), anyone else (0).  Runs every MainLoop frame and samples
+; the round winner's active fighter during the KO (gs 2), while FP is still
+; valid (the ending clears it).  Every final-boss path runs the KO first (the
+; Omega/Mr. Karate round end then fades out through gs 13).  The last KO
+; of a cleared campaign is always the player's win over the final boss, so
+; the latch ends up holding whoever beat the boss -- in Team Play the member
+; that landed the KO.  (It used to latch P1's pick once per power-on, so the
+; attract demo's fighter usually won and the endings never showed.)
 CjLatchFar:
     php
     sep #$20
     .ACCU 8
-    lda.w CJ_LATCHED
-    cmp #$A5.b
-    beq CJL_out
     lda gamestate
-    cmp #1.b
+    cmp #2.b                            ; KO: roundwin is decided
     bne CJL_out
-    rep #$20
+    lda.b roundwin                      ; 1 = P1, 2 = P2, 0 = draw
+    beq CJL_out
+    rep #$30
     .ACCU 16
-    lda.w FP+F_CHAR
+    .INDEX 16
+    and #$00FF.w
+    ldx #0.w
+    cmp #1.w
+    beq +
+    ldx #FP2OFS.w
++   lda.w FP+F_CHAR,x
     cmp #CharCj.w
     beq CJL_cj
     cmp #CharJason.w                    ; Jason or Lucia: their own ending
@@ -62,8 +75,6 @@ CJL_jl:
     lda #2
 CJL_store:
     sta.w CJ_ISCJ
-    lda #$A5.b
-    sta.w CJ_LATCHED
 CJL_out:
     plp
     rtl
@@ -120,7 +131,7 @@ CjEndStart:
     rtl
 
 ; ---------------------------------------------------------------------------
-; A(8) = 0 scene 1, 1 scene 2, 2 end21 card.
+; A(8) = 0 scene 1 (cemetery), 1 scene 2 (hero outfit).
 ; Runs under forced blank: uploads art, font, palette, clears the text map,
 ; programs the Mode-1 registers and starts the scene's song.
 ; ---------------------------------------------------------------------------
@@ -272,24 +283,17 @@ CjLoadScene:
     sta.l $2100
     lda #$81.b
     sta.l $4200
-    ; Song: scene 1 -> cemetery, scene 2 -> hero outfit, card -> silence.
-    ; Each module loops on its own (Bxx back to the loop start), so the
-    ; intro plays once however long the subtitles hold the scene.
+    ; Song: scene 1 -> cemetery, scene 2 -> hero outfit.  Each module loops
+    ; on its own (Bxx back to the loop start), so the intro plays once
+    ; however long the subtitles hold the scene.
     lda.w CJ_SCENE
-    cmp #1
-    beq CJS_song2
-    cmp #2
-    beq CJS_stop
+    bne CJS_song2
     lda #SONG_CJ1.b
     jsl MusPlaySongFar
     bra CJS_done
 CJS_song2:
     lda #SONG_CJ2.b
     jsl MusPlaySongFar
-    bra CJS_done
-CJS_stop:
-    lda #SPC_MUS_STOP.b
-    jsl MkCall_SfxPlay
 CJS_done:
     plp
     rts
@@ -405,9 +409,6 @@ CjEndTickFar:
     bne +
     inc.w CJ_FRAME+1
 +
-    lda.w CJ_SCENE
-    cmp #2
-    bcs CJT_card
     rep #$20
     .ACCU 16
     lda.w FP+F_JOYPR                    ; START skips the current scene
@@ -434,34 +435,55 @@ CjEndTickFar:
     rtl
 CJT_advance:
     lda.w CJ_SCENE
+    bne CJT_finish                       ; after the hero outfit: hand back
     inc a
     jsr CjLoadScene
     plp
     plb
     rtl
-CJT_card:
-    rep #$20
-    .ACCU 16
-    lda.w FP+F_JOYPR
-    and #JOY_ST.w
-    sep #$20
-    .ACCU 8
-    bne CJT_finish
-    rep #$20
-    .ACCU 16
-    lda.w CJ_FRAME
-    cmp #CjCardLen.w
-    sep #$20
-    .ACCU 8
-    bcs CJT_finish
+CJT_finish:
+    jsl CjResumeEndingFar                ; traditional or special ending next
     plp
     plb
     rtl
-CJT_finish:
-    jsl YLFar_CampReset                  ; the card already stopped the song
-    jsl YLFar_TitleEnter
+
+; ---------------------------------------------------------------------------
+; Leave a character ending (CJ or Jason/Lucia) and hand the screen back to
+; the campaign's ending flow exactly where ending1 stopped: the last tick of
+; screen 4.  The next EndTick advances to screen 5, where MkEndRouteFar
+; picks the special SURVIVOR ending (perfect run + Mr. Karate) or the
+; traditional credits -- whichever comes last shows the PRODUCED BY SNK card,
+; so the character endings no longer carry one.  Its song replaces ours.
+; DB = $7E.
+; ---------------------------------------------------------------------------
+CjResumeEndingFar:
+    php
+    sep #$20
+    .ACCU 8
+    lda #$80.b
+    sta.l INIDISP                        ; black until EndLoad shows screen 5
+    stz.w CJ_ISCJ                        ; the route must not take over again
+    stz.w CJ_DIRTY
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    ldx #0.w
+    txa
+-   sta.w IN_FCUR,x                      ; the ending's palette flush stays
+    sta.w IN_FTGT,x                      ;   black on the hand-off frame
+    inx
+    inx
+    cpx #$0080.w
+    bne -
+    lda #1.w
+    sta.w E_TICK                         ; screen 4's last tick: advance now
+    sep #$20
+    .ACCU 8
+    lda #4.b
+    sta.w E_SCR
+    lda #GS_END.b
+    sta.b gamestate
     plp
-    plb
     rtl
 
 ; Redraw the subtitle when the active cue changes.
@@ -743,13 +765,13 @@ CEP_out:
 
 ; ---- data ---------------------------------------------------------------
 CjArtChr:
-    .dl CjS1Chr, CjS2Chr, CjCardChr
+    .dl CjS1Chr, CjS2Chr
 CjArtMap:
-    .dl CjS1Map, CjS2Map, CjCardMap
+    .dl CjS1Map, CjS2Map
 CjArtPal:
-    .dl CjS1Pal, CjS2Pal, CjCardPal
+    .dl CjS1Pal, CjS2Pal
 CjArtLen:
-    .dw CjS1ChrLen, CjS2ChrLen, CjCardChrLen
+    .dw CjS1ChrLen, CjS2ChrLen
 
 CjFont:      .INCBIN "gen_fight/cj_font.chr"
 CjFont_End:
@@ -770,9 +792,5 @@ CjS2Chr:     .INCBIN "gen_fight/cj_s2.chr"
 CjS2Chr_End:
 CjS2Map:     .INCBIN "gen_fight/cj_s2.map"
 CjS2Pal:     .INCBIN "gen_fight/cj_s2.pal"
-CjCardChr:   .INCBIN "gen_fight/cj_card.chr"
-CjCardChr_End:
-CjCardMap:   .INCBIN "gen_fight/cj_card.map"
-CjCardPal:   .INCBIN "gen_fight/cj_card.pal"
 .ENDS
 

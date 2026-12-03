@@ -4,7 +4,8 @@
 Boots SINGLE PLAY with CJ, jumps straight to the final Rugal fight, lets the
 boss fall and then walks ending1 to its last beat so the CJ route takes over.
 Checks the scene/track/subtitle state through gs 18 and saves one frame from
-each beat (subtitle on/off, scene 2, card).
+each beat (subtitle on/off, scene 2), then that the campaign's own ending
+carries on (ending2's credits, screen 5) -- the SNK card belongs to it.
 """
 import argparse
 from pathlib import Path
@@ -23,6 +24,7 @@ CJ = 57
 OUT = ROOT / 'build/cj_ending_probe'
 CJ_FRAME, CJ_SCENE, CJ_DIRTY, CJ_CUE = 0x5900, 0x5902, 0x5903, 0x5904
 CJ_LATCHED, CJ_ISCJ = 0x5905, 0x5906
+E_SCR, MK_END = 0xF078, 0xF1C8
 
 
 CJ_CELL = 51
@@ -120,22 +122,16 @@ def main():
             c.step()
         wait(c, lambda: c.ram[CJ_DIRTY] == 0, 'scene2 subtitle', 20)
         save_frame(c.last_frame, OUT / 's2_quote.png')
-        # skip to the card, then skip it to the title
+        # skip scene 2: the campaign's own ending follows (ending2 credits)
         c.buttons[0] = {3}
         for _ in range(6):
             c.step()
         c.buttons[0] = set()
-        for _ in range(6):
-            c.step()
-        assert c.ram[CJ_SCENE] == 2, c.ram[CJ_SCENE]
-        save_frame(c.last_frame, OUT / 'card.png')
-        c.buttons[0] = {3}
-        for _ in range(6):
-            c.step()
-        c.buttons[0] = set()
-        wait(c, lambda: c.ram[GS] == 0, 'back to title', 400)
-        save_frame(c.last_frame, OUT / 'title.png')
-        print('PASS CJ ending: route, quotes, scene 2, card, title')
+        wait(c, lambda: c.ram[GS] == 8 and c.ram[E_SCR] == 5, 'ending2 after CJ', 400)
+        assert c.ram[CJ_ISCJ] == 0, c.ram[CJ_ISCJ]
+        c.step(60)
+        save_frame(c.last_frame, OUT / 'ending2.png')
+        print('PASS CJ ending: route, quotes, scene 2, then the credits')
     finally:
         c.close()
 

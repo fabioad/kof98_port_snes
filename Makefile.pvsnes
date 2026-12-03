@@ -284,13 +284,12 @@ $(MK_SMOKE_GEN) &: tools/build_mk_smoke.py assets/robert_mrkarate/fumaca_intro_s
 CJ_END_GEN := $(GEN_DIR)/cj_quotes.inc $(GEN_DIR)/cj_font.chr \
 	$(GEN_DIR)/cj_font_pal.bin \
 	$(GEN_DIR)/cj_s1.chr $(GEN_DIR)/cj_s1.map $(GEN_DIR)/cj_s1.pal \
-	$(GEN_DIR)/cj_s2.chr $(GEN_DIR)/cj_s2.map $(GEN_DIR)/cj_s2.pal \
-	$(GEN_DIR)/cj_card.chr $(GEN_DIR)/cj_card.map $(GEN_DIR)/cj_card.pal
+	$(GEN_DIR)/cj_s2.chr $(GEN_DIR)/cj_s2.map $(GEN_DIR)/cj_s2.pal
 $(CJ_END_GEN) &: tools/build_cj_ending.py tools/build_endings.py \
 	tools/build_fight.py tools/kana_charset.py \
 	$(GEN_DIR)/hud.chr $(GEN_DIR)/hudkana.chr \
 	assets/cj_ending/cj_end1_cemiterio.png assets/cj_ending/cj_end2_heroi.png \
-	assets/cj_ending/end21.png $(wildcard assets/data/quotes/*.json)
+	$(wildcard assets/data/quotes/*.json)
 	python3 tools/build_cj_ending.py $(GEN_DIR)
 
 # CJ ending songs: transcribed MIDI (tools/audio_to_midi.py) -> IT with the
@@ -314,7 +313,7 @@ $(JL_ITS) $(JL_REPORT) &: tools/build_jl_music.py tools/build_cj_music.py \
 JL_PNGS := $(sort $(wildcard assets/jason_lucia_ending/*.png))
 JL_END_GEN := $(GEN_DIR)/jl_ending.inc $(GEN_DIR)/jl_art.inc
 $(JL_END_GEN) &: tools/build_jl_ending.py tools/build_endings.py \
-		$(JL_PNGS) $(JL_REPORT) | $(GEN_DIR)
+		$(JL_PNGS) $(JL_REPORT) assets/cj_ending/end21.png | $(GEN_DIR)
 	python3 tools/build_jl_ending.py $(GEN_DIR)
 
 # fight.asm .INCBIN/.INCLUDEs the generated fight data (hud2/hudround/stages/...):
