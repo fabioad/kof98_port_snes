@@ -105,18 +105,16 @@ def stage_song(name):
 
 DYN_BASE = 704                      # first dynamic BG1 tile ($2C00 word)
 DYN_MAX = 704 + 160                 # $2C00..$3FFF words -> 160 tiles
-# v2 clip descriptors are loaded by the per-stage pool/ticker, but these
-# three stages still trip the v1 ticker (black screen) on hardware/emulator.
-# Keep their new static art while the descriptor/timing review is pending.
-V2_ANIM_DISABLE = {
-    "KOF98-JpnStreetStage",
-    "KOF98-JpnTempleStage",
-    "KOF98-RugalStage",
-}
+# Every v2 stage animates.  JpnStreet, JpnTemple and Rugal used to stay
+# static: they tripped the ticker into a black screen.  That was the animP
+# DP overflow (5+ bands wrote into sacnt/saofs/qtab), fixed in 9d74dbe; the
+# arcade-anim512 profile then passed all 10 stages, and since it differs
+# from this build only by this set, the main build now enables them too.
+V2_ANIM_DISABLE = set()
 if os.environ.get("KOF_ANIM512") == "1":
     # Build 512x224 completo: arte nativa do tilemap com TODAS as animacoes
-    # v2 ligadas (inclusive os 3 estagios que o build principal mantem
-    # desligados por seguranca).
+    # v2 ligadas -- hoje igual ao build principal, mantido como perfil de
+    # teste (test_anim512_stages.py).
     V2_ANIM_DISABLE = set()
 elif os.environ.get("KOF_STATIC_STAGES") == "1":
     # Test-only static build: every arcade-resized v2 stage keeps its art but

@@ -112,8 +112,9 @@ FIGHT_ENV := KOF_OUT_DIR=$(GEN_DIR) KOF_MSU_NAME=$(MSU_NAME) \
 	KOF_OAM_TRUNCATE=1 KOF_SPRITE_BBOX_TRUNCATE=1
 else ifeq ($(ANIM512),1)
 # 512x224 native-stage build: original v2 arcade art (full tilemap width,
-# camera scroll intact) with EVERY v2 background animation enabled, including
-# JpnStreet/JpnTemple/Rugal which the main build keeps disabled.  Own output
+# camera scroll intact) with EVERY v2 background animation enabled -- now the
+# same stage set as the main build (JpnStreet/JpnTemple/Rugal included); kept
+# as the test profile for tools/test_anim512_stages.py.  Own output
 # directory; never touches the root kof98-snes pair (moved by arcade-anim512).
 export ROMNAME := kof98-snes
 export ROMTITLE := KOF SNESFEST
