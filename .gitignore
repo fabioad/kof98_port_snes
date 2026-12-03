@@ -31,6 +31,14 @@ assets/stages/stages_png_snes/backups/
 /*.zip
 /kof98.zip
 /neogeo.zip
+"Street Fighter II (USA).sfc"
+assets/cj_ending/Street*.sfc
+
+# Trilhas MSU-1 geradas localmente (python3 tools/build_cj_msu.py)
+/kof98-snes-*.pcm
+
+# Duplicata na raiz: o canonico e assets/cj_ending/CJ_ending_quotes.md
+/CJ_ending_quotes.md
 
 # ---------------------------------------------------------------------------
 # Caches de Python / testes
