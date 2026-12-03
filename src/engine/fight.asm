@@ -15718,6 +15718,13 @@ FP_hud_room:
 FP_present_top:
     jsr FlushHudTop
 FP_present_vis_done:
+    ; FlushHud/FlushHudTop return with A16.  The 8-bit immediates below must
+    ; not run in that mode: `cmp #GS_CJEND.b` would swallow the next opcode
+    ; and the NMI would execute garbage (a stray `jsr $8FA9` into SelLockN
+    ; buzzed the MSU screen with SFX_BACK every frame and corrupted the
+    ; CPU-vs-CPU demo).
+    sep #$20
+    .ACCU 8
     ; The title screen (gs0, nextflag=0) does not own the stage map/CHR, but
     ; the last fight's crowd animation is still alive and would write its
     ; dynamic tiles into the title's BG1 CHR.  Skip it for the title only;
@@ -15733,6 +15740,8 @@ FP_stageanim_gs0:
 FP_stageanim:
     jsl StageAnimPresentFar               ; crowd patches only with time left
 FP_no_stageanim:
+    sep #$20                              ; StageAnimTickFar returns A16 (see
+    .ACCU 8                               ;   FP_present_vis_done)
     lda gamestate
     cmp #GS_CJEND.b                       ; ending stills must not inherit the
     beq FP_no_shake                       ;   fight camera pan
