@@ -500,7 +500,7 @@ mid-clean:
 # so we generate into a temporary directory and then move the finished pair into
 # build/kof98-arcade-static while leaving the root untouched for the main build.
 STATIC_OUT := build/kof98-arcade-static
-STATIC_TMP := /tmp/kof98-stages-static-$$.tmp
+STATIC_TMP := /tmp/kof98-stages-static.tmp
 STATIC_PNG_DIR := assets/stages/stages_v2_static_256
 
 # When STATIC_STAGES=1, crop arcade PNGs to 256-wide (SNES viewport)
@@ -516,26 +516,19 @@ ifeq ($(STATIC_STAGES),1)
 endif
 
 arcade-static:
-	@mkdir -p $(STATIC_OUT) $(STATIC_TMP)
-	@# Save any pre-existing main artifacts so we can restore them later
-	@if [ -e kof98-snes.sfc ];   then mv -f kof98-snes.sfc   $(STATIC_TMP)/kof98-snes.sfc;   fi || true
-	@if [ -e kof98-snes.msu ];   then mv -f kof98-snes.msu   $(STATIC_TMP)/kof98-snes.msu;   fi || true
-	@if [ -e kof98-snes.sym ];    then mv -f kof98-snes.sym    $(STATIC_TMP)/kof98-snes.sym;    fi || true
-	@if [ -e kof98-snes.symfull ]; then mv -f kof98-snes.symfull $(STATIC_TMP)/kof98-snes.symfull; fi || true
-	@status=0; \
+	@# One shell for the whole dance: a per-line $$$$ (PID) would name a
+	@# different temp dir on every recipe line, so the saved main pair was
+	@# never restored and the static pair replaced it in the root.
+	@mkdir -p $(STATIC_OUT); rm -rf $(STATIC_TMP); mkdir -p $(STATIC_TMP); \
+	for f in kof98-snes.sfc kof98-snes.msu kof98-snes.sym kof98-snes.symfull; do \
+		if [ -e $$f ]; then mv -f $$f $(STATIC_TMP)/$$f; fi; done; \
+	status=0; \
 	PVSNESLIB_HOME="$$PVSNESLIB_HOME" $(MAKE) -f Makefile.pvsnes STATIC_STAGES=1 verify || status=$$?; \
-	@# Move the freshly-built static pair into the static output dir
-	@if [ -e kof98-snes.sfc ];   then mv -f kof98-snes.sfc   $(STATIC_OUT)/kof98-snes.sfc;   fi
-	@if [ -e kof98-snes.msu ];   then mv -f kof98-snes.msu   $(STATIC_OUT)/kof98-snes.msu;   fi
-	@if [ -e kof98-snes.sym ];    then mv -f kof98-snes.sym    $(STATIC_OUT)/kof98-snes.sym;    fi
-	@if [ -e kof98-snes.symfull ]; then mv -f kof98-snes.symfull $(STATIC_OUT)/kof98-snes.symfull; fi
-	@exit $$status
-	@# Restore the main build artifacts (they may already exist from a prior run)
-	@if [ -e $(STATIC_TMP)/kof98-snes.sfc ];   then mv -f $(STATIC_TMP)/kof98-snes.sfc   kof98-snes.sfc;   fi || true
-	@if [ -e $(STATIC_TMP)/kof98-snes.msu ];   then mv -f $(STATIC_TMP)/kof98-snes.msu   kof98-snes.msu;   fi || true
-	@if [ -e $(STATIC_TMP)/kof98-snes.sym ];    then mv -f $(STATIC_TMP)/kof98-snes.sym    kof98-snes.sym;    fi || true
-	@if [ -e $(STATIC_TMP)/kof98-snes.symfull ]; then mv -f $(STATIC_TMP)/kof98-snes.symfull kof98-snes.symfull; fi || true
-	@rm -rf $(STATIC_TMP)
+	for f in kof98-snes.sfc kof98-snes.msu kof98-snes.sym kof98-snes.symfull; do \
+		if [ -e $$f ]; then mv -f $$f $(STATIC_OUT)/$$f; fi; \
+		if [ -e $(STATIC_TMP)/$$f ]; then mv -f $(STATIC_TMP)/$$f $$f; fi; done; \
+	rm -rf $(STATIC_TMP); \
+	exit $$status
 
 arcade-static-verify: arcade-static
 	python3 tools/test_static_stages.py \
@@ -547,24 +540,19 @@ arcade-static-verify: arcade-static
 # 512x224 animated build: native v2 art, all clips on.  Same root-artifact
 # dance as arcade-static so the main ROM pair is never overwritten.
 ANIM512_OUT := build/kof98-arcade-anim512
-ANIM512_TMP := /tmp/kof98-anim512-$$.tmp
+ANIM512_TMP := /tmp/kof98-anim512.tmp
 
 arcade-anim512:
-	@mkdir -p $(ANIM512_OUT) $(ANIM512_TMP)
-	@if [ -e kof98-snes.sfc ];   then mv -f kof98-snes.sfc   $(ANIM512_TMP)/kof98-snes.sfc;   fi || true
-	@if [ -e kof98-snes.msu ];   then mv -f kof98-snes.msu   $(ANIM512_TMP)/kof98-snes.msu;   fi || true
-	@if [ -e kof98-snes.sym ];    then mv -f kof98-snes.sym    $(ANIM512_TMP)/kof98-snes.sym;    fi || true
-	@if [ -e kof98-snes.symfull ]; then mv -f kof98-snes.symfull $(ANIM512_TMP)/kof98-snes.symfull; fi || true
-	@status=0; \
+	@# One shell (see arcade-static): the temp dir name must not change
+	@# between the save and the restore of the main pair.
+	@mkdir -p $(ANIM512_OUT); rm -rf $(ANIM512_TMP); mkdir -p $(ANIM512_TMP); \
+	for f in kof98-snes.sfc kof98-snes.msu kof98-snes.sym kof98-snes.symfull; do \
+		if [ -e $$f ]; then mv -f $$f $(ANIM512_TMP)/$$f; fi; done; \
+	status=0; \
 	$(MAKE) -f Makefile.pvsnes ANIM512=1 verify || status=$$?; \
-	if [ -e kof98-snes.sfc ];   then mv -f kof98-snes.sfc   $(ANIM512_OUT)/kof98-snes.sfc;   fi; \
-	if [ -e kof98-snes.msu ];   then mv -f kof98-snes.msu   $(ANIM512_OUT)/kof98-snes.msu;   fi; \
-	if [ -e kof98-snes.sym ];    then mv -f kof98-snes.sym    $(ANIM512_OUT)/kof98-snes.sym;    fi; \
-	if [ -e kof98-snes.symfull ]; then mv -f kof98-snes.symfull $(ANIM512_OUT)/kof98-snes.symfull; fi; \
-	if [ -e $(ANIM512_TMP)/kof98-snes.sfc ];   then mv -f $(ANIM512_TMP)/kof98-snes.sfc   kof98-snes.sfc;   fi; \
-	if [ -e $(ANIM512_TMP)/kof98-snes.msu ];   then mv -f $(ANIM512_TMP)/kof98-snes.msu   kof98-snes.msu;   fi; \
-	if [ -e $(ANIM512_TMP)/kof98-snes.sym ];    then mv -f $(ANIM512_TMP)/kof98-snes.sym    kof98-snes.sym;    fi; \
-	if [ -e $(ANIM512_TMP)/kof98-snes.symfull ]; then mv -f $(ANIM512_TMP)/kof98-snes.symfull kof98-snes.symfull; fi; \
+	for f in kof98-snes.sfc kof98-snes.msu kof98-snes.sym kof98-snes.symfull; do \
+		if [ -e $$f ]; then mv -f $$f $(ANIM512_OUT)/$$f; fi; \
+		if [ -e $(ANIM512_TMP)/$$f ]; then mv -f $(ANIM512_TMP)/$$f $$f; fi; done; \
 	rm -rf $(ANIM512_TMP); \
 	exit $$status
 
