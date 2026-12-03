@@ -464,7 +464,7 @@ MKIT_enter:
     sec
     sbc #$0200.w
     sta FP+F_Y,x
-    bne MKIT_draw
+    bne MKIT_descend
     sep #$20
     .ACCU 8
     stz.w MK_PHASE
@@ -472,7 +472,31 @@ MKIT_enter:
     .ACCU 16
     lda #S_INTRO.w
     jsl MkCall_EnterState
-MKIT_draw:
+    rep #$20
+    .ACCU 16
+    ldx #SPK_SIZE                         ; land on the active puff: give it
+    lda.w SPARKS+SPK_ANIM,x               ;   the short fade-out tail
+    beq +
+    sep #$20
+    .ACCU 8
+    lda #48.b
+    sta.w SPARKS+SPK_TTL,x
++   rep #$30
+    .ACCU 16
+    .INDEX 16
+    jml MKIT_draw
+MKIT_descend:
+    ; One shared spark slot owns the whole descent cloud.  TickSpark follows
+    ; the falling feet, the draw pass rebuilds the 16-cell page, and the
+    ; landing hand-off below gives it a short fade-out tail.
+    lda.w MK_TICK
+    inc a
+    sta.w MK_TICK
+    lda.w SPARKS+SPK_ANIM+SPK_SIZE
+    bne +
+    jsr MkSmokeSpawn
++   jsl MkCall_TickSpark                ; descent runs outside the normal
+MKIT_draw:                              ;   intro tick: advance the cloud here
     jsl MkCall_BuildOam
     rep #$20
     .ACCU 16
@@ -684,6 +708,68 @@ MkBossEndingFar:
 
 
 
+; Populate the second spark/explod slot with the intro-smoke clip.
+; SPK_ATTR bit7 stays clear, so the combat/impact path never treats it as a
+; projectile; SPK_GRD=$12FF is the cosmetic-stream discriminator shared with
+; TickSpark/DrawSparks/FxPrepareBoth, which then use the projectile-style
+; per-frame streamed layout.  TTL=0 during the descent (the anim loops and
+; MkSmokeTick anchors the cloud at the falling fighter's feet); the landing
+; hand-off installs a short TTL which drives the dissipating reverse fade.
+MkSmokeSpawn:
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    phx
+    lda.b fofs
+    tax
+    lda FP+F_X,x                        ; feet: 8.8 fighter coords
+    xba
+    and #$00FF.w
+    sta scr0
+    lda FP+F_Y,x                        ; screen y = ground - 8.8 height
+    xba
+    and #$00FF.w
+    eor #$FFFF.w
+    sec
+    adc #GROUND_Y.w
+    sta scr1
+    ldx #SPK_SIZE
+    sep #$20
+    .ACCU 8
+    lda #<MkSmokeAnim
+    sta.w SPARKS+SPK_ANIM,x
+    lda #>MkSmokeAnim
+    sta.w SPARKS+SPK_ANIM+1,x
+    lda #0
+    sta.w SPARKS+SPK_FIDX,x
+    lda #3
+    sta.w SPARKS+SPK_FTIM,x
+    stz.w SPARKS+SPK_VX,x
+    stz.w SPARKS+SPK_VX+1,x
+    stz.w SPARKS+SPK_VY,x
+    stz.w SPARKS+SPK_VY+1,x
+    stz.w SPARKS+SPK_AY,x
+    stz.w SPARKS+SPK_AY+1,x
+    lda #0                              ; descent: TTL=0 loops the clip while
+    sta.w SPARKS+SPK_TTL,x              ;   MkSmokeTick anchors it at the feet
+    lda #$3E.b                          ; bit7 clear (cosmetic), prio 3, OBJ pal 7
+    sta.w SPARKS+SPK_ATTR,x
+    lda #:MkSmokeAnim
+    sta.w SPARKS+SPK_BANK,x
+    lda #$FF.b                          ; cosmetic streamed-layout discriminator
+    sta.w SPARKS+SPK_GRD,x
+    lda #$12.b
+    sta.w SPARKS+SPK_GRD+1,x
+    jsr MkSmokePalLoad                  ; OBJ palette 7: bluish-white ramp
+    rep #$20
+    .ACCU 16
+    lda scr0
+    sta.w SPARKS,x
+    lda scr1
+    sta.w SPARKS+2,x
+    plx
+    rts
+
 ; HitOne's downed-victim gate, called with vofs set.  Returns scr5=1 when
 ; the hit must be refused.  CJ's crouching strong punch may juggle an
 ; airborne S_DOWN victim launched by his crouching strong kick.
@@ -766,8 +852,308 @@ DG_block:
     plp
     rtl
 
+; OBJ palette 7 is shared with the intro wood explods (WoodPal, uploaded at
+; boot).  The smoke borrows it for the descent+fade tail: load the bluish
+; ramp at spawn and hand the wood ramp back when the tail ends or the screen
+; changes ownership.  CGRAM byte writes here are tiny (32 bytes); the smoke
+; only exists while the intro cinematic owns the screen.
+MkSmokePalLoad:
+    sep #$20
+    .ACCU 8
+    lda #240.b
+    sta.l CGADD
+    ldx #0
+-   lda.l MkSmokePal,x
+    sta.l CGDATA
+    inx
+    cpx #32
+    bne -
+    rts
+
+; Restore the boot-time wood palette (called from fight.asm's MkSmokeOut and
+; from the tail end in MkSmokeTick).  Must run with the screen blanked or
+; during the intro where a one-line artifact is invisible.
+MkSmokePalRestore:
+    sep #$20
+    .ACCU 8
+    lda #240.b
+    sta.l CGADD
+    ldx #0
+-   lda.l WoodPal,x
+    sta.l CGDATA
+    inx
+    cpx #32
+    bne -
+    rep #$20
+    .ACCU 16
+    rts
+
+; Far wrapper for MkSmokePalRestore from fight.asm (bank $F2 -> bank 122).
+MkSmokePalRestoreFar:
+    jsl MkSmokePalRestore
+    rtl
+
 MkSleepChr: .INCBIN "gen_fight/mrkarate_sleep.chr"
 MkSleepChrEnd:
 MkSleepMap: .INCBIN "gen_fight/mrkarate_sleep.map"
 MkSleepPal: .INCBIN "gen_fight/mrkarate_sleep.pal"
+
 .ENDS
+
+; ---------------------------------------------------------------------------
+; Intro smoke data: eight 2 KiB OBJ atlases in projectile-stream layout plus
+; the animation table and 15-colour ramp.  Bank 84's high half is free up to
+; MenuP2StartFar at $E700 and is never handed to the PVS packer (the packer
+; only claims bank 84's low half), so this fixed block cannot be overwritten
+; by generated tables.  The tick/retire/ghost code lives here too: the Fight
+; section (bank 50) has no space left.
+; ---------------------------------------------------------------------------
+.BASE $00
+.BANK 84 SLOT 0
+.ORGA $8000
+.SECTION "MrKarateSmoke" FORCE
+
+; Mr. Karate's intro cloud is a cosmetic streamed page: SPK_ATTR bit7 is
+; clear, so the combat/impact path never touches it, while SPK_GRD=$12FF
+; gives TickSpark/DrawSparks/FxPrepareBoth permission to use the projectile
+; frame layout.  During descent TTL=0 means "follow the falling fighter"
+; (the clip loops); the landing hand-off installs a 48-tick tail, played
+; backwards here (large cloud shrinking back to the birth puff) as the
+; visible fade-out, then the ordinary anim end frees the slot.
+; Entered with JSL from TickSpark; X = spark slot offset.
+MkSmokeTick:
+    sep #$20
+    .ACCU 8
+    lda.w SPARKS+SPK_GRD,x
+    cmp #$FF.b
+    beq +
+MTS_no:
+    rtl
++   lda.w SPARKS+SPK_GRD+1,x
+    cmp #$12.b
+    bne MTS_no
+    stz.w SPARKS+SPK_VX,x
+    stz.w SPARKS+SPK_VX+1,x
+    stz.w SPARKS+SPK_VY,x
+    stz.w SPARKS+SPK_VY+1,x
+    stz.w SPARKS+SPK_AY,x
+    stz.w SPARKS+SPK_AY+1,x
+    lda.w SPARKS+SPK_TTL,x
+    bne MTS_tail
+    rep #$20                            ; descent: anchor at the falling feet
+    .ACCU 16
+    txa
+    phx
+    lda.w MK_SIDE
+    and #$00FF.w
+    tax
+    lda FP+F_X,x
+    xba
+    and #$00FF.w
+    sta scr0
+    lda FP+F_Y,x
+    xba
+    and #$00FF.w
+    eor #$FFFF.w
+    sec
+    adc #GROUND_Y.w
+    plx
+    sta.w SPARKS+2,x
+    lda scr0
+    sta.w SPARKS,x
+    sep #$20
+    .ACCU 8
+    rtl
+MTS_tail:                                 ; TickSpark already counted it down
+    cmp #1.b                              ; last tail tick: hand palette 7
+    bne +                                 ;   back to the wood explods
+    phx
+    jsl MkSmokePalRestoreFar
+    plx
+    sep #$20
+    .ACCU 8
++   ; Reverse playback over the 48-tick tail: fidx = 7 - min(7,(48-ttl)/6),
+    ; so the cloud visibly shrinks back into the birth puff before the
+    ; ordinary anim end frees the slot.
+    lda.w SPARKS+SPK_TTL,x
+    sta scr0
+    lda #48.b
+    sec
+    sbc scr0                            ; elapsed = 48 - ttl  (0..47)
+    stz scr1
+-   cmp #6.b
+    bcc +
+    sec
+    sbc #6.b
+    inc scr1
+    bra -
++   lda #7.b
+    sec
+    sbc scr1                            ; 7 - elapsed/6
+    bpl +
+    lda #0.b
++   sta.w SPARKS+SPK_FIDX,x
+    lda #$FF.b                          ; freeze the normal cel advance: only
+    sta.w SPARKS+SPK_FTIM,x             ;   this reverse map moves the frame
+    rtl
+
+; Retire the smoke slot during screen ownership changes.  Regular slots use
+; their own generation counters; the cosmetic cloud is an intro-only effect,
+; so it never survives ShowTitle/ShowSelect even if the hand-off was skipped.
+; Entered with JSL from fight.asm.
+MkSmokeOut:
+    sep #$20
+    .ACCU 8
+    lda.w SPARKS+SPK_GRD+SPK_SIZE
+    cmp #$FF.b
+    bne MSO_done
+    lda.w SPARKS+SPK_GRD+SPK_SIZE+1
+    cmp #$12.b
+    bne MSO_done
+    ldx #SPK_SIZE
+    stz.w SPARKS+SPK_ANIM+SPK_SIZE
+    stz.w SPARKS+SPK_ANIM+SPK_SIZE+1
+    jsl MkCall_ProjFxLoadBoth           ; the streamed page is gone with the
+    jsl MkSmokePalRestoreFar            ;   slot: re-upload static pages and
+MSO_done:                               ;   hand OBJ palette 7 back to wood
+    rep #$20
+    .ACCU 16
+    rtl
+
+; ---------------------------------------------------------------------------
+; Afterimage trail routines, relocated here because the Fight bank is full.
+; While F_TFLAGS bit2 is set a snapshot of the current metasprite is pushed
+; every 4 ticks; each slot self-expires via its ttl so the trail fades out a
+; few frames after the move ends.  Slot layout at GHBUF (+GHP2 for P2),
+; 12 bytes each, slot0 = newest:
+;   +0 x.w, +2 y.w, +4 meta.w, +6 tilepg, +7 flip, +8 xoff, +9 yoff, +10 ttl
+; Entered with JSL from FightTick; returns with RTL.
+GhostTick:                              ; fofs = fighter; called once/tick
+    rep #$20
+    .ACCU 16
+    ldx fofs
+    txa
+    beq +
+    lda #GHP2.w
++   tax                                 ; X = ghost slot base (0 or GHP2)
+    sep #$20
+    .ACCU 8
+    lda.w GHBUF+10,x                    ; ttl decay: expired slots free
+    beq +                               ;   themselves for the renderer
+    dec a
+    sta.w GHBUF+10,x
+    bne +
+    stz.w GHBUF+4,x                     ; meta is a WORD: clear both bytes or
+    stz.w GHBUF+5,x                     ;   the stale hi byte draws garbage
++   lda.w GHBUF+22,x
+    beq +
+    dec a
+    sta.w GHBUF+22,x
+    bne +
+    stz.w GHBUF+16,x
+    stz.w GHBUF+17,x
++   ldy fofs
+    lda FP+F_TFLAGS,y                   ; push only while the trail is on
+    and #$04.b
+    beq GT_out
+    lda framecnt
+    and #$03.b
+    bne GT_out
+    jsr GhostPush
+GT_out:
+    rep #$20
+    .ACCU 16
+    rtl
+
+GhostPush:                              ; shift slot0->1, store current pose
+    rep #$20
+    .ACCU 16
+    ldx fofs
+    txa
+    beq +
+    lda #GHP2.w
++   tax
+    lda.w GHBUF+0,x
+    sta.w GHBUF+12,x
+    lda.w GHBUF+2,x
+    sta.w GHBUF+14,x
+    lda.w GHBUF+4,x
+    sta.w GHBUF+16,x
+    lda.w GHBUF+6,x
+    sta.w GHBUF+18,x
+    lda.w GHBUF+8,x
+    sta.w GHBUF+20,x
+    lda.w GHBUF+10,x
+    sta.w GHBUF+22,x
+    ldy fofs
+    lda FP+F_X,y
+    sta.w GHBUF+0,x
+    lda FP+F_Y,y
+    sta.w GHBUF+2,x
+    lda FP+F_META,y
+    sta.w GHBUF+4,x
+    sep #$20
+    .ACCU 8
+    lda FP+F_TILEPG,y
+    sta.w GHBUF+6,x
+    lda FP+F_FLAGS,y                      ; resolve flip = anim flips ^ facing
+    and #$03.b
+    sta scr0
+    lda FP+F_FACING+1,y
+    bpl +
+    lda scr0
+    eor #$01.b
+    sta scr0
++   lda scr0
+    sta.w GHBUF+7,x
+    lda FP+F_XOFF,y
+    sta.w GHBUF+8,x
+    lda FP+F_YOFF,y
+    sta.w GHBUF+9,x
+    lda #8.b
+    sta.w GHBUF+10,x
+    ; Remember which upload generation owns this physical tile page.
+    lda.w GHBUF+6,x
+    beq +
+    lda #1.b
++   sta scr0
+    ldy fofs
+    cpy #0.w
+    beq +
+    lda scr0
+    clc
+    adc #2.b
+    sta scr0
++   phx
+    ldx scr0
+    lda.w RT_GHOSTGEN,x
+    plx
+    sta.w GHBUF+11,x
+    rep #$20
+    .ACCU 16
+    rts
+
+; Retire every afterimage snapshot.  FightTick normally ages these slots in
+; GhostTick, but the ROUND/winner/select screens do not run it: without this
+; the last trail stays in GHBUF and BuildOam keeps painting its cells over
+; the intermission art.  Entered with JSL from fight.asm.
+ClearGhostsFar:
+    rep #$20
+    .ACCU 16
+    ldx #0
+    txa
+-   sta.w GHBUF,x
+    inx
+    inx
+    cpx #GHP2*2.w
+    bne -
+    sep #$20
+    .ACCU 8
+    rtl
+
+MkSmokeAnim:
+.INCLUDE "gen_fight/mk_smoke.inc"
+MkSmokePal: .INCBIN "gen_fight/mk_smoke_pal.bin"
+MkSmokeChr: .INCBIN "gen_fight/mk_smoke.chr"
+.ENDS
+

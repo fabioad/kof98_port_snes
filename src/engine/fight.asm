@@ -2506,7 +2506,8 @@ ST_select:
     stz.w SPARKS+SPK_ANIM+1
     stz.w SPARKS+SPK_ANIM+SPK_SIZE
     stz.w SPARKS+SPK_ANIM+SPK_SIZE+1
-    jsr ClearGhosts                     ; drop afterimage trail slots too
+    jsl MkSmokeOut                      ; retire intro smoke + pal ownership
+    jsl ClearGhostsFar                  ; drop afterimage trail slots too
     jsr BuildOam
     sep #$20
     .ACCU 8
@@ -2713,7 +2714,8 @@ ShowSelect:
     stz.w SPARKS+SPK_ANIM+1
     stz.w SPARKS+SPK_ANIM+SPK_SIZE
     stz.w SPARKS+SPK_ANIM+SPK_SIZE+1
-    jsr ClearGhosts
+    jsl MkSmokeOut
+    jsl ClearGhostsFar
     rep #$20
     .ACCU 16
     lda.b sel1                            ; cursor on the side's pick cell
@@ -5320,6 +5322,13 @@ FXP_slot:
 +   sta sptr
     sep #$20
     .ACCU 8
+    lda.w SPARKS+SPK_GRD,x
+    cmp #$FF.b
+    bne FXP_attr_projectile
+    lda.w SPARKS+SPK_GRD+1,x
+    cmp #$12.b
+    beq FXP_projectile
+FXP_attr_projectile:
     lda.w SPARKS+SPK_ATTR,x
     bmi FXP_projectile
     rep #$20
@@ -5410,7 +5419,22 @@ FXP_upload:
     ; the second page (including two simultaneous projectiles).
     lda.w SPARKS+SPK_ATTR,x
     and #$0080.w
-    beq FXP_next
+    bne FXP_do_upload
+    sep #$20
+    .ACCU 8
+    lda.w SPARKS+SPK_GRD,x
+    cmp #$FF.b
+    bne FXP_next8
+    lda.w SPARKS+SPK_GRD+1,x
+    cmp #$12.b
+    bne FXP_next8
+    rep #$20
+    .ACCU 16
+    bra FXP_do_upload
+FXP_next8:
+    rep #$20
+    .ACCU 16
+    jmp FXP_next
 FXP_do_upload:
     inc.w RT_FXUPLOAD
     ldy gk
@@ -8232,7 +8256,7 @@ TickFighter:
     stz FP+F_VX,x
     stz FP+F_VY,x
 +   jsl MkAirRestoreFar
-    jsr GhostTick                         ; afterimage push + ttl decay
+    jsl GhostTick                         ; afterimage push + ttl decay
     jsr DizzyCheck                        ; FUSION stun when neutral
     rep #$20
     .ACCU 16
@@ -14888,9 +14912,17 @@ TS_frame_step:
     sta sptr
     sep #$20
     .ACCU 8
+    lda.w SPARKS+SPK_GRD,x              ; cosmetic stream follows the
+    cmp #$FF.b                          ;   projectile layout but keeps attr
+    bne TS_attr_bankchk                 ;   bit7 clear, so check the marker first
+    lda.w SPARKS+SPK_GRD+1,x
+    cmp #$12.b
+    beq TS_stream_bank
+TS_attr_bankchk:
     lda.w SPARKS+SPK_ATTR,x
     and #$80.b
     beq TS_global_bank
+TS_stream_bank:
     lda.w SPARKS+SPK_BANK,x
     bra TS_bank_ready
 TS_global_bank:
@@ -14900,12 +14932,23 @@ TS_bank_ready:
     lda [sptr]                          ; nframes
     cmp.w SPARKS+SPK_FIDX,x
     bne TS_frame_load
+    lda.w SPARKS+SPK_GRD,x              ; intro smoke (cosmetic stream): loop
+    cmp #$FF.b                          ;   during the descent (TTL=0), then
+    bne TS_attr_loopchk                 ;   let the fade tail end at anim end
+    lda.w SPARKS+SPK_GRD+1,x
+    cmp #$12.b
+    bne TS_attr_loopchk
+    lda.w SPARKS+SPK_TTL,x
+    beq TS_loop_restart
+    bra TS_anim_end
+TS_attr_loopchk:
     lda.w SPARKS+SPK_ATTR,x
     and #$80.b                          ; projectile: loop its flame until hit/TTL
     beq TS_anim_end
     lda.w SPARKS+SPK_ATTR,x
     and #$08.b                          ; one-shot projectile: free at anim end
     bne TS_anim_end
+TS_loop_restart:
     stz.w SPARKS+SPK_FIDX,x
     bra TS_frame_load
 TS_anim_end:
@@ -14951,6 +14994,7 @@ TS_frame_load:
     lda #2.b                            ;   fighter CHR stream
     sta.w SPARKS+SPK_FTIM,x
 TS_ticks_done:
+    jsl MkSmokeTick                     ; cosmetic-stream anchor/fade (bank 64)
 TS_next8:
     rep #$20
     .ACCU 16
@@ -14964,135 +15008,18 @@ TS_next:
     rts
 +   jmp TS_slot
 
-; ---------------------------------------------------------------------------
-; Retire every afterimage snapshot.  FightTick normally ages these slots in
-; GhostTick, but the ROUND/winner/select screens do not run it: without this
-; the last trail stays in GHBUF and BuildOam keeps painting its cells over
-; the intermission art.
-ClearGhosts:
-    rep #$20
-    .ACCU 16
-    ldx #0
-    txa
--   sta.w GHBUF,x
-    inx
-    inx
-    cpx #GHP2*2.w
-    bne -
-    sep #$20
-    .ACCU 8
-    rts
+
+; Mr. Karate's intro cloud tick/retire routines live in the MrKarateSmoke
+; section (bank 64 high half): the Fight section has no free space left.
+; They are entered with JSL and return with RTL — see mrkarate.asm for the
+; full description of the cosmetic-stream marker SPK_GRD=$12FF.
 
 ; ---------------------------------------------------------------------------
-; Afterimage trail: while F_TFLAGS bit2 is set a snapshot of the current
-; metasprite is pushed every 4 ticks; each slot self-expires via its ttl so
-; the trail fades out a few frames after the move ends.  Slot layout at
-; GHBUF (+GHP2 for P2), 12 bytes each, slot0 = newest:
-;   +0 x.w, +2 y.w, +4 meta.w, +6 tilepg, +7 flip, +8 xoff, +9 yoff, +10 ttl
-GhostTick:                              ; fofs = fighter; called once/tick
-    rep #$20
-    .ACCU 16
-    ldx fofs
-    txa
-    beq +
-    lda #GHP2.w
-+   tax                                 ; X = ghost slot base (0 or GHP2)
-    sep #$20
-    .ACCU 8
-    lda.w GHBUF+10,x                    ; ttl decay: expired slots free
-    beq +                               ;   themselves for the renderer
-    dec a
-    sta.w GHBUF+10,x
-    bne +
-    stz.w GHBUF+4,x                     ; meta is a WORD: clear both bytes or
-    stz.w GHBUF+5,x                     ;   the stale hi byte draws garbage
-+   lda.w GHBUF+22,x
-    beq +
-    dec a
-    sta.w GHBUF+22,x
-    bne +
-    stz.w GHBUF+16,x
-    stz.w GHBUF+17,x
-+   ldy fofs
-    lda FP+F_TFLAGS,y                   ; push only while the trail is on
-    and #$04.b
-    beq GT_out
-    lda framecnt
-    and #$03.b
-    bne GT_out
-    jsr GhostPush
-GT_out:
-    rep #$20
-    .ACCU 16
-    rts
-
-GhostPush:                              ; shift slot0->1, store current pose
-    rep #$20
-    .ACCU 16
-    ldx fofs
-    txa
-    beq +
-    lda #GHP2.w
-+   tax
-    lda.w GHBUF+0,x
-    sta.w GHBUF+12,x
-    lda.w GHBUF+2,x
-    sta.w GHBUF+14,x
-    lda.w GHBUF+4,x
-    sta.w GHBUF+16,x
-    lda.w GHBUF+6,x
-    sta.w GHBUF+18,x
-    lda.w GHBUF+8,x
-    sta.w GHBUF+20,x
-    lda.w GHBUF+10,x
-    sta.w GHBUF+22,x
-    ldy fofs
-    lda FP+F_X,y
-    sta.w GHBUF+0,x
-    lda FP+F_Y,y
-    sta.w GHBUF+2,x
-    lda FP+F_META,y
-    sta.w GHBUF+4,x
-    sep #$20
-    .ACCU 8
-    lda FP+F_TILEPG,y
-    sta.w GHBUF+6,x
-    lda FP+F_FLAGS,y                      ; resolve flip = anim flips ^ facing
-    and #$03.b
-    sta scr0
-    lda FP+F_FACING+1,y
-    bpl +
-    lda scr0
-    eor #$01.b
-    sta scr0
-+   lda scr0
-    sta.w GHBUF+7,x
-    lda FP+F_XOFF,y
-    sta.w GHBUF+8,x
-    lda FP+F_YOFF,y
-    sta.w GHBUF+9,x
-    lda #8.b
-    sta.w GHBUF+10,x
-    ; Remember which upload generation owns this physical tile page.
-    lda.w GHBUF+6,x
-    beq +
-    lda #1.b
-+   sta scr0
-    ldy fofs
-    cpy #0.w
-    beq +
-    lda scr0
-    clc
-    adc #2.b
-    sta scr0
-+   phx
-    ldx scr0
-    lda.w RT_GHOSTGEN,x
-    plx
-    sta.w GHBUF+11,x
-    rep #$20
-    .ACCU 16
-    rts
+; The afterimage push/tick/retire routines moved into the MrKarateSmoke
+; section (bank 64 high half): the Fight bank is full.  GhostTick and
+; ClearGhostsFar are entered with JSL; DrawGhost below keeps reading the
+; same GHBUF records.  Slot layout: +0 x.w, +2 y.w, +4 meta.w, +6 tilepg,
+; +7 flip, +8 xoff, +9 yoff, +10 ttl, +11 upload generation.
 
 ; Emit ghost cells behind the fighter.  Same metasprite/tile-page math as
 ; DrawFighter, but cells carry the dim OBJ palette (+3 entries).
@@ -15243,6 +15170,7 @@ DG_next:
     jmp DG_slot
 +   rts
 
+
 ; Emit OAM cells for active sparks before the fighters so the flash draws
 ; in front. Cells are 16x16 small OBJs with absolute tile indices and
 ; shared OBJ palette 2 (CGADD 160) at priority 3.
@@ -15263,9 +15191,17 @@ DS_slot:
     sta sptr
     sep #$20
     .ACCU 8
+    lda.w SPARKS+SPK_GRD,x
+    cmp #$FF.b
+    bne DS_bank_attr
+    lda.w SPARKS+SPK_GRD+1,x
+    cmp #$12.b
+    beq DS_bank_streamed
+DS_bank_attr:
     lda.w SPARKS+SPK_ATTR,x
     and #$80.b
     beq DS_global_bank
+DS_bank_streamed:
     lda.w SPARKS+SPK_BANK,x
     bra DS_bank_ready
 DS_global_bank:
@@ -15287,6 +15223,13 @@ DS_bank_ready:
 +   sta gk
     sep #$20
     .ACCU 8
+    lda.w SPARKS+SPK_GRD,x
+    cmp #$FF.b
+    bne DS_attr_projectile
+    lda.w SPARKS+SPK_GRD+1,x
+    cmp #$12.b
+    beq DS_cache_projectile
+DS_attr_projectile:
     lda.w SPARKS+SPK_ATTR,x
     bmi DS_cache_projectile
     rep #$20
@@ -15354,6 +15297,17 @@ DS_palette_set:
 DS_palette_generic:
     sta scr6                            ; non-projectile spark/explod palette
 DS_palette_done:
+    sep #$20
+    .ACCU 8
+    lda.w SPARKS+SPK_GRD,x
+    cmp #$FF.b
+    bne +
+    lda.w SPARKS+SPK_GRD+1,x
+    cmp #$12.b
+    bne +
+    lda #$3E.b                          ; smoke: shared OBJ palette 7, prio 3
+    sta scr6
++
     ; Mirror projectile art when it was fired facing left.  The source
     ; SFF/AIR projectile cells are authored facing right, so a left-flying
     ; shot must flip both the cell tiles and their relative X positions.
@@ -15370,9 +15324,20 @@ DS_palette_done:
     sta scr6
 +
     ldy #2                              ; ordinary frame: ticks, ncells
-    lda scr6+1
+    lda scr6+1                          ; SPK_ATTR saved at entry
     bpl +
     ldy #5                              ; projectile header: ptr + bank
+    bra +
++
+    ; Cosmetic streamed page (intro smoke): attr bit7 clear but uses
+    ; projectile frame layout.  Check the GRD marker.
+    lda.w SPARKS+SPK_GRD,x
+    cmp #$FF.b
+    bne +
+    lda.w SPARKS+SPK_GRD+1,x
+    cmp #$12.b
+    bne +
+    ldy #5                              ; streamed layout: ptr + bank
 +
     ldx oamtop
 DS_cell:
@@ -15676,6 +15641,7 @@ DF_cell:
     jsl DrawCellsFar
 DF_done:
     rts
+
 
 ; ---------------------------------------------------------------------------
 ; PVSnesLib owns the NMI. An armed MainLoop wait presents from the early
@@ -19479,6 +19445,9 @@ MkCall_InVCopy:
     rtl
 MkCall_InCgRam:
     jsr InCgRam
+    rtl
+MkCall_ProjFxLoadBoth:
+    jsr ProjFxLoadBoth
     rtl
 MkCall_InM1Regs:
     jsr InM1Regs

@@ -17629,10 +17629,13 @@ def emit_newchars_inc(new_keys, msu_slices):
     # near-call helpers (FramePresentNear/HudTopCode/OamCache/...) and only
     # the $1000-$7024 span below FightMenuTail/TeamOrderNear is packable.
     # The allocator carves out that first 4 KiB when it claims this slot.
+    # FightMenuTail/TeamOrderNear/ShakeScrollLow own $7024-$8000 and the
+    # fixed Fight section owns the whole $8000-$FFFF high half.
     PVS_SLOTS += [(50, 0x0000, 0x7024)]
     # Bank 48 ($F0) carries EndDataMP2 at $0000-$6600.  The rest of the
     # 64 KiB window is free and is the only remaining slot large enough for
     # a 33-34 KiB generated table/meta blob (Heavyd/Billy/Mrbig).
+    # Bank 48 after EndDataMP2 (ends at 0x6600) is fully packable.
     PVS_SLOTS += [(48, 0x6600, 0x10000 - 0x6600)]
     # Daimon's CHR now streams from MSU, leaving the low halves of banks
     # 27-42 free (Kyo's CHR uses only their high halves).

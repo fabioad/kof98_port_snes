@@ -1,6 +1,14 @@
 #!/usr/bin/env python3
-"""Secret Robert selection, boss qualification, cinematic and ending routing."""
+"""Secret Robert selection, boss qualification, cinematic and ending routing.
+
+Run with --single --smoke to check the new entrance effect on the Single route.
+A custom --rom needs its matching MSU files beside it for the secret route.
+"""
+import argparse
 from pathlib import Path
+
+from PIL import Image, ImageChops, ImageStat
+
 from calibration.headless import Core
 from capture_pair_headless import wait, tap, save_frame
 from test_boss_intro_headless import start_single, CORE
@@ -11,10 +19,14 @@ GS, SEL1, SEL2 = 0x1020, 0x1085, 0x1086
 MK, ROBERT = 53, 19
 LOST, BOSS, SEEN, PHASE = range(0xF1C0, 0xF1C4)
 TICK, VOL, MUSIC, END = 0xF1C4, 0xF1C6, 0xF1C7, 0xF1C8
+MK_SIDE = 0xF1C9
+ROM = ROOT / 'kof98-snes.sfc'
+STILL = ROOT / 'build/gen_fight/mrkarate_sleep.png'
 OUT = ROOT / 'build/mrkarate_regression'
 
-def new():
-    c = Core(CORE, ROOT / 'kof98-snes.sfc')
+
+def new(rom):
+    c = Core(CORE, rom)
     c.capture_video = True
     return c
 
@@ -45,7 +57,7 @@ def qualify(c, mode=1, lost=False, code=False):
         raise AssertionError('boss setup timed out')
     c.buttons[0] = set()
 
-def cinema(c):
+def cinema(c, still, smoke=False):
     wait(c, lambda: c.ram[GS] == 16, "Rugal still", 400)
     assert c.ram[GS] == 16 and c.ram[BOSS] == 1
     assert c.ram[SEL2] == MK
@@ -53,9 +65,8 @@ def cinema(c):
     c.step(100)
     assert c.ram[GS] == 16 and c.ram[MUSIC] == 0
     save_frame(c.last_frame, OUT / 'rugal_asleep.png')
-    from PIL import Image, ImageChops, ImageStat
     actual = Image.open(OUT / 'rugal_asleep.png').convert('RGB')
-    reference = Image.open(ROOT / 'build/gen_fight/mrkarate_sleep.png').convert('RGB')
+    reference = Image.open(still).convert('RGB')
     actual = actual.crop((0,0,256,224))
     error = sum(ImageStat.Stat(ImageChops.difference(actual, reference)).mean) / 3
     assert error < 25, f'Rugal still was corrupted: pixel error {error:.1f}'
@@ -66,6 +77,8 @@ def cinema(c):
     assert c.ram[MUSIC] == 1 and c.word(0x4042) > 0
     c.step(65)
     save_frame(c.last_frame, OUT / 'mrkarate_entrance.png')
+    if smoke:
+        smoke_regression(c)
     ready(c)
     save_frame(c.last_frame, OUT / 'mrkarate_ready.png')
 
@@ -85,29 +98,209 @@ def endings(c):
     c.step(40)
     save_frame(c.last_frame, OUT / 'secret_ending.png')
 
-def single():
-    c = new()
+# Spark slot 1 (spark 0 is combat-only) and layout offsets inside it.
+SPK1 = 0x4200 + 20
+SPK1_X, SPK1_Y = SPK1, SPK1 + 2
+SPK1_ANIM = SPK1 + 4
+SPK1_FIDX, SPK1_FTIM, SPK1_TTL = SPK1 + 6, SPK1 + 7, SPK1 + 14
+SPK1_ATTR, SPK1_BANK = SPK1 + 15, SPK1 + 16
+SPK_ATTR_COSMETIC = 0x20          # reserved cosmetic bit for non-projectile markers
+OAMBUF, RT_OAMDROP = 0x1800, 0x5106
+INTRO_TAIL = 48                   # landing hand-off TTL, not still/fade time
+
+
+def frame_image(core):
+    width, height, pitch, raw, fmt = core.last_frame
+    if fmt == 1:
+        return Image.frombytes('RGB', (width, height), raw, 'raw', 'BGRX', pitch)
+    rgb = bytearray(width * height * 3)
+    for y in range(height):
+        for x in range(width):
+            p = y * pitch + x * 2
+            word = raw[p] | raw[p + 1] << 8
+            r, g, b = word >> 10 & 31, word >> 5 & 31, word & 31
+            rgb[(y * width + x) * 3:(y * width + x) * 3 + 3] = bytes(
+                (r * 255 // 31, g * 255 // 31, b * 255 // 31))
+    return Image.frombytes('RGB', (width, height), bytes(rgb))
+
+
+def diff_error(a, b):
+    a = a.convert('RGB').crop((0, 0, 256, 224))
+    b = b.convert('RGB').crop((0, 0, 256, 224))
+    return sum(ImageStat.Stat(ImageChops.difference(a, b)).mean) / 3
+
+
+def smoke_side(c):
+    return 0 if c.ram[MK_SIDE] == 0 else 0x40
+
+
+def fighter_feet(c):
+    side = smoke_side(c)
+    return c.word(0x4000 + side) >> 8, 190 - (c.word(0x4002 + side) >> 8)
+
+
+def smoke_cells(c):
+    """Visible OBJ cells in shared palette 7, the only page this intro uses."""
+    oam = bytes(c.ram[OAMBUF:OAMBUF + 512])
+    return sum(1 for i in range(128)
+               if (oam[i * 4 + 3] & 0x0E) == 0x0E and oam[i * 4 + 1] < 0xF0)
+
+
+def show_without_smoke(c):
+    """Save-state branch: disable the cosmetic slot and redraw one frame."""
+    state = c.save()
+    c.put(SPK1_ANIM, 0)
+    c.step()
+    shot = frame_image(c)
+    c.load(state)
+    return shot
+
+
+def active_fidx(c):
+    """Effective drawn cel; reverse playback is folded by DrawSparks."""
+    return c.ram[SPK1_FIDX] ^ 7 if c.ram[SPK1_ATTR] & 8 else c.ram[SPK1_FIDX]
+
+
+def smoke_regression(c):
+    assert c.capture_video, 'smoke regression needs frame capture'
+    assert c.ram[MK_SIDE] in (0, 0x40), f'fighter offset not captured: MK_SIDE={c.ram[MK_SIDE]}'
+    save_frame(c.last_frame, OUT / 'smoke_spawn.png')
+    print('smoke spawn diagnostic:', {
+        'anim': hex(c.word(SPK1_ANIM)), 'attr': hex(c.ram[SPK1_ATTR]),
+        'grd': bytes(c.ram[SPK1 + 18:SPK1 + 20]).hex(), 'bank': c.ram[SPK1_BANK],
+        'fidx': c.ram[SPK1_FIDX], 'ftim': c.ram[SPK1_FTIM], 'ttl': c.ram[SPK1_TTL],
+        'xy': (c.word(SPK1_X), c.word(SPK1_Y)), 'cells': smoke_cells(c),
+        'side': c.ram[MK_SIDE]}, flush=True)
+
+    # At this point the entrance has just begun: the first descent tick must
+    # have populated slot 1 as a cosmetic, stream-format but non-projectile
+    # marker.  ATTR bit5 is reserved for that cosmetic class; bit7 stays
+    # clear, so combat projectile/impact rules never claim the page.
+    attr = c.ram[SPK1_ATTR]
+    assert c.word(SPK1_ANIM), 'smoke slot 1 never initialized at descent'
+    assert attr & SPK_ATTR_COSMETIC, f'cosmetic marker missing: attr=${attr:02X}'
+    assert not attr & 0x80, f'cosmetic smoke must not use projectile bit7: ${attr:02X}'
+    assert c.ram[SPK1_TTL] == 0, 'descent must follow feet with no landing TTL'
+    assert c.ram[SPK1_BANK] == 48, f'custom smoke bank missing: {c.ram[SPK1_BANK]}'
+    assert smoke_cells(c), 'spawn screenshot has no palette-7 smoke cells'
+    assert c.word(RT_OAMDROP) == 0, f'128-cell OAM budget overflow ({c.word(RT_OAMDROP)})'
+    if c.ram[SPK1_TTL] == 0:
+        x, y = fighter_feet(c)
+        assert abs(c.word(SPK1_X) - x) <= 2 and abs(c.word(SPK1_Y) - y) <= 2, (
+            f'smoke ({c.word(SPK1_X)},{c.word(SPK1_Y)}) does not follow feet ({x},{y})')
+
+    # Track the descent in real time: every render re-centres the cloud at the
+    # falling fighter's feet while the 3-tick animation advances monotonically.
+    positions = []
+    fidx_seen = set()
+    cels_before_landing = set()
+    while c.ram[SPK1_TTL] == 0:
+        x, y = fighter_feet(c)
+        sx, sy = c.word(SPK1_X), c.word(SPK1_Y)
+        if c.ram[SPK1_ANIM]:
+            assert abs(sx - x) <= 2 and abs(sy - y) <= 2, (
+                f'descent cloud detached: smoke=({sx},{sy}) feet=({x},{y})')
+            positions.append((sx, sy, x, y))
+            fidx_seen.add(c.ram[SPK1_FIDX])
+            cels_before_landing.add(c.ram[SPK1_FIDX])
+        c.step()
+        if c.ram[SPK1_TTL]:
+            break
+    assert len(positions) >= 80, f'descent ended before the smoke could be checked: {len(positions)}'
+    assert len({p[:2] for p in positions}) > 8, 'cloud was not re-anchored during descent'
+    assert min(fidx_seen) == 0 and max(fidx_seen) >= 4, (
+        f'smoke cels did not loop through the growth frames: {sorted(fidx_seen)}')
+    assert max(cels_before_landing) > min(cels_before_landing), 'animation never advanced'
+
+    # The landing hand-off starts exactly at the first grounded tick.
+    assert c.ram[SPK1_TTL] <= INTRO_TAIL and c.ram[SPK1_TTL] > 0, (
+        f'landing TTL outside the 48-tick tail: {c.ram[SPK1_TTL]}')
+    x, y = fighter_feet(c)
+    assert abs(c.word(SPK1_X) - x) <= 2 and abs(c.word(SPK1_Y) - y) <= 2, 'landing anchor missed feet'
+    assert c.ram[SPK1_FTIM] <= 3, f'cel timing broken at landing: {c.ram[SPK1_FTIM]}'
+    initial_ttl = c.ram[SPK1_TTL]
+
+    # Compare each fade sample against the same screen with only this slot
+    # disabled.  As cels shrink the delta recedes towards the fighter's feet;
+    # this catches wrong frames and palette damage without unsupported CGRAM
+    # reads.  Sample the fixed 48-tick tail at three quarter-stage points.
+    samples = []
+    targets = [initial_ttl * 3 // 4, initial_ttl // 2, initial_ttl // 4]
+    target_i = 0
+    armed = True
+    for _ in range(80):
+        c.step()
+        ttl = c.ram[SPK1_TTL]
+        if not c.word(SPK1_ANIM):
+            break
+        if target_i < len(targets):
+            target = targets[target_i]
+            if ttl == target:
+                armed = True
+            elif armed and ttl < target:
+                # TTL is ticked before or after the rebuild depending on the
+                # exact hand-off order.  Accept the first visible count below
+                # each quarter boundary; the error comparison is what proves
+                # that this is a later, thinner stage rather than a wrong one.
+                armed = False
+                actual = frame_image(c)
+                clean = show_without_smoke(c)
+                samples.append((ttl, diff_error(actual, clean), active_fidx(c),
+                                smoke_cells(c), c.word(SPK1_X), c.word(SPK1_Y),
+                                c.ram[SPK1_FTIM], ttl))
+                save_frame(c.last_frame, OUT / f'smoke_tail_{target}.png')
+                target_i += 1
+        if ttl == 0:
+            break
+    assert target_i == 3, f'tail sampling missed stages: {samples}'
+    errors = [s[1] for s in samples]
+    assert errors[0] > 0.5, 'smoke delta is invisible at the start of the tail'
+    assert errors[0] >= errors[1] >= errors[2], (
+        f'fade did not progressively thin: errors={errors}, samples={samples}')
+    assert errors[-1] < errors[0] * 0.85, f'final fade stage did not thin enough: {errors}'
+    assert all(s[2] in range(8) for s in samples), f'bad reverse frame index: {samples}'
+    assert samples[-1][3] <= samples[0][3], f'visible cell count grew: {samples}'
+    assert all(s[7] <= INTRO_TAIL for s in samples), f'TTL exceeded the fixed tail: {samples}'
+    assert all(160 <= s[5] <= 190 for s in samples), f'tail detached from floor: {samples}'
+
+    # At expiry the one-shot tail releases the slot; combat cleanup does it
+    # in the same tick or before the first READY frame.  Re-running round one
+    # after that point must show neither a slot nor palette-7 leftovers.
+    for _ in range(90):
+        if not c.word(SPK1_ANIM):
+            break
+        c.step()
+    assert not c.word(SPK1_ANIM), f'smoke slot was not released: anim=${c.word(SPK1_ANIM):04X}'
+    assert c.ram[SPK1_TTL] == 0, f'orphaned tail TTL remains: {c.ram[SPK1_TTL]}'
+    save_frame(c.last_frame, OUT / 'smoke_release.png')
+    print(f'PASS smoke: cosmetic slot, feet-following descent, fade tail {errors}, release', flush=True)
+
+
+def single(rom=None, smoke=False, still=STILL):
+    c = new(rom or ROM)
     try:
         start_single(c)
         qualify(c)
-        cinema(c)
+        cinema(c, still, smoke)
         kill(c)
         wait(c, lambda: c.ram[GS] == 0, 'round two intermission')
         ready(c)
         assert c.ram[SEL2] == MK and c.ram[0x1080] == 1
         assert c.ram[PHASE] == 0
+        if smoke:
+            check_round_two_smoke(c)
         kill(c)
         endings(c)
         print('PASS Single: flawless route, still/fade/entrance, two rounds, both endings', flush=True)
     finally:
         c.close()
 
-def team():
-    c = new()
+def team(rom=None, still=STILL):
+    c = new(rom or ROM)
     try:
         start_team(c)
         qualify(c, 2)
-        cinema(c)
+        cinema(c, still)
         assert c.ram[0x10CE] == c.ram[0x10CF] == MK
         kill(c)
         wait(c, lambda: c.ram[0x10C9] == 1, 'second boss round')
@@ -119,9 +312,9 @@ def team():
     finally:
         c.close()
 
-def round_history():
+def round_history(rom=None):
     for draw in (False, True):
-        c = new()
+        c = new(rom or ROM)
         try:
             start_single(c)
             kill(c, 0)
@@ -133,9 +326,9 @@ def round_history():
         finally:
             c.close()
 
-def eligibility():
+def eligibility(rom=None):
     for lost, code, expected in ((True, False, 3), (True, True, MK)):
-        c = new()
+        c = new(rom or ROM)
         try:
             start_single(c)
             qualify(c, lost=lost, code=code)
@@ -144,9 +337,9 @@ def eligibility():
         finally:
             c.close()
 
-def selection():
+def selection(rom=None):
     for port in (0,1):
-        c = new()
+        c = new(rom or ROM)
         try:
             for _ in range(80):
                 if c.ram[GS] == 6: break
@@ -171,11 +364,11 @@ def selection():
         finally:
             c.close()
 
-def team_selection():
+def team_selection(rom=None):
     from test_counter_grab_headless import boot_select
     from test_midfight_join_headless import wait_team_fight
     for mode, port in ((2,0), (3,0), (3,1)):
-        c = new()
+        c = new(rom or ROM)
         try:
             boot_select(c)
             c.ram[0x10C0] = mode
@@ -201,15 +394,16 @@ def team_selection():
         finally:
             c.close()
 
-def exclusions():
+def exclusions(rom=None):
     import shutil
     import tempfile
     from test_counter_grab_headless import boot_select
+    base_rom = Path(rom or ROM)
     # Actual boot with no companion .msu, then try the hidden chord.
     with tempfile.TemporaryDirectory(prefix='karate-nomsu-') as tmp:
-        rom = Path(tmp) / 'nomsu.sfc'
-        shutil.copyfile(ROOT / 'kof98-snes.sfc', rom)
-        c = Core(CORE, rom)
+        temp_rom = Path(tmp) / 'nomsu.sfc'
+        shutil.copyfile(base_rom, temp_rom)
+        c = Core(CORE, temp_rom)
         try:
             boot_select(c)
             assert c.ram[0x107A] == 0
@@ -234,7 +428,7 @@ def exclusions():
             print('PASS no MSU: selection, flawless unlock and L+R+A cannot access Karate', flush=True)
         finally:
             c.close()
-    c = new()
+    c = new(rom or ROM)
     try:
         boot_select(c)
         c.ram[SEL1], c.ram[SEL2] = MK, 0
@@ -248,12 +442,29 @@ def exclusions():
     finally:
         c.close()
 
+def parse_args():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--rom', type=Path, default=ROM,
+                    help='target ROM; companion MSU media must sit beside it')
+    ap.add_argument('--single', action='store_true',
+                    help='run only the original Single Play regression')
+    ap.add_argument('--smoke', action='store_true',
+                    help='also verify the entrance cloud slots, OAM, tail and release')
+    ap.add_argument('--reference', type=Path, default=STILL,
+                    help='Rugal still reference image (optional override)')
+    return ap.parse_args()
+
+
 if __name__ == '__main__':
+    args = parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    single()
-    team()
-    round_history()
-    eligibility()
-    selection()
-    team_selection()
-    exclusions()
+    if args.single:
+        single(args.rom, args.smoke, args.reference)
+    else:
+        single(args.rom, args.smoke, args.reference)
+        team(args.rom, args.reference)
+        round_history(args.rom)
+        eligibility(args.rom)
+        selection(args.rom)
+        team_selection(args.rom)
+        exclusions(args.rom)
