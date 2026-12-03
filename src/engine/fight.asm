@@ -954,7 +954,8 @@
 ; frontend song ids -> soundbank modules (MusPlaySong): after the 10
 ; stage modules (1..10) come cipher(11), cipher beta(12), kof(13),
 ; lastdance(14), sunset(15), winner(16), crystal(17), then the CJ ending's
-; cemetery(18) and hero outfit(19).
+; cemetery(18) and hero outfit(19), and the Jason & Lucia ending's GTA
+; theme(20).
 .DEFINE SONG_CIPHER   0                   ; opening intro theme
 .DEFINE SONG_CIPHERB  1                   ; title idle theme
 .DEFINE SONG_KOF      2                   ; character-select theme
@@ -964,6 +965,7 @@
 .DEFINE SONG_CRYSTAL  6                   ; SURVIVOR ending (kof00_crystal.mid)
 .DEFINE SONG_CJ1     17                   ; CJ ending, cemetery (SF2 Chun-Li)
 .DEFINE SONG_CJ2     18                   ; CJ ending, hero outfit (SF2 Chun-Li)
+.DEFINE SONG_JL      19                   ; Jason & Lucia ending (gta6op.mid)
 .DEFINE VOICE_SELECT  7                   ; common_00062: select-screen entry
 ; SFX_FIGHT plays source 5 of sfx.it: common_00063 (READY) + common_00073
 ; (GO) concatenated by tools/build_sfx_it.py.  The clip is 7454 samples at
@@ -23623,10 +23625,11 @@ WoodPal:    .INCBIN "gen_fight/wood_pal.bin"
 .INCLUDE "gen_fight/stages_tab.inc"
 .INCLUDE "gen_fight/stgmods.inc"
 SongModTab: .db 11, 12, 13, 14, 15, 16, 17, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
-            .db 18, 19
+            .db 18, 19, 20
 ; Sound-test ids 7..16 are the ten stage modules; the first seven are the
 ; frontend/ending songs used by SONG_*.  17..18 are the CJ ending songs
-; (SONG_CJ1/SONG_CJ2), past the sound test's last entry.
+; (SONG_CJ1/SONG_CJ2) and 19 the Jason & Lucia ending (SONG_JL), past the
+; sound test's last entry.
 ; Fight-module effect slots 0..4 <- soundbank sources.  Combat needs the
 ; swing/hit sources plus the FIGHT! and K.O. announcers only; slots 3/4 are
 ; reserved for the winner/select voices on UI modules.

@@ -1,0 +1,66 @@
+{
+  "source": "music/gta6op.mp3",
+  "stems": {
+    "drums": {
+      "active": 0.862
+    },
+    "bass": {
+      "active": 0.665,
+      "timbre": {
+        "bright": 0.044,
+        "crest": 1.433,
+        "sustain": 0.966
+      }
+    },
+    "guitar": {
+      "active": 0.482,
+      "timbre": {
+        "bright": 0.398,
+        "crest": 1.379,
+        "sustain": 0.887
+      }
+    },
+    "piano": {
+      "active": 0.0
+    },
+    "other": {
+      "active": 0.794,
+      "timbre": {
+        "bright": 0.333,
+        "crest": 1.644,
+        "sustain": 0.937
+      }
+    },
+    "vocals": {
+      "active": 0.009
+    }
+  },
+  "bpm": 127.0,
+  "tracks": [
+    {
+      "name": "Drums",
+      "program": "GM drums",
+      "notes": 731
+    },
+    {
+      "name": "Bass - Electric Bass (finger)",
+      "program": 33,
+      "notes": 537
+    },
+    {
+      "name": "Guitar - Overdriven Guitar",
+      "program": 29,
+      "notes": 1173
+    },
+    {
+      "name": "Synth Pad - Pad 3 (polysynth)",
+      "program": 90,
+      "notes": 1999
+    },
+    {
+      "name": "Synth Lead - Lead 2 (sawtooth)",
+      "program": 81,
+      "notes": 652
+    }
+  ]
+}

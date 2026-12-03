@@ -1,0 +1,22 @@
+{
+  "name": "jl_gta6op",
+  "midi": "gta6op.mid",
+  "notes": 4420,
+  "droppedChannels": [],
+  "rowsPerBeat": 4,
+  "quantError": 0.18,
+  "bpm": 130,
+  "patterns": 30,
+  "instruments": 8,
+  "samples": 8,
+  "lostNotes": 211,
+  "mix": 96,
+  "rows": 1848,
+  "smconvBytes": 30574,
+  "aramBytes": 31352,
+  "rawPeak": 18265,
+  "rms": 3638.8687338286795,
+  "beatSeconds": 0.471,
+  "musicBeats": 458,
+  "songSeconds": 215.718
+}

@@ -29,6 +29,11 @@ CJ_CELL = 51
 
 
 def single_cj(c):
+    single_char(c, CJ, 'CharCj')
+
+
+def single_char(c, sel, desc):
+    """SINGLE PLAY as roster entry `sel`; checks P1's descriptor `desc`."""
     for _ in range(80):
         if c.ram[GS] == 6:
             break
@@ -38,7 +43,7 @@ def single_cj(c):
     c.step(4)
     tap(c, 3)
     wait(c, lambda: c.ram[GS] == 5, 'select')
-    c.ram[SEL1] = CJ                 # force the hidden form directly
+    c.ram[SEL1] = sel                # force the pick (CJ's hidden form too)
     c.ram[0x108E] = 1                # lock1
     c.ram[0x108F] = 1                # lock2
     c.ram[0x1090] = 0                # P1 human
@@ -46,19 +51,20 @@ def single_cj(c):
     c.step()
     tap(c, 3)
     wait(c, lambda: c.ram[GS] == 1, 'fight', 3600)
-    want = char_cj(c)
+    want = symbol(c, desc) & 0xFFFF
     assert c.word(0x402C) == want, (hex(c.word(0x402C)), hex(want))
 
 
-def char_cj(c):
-    """CJ's descriptor address (FP+F_CHAR) from the ROM's symbol file: it
-    moves whenever FightData grows, so never hard-code it."""
+def symbol(c, name):
+    """Address of `name` from the ROM's symbol file (e.g. CharCj, the
+    descriptor in FP+F_CHAR): it moves whenever FightData grows, so never
+    hard-code it."""
     rom = getattr(c, 'rom_path', ROOT / 'kof98-snes.sfc')
     for line in Path(rom).with_suffix('.symfull').read_text().splitlines():
         parts = line.split()
-        if len(parts) == 2 and parts[1] == 'CharCj':
-            return int(parts[0], 16) & 0xFFFF
-    raise SystemExit('CharCj not found in the .symfull')
+        if len(parts) == 2 and parts[1] == name:
+            return int(parts[0], 16)
+    raise SystemExit(f'{name} not found in the .symfull')
 
 
 def boss(c, final_ko=True):

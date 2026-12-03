@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Record CJ's campaign ending: boss KO, ship explosion and both CJ scenes.
+"""Record a character's campaign ending: boss KO, ship explosion and the
+exclusive ending (CJ: cemetery + hero outfit; Jason/Lucia: the GTA stills).
 
 Boots SINGLE PLAY with CJ, jumps to the final Rugal fight, records the last
 seconds of the fight, the KO/fade, ending1's ship explosion and the whole CJ
@@ -7,6 +8,7 @@ ending (cemetery + hero outfit + PRODUCED BY SNK card) with MSU audio.
 
     python3 tools/capture_cj_ending_video.py
     python3 tools/capture_cj_ending_video.py --no-audio --out /tmp/x.mp4
+    python3 tools/capture_cj_ending_video.py --char jason
 """
 import argparse
 import ctypes as C
@@ -21,10 +23,12 @@ from PIL import Image
 from calibration.headless import Core
 from capture_bout_video import av_info
 from test_boss_intro_headless import CORE
-from test_cj_ending_headless import CJ_SCENE, GS, boss, single_cj
+from test_cj_ending_headless import CJ, CJ_SCENE, GS, boss, single_char
 
 ROOT = Path(__file__).resolve().parents[1]
 FRAME_W, FRAME_H = 256, 224
+# --char -> (roster entry, fighter descriptor)
+CHARS = {'cj': (CJ, 'CharCj'), 'jason': (54, 'CharJason'), 'lucia': (56, 'CharLucia')}
 
 
 def frame_image(core):
@@ -68,18 +72,18 @@ def record(c, output_frame, fps, pre_fight):
         if c.ram[GS] == 18:
             break
     else:
-        raise RuntimeError('CJ ending did not start')
+        raise RuntimeError('character ending did not start')
     previous_scene = None
-    for _ in range(12000):
+    for _ in range(20000):                 # JL: the whole 3:36 song
         if c.ram[GS] != 18:
             break
         scene = c.ram[CJ_SCENE]
         if scene != previous_scene:
-            print(f'CJ scene {scene + 1}: {(frames - 1) / fps:.3f}s', flush=True)
+            print(f'scene {scene + 1}: {(frames - 1) / fps:.3f}s', flush=True)
             previous_scene = scene
         tick()
     else:
-        raise RuntimeError('CJ ending did not finish')
+        raise RuntimeError('character ending did not finish')
     for _ in range(120):
         tick()
     return frames
@@ -142,17 +146,19 @@ def capture_mp4(core, out, fps, sample_rate, args):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--out', type=Path, default=ROOT / 'work/videos/cj_ending.mp4')
+    ap.add_argument('--char', choices=sorted(CHARS), default='cj')
+    ap.add_argument('--out', type=Path)
     ap.add_argument('--rom', type=Path, default=ROOT / 'kof98-snes.sfc')
     ap.add_argument('--no-audio', action='store_true')
     ap.add_argument('--pre-fight', type=float, default=3.0)
     ap.add_argument('--png-dir', type=Path)
     args = ap.parse_args()
+    args.out = args.out or ROOT / f'work/videos/{args.char}_ending.mp4'
 
     core = Core(CORE, args.rom.resolve())
     try:
         timing = av_info(core).timing
-        single_cj(core)
+        single_char(core, *CHARS[args.char])
         boss(core, final_ko=False)
         core.capture_video = True
         if args.png_dir:

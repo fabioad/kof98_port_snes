@@ -693,6 +693,7 @@ MsuChrPageClamp:
 .ENDS
 
 .INCLUDE "engine/cjending.asm"        ; CJ campaign ending (bank 85/86)
+.INCLUDE "engine/jlending.asm"        ; Jason & Lucia ending (bank 85 + art)
 .INCLUDE "engine/mrkarate.asm"
 
 .INCLUDE "engine/mrkarate_combat.asm"

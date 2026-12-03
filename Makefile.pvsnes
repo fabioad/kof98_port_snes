@@ -207,7 +207,10 @@ MENU_ITS := assets/audio/menu/cipher.it assets/audio/menu/cipher_beta.it \
 # soundbank then spills into bank 56's free low half (SOUNDBANK5, under
 # RalfData at $8000).
 CJ_ITS := assets/audio/cj/cemiterio.it assets/audio/cj/roupa.it
-AUDIOFILES := assets/audio/esaka/sfx.it $(STG_ITS) $(MENU_ITS) $(CJ_ITS)
+# Jason & Lucia ending song (module 20): music/gta6op.mid, same Capcom set.
+# It ends ~2.7 KiB below RalfData ($F8:8000), the soundbank's hard limit.
+JL_ITS := assets/audio/jl/gta6op.it
+AUDIOFILES := assets/audio/esaka/sfx.it $(STG_ITS) $(MENU_ITS) $(CJ_ITS) $(JL_ITS)
 export SOUNDBANK := build/gen_audio/soundbank
 AUDIO_GEN := build/gen_audio/spc_ids.inc build/gen_audio/spc_sfxmap.inc
 FFG_MUSIC := assets/audio/ffg/manifest.json $(wildcard assets/audio/ffg/*.it)
@@ -292,12 +295,26 @@ $(CJ_ITS) &: tools/build_cj_music.py music/ffg_hq/tools/mid2it_ffg.py \
 		music/ffg_hq/tools/build_hq.py $(CJ_MUSIC_SRC)
 	python3 tools/build_cj_music.py
 
+# Jason & Lucia ending: the GTA theme (plays once, then a silent bar loops)
+# and the full-screen stills timed to it (report.json carries the real
+# SNESMOD song length the scene schedule is cut from).
+JL_REPORT := assets/audio/jl/report.json
+$(JL_ITS) $(JL_REPORT) &: tools/build_jl_music.py tools/build_cj_music.py \
+		music/ffg_hq/tools/mid2it_ffg.py music/ffg_hq/tools/build_hq.py \
+		music/gta6op.mid
+	python3 tools/build_jl_music.py
+JL_PNGS := $(sort $(wildcard assets/jason_lucia_ending/*.png))
+JL_END_GEN := $(GEN_DIR)/jl_ending.inc $(GEN_DIR)/jl_art.inc
+$(JL_END_GEN) &: tools/build_jl_ending.py tools/build_endings.py \
+		$(JL_PNGS) $(JL_REPORT) | $(GEN_DIR)
+	python3 tools/build_jl_ending.py $(GEN_DIR)
+
 # fight.asm .INCBIN/.INCLUDEs the generated fight data (hud2/hudround/stages/...):
 # without this the object is not rebuilt when only those files change.
 # fight_bridge.asm also .INCLUDEs these, so they must be dependencies too:
 # editing one alone used to leave the old code in the ROM.
-src/snes/fight_bridge.obj: src/engine/fight.asm src/engine/team_order.asm src/engine/frame_present.asm src/engine/msu_seek.asm src/engine/close_normals.asm src/engine/mrkarate.asm src/engine/cjending.asm src/engine/mrkarate_combat.asm src/engine/thunder.asm src/engine/voice_queue.asm src/engine/menucore.asm src/engine/menus.asm src/engine/options.asm src/engine/select_far.asm src/engine/fast_paths.asm src/engine/sel_nomsu.asm $(FIGHT_GEN) \
-	$(MK_SMOKE_GEN) $(CJ_END_GEN) $(wildcard src/gen_menu/*) $(wildcard src/gen_menu/intro/*)
+src/snes/fight_bridge.obj: src/engine/fight.asm src/engine/team_order.asm src/engine/frame_present.asm src/engine/msu_seek.asm src/engine/close_normals.asm src/engine/mrkarate.asm src/engine/cjending.asm src/engine/jlending.asm src/engine/mrkarate_combat.asm src/engine/thunder.asm src/engine/voice_queue.asm src/engine/menucore.asm src/engine/menus.asm src/engine/options.asm src/engine/select_far.asm src/engine/fast_paths.asm src/engine/sel_nomsu.asm $(FIGHT_GEN) \
+	$(MK_SMOKE_GEN) $(CJ_END_GEN) $(JL_END_GEN) $(wildcard src/gen_menu/*) $(wildcard src/gen_menu/intro/*)
 
 
 # The SDK's snes_rules recipe replaces the local soundbank recipe below, so
@@ -364,9 +381,9 @@ PROFILE_OFILES := $(filter-out src/snes/fight_bridge.obj,$(OFILES)) $(PROFILE_FI
 
 $(PROFILE_FIGHT_OBJ): src/snes/fight_bridge.asm $(ORDER_GEN) src/engine/fight.asm \
 	src/engine/voice_queue.asm src/engine/menucore.asm src/engine/menus.asm \
-	src/engine/options.asm src/engine/team_order.asm src/engine/frame_present.asm src/engine/fast_paths.asm src/engine/msu_seek.asm src/engine/close_normals.asm src/engine/mrkarate.asm src/engine/cjending.asm src/engine/mrkarate_combat.asm src/engine/thunder.asm src/engine/msu_intro.asm src/engine/cancel_gate.asm src/engine/sel_nomsu.asm \
+	src/engine/options.asm src/engine/team_order.asm src/engine/frame_present.asm src/engine/fast_paths.asm src/engine/msu_seek.asm src/engine/close_normals.asm src/engine/mrkarate.asm src/engine/cjending.asm src/engine/jlending.asm src/engine/mrkarate_combat.asm src/engine/thunder.asm src/engine/msu_intro.asm src/engine/cancel_gate.asm src/engine/sel_nomsu.asm \
 	$(wildcard src/gen_menu/*) $(wildcard src/gen_menu/intro/*) \
-	$(FIGHT_GEN) $(MK_SMOKE_GEN) $(CJ_END_GEN) $(AUDIO_GEN) $(SOUNDBANK).asm | $(GEN_DIR)
+	$(FIGHT_GEN) $(MK_SMOKE_GEN) $(CJ_END_GEN) $(JL_END_GEN) $(AUDIO_GEN) $(SOUNDBANK).asm | $(GEN_DIR)
 	@mkdir -p $(dir $@)
 	$(AS) -d -s -x $(PROFILE_DEFINE) \
 		$(if $(filter 1,$(BIGROM)),-D BIGROM -D FULL12) \

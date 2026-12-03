@@ -27,8 +27,9 @@
 .ORGA $8000
 .SECTION "CjEndCode" FORCE
 
-; Latch whether the campaign was played as CJ while the fighter structs are
-; still valid (gs 1).  The ending clears FP, so this must happen earlier.
+; Latch whether the campaign was played as CJ (CJ_ISCJ = 1) or as Jason /
+; Lucia (2, jlending.asm) while the fighter structs are still valid (gs 1).
+; The ending clears FP, so this must happen earlier.
 CjLatchFar:
     php
     sep #$20
@@ -43,13 +44,24 @@ CjLatchFar:
     .ACCU 16
     lda.w FP+F_CHAR
     cmp #CharCj.w
+    beq CJL_cj
+    cmp #CharJason.w                    ; Jason or Lucia: their own ending
+    beq CJL_jl                          ;   (jlending.asm)
+    cmp #CharLucia.w
+    beq CJL_jl
     sep #$20
     .ACCU 8
-    bne +
+    lda #0
+    bra CJL_store
+CJL_cj:
+    sep #$20
     lda #1
-    bra ++
-+   lda #0
-++  sta.w CJ_ISCJ
+    bra CJL_store
+CJL_jl:
+    sep #$20
+    lda #2
+CJL_store:
+    sta.w CJ_ISCJ
     lda #$A5.b
     sta.w CJ_LATCHED
 CJL_out:
@@ -71,7 +83,16 @@ CjEndRouteFar:
     lda.w E_TICK
     cmp #2.w
     bcs CJR_no16
+    sep #$20
+    .ACCU 8
+    lda.w CJ_ISCJ
+    cmp #2
+    beq CJR_jl
     jsl CjEndStart
+    bra CJR_started
+CJR_jl:
+    jsl JlEndStartFar                   ; Jason/Lucia stills + GTA theme
+CJR_started:
     sep #$20
     .ACCU 8
     lda #1
@@ -372,7 +393,14 @@ CjEndTickFar:
     lda #$7E
     pha
     plb
-    stz.b huddirty
+    lda.w CJ_ISCJ
+    cmp #2
+    bne +
+    jsl JlEndTickFar                    ; Jason/Lucia ending (jlending.asm)
+    plp
+    plb
+    rtl
++   stz.b huddirty
     inc.w CJ_FRAME
     bne +
     inc.w CJ_FRAME+1
