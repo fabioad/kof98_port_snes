@@ -23879,6 +23879,49 @@ TitleRingFar:
     .ACCU 16
     plp
     rtl
+
+; Project version (root VERSION file -> TitleVersion, tools/build_title_text.py)
+; in the title's top-right corner: same 8x8 font and orange OBJ palette as
+; the credit (MtStr's cell layout), drawn after it so the PRESS prompt keeps
+; OAM entries 0-19 for its blink.  Far because bank 50 is full.
+TitleVersionFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    ldx.b oamtop
+    ldy #0.w
+    sep #$20
+    .ACCU 8
+    lda.l TitleVersion                    ; length byte
+    sta.b scr5
+    lda #TITLE_VERSION_X.b
+    sta.b scr0
+-   lda.b scr0
+    sta.w OAMBUF,x
+    lda #TITLE_VERSION_Y.b
+    sta.w OAMBUF+1,x
+    phx
+    tyx
+    lda.l TitleVersion+1,x                ; glyph = charset index
+    plx
+    sta.w OAMBUF+2,x
+    lda #$38.b                            ; prio3, OBJ pal4 (orange)
+    sta.w OAMBUF+3,x
+    inx
+    inx
+    inx
+    inx
+    lda.b scr0
+    clc
+    adc #8.b
+    sta.b scr0
+    iny
+    dec.b scr5
+    bne -
+    stx.b oamtop
+    plp
+    rtl
 .ENDS
 
 ; Arcade HUD blocks, lookup tables and gradient tables.  Kept with the tiles

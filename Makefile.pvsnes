@@ -259,6 +259,14 @@ $(ORDER_GEN) &: tools/build_order.py tools/build_select.py tools/sff.py
 $(THUNDER_GEN) &: tools/build_thunder.py tools/build_endings.py mr_karate.png
 	python3 tools/build_thunder.py
 
+# Title texts' black outline + the version shown top right.  VERSION (repo
+# root) is the project's single version number: bump it and the title
+# follows on the next build.
+TITLE_TEXT_GEN := src/gen_menu/titlering.chr src/gen_menu/titlering.inc
+$(TITLE_TEXT_GEN) &: tools/build_title_text.py VERSION src/engine/menus.asm \
+		$(GEN_DIR)/hud.chr $(GEN_DIR)/hud.inc
+	python3 tools/build_title_text.py $(GEN_DIR)
+
 src/snes/fight_bridge.obj: $(ORDER_GEN) $(THUNDER_GEN)
 
 assets: $(FIGHT_GEN) $(ORDER_GEN) $(THUNDER_GEN)

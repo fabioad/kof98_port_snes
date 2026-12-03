@@ -1880,10 +1880,11 @@ TitleSprites:
     .ACCU 8
     lda #:TitleCredit2
     sta.b scr2+2
-    lda #$38.b                            ; prio3, OBJ pal4: same orange as
-                                          ;   the PRESS prompt
-    sta.b scr4
-    jsr MtStr
+    jsr MtStr                             ; scr4 still $38 (MtStr only reads
+                                          ;   it): same orange as the prompt.
+                                          ;   Those 4 bytes pay for the jsl:
+                                          ;   bank 50 has no slack.
+    jsl TitleVersionFar                   ; VERSION, top right (fight.asm)
     sep #$20
     .ACCU 8
     lda #$0F.b
