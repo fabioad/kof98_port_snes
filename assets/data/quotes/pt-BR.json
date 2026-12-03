@@ -347,5 +347,28 @@
     "Você escolheu o playa errado, otário!",
     "É só isso que você tem? Que pena.",
     "CJ, lembre do nome!"
-  ]
+  ],
+  "cj_ending": {
+    "scene1": [
+      "Oi, mae. Sou eu. Carl.",
+      "Cinco anos, cara. Cinco anos fora, e eu nem tava aqui quando voce precisou de mim.",
+      "Me contaram o que aconteceu. Drive-by. Voce nem era o alvo.",
+      "Desculpa, mae. Pelo Brian. Por ter ido embora. Por tudo. Eu devia ter ficado.",
+      "E o Sweet. Cara, o Sweet olha pra mim como se eu tivesse apertado o gatilho.",
+      "Ele nao quer ouvir nada do que eu tenho a dizer. Pra ele, eu sou so o idiota que fugiu pra Liberty City.",
+      "Talvez ele tenha razao. Talvez parte disso seja culpa minha. Mas ele nao facilita, cara. Nao facilita mesmo.",
+      "E a Kendl. Sempre no meio do fogo cruzado. Pelo menos ela ainda fala comigo como se eu fosse familia.",
+      "Mas eu te juro, mae. Quem fez isso. Os Ballas, quem quer que seja. Vai pagar. Ate o ultimo deles.",
+      "Eu vou consertar essa familia. Vou consertar essa rua. Isso e uma promessa.",
+      "Descanse em paz, mae. A Grove Street nao esquece."
+    ],
+    "scene2": [
+      "Ahhh. Assim e melhor. Roupa nova, vida nova.",
+      "O Tenpenny se foi. O Smoke se foi. E a Grove Street? A Grove Street e o REI, baby!",
+      "Entao agora eu tenho todo esse tempo livre. Sabe o que isso significa?",
+      "Livre pra descer o cacete em todo ladrao, todo Balla, todo idiota que pisar no meu quarteirao!",
+      "Voce escolheu a casa errada, idiota! Ha!",
+      "Grove Street pra sempre, homie. Ah, droga. La vamos nos de novo."
+    ]
+  }
 }

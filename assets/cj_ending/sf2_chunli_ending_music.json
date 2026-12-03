@@ -1,0 +1,26 @@
+{
+  "source": "Street Fighter II (USA).sfc",
+  "rate_native": 32040,
+  "tracks": {
+    "cemiterio": {
+      "song_id": "0x25",
+      "loop_file": "sf2_chunli_ending_cemiterio_loop.wav",
+      "full_file": "sf2_chunli_ending_cemiterio_full.wav",
+      "loop_start_sample": 1327896,
+      "loop_end_sample": 2361112,
+      "loop_length_samples": 1033216,
+      "loop_start_s": 41.4449,
+      "loop_length_s": 32.2477
+    },
+    "roupa": {
+      "song_id": "0x24",
+      "loop_file": "sf2_chunli_ending_roupa_loop.wav",
+      "full_file": "sf2_chunli_ending_roupa_full.wav",
+      "loop_start_sample": 337268,
+      "loop_end_sample": 558452,
+      "loop_length_samples": 221184,
+      "loop_start_s": 10.5265,
+      "loop_length_s": 6.9034
+    }
+  }
+}

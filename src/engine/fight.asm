@@ -496,6 +496,7 @@
 .DEFINE GS_THUNDER 17                  ; occasional MSU-only demo -> intro card
 .DEFINE GS_TEAM_ORDER 15               ; TEAM PLAY pre-stage fighter order
 .DEFINE GS_INTRO_MSU 14                ; MSU-1 full-screen opening video
+.DEFINE GS_CJEND   18                  ; CJ campaign ending (bank 85)
 .DEFINE nmiflag     $22
 .DEFINE framecnt    $24
 .DEFINE WIN_TIMER   $7B                 ; 16-bit winner-screen frame counter
@@ -1287,6 +1288,8 @@ ML_sp_next:
     jmp MainLoop
 +
 .ENDIF
+    jsl CjLatchFar                         ; remember a CJ campaign pick (gs 1)
+    lda.b gamestate                        ; the long call returns its own A
     cmp #1
     beq +
     cmp #2
@@ -1311,6 +1314,8 @@ ML_sp_next:
     beq ML_bossfade
     cmp #GS_THUNDER.b
     beq ML_thunder
+    cmp #GS_CJEND.b
+    beq ML_cjend
 .IFDEF PVSNESLIB
 .IF MSU_VIDEO_FRAMES > 0
     cmp #GS_INTRO_MSU.b
@@ -1339,7 +1344,11 @@ ML_sp_next:
     jsr OpnTick                           ; opening intro (menucore)
     jmp MainLoop
 ++++++++
+    jsl CjEndRouteFar                     ; CJ route takes over at ending1's
+    cmp #1                                ;   last beat (bank 85)
+    beq ML_cjnext
     jsr EndTick                           ; endings (menucore)
+ML_cjnext:
     jmp MainLoop
 ML_svend:
     jsr SvEndTick                         ; SURVIVOR still sequence
@@ -1355,6 +1364,9 @@ ML_bossfade:
     jmp MainLoop
 ML_thunder:
     jsl ThunderTickFar                     ; secret demo -> intro flash card
+    jmp MainLoop
+ML_cjend:
+    jsl CjEndTickFar                       ; CJ ending scenes + subtitles
     jmp MainLoop
 .IFDEF PVSNESLIB
 .IF MSU_VIDEO_FRAMES > 0
@@ -15663,6 +15675,7 @@ FightPresent:
     sta.l INIDISP
     jsr FxPrepareBoth
     jsl MkSmokePalPresent               ; pending OBJ pal 7 swap (intro smoke)
+    jsl CjEndPresentFar                   ; pending CJ subtitle band
     ; The library already sent our stable OAM copy at the start of NMI.
     ; Upload as many complete chunks as fit, preserving deferred cursors.
     jsl PresentFightersFar
@@ -15675,6 +15688,9 @@ FightPresent:
     ; time. Check the remaining scanlines; keep declined bands dirty.
     jsl HudRoomFar
     bcc FP_present_on
+    lda gamestate
+    cmp #GS_CJEND.b                       ; no HUD/palette upload over the CJ still
+    beq FP_present_vis_done
     lda #$8F.b
     sta.l INIDISP
     lda.w PZ_ON
@@ -15702,12 +15718,21 @@ FP_present_vis_done:
     ; dynamic tiles into the title's BG1 CHR.  Skip it for the title only;
     ; the ROUND intermission (gs0 + nextflag=1) keeps the animation.
     lda gamestate
-    bne +
+    beq FP_stageanim_gs0
+    cmp #GS_CJEND.b                       ; ending stills own BG1 CHR
+    beq FP_no_stageanim
+    bra FP_stageanim
+FP_stageanim_gs0:
     lda nextflag
     beq FP_no_stageanim
-+   jsl StageAnimPresentFar               ; crowd patches only with time left
+FP_stageanim:
+    jsl StageAnimPresentFar               ; crowd patches only with time left
 FP_no_stageanim:
+    lda gamestate
+    cmp #GS_CJEND.b                       ; ending stills must not inherit the
+    beq FP_no_shake                       ;   fight camera pan
     jsl ShakeScrollFar                    ; EnvShake on BG1 (stage)
+FP_no_shake:
     lda gamestate                         ; intro/ending screens take over
     cmp #7.b                              ;   mode/M7 regs + palette fades;
     beq FP_present_opn                    ;   run them last so they win

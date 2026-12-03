@@ -74,9 +74,10 @@ def _enc4(px):
     return bytes(out)
 
 
-def build_frame(path, outbase, crop=None, colors=15, blur=0.0, gamma=1.0):
+def build_frame(path, outbase, crop=None, colors=15, blur=0.0, gamma=1.0,
+                img=None):
     from PIL import Image
-    im = Image.open(path).convert("RGB")
+    im = (img if img is not None else Image.open(path)).convert("RGB")
     if crop is not None:
         im = im.crop(crop)
     im = im.resize((256, 224), Image.LANCZOS)

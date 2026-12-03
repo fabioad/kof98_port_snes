@@ -49,6 +49,18 @@ FightStreamingRam dsb $0700
 TinySelRam dsb $00C8
 .ENDS
 .ENDIF
+; CJ ending (gs 18): scene clock, subtitle buffer and the run latches.
+; Sits in the free page after the streaming queue ($5800-$5FFF).
+.RAMSECTION ".cj_ending" BANK $7E SLOT 2 ORGA $5900 FORCE
+CJ_FRAME   dsb 2
+CJ_SCENE   dsb 1
+CJ_DIRTY   dsb 1
+CJ_CUE     dsb 1
+CJ_LATCHED dsb 1
+CJ_ISCJ    dsb 1
+CJ_TMP     dsb 1
+CJ_BUF     dsb 256
+.ENDS
 ; Per-side AI jump-in state.  Sits in the free gap between the combo
 ; counters and the streaming queue, away from the C stack/stream buffer.
 .RAMSECTION ".fight_ai" BANK $7E SLOT 2 ORGA $5042 FORCE
@@ -680,6 +692,7 @@ MsuChrPageClamp:
 +   rtl
 .ENDS
 
+.INCLUDE "engine/cjending.asm"        ; CJ campaign ending (bank 85/86)
 .INCLUDE "engine/mrkarate.asm"
 
 .INCLUDE "engine/mrkarate_combat.asm"

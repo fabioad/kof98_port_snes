@@ -1,0 +1,779 @@
+; ---------------------------------------------------------------------------
+; CJ's exclusive campaign ending (Chun-Li homage).
+;
+; After ending1 (Rugal's ship exploding) a campaign cleared with CJ replaces
+; the credits sequence with two stills -- the cemetery and the hero outfit --
+; each with its own MSU-1 track and localized subtitles, finishing on the
+; end21.png "PRODUCED BY SNK" card.  The subtitles reuse the victory-quote
+; language packs (Q_LANG) and the same HUD typeface, baked to tile ids at
+; build time by tools/build_cj_ending.py (5 languages, ASCII + kana).
+;
+; The code lives in bank 85 because the Fight bank ($F2) is full.  It is
+; entered from the gs=8 dispatch (CjEndRouteFar) and then runs as gs 18
+; (CjEndTickFar).  The text tilemap is flushed by CjEndPresentFar under the
+; forced blank FightPresent already sets, so no VRAM write happens during
+; active display.
+;
+; PPU layout while the ending runs:
+;   BG2 4bpp art   map $1800, tiles $2000 (same as the ending cards)
+;   BG1 4bpp text  map $1400, tiles $0000 (font, palette 7 = CGRAM 112)
+; ---------------------------------------------------------------------------
+.DEFINE CJ_BUFROW   23                  ; first subtitle row (y = 184)
+
+.BASE $00
+.BANK 85 SLOT 0
+.ORGA $8000
+.SECTION "CjEndCode" FORCE
+
+; Latch whether the campaign was played as CJ while the fighter structs are
+; still valid (gs 1).  The ending clears FP, so this must happen earlier.
+CjLatchFar:
+    php
+    sep #$20
+    .ACCU 8
+    lda.w CJ_LATCHED
+    cmp #$A5.b
+    beq CJL_out
+    lda gamestate
+    cmp #1.b
+    bne CJL_out
+    rep #$20
+    .ACCU 16
+    lda.w FP+F_CHAR
+    cmp #CharCj.w
+    sep #$20
+    .ACCU 8
+    bne +
+    lda #1
+    bra ++
++   lda #0
+++  sta.w CJ_ISCJ
+    lda #$A5.b
+    sta.w CJ_LATCHED
+CJL_out:
+    plp
+    rtl
+
+; A = 1 when the CJ ending has taken over this frame (skip EndTick).
+CjEndRouteFar:
+    php
+    sep #$20
+    .ACCU 8
+    lda.w CJ_ISCJ
+    beq CJR_no
+    lda.w E_SCR                         ; last frame of ending1's ship
+    cmp #4                              ;   explosion: take over before
+    bne CJR_no                          ;   EndTick reaches ending2
+    rep #$20
+    .ACCU 16
+    lda.w E_TICK
+    cmp #2.w
+    bcs CJR_no16
+    jsl CjEndStart
+    sep #$20
+    .ACCU 8
+    lda #1
+    bra CJR_out
+CJR_no16:
+    sep #$20
+    .ACCU 8
+CJR_no:
+    lda #0
+CJR_out:
+    plp
+    rtl
+
+; Stop the SPC module (only when MSU can replace it) and open scene 1.
+CjEndStart:
+    php
+    sep #$20
+    .ACCU 8
+    lda.b msuok
+    beq +
+    lda #SPC_MUS_STOP.b
+    jsl MkCall_SfxPlay
++   lda #0
+    jsr CjLoadScene
+    lda #18.b
+    sta.b gamestate
+    plp
+    rtl
+
+; ---------------------------------------------------------------------------
+; A(8) = 0 scene 1, 1 scene 2, 2 end21 card.
+; Runs under forced blank: uploads art, font, palette, clears the text map,
+; programs the Mode-1 registers and starts the scene's MSU track.
+; ---------------------------------------------------------------------------
+CjLoadScene:
+    php
+    sep #$20
+    .ACCU 8
+    sta.w CJ_SCENE
+    lda #0
+    sta.l $4200                         ; NMI off for the upload burst
+    lda #$80.b
+    sta.l $2100                         ; forced blank
+    stz.b huddirty                      ; never flush the fight HUD here
+    stz.b camx
+    stz.b camx+1
+    stz.b shaketmr
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    ldx #$1400.w                         ; clear the BG1 text map
+    jsr CjClearMap
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    lda.w CJ_SCENE
+    and #$00FF.w
+    sta.w CJ_TMP
+    sta scr3
+    asl a
+    clc
+    adc scr3                            ; scene * 3 (24-bit table stride)
+    tax
+    lda.l CjArtChr,x
+    sta sptr
+    lda.l CjArtChr+2,x
+    and #$00FF.w
+    sta sptr+2
+    lda.w CJ_TMP
+    asl a
+    tax
+    lda.l CjArtLen,x
+    sta scr2
+    ldx #$0000.w                         ; art tiles (BG base 0)
+    jsr CjCopyVram
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    lda.w CJ_TMP
+    sta scr3
+    asl a
+    clc
+    adc scr3
+    tax
+    lda.l CjArtMap,x
+    sta sptr
+    lda.l CjArtMap+2,x
+    and #$00FF.w
+    sta sptr+2
+    lda #2048.w
+    sta scr2
+    ldx #$1800.w
+    jsr CjCopyVram                       ; art map
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    lda.w CJ_TMP
+    sta scr3
+    asl a
+    clc
+    adc scr3
+    tax
+    lda.l CjArtPal,x
+    sta sptr
+    lda.l CjArtPal+2,x
+    and #$00FF.w
+    sta sptr+2
+    ldx #0
+    jsr CjCopyPal64                      ; 64 art colours (0..127)
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    lda #CjFont.w
+    sta sptr
+    lda #(:CjFont & $FF).w
+    and #$00FF.w
+    sta sptr+2
+    lda #CjFont_End-CjFont.w
+    sta scr2
+    ldx #$0C00.w
+    jsr CjCopyVram                       ; subtitle font tiles (tile 192+)
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    lda #CjFontPal.w
+    sta sptr
+    lda #(:CjFontPal & $FF).w
+    and #$00FF.w
+    sta sptr+2
+    ldx #112.w
+    jsr CjCopyPal16                      ; BG palette 7 (CGRAM 112)
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    sep #$20
+    .ACCU 8
+    lda #$01.b
+    sta.l $2105                          ; mode 1: BG1/BG2 4bpp
+    lda #$18.b
+    sta.l $2107                          ; BG1SC: art map $1800
+    lda #$14.b
+    sta.l $2108                          ; BG2SC: text map $1400
+    lda #$00.b
+    sta.l $210B                          ; BG1/BG2 tiles $0000
+    lda #0
+    sta.l $210C
+    lda #$03.b
+    sta.l $212C                          ; TM = BG1 (art) + BG2 (text)
+    lda #0
+    sta.l $212D
+    ldx #0
+-   lda #0
+    sta.l $210D                          ; BG1HOFS/2, BG2HOFS/2 = 0
+    sta.l $210E
+    sta.l $210F
+    sta.l $2110
+    inx
+    cpx #2
+    bne -
+    stz.w CJ_FRAME
+    stz.w CJ_FRAME+1
+    lda #$FF.b
+    sta.w CJ_CUE
+    lda #0
+    sta.w CJ_DIRTY
+    rep #$20
+    .ACCU 16
+    ldx #0
+    lda #0
+-   sta.w CJ_BUF,x                       ; blank subtitle rows
+    inx
+    inx
+    cpx #256.w
+    bne -
+    sep #$20
+    .ACCU 8
+    lda #18.b
+    sta.b gamestate                      ; before NMI: no ending palette flush
+    lda #$0F.b
+    sta.l $2100
+    lda #$81.b
+    sta.l $4200
+    ; MSU track: scene 1 -> 2, scene 2 -> 3, card -> silence.
+    lda.b msuok
+    beq CJS_done
+    lda.w CJ_SCENE
+    cmp #1
+    beq CJS_track3
+    cmp #2
+    beq CJS_stop
+    lda #2
+    jsr CjMsuPlay
+    bra CJS_done
+CJS_track3:
+    lda #3
+    jsr CjMsuPlay
+    bra CJS_done
+CJS_stop:
+    lda #0
+    sta.l $2006
+CJS_done:
+    plp
+    rts
+
+; ---- uploads (forced blank only) -----------------------------------------
+; sptr = 24-bit source, scr2 = byte length, X = VRAM word address.
+CjCopyVram:
+    php
+    rep #$10
+    .INDEX 16
+    sep #$20
+    .ACCU 8
+    lda #$80.b
+    sta.l $2115
+    rep #$20
+    .ACCU 16
+    txa
+    sta.l $2116
+    ldy #0
+-   lda [sptr],y
+    sta.l $2118
+    iny
+    iny
+    cpy scr2
+    bne -
+    plp
+    rts
+
+; sptr = 24-bit source, X = first CGRAM colour.  CGDATA is a byte port:
+; each colour needs two 8-bit writes (CGADD auto-increments after the high
+; byte), so a 16-bit store would hit $2123 instead of writing twice.
+CjCopyPal64:
+    php
+    rep #$10
+    .INDEX 16
+    sep #$20
+    .ACCU 8
+    txa
+    sta.l $2121
+    ldy #0
+-   lda [sptr],y
+    sta.l $2122
+    iny
+    lda [sptr],y
+    sta.l $2122
+    iny
+    cpy #128.w
+    bne -
+    plp
+    rts
+
+CjCopyPal16:
+    php
+    rep #$10
+    .INDEX 16
+    sep #$20
+    .ACCU 8
+    txa
+    sta.l $2121
+    ldy #0
+-   lda [sptr],y
+    sta.l $2122
+    iny
+    lda [sptr],y
+    sta.l $2122
+    iny
+    cpy #32.w
+    bne -
+    plp
+    rts
+
+; X = VRAM word address: clear 32x32 map words.
+CjClearMap:
+    php
+    rep #$10
+    .INDEX 16
+    sep #$20
+    .ACCU 8
+    lda #$80.b
+    sta.l $2115
+    rep #$20
+    .ACCU 16
+    txa
+    sta.l $2116
+    ldx #1024.w
+    lda #0
+-   sta.l $2118
+    dex
+    bne -
+    plp
+    rts
+
+; A(8) = MSU track.  Volume first, then the track (the intro's order); a
+; bounded busy poll keeps real hardware from dropping the play command.
+CjMsuPlay:
+    php
+    sep #$20
+    .ACCU 8
+    sta.w CJ_TMP
+    lda #$FF.b
+    sta.l $2006
+    rep #$10
+    .INDEX 16
+    ldx #$2000.w
+-   lda.l $2000
+    and #$40.b
+    beq +
+    dex
+    bne -
++   lda #$00.b
+    sta.l $2005
+    lda.w CJ_TMP
+    sta.l $2004
+    sep #$10
+    .INDEX 8
+    plp
+    rts
+
+; ---------------------------------------------------------------------------
+; gs 18 tick: advance the clock, switch scene at the end, follow the cues.
+; ---------------------------------------------------------------------------
+CjEndTickFar:
+    phb
+    php
+    sep #$20
+    .ACCU 8
+    lda #$7E
+    pha
+    plb
+    stz.b huddirty
+    inc.w CJ_FRAME
+    bne +
+    inc.w CJ_FRAME+1
++
+    lda.w CJ_SCENE
+    cmp #2
+    bcs CJT_card
+    rep #$20
+    .ACCU 16
+    lda.w FP+F_JOYPR                    ; START skips the current scene
+    and #JOY_ST.w
+    sep #$20
+    .ACCU 8
+    bne CJT_advance
+    rep #$20
+    .ACCU 16
+    lda.w CJ_SCENE
+    and #$00FF.w
+    beq +
+    lda.w CJ_FRAME
+    cmp #CjScene2Len.w
+    bra ++
++   lda.w CJ_FRAME
+    cmp #CjScene1Len.w
+++  sep #$20
+    .ACCU 8
+    bcs CJT_advance
+    jsr CjUpdateCue
+    plp
+    plb
+    rtl
+CJT_advance:
+    lda.w CJ_SCENE
+    inc a
+    jsr CjLoadScene
+    plp
+    plb
+    rtl
+CJT_card:
+    rep #$20
+    .ACCU 16
+    lda.w FP+F_JOYPR
+    and #JOY_ST.w
+    sep #$20
+    .ACCU 8
+    bne CJT_finish
+    rep #$20
+    .ACCU 16
+    lda.w CJ_FRAME
+    cmp #CjCardLen.w
+    sep #$20
+    .ACCU 8
+    bcs CJT_finish
+    plp
+    plb
+    rtl
+CJT_finish:
+    lda #0
+    sta.l $2006                         ; silence the MSU before the title
+    jsl YLFar_CampReset
+    jsl YLFar_TitleEnter
+    plp
+    plb
+    rtl
+
+; Redraw the subtitle when the active cue changes.
+CjUpdateCue:
+    php
+    sep #$20
+    .ACCU 8
+    jsr CjCueScan                       ; A = line index or $FF
+    cmp.w CJ_CUE
+    beq CUC_out
+    sta.w CJ_CUE
+    cmp #$FF.b
+    beq CUC_clear
+    jsr CjBuildText
+    bra CUC_dirty
+CUC_clear:
+    rep #$20
+    .ACCU 16
+    ldx #0
+    lda #0
+-   sta.w CJ_BUF,x
+    inx
+    inx
+    cpx #256.w
+    bne -
+    sep #$20
+    .ACCU 8
+CUC_dirty:
+    lda #1
+    sta.w CJ_DIRTY
+CUC_out:
+    plp
+    rts
+
+; A(8) = line index -> fill CJ_BUF with centred tile rows.
+CjBuildText:
+    php
+    rep #$10
+    .INDEX 16
+    sep #$20
+    .ACCU 8
+    sta scr6                            ; line index
+    rep #$20
+    .ACCU 16
+    ldx #0
+    lda #0
+-   sta.w CJ_BUF,x                      ; clear the previous cue's rows
+    inx
+    inx
+    cpx #256.w
+    bne -
+    sep #$20
+    .ACCU 8
+    ; index = lang * cue_count + line, *3 for the 24-bit pointer table
+    lda.w Q_LANG
+    cmp #5
+    bcc +
+    lda #0
++   sta scr5
+    lda.w CJ_SCENE
+    cmp #1
+    beq CBT_second
+    lda #CjCue1Count.b
+    bra +
+CBT_second:
+    lda #CjCue2Count.b
++   sta scr4                            ; count
+    stz scr3
+    lda scr5
+    beq CBT_idx
+-   lda scr3
+    clc
+    adc scr4
+    sta scr3
+    dec scr5
+    bne -
+CBT_idx:
+    lda scr3
+    clc
+    adc scr6
+    sta scr3
+    asl a
+    clc
+    adc scr3                            ; *3
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    and #$00FF.w
+    tax
+    lda.w CJ_SCENE
+    and #$00FF.w
+    bne +
+    lda.l CjLines1,x
+    sta sptr
+    lda.l CjLines1+2,x
+    and #$00FF.w
+    sta sptr+2
+    bra CBT_have
++   lda.l CjLines2,x
+    sta sptr
+    lda.l CjLines2+2,x
+    and #$00FF.w
+    sta sptr+2
+CBT_have:
+    ldy #0
+    sep #$20
+    .ACCU 8
+    lda [sptr],y                        ; row count
+    sta scr1
+    iny
+    stz scr2                            ; row
+CBT_row:
+    lda scr2
+    cmp scr1
+    bcs CBT_done
+    lda [sptr],y                        ; glyph count
+    sta scr3
+    iny
+    ; dst = row*64 + ((32-len)/2)*2
+    rep #$20
+    .ACCU 16
+    lda scr2
+    and #$00FF.w
+    asl a
+    asl a
+    asl a
+    asl a
+    asl a
+    asl a                               ; *64
+    sta scr4
+    sep #$20
+    .ACCU 8
+    lda #32
+    sec
+    sbc scr3
+    lsr a
+    asl a                               ; *2 bytes per cell
+    rep #$20
+    .ACCU 16
+    and #$00FF.w
+    clc
+    adc scr4
+    tax                                 ; X = buffer byte offset
+    sep #$20
+    .ACCU 8
+    lda scr3
+    beq CBT_rowdone
+CBT_cell:
+    rep #$20
+    .ACCU 16
+    lda [sptr],y                        ; 16-bit tile id (font at tile 192+)
+    iny
+    iny
+    ora #$3C00.w                        ; BG palette 7 + priority 1
+    sta.w CJ_BUF,x
+    inx
+    inx
+    sep #$20
+    .ACCU 8
+    dec scr3
+    bne CBT_cell
+CBT_rowdone:
+    inc scr2
+    bra CBT_row
+CBT_done:
+    plp
+    rts
+
+; A(8) = cue line index (or $FF) for the current scene/frame.
+CjCueScan:
+    php
+    rep #$10
+    .INDEX 16
+    sep #$20
+    .ACCU 8
+    lda.w CJ_SCENE
+    cmp #1
+    beq CSS_second
+    rep #$20
+    .ACCU 16
+    lda #CjCues1.w
+    sta sptr
+    sep #$20
+    .ACCU 8
+    lda #:CjCues1
+    sta sptr+2
+    lda #CjCue1Count.b
+    bra +
+CSS_second:
+    rep #$20
+    .ACCU 16
+    lda #CjCues2.w
+    sta sptr
+    sep #$20
+    .ACCU 8
+    lda #:CjCues2
+    sta sptr+2
+    lda #CjCue2Count.b
++   sta scr1                            ; remaining cues
+    rep #$20
+    .ACCU 16
+    ldy #0
+CSS_scan:
+    sep #$20
+    .ACCU 8
+    lda scr1
+    beq CSS_none
+    dec scr1
+    rep #$20
+    .ACCU 16
+    lda [sptr],y                        ; start
+    cmp.w CJ_FRAME
+    beq CSS_hit
+    bcc CSS_after
+    bra CSS_none                        ; sorted: start > frame
+CSS_after:
+    iny
+    iny
+    lda [sptr],y                        ; end
+    cmp.w CJ_FRAME
+    bcc CSS_next
+    bra CSS_hit
+CSS_next:
+    iny
+    iny
+    iny                                 ; skip the line byte
+    bra CSS_scan
+CSS_hit:
+    iny
+    iny
+    sep #$20
+    .ACCU 8
+    lda [sptr],y
+    plp
+    rts
+CSS_none:
+    sep #$20
+    .ACCU 8
+    lda #$FF.b
+    plp
+    rts
+
+; ---------------------------------------------------------------------------
+; Vblank text flush.  FightPresent has already forced the blank, and the
+; 256-byte BG1 map band (rows 23..26) is the only thing that moves.
+; ---------------------------------------------------------------------------
+CjEndPresentFar:
+    phb
+    php
+    sep #$20
+    .ACCU 8
+    lda #$7E
+    pha
+    plb
+    lda.w CJ_DIRTY
+    beq CEP_out
+    lda #0
+    sta.w CJ_DIRTY
+    lda #$80.b
+    sta.l $2115
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    lda #((CJ_BUFROW*32)+$1400).w
+    sta.l $2116
+    ldx #0
+-   lda.w CJ_BUF,x
+    sta.l $2118
+    inx
+    inx
+    cpx #256.w                          ; 128 words = 256 bytes
+    bne -
+    sep #$20
+    .ACCU 8
+CEP_out:
+    plp
+    plb
+    rtl
+
+; ---- data ---------------------------------------------------------------
+CjArtChr:
+    .dl CjS1Chr, CjS2Chr, CjCardChr
+CjArtMap:
+    .dl CjS1Map, CjS2Map, CjCardMap
+CjArtPal:
+    .dl CjS1Pal, CjS2Pal, CjCardPal
+CjArtLen:
+    .dw CjS1ChrLen, CjS2ChrLen, CjCardChrLen
+
+CjFont:      .INCBIN "gen_fight/cj_font.chr"
+CjFont_End:
+CjFontPal:   .INCBIN "gen_fight/cj_font_pal.bin"
+.INCLUDE "gen_fight/cj_quotes.inc"
+.ENDS
+
+; Scene art (each block < 12 KiB; kept out of the code bank).
+.BASE $00
+.BANK 86 SLOT 0
+.ORGA $8000
+.SECTION "CjEndArt" FORCE
+CjS1Chr:     .INCBIN "gen_fight/cj_s1.chr"
+CjS1Chr_End:
+CjS1Map:     .INCBIN "gen_fight/cj_s1.map"
+CjS1Pal:     .INCBIN "gen_fight/cj_s1.pal"
+CjS2Chr:     .INCBIN "gen_fight/cj_s2.chr"
+CjS2Chr_End:
+CjS2Map:     .INCBIN "gen_fight/cj_s2.map"
+CjS2Pal:     .INCBIN "gen_fight/cj_s2.pal"
+CjCardChr:   .INCBIN "gen_fight/cj_card.chr"
+CjCardChr_End:
+CjCardMap:   .INCBIN "gen_fight/cj_card.map"
+CjCardPal:   .INCBIN "gen_fight/cj_card.pal"
+.ENDS
+

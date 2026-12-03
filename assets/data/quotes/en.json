@@ -347,5 +347,28 @@
     "You picked the wrong playa, fool!",
     "Is that the best you got? Too bad.",
     "CJ, remember the name!"
-  ]
+  ],
+  "cj_ending": {
+    "scene1": [
+      "Hey, Moms. It's me. Carl.",
+      "Five years, man. Five years I was gone, and I ain't even here when you needed me.",
+      "They told me what happened. Drive-by. You wasn't even supposed to be the target.",
+      "I'm sorry, Moms. For Brian. For leavin'. For all of it. I shoulda been here.",
+      "And Sweet. Man, Sweet look at me like I'm the one who pulled the trigger.",
+      "He don't wanna hear nothin' I gotta say. To him, I'm just the fool who ran off to Liberty City.",
+      "Maybe he's right. Maybe part of this IS my fault. But he don't make it easy, homie. He don't make it easy at all.",
+      "And Kendl. She caught in the middle, always. At least she still talk to me like I'm family.",
+      "But I swear to you, Moms. Whoever did this. Ballas, whoever. They gonna pay. Every last one of 'em.",
+      "I'ma fix this family. I'ma fix this street. That's a promise.",
+      "Rest easy, Moms. Grove Street don't forget."
+    ],
+    "scene2": [
+      "Ahhh. That's better. New threads, new start.",
+      "Tenpenny's gone. Smoke's gone. And Grove Street? Grove Street is KING, baby!",
+      "So now I got all this free time. You know what that means?",
+      "Means I got freedom to whoop every thief, every Balla, every fool dumb enough to step on my block!",
+      "You picked the wrong house, fool! Ha!",
+      "Grove Street for life, homie. Ah shit. Here we go again."
+    ]
+  }
 }

@@ -347,5 +347,28 @@
     "Tu as choisi le mauvais playa, idiot!",
     "C'est tout ce que tu as? Dommage.",
     "CJ, retiens bien ce nom!"
-  ]
+  ],
+  "cj_ending": {
+    "scene1": [
+      "Hey, m'man. C'est moi. Carl.",
+      "Cinq ans, mec. Cinq ans parti, et meme pas la quand t'avais besoin de moi.",
+      "Ils m'ont dit ce qui s'est passe. Un drive-by. T'etais meme pas la cible.",
+      "Pardon, m'man. Pour Brian. Pour etre parti. Pour tout. J'aurais du etre la.",
+      "Et Sweet. Mec, Sweet me regarde comme si c'etait moi qui avais appuye sur la gachette.",
+      "Il veut rien entendre de ce que j'ai a dire. Pour lui, je suis juste l'idiot qui s'est barre a Liberty City.",
+      "Peut-etre qu'il a raison. Peut-etre que c'est ma faute. Mais il me facilite pas la tache, mec.",
+      "Et Kendl. Toujours prise au milieu. Au moins elle me parle encore comme a un membre de la famille.",
+      "Mais je te jure, m'man. Ceux qui ont fait ca. Les Ballas, n'importe qui. Ils vont payer. Tous les derniers.",
+      "Je vais reparer cette famille. Je vais reparer cette rue. C'est une promesse.",
+      "Repose-toi, m'man. Grove Street n'oublie pas."
+    ],
+    "scene2": [
+      "Ahhh. C'est mieux. Nouveaux fringues, nouveau depart.",
+      "Tenpenny est parti. Smoke est parti. Et Grove Street? Grove Street est le ROI, baby!",
+      "Alors maintenant j'ai tout ce temps libre. Tu sais ce que ca veut dire?",
+      "Libre de corriger chaque voleur, chaque Balla, chaque idiot qui pose le pied dans mon quartier!",
+      "T'as choisi la mauvaise maison, idiot! Ha!",
+      "Grove Street a vie, mec. Ah merde. C'est reparti."
+    ]
+  }
 }
