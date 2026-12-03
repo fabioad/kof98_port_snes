@@ -124,6 +124,9 @@
 .DEFINE MK_END      $F1C8                 ; ending1 -> survivor ending
 .DEFINE MK_SIDE     $F1C9                 ; byte offset 0/$40
 .DEFINE MK_PICK     $F1CA                 ; bits 0/1: human picked the secret form
+.DEFINE MK_SMOKEPAL $7EF1CB               ; long: pending OBJ pal 7 upload
+.DEFINE MKSP_SMOKE  1                     ;   intro smoke ramp
+.DEFINE MKSP_WOOD   2                     ;   back to the wood explods
 
 ; ---- SURVIVOR route -------------------------------------------------------
 ; The shuffled opponent list holds one byte per visible character, so it

@@ -494,7 +494,10 @@ MKIT_descend:
     sta.w MK_TICK
     lda.w SPARKS+SPK_ANIM+SPK_SIZE
     bne +
-    jsr MkSmokeSpawn
+    lda FP+F_Y,x                        ; X = fofs: spawn once the cloud's
+    cmp #$8E00.w                        ;   64 px fit on screen (feet y >= 48);
+    bcs +                               ;   OAM y has no clip, higher cells
+    jsr MkSmokeSpawn                    ;   would wrap to the screen bottom
 +   jsl MkCall_TickSpark                ; descent runs outside the normal
 MKIT_draw:                              ;   intro tick: advance the cloud here
     jsl MkCall_BuildOam
@@ -761,7 +764,8 @@ MkSmokeSpawn:
     lda #$12.b
     sta.w SPARKS+SPK_GRD+1,x
     jsr MkSmokePalLoad                  ; OBJ palette 7: bluish-white ramp
-    rep #$20
+    rep #$20                            ;   (X = slot: the position below
+                                        ;   used to land in AY/TTL/ATTR)
     .ACCU 16
     lda scr0
     sta.w SPARKS,x
@@ -853,44 +857,32 @@ DG_block:
     rtl
 
 ; OBJ palette 7 is shared with the intro wood explods (WoodPal, uploaded at
-; boot).  The smoke borrows it for the descent+fade tail: load the bluish
-; ramp at spawn and hand the wood ramp back when the tail ends or the screen
-; changes ownership.  CGRAM byte writes here are tiny (32 bytes); the smoke
-; only exists while the intro cinematic owns the screen.
+; boot).  The smoke borrows it for the descent+fade tail: request the bluish
+; ramp at spawn and the wood ramp back when the tail ends or the screen
+; changes ownership.  CGRAM is only writable in vblank/forced blank, so the
+; game tick just posts the request; MkSmokePalPresent (FightPresent, under
+; forced blank) performs the 32-byte upload.  Preserves A/X/Y and P.
 MkSmokePalLoad:
+    php
     sep #$20
     .ACCU 8
-    lda #240.b
-    sta.l CGADD
-    ldx #0
--   lda.l MkSmokePal,x
-    sta.l CGDATA
-    inx
-    cpx #32
-    bne -
+    lda #MKSP_SMOKE.b
+    sta.l MK_SMOKEPAL
+    plp
     rts
 
-; Restore the boot-time wood palette (called from fight.asm's MkSmokeOut and
-; from the tail end in MkSmokeTick).  Must run with the screen blanked or
-; during the intro where a one-line artifact is invisible.
 MkSmokePalRestore:
+    php
     sep #$20
     .ACCU 8
-    lda #240.b
-    sta.l CGADD
-    ldx #0
--   lda.l WoodPal,x
-    sta.l CGDATA
-    inx
-    cpx #32
-    bne -
-    rep #$20
-    .ACCU 16
+    lda #MKSP_WOOD.b
+    sta.l MK_SMOKEPAL
+    plp
     rts
 
-; Far wrapper for MkSmokePalRestore from fight.asm (bank $F2 -> bank 122).
+; Far wrapper for MkSmokePalRestore (MkSmokeTick / MkSmokeOut, bank 84).
 MkSmokePalRestoreFar:
-    jsl MkSmokePalRestore
+    jsr MkSmokePalRestore
     rtl
 
 MkSleepChr: .INCBIN "gen_fight/mrkarate_sleep.chr"
@@ -917,10 +909,10 @@ MkSleepPal: .INCBIN "gen_fight/mrkarate_sleep.pal"
 ; clear, so the combat/impact path never touches it, while SPK_GRD=$12FF
 ; gives TickSpark/DrawSparks/FxPrepareBoth permission to use the projectile
 ; frame layout.  During descent TTL=0 means "follow the falling fighter"
-; (the clip loops); the landing hand-off installs a 48-tick tail, played
-; backwards here (large cloud shrinking back to the birth puff) as the
-; visible fade-out, then the ordinary anim end frees the slot.
-; Entered with JSL from TickSpark; X = spark slot offset.
+; (burst, then the full-cloud cels churn); the landing hand-off installs a
+; 48-tick tail that plays the dissipation forward into dust, and the TTL
+; expiry frees the slot.  Entered with JSL from TickSpark every tick (and
+; again after a cel load); X = spark slot offset.  Preserves X.
 MkSmokeTick:
     sep #$20
     .ACCU 8
@@ -963,7 +955,14 @@ MTS_no:
     sta.w SPARKS,x
     sep #$20
     .ACCU 8
-    rtl
+    ; Burst cels 0-1 grow into the full cloud; while falling keep churning
+    ; between the two full-cloud cels 2/3 (build_mk_smoke.py ORDER).
+    lda.w SPARKS+SPK_FIDX,x
+    cmp #4.b
+    bcc +
+    lda #2.b
+    sta.w SPARKS+SPK_FIDX,x
++   rtl
 MTS_tail:                                 ; TickSpark already counted it down
     cmp #1.b                              ; last tail tick: hand palette 7
     bne +                                 ;   back to the wood explods
@@ -972,29 +971,71 @@ MTS_tail:                                 ; TickSpark already counted it down
     plx
     sep #$20
     .ACCU 8
-+   ; Reverse playback over the 48-tick tail: fidx = 7 - min(7,(48-ttl)/6),
-    ; so the cloud visibly shrinks back into the birth puff before the
-    ; ordinary anim end frees the slot.
++   ; Touchdown: play the dissipation forward over the 48-tick tail,
+    ; fidx = min(10, 3 + (48-ttl)/5) -- full cloud, breaking up, dust --
+    ; holding the last dust cel until TTL frees the slot.
     lda.w SPARKS+SPK_TTL,x
     sta scr0
     lda #48.b
     sec
     sbc scr0                            ; elapsed = 48 - ttl  (0..47)
-    stz scr1
--   cmp #6.b
+    bcs +
+    lda #0.b
++   stz scr1
+-   cmp #5.b
     bcc +
     sec
-    sbc #6.b
+    sbc #5.b
     inc scr1
     bra -
-+   lda #7.b
-    sec
-    sbc scr1                            ; 7 - elapsed/6
-    bpl +
-    lda #0.b
++   lda scr1
+    clc
+    adc #3.b
+    cmp #11.b
+    bcc +
+    lda #10.b
 +   sta.w SPARKS+SPK_FIDX,x
     lda #$FF.b                          ; freeze the normal cel advance: only
     sta.w SPARKS+SPK_FTIM,x             ;   this reverse map moves the frame
+    rtl
+
+; Vblank side of MkSmokePalLoad/MkSmokePalRestore: FightPresent calls this
+; under forced blank, the only time CGRAM writes are reliable.  Uploads the
+; requested 16-colour ramp to OBJ palette 7 (CGRAM 240) and clears the
+; request.  Preserves X/Y and P.
+MkSmokePalPresent:
+    php
+    sep #$20
+    .ACCU 8
+    rep #$10
+    .INDEX 16
+    lda.l MK_SMOKEPAL
+    beq MSPP_out
+    phx
+    lda #240.b
+    sta.l CGADD
+    ldx #0.w
+    lda.l MK_SMOKEPAL
+    cmp #MKSP_SMOKE.b
+    bne MSPP_wood
+-   lda.l MkSmokePal,x
+    sta.l CGDATA
+    inx
+    cpx #32.w
+    bne -
+    bra MSPP_done
+MSPP_wood:
+-   lda.l WoodPal,x
+    sta.l CGDATA
+    inx
+    cpx #32.w
+    bne -
+MSPP_done:
+    lda #0.b
+    sta.l MK_SMOKEPAL
+    plx
+MSPP_out:
+    plp
     rtl
 
 ; Retire the smoke slot during screen ownership changes.  Regular slots use

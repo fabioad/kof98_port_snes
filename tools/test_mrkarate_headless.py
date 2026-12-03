@@ -157,13 +157,14 @@ def show_without_smoke(c):
 
 
 def active_fidx(c):
-    """Effective drawn cel; reverse playback is folded by DrawSparks."""
-    return c.ram[SPK1_FIDX] ^ 7 if c.ram[SPK1_ATTR] & 8 else c.ram[SPK1_FIDX]
+    """Drawn cel (ATTR bits 1-3 are the OBJ palette, not playback flags)."""
+    return c.ram[SPK1_FIDX]
 
 
 def smoke_regression(c):
     assert c.capture_video, 'smoke regression needs frame capture'
     assert c.ram[MK_SIDE] in (0, 0x40), f'fighter offset not captured: MK_SIDE={c.ram[MK_SIDE]}'
+    wait(c, lambda: c.word(SPK1_ANIM), 'smoke spawn once the feet are on screen', 200)
     save_frame(c.last_frame, OUT / 'smoke_spawn.png')
     print('smoke spawn diagnostic:', {
         'anim': hex(c.word(SPK1_ANIM)), 'attr': hex(c.ram[SPK1_ATTR]),
@@ -181,7 +182,7 @@ def smoke_regression(c):
     assert attr & SPK_ATTR_COSMETIC, f'cosmetic marker missing: attr=${attr:02X}'
     assert not attr & 0x80, f'cosmetic smoke must not use projectile bit7: ${attr:02X}'
     assert c.ram[SPK1_TTL] == 0, 'descent must follow feet with no landing TTL'
-    assert c.ram[SPK1_BANK] == 48, f'custom smoke bank missing: {c.ram[SPK1_BANK]}'
+    assert c.ram[SPK1_BANK] == 84, f'custom smoke bank missing: {c.ram[SPK1_BANK]}'
     assert smoke_cells(c), 'spawn screenshot has no palette-7 smoke cells'
     assert c.word(RT_OAMDROP) == 0, f'128-cell OAM budget overflow ({c.word(RT_OAMDROP)})'
     if c.ram[SPK1_TTL] == 0:
@@ -206,10 +207,12 @@ def smoke_regression(c):
         c.step()
         if c.ram[SPK1_TTL]:
             break
-    assert len(positions) >= 80, f'descent ended before the smoke could be checked: {len(positions)}'
+    # The cloud spawns once the feet are 48 px into the picture (its 64 px
+    # cels would otherwise wrap through OAM y), ~70 ticks before landing.
+    assert len(positions) >= 60, f'descent ended before the smoke could be checked: {len(positions)}'
     assert len({p[:2] for p in positions}) > 8, 'cloud was not re-anchored during descent'
-    assert min(fidx_seen) == 0 and max(fidx_seen) >= 4, (
-        f'smoke cels did not loop through the growth frames: {sorted(fidx_seen)}')
+    assert min(fidx_seen) <= 1 and {2, 3} <= fidx_seen and max(fidx_seen) <= 3, (
+        f'smoke cels did not grow into the churning full cloud: {sorted(fidx_seen)}')
     assert max(cels_before_landing) > min(cels_before_landing), 'animation never advanced'
 
     # The landing hand-off starts exactly at the first grounded tick.
@@ -258,7 +261,8 @@ def smoke_regression(c):
     assert errors[0] >= errors[1] >= errors[2], (
         f'fade did not progressively thin: errors={errors}, samples={samples}')
     assert errors[-1] < errors[0] * 0.85, f'final fade stage did not thin enough: {errors}'
-    assert all(s[2] in range(8) for s in samples), f'bad reverse frame index: {samples}'
+    assert all(s[2] in range(3, 11) for s in samples), f'bad dissipation cel: {samples}'
+    assert [s[2] for s in samples] == sorted(s[2] for s in samples), f'tail did not play forward: {samples}'
     assert samples[-1][3] <= samples[0][3], f'visible cell count grew: {samples}'
     assert all(s[7] <= INTRO_TAIL for s in samples), f'TTL exceeded the fixed tail: {samples}'
     assert all(160 <= s[5] <= 190 for s in samples), f'tail detached from floor: {samples}'

@@ -14899,6 +14899,7 @@ TS_no_gravity:
     ; ProjHit already replaced the projectile with its impact spark.
     jmp TS_next8
 TS_nohit:
+    jsl MkSmokeTick                     ; intro smoke: anchor/fade every tick
     sep #$20
     .ACCU 8
     dec.w SPARKS+SPK_FTIM,x
@@ -14994,7 +14995,7 @@ TS_frame_load:
     lda #2.b                            ;   fighter CHR stream
     sta.w SPARKS+SPK_FTIM,x
 TS_ticks_done:
-    jsl MkSmokeTick                     ; cosmetic-stream anchor/fade (bank 64)
+    jsl MkSmokeTick                     ; intro smoke: re-clamp the new cel
 TS_next8:
     rep #$20
     .ACCU 16
@@ -15661,6 +15662,7 @@ FightPresent:
     lda #$8F.b
     sta.l INIDISP
     jsr FxPrepareBoth
+    jsl MkSmokePalPresent               ; pending OBJ pal 7 swap (intro smoke)
     ; The library already sent our stable OAM copy at the start of NMI.
     ; Upload as many complete chunks as fit, preserving deferred cursors.
     jsl PresentFightersFar
