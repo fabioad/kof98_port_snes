@@ -269,6 +269,7 @@ CJS_track3:
     bra CJS_done
 CJS_stop:
     lda #0
+    sta.l $2007                          ; stop the MSU stream
     sta.l $2006
 CJS_done:
     plp
@@ -379,10 +380,12 @@ CjMsuPlay:
     beq +
     dex
     bne -
-+   lda #$00.b
-    sta.l $2005
-    lda.w CJ_TMP
-    sta.l $2004
++   lda.w CJ_TMP
+    sta.l $2004                          ; track low
+    lda #$00.b
+    sta.l $2005                          ; track high: mount
+    lda #$03.b
+    sta.l $2007                          ; play + repeat (MSU loop point)
     sep #$10
     .INDEX 8
     plp
@@ -458,7 +461,8 @@ CJT_card:
     rtl
 CJT_finish:
     lda #0
-    sta.l $2006                         ; silence the MSU before the title
+    sta.l $2007                          ; stop the MSU stream
+    sta.l $2006                          ; silence before the title
     jsl YLFar_CampReset
     jsl YLFar_TitleEnter
     plp

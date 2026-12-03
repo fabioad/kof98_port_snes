@@ -1,38 +1,60 @@
 #!/usr/bin/env python3
-"""Write the two CJ-ending songs as MSU-1 PCM tracks.
+"""Build the two CJ-ending songs as looping MSU-1 tracks.
 
-The ending streams MSU-1 track 2 for the cemetery scene and track 3 for the
-hero-outfit scene (see src/engine/cjending.asm).  MSU-1 PCM is headerless
-signed 16-bit little-endian stereo at 44.1 kHz; both source WAVs are already
-in that format, so this only strips the RIFF header.
+The ending selects track 2 (cemetery) and track 3 (hero outfit).  Both are
+made from the 32.04 kHz *_loop.wav extractions (intro + exactly one loop):
+the file is resampled to MSU-1's fixed 44.1 kHz and prefixed with the MSU-1
+audio header, which carries the loop point in 44.1 kHz frames:
+
+    "MSU1" + uint32_le(loop_start_frame) + signed16 stereo PCM
+
+With MSU-1 repeat enabled ($2007 bit 1) the MSU-1 jumps back to that
+frame at end of file, so the intro plays once and the song loops seamlessly --
+the same behaviour as the SF2 sound driver.
 
     python3 tools/build_cj_msu.py [output_dir]
 """
+import json
 import os
+import struct
+import subprocess
 import sys
+import tempfile
 import wave
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "assets", "cj_ending")
-TRACKS = {2: "sf2_chunli_ending_cemiterio_full.wav",
-          3: "sf2_chunli_ending_roupa_full.wav"}
+META = os.path.join(SRC, "sf2_chunli_ending_music.json")
+TRACKS = {2: "cemiterio", 3: "roupa"}
+RATE = 44100
 
 
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else ROOT
+    meta = json.load(open(META))["tracks"]
     for track, name in TRACKS.items():
-        with wave.open(os.path.join(SRC, name), "rb") as w:
-            if (w.getnchannels(), w.getsampwidth(), w.getframerate()) != \
-                    (2, 2, 44100):
-                raise SystemExit(
-                    f"{name}: need 44100 Hz stereo 16-bit, got "
-                    f"{w.getframerate()} Hz {w.getnchannels()}ch "
-                    f"{w.getsampwidth() * 8}bit")
-            data = w.readframes(w.getnframes())
+        info = meta[name]
+        loop_s = info["loop_start_s"]
+        src = os.path.join(SRC, info["loop_file"])
+        with tempfile.TemporaryDirectory() as tmp:
+            dst = os.path.join(tmp, "resampled.wav")
+            subprocess.run(
+                ["ffmpeg", "-y", "-loglevel", "error", "-i", src,
+                 "-af", "aresample=44100:resampler=soxr", "-c:a", "pcm_s16le",
+                 dst], check=True)
+            with wave.open(dst, "rb") as w:
+                if (w.getnchannels(), w.getsampwidth(), w.getframerate()) != \
+                        (2, 2, RATE):
+                    raise SystemExit(f"{src}: resample failed")
+                pcm = w.readframes(w.getnframes())
+        loop_frame = int(round(loop_s * RATE))
         path = os.path.join(out, f"kof98-snes-{track}.pcm")
         with open(path, "wb") as f:
-            f.write(data)
-        print(f"track {track}: {name} -> {path} ({len(data)} bytes)")
+            f.write(b"MSU1")
+            f.write(struct.pack("<I", loop_frame))
+            f.write(pcm)
+        print(f"track {track}: {name} -> {path} "
+              f"({len(pcm)} bytes, loop at {loop_s:.3f}s = {loop_frame})")
 
 
 if __name__ == "__main__":
