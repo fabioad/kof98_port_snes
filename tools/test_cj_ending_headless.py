@@ -46,7 +46,19 @@ def single_cj(c):
     c.step()
     tap(c, 3)
     wait(c, lambda: c.ram[GS] == 1, 'fight', 3600)
-    assert c.word(0x402C) == 0xB1B4, hex(c.word(0x402C))
+    want = char_cj(c)
+    assert c.word(0x402C) == want, (hex(c.word(0x402C)), hex(want))
+
+
+def char_cj(c):
+    """CJ's descriptor address (FP+F_CHAR) from the ROM's symbol file: it
+    moves whenever FightData grows, so never hard-code it."""
+    rom = getattr(c, 'rom_path', ROOT / 'kof98-snes.sfc')
+    for line in Path(rom).with_suffix('.symfull').read_text().splitlines():
+        parts = line.split()
+        if len(parts) == 2 and parts[1] == 'CharCj':
+            return int(parts[0], 16) & 0xFFFF
+    raise SystemExit('CharCj not found in the .symfull')
 
 
 def boss(c, final_ko=True):
@@ -68,6 +80,7 @@ def main():
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     c = Core(CORE, Path(a.rom))
+    c.rom_path = Path(a.rom)
     c.capture_video = True
     try:
         single_cj(c)
@@ -81,11 +94,11 @@ def main():
         print('CJ ending entered; is_cj', c.ram[CJ_ISCJ])
         assert c.ram[CJ_ISCJ] == 1
         assert c.ram[CJ_SCENE] == 0
-        # scene 1: run to the first spoken line (8 s)
-        for i in range(520):
-            c.step()
+        # scene 1: run to the first spoken line (8 s).  The scene's SNESMOD
+        # song loads first (spcLoad, NMI off, ~30 frames), so wait on the
+        # scene clock rather than a fixed number of emulated frames.
+        wait(c, lambda: c.word(CJ_FRAME) >= 520, 'scene 1 at 8 s', 600)
         assert c.ram[GS] == 18 and c.ram[CJ_SCENE] == 0, (c.ram[GS], c.ram[CJ_SCENE])
-        assert c.word(CJ_FRAME) >= 500
         wait(c, lambda: c.ram[CJ_DIRTY] == 0, 'first subtitle flushed', 20)
         save_frame(c.last_frame, OUT / 's1_quote.png')
         assert c.ram[CJ_CUE] == 0, c.ram[CJ_CUE]

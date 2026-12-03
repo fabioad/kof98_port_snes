@@ -25,7 +25,10 @@ from extract_reference import GME                                # noqa: E402
 from spc_export import repair                                    # noqa: E402
 import mid2it_ffg                                                # noqa: E402
 
-SMCONV = '/run/media/fabio/Dados/Fabio/pvsneslib-sdk-4.6/devkitsnes/tools/smconv'
+import os                                                        # noqa: E402
+SMCONV = os.path.join(os.environ.get('PVSNESLIB_HOME',
+                                     '/run/media/fabio/Dados/Fabio/pvsneslib-sdk-4.6'),
+                      'devkitsnes/tools/smconv')
 BUDGET = 42850                  # tools/validate_snesmod.py (smconv -V total)
 # Real ARAM footprint (module + BRR samples, as spcLoad uploads them).  The
 # stage-8 regression (tools/test_stage8_music_headless.py) froze the winner

@@ -1,0 +1,61 @@
+{
+  "source": "assets/cj_ending/sf2_chunli_ending_roupa_loop.wav",
+  "stems": {
+    "drums": {
+      "active": 0.0
+    },
+    "bass": {
+      "active": 0.722,
+      "timbre": {
+        "bright": 0.017,
+        "crest": 1.332,
+        "sustain": 0.545
+      }
+    },
+    "guitar": {
+      "active": 0.278,
+      "timbre": {
+        "bright": 0.019,
+        "crest": 2.715,
+        "sustain": 0.97
+      }
+    },
+    "piano": {
+      "active": 0.0
+    },
+    "other": {
+      "active": 0.944,
+      "timbre": {
+        "bright": 0.046,
+        "crest": 1.275,
+        "sustain": 0.881
+      }
+    },
+    "vocals": {
+      "active": 0.0
+    }
+  },
+  "bpm": 138.41,
+  "tracks": [
+    {
+      "name": "Bass - Electric Bass (finger)",
+      "program": 33,
+      "notes": 61
+    },
+    {
+      "name": "Guitar - Electric Guitar (clean)",
+      "program": 27,
+      "notes": 50
+    },
+    {
+      "name": "Synth Pad - Pad 2 (warm)",
+      "program": 89,
+      "notes": 144
+    },
+    {
+      "name": "Synth Lead - Lead 1 (square)",
+      "program": 80,
+      "notes": 94
+    }
+  ]
+}

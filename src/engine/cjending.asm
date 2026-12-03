@@ -3,7 +3,9 @@
 ;
 ; After ending1 (Rugal's ship exploding) a campaign cleared with CJ replaces
 ; the credits sequence with two stills -- the cemetery and the hero outfit --
-; each with its own MSU-1 track and localized subtitles, finishing on the
+; each with its own SNESMOD song (SONG_CJ1/SONG_CJ2: the SF2 Chun-Li ending
+; themes transcribed to MIDI and converted with the Capcom BRR instruments,
+; tools/build_cj_music.py) and localized subtitles, finishing on the
 ; end21.png "PRODUCED BY SNK" card.  The subtitles reuse the victory-quote
 ; language packs (Q_LANG) and the same HUD typeface, baked to tile ids at
 ; build time by tools/build_cj_ending.py (5 languages, ASCII + kana).
@@ -83,16 +85,13 @@ CJR_out:
     plp
     rtl
 
-; Stop the SPC module (only when MSU can replace it) and open scene 1.
+; Open scene 1.  Its song replaces ending1's module through spcLoad; no
+; separate STOP first (a queued STOP can race the load handshake).
 CjEndStart:
     php
     sep #$20
     .ACCU 8
-    lda.b msuok
-    beq +
-    lda #SPC_MUS_STOP.b
-    jsl MkCall_SfxPlay
-+   lda #0
+    lda #0
     jsr CjLoadScene
     lda #18.b
     sta.b gamestate
@@ -102,7 +101,7 @@ CjEndStart:
 ; ---------------------------------------------------------------------------
 ; A(8) = 0 scene 1, 1 scene 2, 2 end21 card.
 ; Runs under forced blank: uploads art, font, palette, clears the text map,
-; programs the Mode-1 registers and starts the scene's MSU track.
+; programs the Mode-1 registers and starts the scene's song.
 ; ---------------------------------------------------------------------------
 CjLoadScene:
     php
@@ -252,25 +251,24 @@ CjLoadScene:
     sta.l $2100
     lda #$81.b
     sta.l $4200
-    ; MSU track: scene 1 -> 2, scene 2 -> 3, card -> silence.
-    lda.b msuok
-    beq CJS_done
+    ; Song: scene 1 -> cemetery, scene 2 -> hero outfit, card -> silence.
+    ; Each module loops on its own (Bxx back to the loop start), so the
+    ; intro plays once however long the subtitles hold the scene.
     lda.w CJ_SCENE
     cmp #1
-    beq CJS_track3
+    beq CJS_song2
     cmp #2
     beq CJS_stop
-    lda #2
-    jsr CjMsuPlay
+    lda #SONG_CJ1.b
+    jsl MusPlaySongFar
     bra CJS_done
-CJS_track3:
-    lda #3
-    jsr CjMsuPlay
+CJS_song2:
+    lda #SONG_CJ2.b
+    jsl MusPlaySongFar
     bra CJS_done
 CJS_stop:
-    lda #0
-    sta.l $2007                          ; stop the MSU stream
-    sta.l $2006
+    lda #SPC_MUS_STOP.b
+    jsl MkCall_SfxPlay
 CJS_done:
     plp
     rts
@@ -363,34 +361,6 @@ CjClearMap:
     plp
     rts
 
-; A(8) = MSU track.  Volume first, then the track (the intro's order); a
-; bounded busy poll keeps real hardware from dropping the play command.
-CjMsuPlay:
-    php
-    sep #$20
-    .ACCU 8
-    sta.w CJ_TMP
-    lda #$FF.b
-    sta.l $2006
-    rep #$10
-    .INDEX 16
-    ldx #$2000.w
--   lda.l $2000
-    and #$40.b
-    beq +
-    dex
-    bne -
-+   lda.w CJ_TMP
-    sta.l $2004                          ; track low
-    lda #$00.b
-    sta.l $2005                          ; track high: mount
-    lda #$03.b
-    sta.l $2007                          ; play + repeat (MSU loop point)
-    sep #$10
-    .INDEX 8
-    plp
-    rts
-
 ; ---------------------------------------------------------------------------
 ; gs 18 tick: advance the clock, switch scene at the end, follow the cues.
 ; ---------------------------------------------------------------------------
@@ -460,10 +430,7 @@ CJT_card:
     plb
     rtl
 CJT_finish:
-    lda #0
-    sta.l $2007                          ; stop the MSU stream
-    sta.l $2006                          ; silence before the title
-    jsl YLFar_CampReset
+    jsl YLFar_CampReset                  ; the card already stopped the song
     jsl YLFar_TitleEnter
     plp
     plb

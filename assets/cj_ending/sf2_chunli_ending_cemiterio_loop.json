@@ -1,0 +1,76 @@
+{
+  "source": "assets/cj_ending/sf2_chunli_ending_cemiterio_loop.wav",
+  "stems": {
+    "drums": {
+      "active": 0.23
+    },
+    "bass": {
+      "active": 0.959,
+      "timbre": {
+        "bright": 0.024,
+        "crest": 1.258,
+        "sustain": 0.83
+      }
+    },
+    "guitar": {
+      "active": 0.541,
+      "timbre": {
+        "bright": 0.034,
+        "crest": 1.62,
+        "sustain": 0.834
+      }
+    },
+    "piano": {
+      "active": 0.122,
+      "timbre": {
+        "bright": 0.058,
+        "crest": 10.203,
+        "sustain": 0.998
+      }
+    },
+    "other": {
+      "active": 0.392,
+      "timbre": {
+        "bright": 0.087,
+        "crest": 1.779,
+        "sustain": 0.936
+      }
+    },
+    "vocals": {
+      "active": 0.0
+    }
+  },
+  "bpm": 104.2,
+  "tracks": [
+    {
+      "name": "Drums",
+      "program": "GM drums",
+      "notes": 152
+    },
+    {
+      "name": "Bass - Electric Bass (finger)",
+      "program": 33,
+      "notes": 182
+    },
+    {
+      "name": "Guitar - Electric Guitar (clean)",
+      "program": 27,
+      "notes": 421
+    },
+    {
+      "name": "Synth Pad - Pad 2 (warm)",
+      "program": 89,
+      "notes": 384
+    },
+    {
+      "name": "Synth Lead - Lead 1 (square)",
+      "program": 80,
+      "notes": 202
+    },
+    {
+      "name": "Piano - Acoustic Grand Piano",
+      "program": 0,
+      "notes": 272
+    }
+  ]
+}

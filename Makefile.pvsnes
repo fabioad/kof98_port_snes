@@ -202,7 +202,12 @@ MENU_ITS := assets/audio/menu/cipher.it assets/audio/menu/cipher_beta.it \
 	assets/audio/menu/kof.it \
 	assets/audio/menu/lastdance.it assets/audio/menu/sunset.it \
 	assets/audio/menu/winner.it assets/audio/menu/crystal.it
-AUDIOFILES := assets/audio/esaka/sfx.it $(STG_ITS) $(MENU_ITS)
+# CJ ending songs (module 18 = cemetery, 19 = hero outfit): the SF2 Chun-Li
+# ending themes transcribed to MIDI, with the Capcom BRR instruments.  The
+# soundbank then spills into bank 56's free low half (SOUNDBANK5, under
+# RalfData at $8000).
+CJ_ITS := assets/audio/cj/cemiterio.it assets/audio/cj/roupa.it
+AUDIOFILES := assets/audio/esaka/sfx.it $(STG_ITS) $(MENU_ITS) $(CJ_ITS)
 export SOUNDBANK := build/gen_audio/soundbank
 AUDIO_GEN := build/gen_audio/spc_ids.inc build/gen_audio/spc_sfxmap.inc
 FFG_MUSIC := assets/audio/ffg/manifest.json $(wildcard assets/audio/ffg/*.it)
@@ -276,6 +281,16 @@ $(CJ_END_GEN) &: tools/build_cj_ending.py tools/build_endings.py \
 	assets/cj_ending/cj_end1_cemiterio.png assets/cj_ending/cj_end2_heroi.png \
 	assets/cj_ending/end21.png $(wildcard assets/data/quotes/*.json)
 	python3 tools/build_cj_ending.py $(GEN_DIR)
+
+# CJ ending songs: transcribed MIDI (tools/audio_to_midi.py) -> IT with the
+# Capcom instruments, re-gridded on the SF2 loop point (intro once, then the
+# loop via Bxx) and loudness-matched to the survival ending's module.
+CJ_MUSIC_SRC := assets/cj_ending/sf2_chunli_ending_music.json \
+	$(foreach s,cemiterio roupa,assets/cj_ending/sf2_chunli_ending_$(s)_loop.mid \
+		assets/cj_ending/sf2_chunli_ending_$(s)_loop.json)
+$(CJ_ITS) &: tools/build_cj_music.py music/ffg_hq/tools/mid2it_ffg.py \
+		music/ffg_hq/tools/build_hq.py $(CJ_MUSIC_SRC)
+	python3 tools/build_cj_music.py
 
 # fight.asm .INCBIN/.INCLUDEs the generated fight data (hud2/hudround/stages/...):
 # without this the object is not rebuilt when only those files change.

@@ -279,7 +279,11 @@ def pan_bucket(cc10):
     return int(round(p / 4)) * 4
 
 
-def convert(sdir, mid, out, name, mix=96, max_seconds=None, merge_pan=False):
+def convert(sdir, mid, out, name, mix=96, max_seconds=None, merge_pan=False,
+            loop_tick=None, rpb=None):
+    """loop_tick: MIDI tick where the song loops back after its end.  The
+    patterns are split there and the last row jumps (Bxx) to that order, so
+    an intro plays once and the loop repeats.  rpb forces rows per beat."""
     meta = json.load(open(os.path.join(sdir, 'samples.json')))['base']['samples']
     notes, tempos, ppq, end = read_midi(mid)
     total = -(-end // ppq) * ppq
@@ -295,7 +299,11 @@ def convert(sdir, mid, out, name, mix=96, max_seconds=None, merge_pan=False):
         if limit:
             total = limit
             notes = [(a, min(b, total), n, v, c, p, pn) for a, b, n, v, c, p, pn in notes if a < total]
-    rpb, speed, qerr = choose_grid(notes, ppq)
+    if rpb:
+        speed = 24 // rpb
+        qerr = sum(min(n[0] * rpb % ppq, ppq - n[0] * rpb % ppq) for n in notes) / ppq / max(1, len(notes))
+    else:
+        rpb, speed, qerr = choose_grid(notes, ppq)
     notes, dropped = dedupe(notes, ppq // rpb, merge_pan)
     row = lambda t: int(round(t * rpb / ppq))
 
@@ -430,15 +438,23 @@ def convert(sdir, mid, out, name, mix=96, max_seconds=None, merge_pan=False):
     # pattern is cut to the song length (no trailing silence).  Keeping flow
     # commands out also lets it_pattern_limit repack long songs.
 
-    npat = total_rows // 64 + 1
+    # Pattern starts: 64-row chunks, restarted at the loop row so the loop
+    # begins on a pattern (order) boundary.
+    loop_row = row(loop_tick) if loop_tick else None
+    if loop_row is not None and not 0 <= loop_row < total_rows:
+        raise SystemExit('%s: loop row %d outside the song (%d rows)' % (name, loop_row, total_rows))
+    if loop_row is None:
+        starts = list(range(0, total_rows, 64))
+    else:
+        starts = list(range(0, loop_row, 64)) + list(range(loop_row, total_rows, 64))
+        put_fx(last, 2, starts.index(loop_row))          # Bxx -> loop order
+    starts.append(total_rows)
     pats = []
-    for p in range(npat):
+    for p in range(len(starts) - 1):
         data = bytearray()
-        nrows = min(64, total_rows - p * 64)
-        if nrows <= 0:
-            break
+        nrows = starts[p + 1] - starts[p]
         for r in range(nrows):
-            gr = p * 64 + r
+            gr = starts[p] + r
             for c in range(NCH):
                 cell = cells.get((gr, c))
                 if not cell:
@@ -457,8 +473,6 @@ def convert(sdir, mid, out, name, mix=96, max_seconds=None, merge_pan=False):
                 data += bytes((0x80 | (c + 1), mask)) + body
             data.append(0)
         pats.append((nrows, bytes(data)))
-    while pats and len(pats) - 1 > last // 64:
-        pats.pop()
     orders = list(range(len(pats))) + [255]
     pans = [32] * NCH                   # instruments carry the stereo image
     it = build_it(name, insts, samples, pats, orders, speed, bpm0, pans, mix)
