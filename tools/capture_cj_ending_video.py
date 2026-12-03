@@ -11,18 +11,20 @@ ending (cemetery + hero outfit + PRODUCED BY SNK card) with MSU audio.
 import argparse
 import ctypes as C
 import subprocess
-import sys
 import tempfile
 import wave
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'tools'))
+import numpy as np
+from PIL import Image
 
-from capture_pair_headless import wait, save_frame  # noqa: E402
-from test_cj_ending_headless import single_cj, boss, GS  # noqa: E402
-import numpy as np  # noqa: E402
-from PIL import Image  # noqa: E402
+from calibration.headless import Core
+from capture_bout_video import av_info
+from test_boss_intro_headless import CORE
+from test_cj_ending_headless import CJ_SCENE, GS, boss, single_cj
+
+ROOT = Path(__file__).resolve().parents[1]
+FRAME_W, FRAME_H = 256, 224
 
 
 def frame_image(core):
@@ -39,106 +41,131 @@ def frame_image(core):
         r, g, b = px >> 10 & 31, px >> 5 & 31, px & 31
         rgb = np.dstack([r * 255 // 31, g * 255 // 31, b * 255 // 31])
     return Image.fromarray(rgb.astype(np.uint8), 'RGB')
-from calibration.headless import Core  # noqa: E402
-from test_boss_intro_headless import CORE  # noqa: E402
 
-FRAME_W, FRAME_H = 256, 224
+
+def record(c, output_frame, fps, pre_fight):
+    frames = 0
+
+    def tick():
+        nonlocal frames
+        c.step()
+        output_frame(frame_image(c).crop((0, 0, FRAME_W, FRAME_H)), frames)
+        frames += 1
+
+    for _ in range(round(fps * pre_fight)):
+        tick()
+    c.put(0x4050, 0)                       # final KO
+    for _ in range(3000):
+        tick()
+        if c.ram[GS] == 8:
+            break
+    else:
+        raise RuntimeError('Rugal ending did not start')
+    c.ram[0xF078] = 3                      # shorten the Rugal portraits
+    c.put(0xF079, 90)
+    for _ in range(3000):
+        tick()
+        if c.ram[GS] == 18:
+            break
+    else:
+        raise RuntimeError('CJ ending did not start')
+    previous_scene = None
+    for _ in range(12000):
+        if c.ram[GS] != 18:
+            break
+        scene = c.ram[CJ_SCENE]
+        if scene != previous_scene:
+            print(f'CJ scene {scene + 1}: {(frames - 1) / fps:.3f}s', flush=True)
+            previous_scene = scene
+        tick()
+    else:
+        raise RuntimeError('CJ ending did not finish')
+    for _ in range(120):
+        tick()
+    return frames
+
+
+def capture_mp4(core, out, fps, sample_rate, args):
+    with tempfile.TemporaryDirectory(prefix='.cj-capture-', dir=out.parent) as tmp:
+        video = Path(tmp) / 'video.mp4'
+        cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo',
+               '-pix_fmt', 'rgb24', '-s', f'{FRAME_W}x{FRAME_H}', '-framerate',
+               f'{fps:.9f}', '-i', '-', '-vf', 'scale=768:672:flags=neighbor',
+               '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '16',
+               '-movflags', '+faststart', str(video)]
+        chunks = []
+
+        @C.CFUNCTYPE(C.c_size_t, C.c_void_p, C.c_size_t)
+        def audio_batch(data, count):
+            if data and count:
+                chunks.append(C.string_at(data, count * 4))
+            return count
+
+        # Neither the boot nor the first KO was recorded. Install the audio
+        # callback now, so every audio batch belongs to a frame we write.
+        if not args.no_audio:
+            core.callbacks.append(audio_batch)
+            core.lib.retro_set_audio_sample_batch(audio_batch)
+        with subprocess.Popen(cmd, stdin=subprocess.PIPE) as ff:
+            frames = record(core, lambda img, _: ff.stdin.write(img.tobytes()),
+                            fps, args.pre_fight)
+            ff.stdin.close()
+            if ff.wait():
+                raise RuntimeError('ffmpeg video encoding failed')
+        if args.no_audio:
+            video.replace(out)
+            return frames
+
+        # Snes9x outputs 32040 Hz, not the source MSU-1 rate. Never infer
+        # this rate from capture duration: extra samples would change pitch.
+        sample_frames = sum(len(chunk) for chunk in chunks) // 4
+        audio_seconds = sample_frames / sample_rate
+        video_seconds = frames / fps
+        if not chunks or abs(audio_seconds - video_seconds) > 0.1:
+            raise RuntimeError(f'audio/video out of sync: {audio_seconds:.3f}s '
+                               f'vs {video_seconds:.3f}s')
+        wav_path = Path(tmp) / 'audio.wav'
+        with wave.open(str(wav_path), 'wb') as wav:
+            wav.setnchannels(2)
+            wav.setsampwidth(2)
+            wav.setframerate(sample_rate)
+            wav.writeframes(b''.join(chunks))
+        muxed = Path(tmp) / 'muxed.mp4'
+        subprocess.run(
+            ['ffmpeg', '-y', '-loglevel', 'error', '-i', str(video), '-i',
+             str(wav_path), '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy',
+             '-c:a', 'aac', '-ar', '48000', '-b:a', '192k', '-movflags',
+             '+faststart', str(muxed)], check=True)
+        muxed.replace(out)
+        return frames
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--out', default=str(ROOT / 'work/videos/cj_ending.mp4'))
-    ap.add_argument('--rom', default=str(ROOT / 'kof98-snes.sfc'))
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--out', type=Path, default=ROOT / 'work/videos/cj_ending.mp4')
+    ap.add_argument('--rom', type=Path, default=ROOT / 'kof98-snes.sfc')
     ap.add_argument('--no-audio', action='store_true')
     ap.add_argument('--pre-fight', type=float, default=3.0)
-    ap.add_argument('--png-dir')
+    ap.add_argument('--png-dir', type=Path)
     args = ap.parse_args()
 
-    c = Core(CORE, Path(args.rom))
-    c.capture_video = True
-    chunks = []
-    sample_rate = 44100
-    fps = 60.098811862348406
-    if not args.no_audio:
-        def audio_batch(data, n):
-            if data and n:
-                chunks.append(C.string_at(data, n * 4))
-            return n
-        cb = C.CFUNCTYPE(C.c_size_t, C.c_void_p, C.c_size_t)(audio_batch)
-        c.callbacks.append(cb)
-        c.lib.retro_set_audio_sample_batch(cb)
-        c.capture_audio = True
-
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    wav_path = None
-    ff = None
-    if args.png_dir:
-        Path(args.png_dir).mkdir(parents=True, exist_ok=True)
-    else:
-        ff = subprocess.Popen(
-            ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo',
-             '-pix_fmt', 'rgb24', '-s', f'{FRAME_W}x{FRAME_H}', '-r', '60',
-             '-i', '-', '-vf', 'scale=768:672:flags=neighbor', '-c:v',
-             'libx264', '-pix_fmt', 'yuv420p', '-crf', '16', str(out)],
-            stdin=subprocess.PIPE)
-    frames = 0
-
-    def emit():
-        nonlocal frames
-        img = frame_image(c).crop((0, 0, FRAME_W, FRAME_H))
-        if ff:
-            ff.stdin.write(img.tobytes())
+    core = Core(CORE, args.rom.resolve())
+    try:
+        timing = av_info(core).timing
+        single_cj(core)
+        boss(core, final_ko=False)
+        core.capture_video = True
+        if args.png_dir:
+            args.png_dir.mkdir(parents=True, exist_ok=True)
+            frames = record(core, lambda img, i: img.save(args.png_dir / f'f{i:05d}.png'),
+                            timing.fps, args.pre_fight)
+            print('dumped', frames, 'frames to', args.png_dir)
         else:
-            img.save(Path(args.png_dir) / f'f{frames:05d}.png')
-        frames += 1
-
-    single_cj(c)
-    from test_cj_ending_headless import boss as boss_setup
-    boss_setup(c)                          # first KO + Omega entrance
-    for _ in range(int(60 * args.pre_fight)):
-        c.step(); emit()
-    c.put(0x4050, 0)                       # final KO
-    for _ in range(3000):
-        c.step(); emit()
-        if c.ram[GS] == 8:
-            break
-    assert c.ram[GS] == 8, c.ram[GS]
-    c.ram[0xF078] = 3                      # shorten the Rugal portraits
-    c.put(0xF079, 90)
-    while c.ram[GS] == 8 and c.ram[0xF078] < 5:
-        c.step(); emit()
-    wait(c, lambda: c.ram[GS] == 18, 'CJ ending', 400)
-    while c.ram[GS] == 18:
-        c.step(); emit()
-    for _ in range(120):
-        c.step(); emit()
-
-    if ff:
-        ff.stdin.close()
-        ff.wait()
-        if not args.no_audio:
-            with tempfile.NamedTemporaryFile(suffix='.wav', dir='/tmp/opencode',
-                                             delete=False) as f:
-                wav_path = Path(f.name)
-            got = sum(len(x) // 4 for x in chunks)
-            rate = round(got / (frames / fps)) if frames else sample_rate
-            with wave.open(str(wav_path), 'wb') as w:
-                w.setnchannels(2)
-                w.setsampwidth(2)
-                w.setframerate(rate)
-                w.writeframes(b''.join(chunks))
-            tmp = out.with_suffix('.audio.mp4')
-            subprocess.run(
-                ['ffmpeg', '-y', '-loglevel', 'error', '-i', str(out), '-i',
-                 str(wav_path), '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k',
-                 str(tmp)], check=True)
-            tmp.replace(out)
-            wav_path.unlink(missing_ok=True)
-        print('wrote', out, frames, 'frames')
-    else:
-        print('dumped', frames, 'frames to', args.png_dir)
-    c.close()
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            frames = capture_mp4(core, args.out, timing.fps, round(timing.sample_rate), args)
+            print('wrote', args.out, frames, 'frames')
+    finally:
+        core.close()
 
 
 if __name__ == '__main__':

@@ -49,7 +49,7 @@ def single_cj(c):
     assert c.word(0x402C) == 0xB1B4, hex(c.word(0x402C))
 
 
-def boss(c):
+def boss(c, final_ko=True):
     c.ram[C_IDX] = 6
     c.ram[C_STAGE] = 5
     c.ram[SEL2] = 3
@@ -57,7 +57,8 @@ def boss(c):
     c.put(0x4050, 0)                 # Omega entrance
     wait(c, lambda: c.ram[GS] == 4, 'omega intro', 2000)
     wait(c, lambda: c.ram[GS] == 1, 'omega ready', 2000)
-    c.put(0x4050, 0)                 # final KO -> ending1
+    if final_ko:
+        c.put(0x4050, 0)             # final KO -> ending1
 
 
 def main():
