@@ -18,9 +18,10 @@
 ; forced blank FightPresent already sets, so no VRAM write happens during
 ; active display.
 ;
-; PPU layout while the ending runs:
-;   BG2 4bpp art   map $1800, tiles $2000 (same as the ending cards)
-;   BG1 4bpp text  map $1400, tiles $0000 (font, palette 7 = CGRAM 112)
+; PPU layout while the ending runs (VRAM word addresses, tile base $0000):
+;   BG1 4bpp art   map $1800, tiles $0000-$13FF (up to 320 tiles)
+;   BG2 4bpp text  map $1400, font tiles $1C00+ (tile 448+, palette 7 =
+;                  CGRAM 112; tools/build_cj_ending.py FONT_TILE_BASE)
 ; ---------------------------------------------------------------------------
 .DEFINE CJ_BUFROW   23                  ; first subtitle row (y = 184)
 
@@ -220,8 +221,8 @@ CjLoadScene:
     sta sptr+2
     lda #CjFont_End-CjFont.w
     sta scr2
-    ldx #$0C00.w
-    jsr CjCopyVram                       ; subtitle font tiles (tile 192+)
+    ldx #$1C00.w
+    jsr CjCopyVram                       ; subtitle font tiles (tile 448+)
     rep #$30
     .ACCU 16
     .INDEX 16
@@ -462,6 +463,19 @@ CjResumeEndingFar:
     .ACCU 8
     lda #$80.b
     sta.l INIDISP                        ; black until EndLoad shows screen 5
+    ; Black CGRAM too.  Screen 5's song loads (~0.6 s, MusPlaySong) before
+    ; EndLoad replaces the art, and the display comes back on meanwhile: the
+    ; normal flow fades screen 4 to black first, but here the still's palette
+    ; was live and showed its tiles through the wrong map as garbage.
+    ; EndLoad fades screen 5 in from black anyway.
+    lda #$00.b
+    sta.l $2121                          ; CGADD = 0
+    rep #$10
+    .INDEX 16
+    ldx #$0200.w                         ; 256 colours x 2 bytes
+-   sta.l $2122
+    dex
+    bne -
     stz.w CJ_ISCJ                        ; the route must not take over again
     stz.w CJ_DIRTY
     rep #$30
@@ -634,7 +648,7 @@ CBT_row:
 CBT_cell:
     rep #$20
     .ACCU 16
-    lda [sptr],y                        ; 16-bit tile id (font at tile 192+)
+    lda [sptr],y                        ; 16-bit tile id (font at tile 448+)
     iny
     iny
     ora #$3C00.w                        ; BG palette 7 + priority 1

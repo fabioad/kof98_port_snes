@@ -41,7 +41,12 @@ ART_TOP = 30                     # letterbox offset: 256x149 still, 46px bar
 ART_H = 149
 COLS, ROWS = 32, 4               # subtitle grid (rows 23..26)
 WRAP = 30                        # glyphs per subtitle row
-FONT_TILE_BASE = 192             # VRAM word $0C00, above the scene art
+# VRAM (word addresses, BG1/BG2 tile base $0000): art tiles from $0000, text
+# map $1400, art map $1800, font from $1C00.  The font used to sit at tile
+# 192 ($0C00): the hero-outfit still needs 222 tiles, so its bottom rows
+# (jeans, hand, gun) showed subtitle glyphs.
+FONT_TILE_BASE = 448             # VRAM word $1C00, past both maps
+MAX_ART_TILES = 320              # $0000-$13FF, up to the text map
 FPS = 60
 
 # Scene scripts: (start_s, end_s) per spoken line, from CJ_ending_quotes.md.
@@ -172,6 +177,8 @@ def main():
         img = letterbox(os.path.join(ASSETS, png))
         n = build_endings.build_frame(None, os.path.join(out_dir, "cj_" + name),
                                       img=img)
+        if n // 32 > MAX_ART_TILES:
+            raise SystemExit(f"cj ending: {png} needs {n // 32} tiles > {MAX_ART_TILES}")
         print(f"  cj_{name}: {png} -> {n}B chr")
 
     sizes = {}
