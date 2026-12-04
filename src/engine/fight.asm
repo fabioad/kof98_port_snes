@@ -273,6 +273,9 @@
 .DEFINE F_PYOFF     F_PSPRID+$82        ;   copied to the live bytes by
 .DEFINE F_PFLAGS    F_PSPRID+$83        ;   SprDmaFar's commit step
 .DEFINE F_VMUL      F_PSPRID+$84        ; Q8 VelMul x factor; 0 = inactive
+.DEFINE F_NOGRAV    F_PSPRID+$85        ; CNS physics=N: Physics adds no
+                                        ;   gravity (ActTab op26); cleared by
+                                        ;   EnterState like F_VMUL
 .DEFINE F_POWER     48                  ; word: 0..3000 power meter
 .DEFINE F_GRAB      52                  ; bit0 custom victim; bit1 attacker anim source
 .DEFINE F_OWNER     53                  ; attacker fighter offset (0/$40)
@@ -4594,6 +4597,8 @@ SF_full:
     stz FP+F_PFLAGS+FP2OFS
     stz FP+F_VMUL
     stz FP+F_VMUL+FP2OFS
+    stz FP+F_NOGRAV
+    stz FP+F_NOGRAV+FP2OFS
     stz FP+F_HIST                       ; empty command rings
     stz FP+F_HIST+FP2OFS
     stz FP+F_LASTCT
@@ -5655,6 +5660,7 @@ ES_valid:
     stz FP+F_INVUL,x                      ; fresh state: no carried-over
     stz FP+F_PFX,x                        ;   invuln or palette flash
     stz FP+F_VMUL,x                       ;   or VelMul damping
+    stz FP+F_NOGRAV,x                     ;   or physics=N
     rep #$20
     .ACCU 16
     ldy #CH_FLAGS                         ; hitdefpersist (FlagsTab bit2):
@@ -6265,6 +6271,11 @@ ActOp:
 +   cmp #25
     bne +
     jmp AO_selfheal
++   cmp #26
+    bne +
+    ldx fofs                             ; PhysicsN: arg != 0 -> no gravity
+    lda scr6+1                           ;   until arg 0 or the next state
+    sta FP+F_NOGRAV,x
 +   rts
 AO_stepin:                              ; StepInOn: BodySep lets this state
     ldx fofs                            ;   close the gap while F_VX is live
@@ -10717,10 +10728,14 @@ Physics:
     bmi PH_air                            ; launch: upward vel lifts off ground
     bra PH_x                              ; grounded, no vertical motion
 PH_air:
+    lda FP+F_NOGRAV,x                     ; physics=N (op26): the state's own
+    and #$00FF.w                          ;   VelSet rows drive vy, no gravity
+    bne PH_nograv
     lda FP+F_VY,x
     clc
     adc #GRAV.w
     sta FP+F_VY,x                         ; vy += yaccel (screen-space: + = down)
+PH_nograv:
     ; F_Y is an unsigned 8.8 height, but F_VY is a signed screen velocity
     ; (+ = down).  A plain bpl/borrow test misreads heights above 127 px as
     ; negative, and 250 px + 20 px/tick overflows the 16-bit word; both sent

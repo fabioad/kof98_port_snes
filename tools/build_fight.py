@@ -14201,8 +14201,11 @@ def build_char(name, cfg, global_pal=None):
     # 3=target life add, 4=target state (mugen state, resolved here),
     # 5=velset x (px/frame, facing-relative), 6=global pause ticks,
     # 7=playsnd (arg = runtime sfx id), 16=velmul x (arg = Q8 factor),
-    # 17=clear velmul, 18=MoveHitReset (re-arm HitDef for the next strike).
+    # 17=clear velmul, 18=MoveHitReset (re-arm HitDef for the next strike),
+    # 26=physics N (arg != 0: no gravity until arg 0 or the next state).
     # cond bit0 = only when the F_TFLAGS fwd bit was set at grab time.
+    # Element rows (trigger < $80) are only scanned within the first 16 rows
+    # of a state (AA_row); time rows ($80|t, t < 127) within the first 64.
     inc.append(f"{name}ActTab:\n")
     act_sids = {}
     for sid in range(nsid):

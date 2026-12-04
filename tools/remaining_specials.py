@@ -26,7 +26,9 @@ STRIKES = {
  'vice': {3100:((3100,3110,3020),34),3200:((3200,3210,3220),44)},
  'daimon': {},
  'king': {1300:((1300,1310),22),1350:((1350,1360),26)},
- 'kim': {3100:((3100,3105),34),3110:((3110,3105),38),3120:((3120,3125),48)},
+ # Kim's air supers: only the dive is flattened; on contact it captures the
+ # victim into the 3105/3125 flurry (complete_video_feedback).
+ 'kim': {3100:((3100,),4),3110:((3110,),8),3120:((3120,),4)},
  'chang': {1000:((1000,),18),1010:((1010,),22),1350:((1300,1310),24),3500:((3500,3510),48)},
  'choi': {3050:((3050,3051),40),3060:((3060,3061),44)},
  'yashiro': {2000:((2000,),20),2100:((2100,),24),3000:((3000,3001,3002),38),
@@ -70,6 +72,11 @@ LUNGES = {
  ('heidern',1210): (2, 3, -16, None, (), True),
  ('heidern',3010): (3, 2, -16, None, (), True),
  ('heidern',3050): (3, 3, -16, None, (), True),
+ # Kim's Hou'oh Tenbu Kyaku dives at AnimElem 4 (VelSet 3.5,7.5 weak,
+ # 6.5,6.5 strong/MAX) under physics=N: straight down-forward until it lands.
+ ('kim',3100): (3, 4, 30, None, (), True),
+ ('kim',3110): (3, 6, 26, None, (), True),
+ ('kim',3120): (3, 6, 26, None, (), True),
 }
 # Root command -> (capture HitDef source, held source sequence, damage).
 GRABS = {
@@ -321,6 +328,39 @@ def repair(name,cfg,anims,air,moves,headers,states,binds,acts,posadds):
     return changed
 
 
+def kim_air_velocity(action, start, window=10):
+    """Time rows (t, op, arg, 0) that replay Kim's 3105/3125 motion under
+    physics=N: VelSet y=-3 then VelMul y .94 per tick while rising (one
+    averaged op15 per `window` ticks, quarter px), then the source's hop
+    (3105 elem 36: 2,-1; 3125 elem 56: 4,-4) and, from where the source adds
+    .5 gravity (3105 elem 36, 3125 elem 67), the port gravity (op26 0), with
+    3125's VelMul x .9 (op16 Q8 230)."""
+    if action == 3105:
+        rise_end, hop, hop_v, fall, xmul = start[30], start[35], (2, -4), start[35], None
+        scale = 1.0
+    else:
+        # The arcade camera follows 3125 up (~50 px rise + a 4 px/tick hop
+        # for ~23 ticks); this one does not, and at full height Kim left the
+        # top of the screen at the ceiling (150 px).  60% of the rise and a
+        # 1 px/tick hop keep the peak near 85 px; the forward hop stays.
+        rise_end, hop, hop_v, fall, xmul = start[55], start[55], (4, -4), start[66], 230
+        scale = 0.6
+    rows = []
+    t = 0
+    while t < rise_end:
+        n = min(window, rise_end - t)
+        avg = scale * sum(-3.0 * 0.94 ** (k + 1) for k in range(t, t + n)) / n
+        rows.append((t, 15, round(avg * 4), 0))
+        t += n
+    if rise_end != hop:
+        rows.append((rise_end, 15, 0, 0))        # 3105 elem 31: hover
+    rows += [(hop, 5, hop_v[0], 0), (hop, 15, hop_v[1], 0)]
+    rows.append((fall, 26, 0, 0))
+    if xmul:
+        rows.append((fall, 16, xmul, 0))
+    return rows
+
+
 def complete_video_feedback(name, cfg, anims, air, moves, headers, states,
                             binds, acts, posadds):
     """Restore the source phases omitted by the original command import.
@@ -398,6 +438,50 @@ def complete_video_feedback(name, cfg, anims, air, moves, headers, states,
                                 4, 77, 0))
             capture(root_sid, state)
             changes.append((root_sid, slot, phases))
+
+        # Hou'oh Tenbu Kyaku (air): the dive (3100/3110/3120, flattened by
+        # repair) captures the victim; the source then plays 3105 (weak and
+        # strong) or 3125 (MAX) with the victim bound at 32,0, re-issuing
+        # its HitDef at every listed AnimElem (11 and 21 contacts) and
+        # rising under physics=N.  Each contact is a TargetLifeAdd (op19:
+        # damage + combo + spark) with the hit sound.  Every row is a Time
+        # row: the element-row scan only reaches a state's first 16 rows.
+        for st in (3100, 3110, 3120):
+            acts[st] = sorted(set(acts.get(st, [])) | {(0, 26, 1, 0)})
+        for action, slot, state, clip_id, elems, per_hit, final, roots in (
+                (3105, 116, 23003, 65203,
+                 (2, 4, 8, 10, 14, 16, 20, 22, 26, 28, 35), 2, 10, (85, 86)),
+                (3125, 119, 23004, 65204,
+                 (2, 4, 8, 10, 14, 16, 20, 22, 26, 28, 32, 34, 38, 40, 44, 46,
+                  50, 59, 64, 66, 69), 2, 4, (87,))):
+            fs = source_frames(action)
+            frames = [(*f[:6], [], f[7]) for f in fs]
+            f = frames[-1]
+            frames[-1] = (*f[:4], 255, *f[5:])      # held until it lands
+            start = [sum(f[4] for f in fs[:i]) for i in range(len(fs))]
+            times = [start[e - 1] for e in elems]
+            if times[-1] + 1 > 126:
+                raise ValueError(f'kim {action}: contact past the 126-tick time rows')
+            clip(slot, state, clip_id, frames)
+            cfg['extra_trans'] = [r for r in cfg['extra_trans'] if r[0] != slot]
+            cfg['extra_trans'].append((slot, 17, 1, 0))
+            cfg.setdefault('hitdef_override', {})[slot] = {
+                'active': 0, 'damage': 0, 'gdamage': 0, 'p2state': 255}
+            cfg.setdefault('slice_damage', {})[slot] = 0
+            binds[state] = [(0, len(frames) - 1, 32, 0)]
+            rows = [(0, 26, 1, 0), (0, 5, 0, 0)]
+            rows += kim_air_velocity(action, start)
+            for t in times:
+                amount = final if t == times[-1] else per_hit
+                rows += [(t, 19, -amount, 0), (t, 7, 5, 0)]
+            rows.append((times[-1] + 1, 4, 77, 0))
+            acts[state] = sorted({(0x80 | t, op, arg & 0xFF, c)
+                                  for t, op, arg, c in rows})
+            if len(acts[state]) > 64:
+                raise ValueError(f'kim {action}: {len(acts[state])} time rows > 64')
+            for root_sid, dmg in zip(roots, ((4, 8) if action == 3105 else (4,))):
+                capture(root_sid, state, dmg)
+                changes.append((root_sid, slot, (action,)))
 
     elif name == 'chunli':
         # State 1200 is Spinning Bird Kick, not Hyakuretsu. The actual
