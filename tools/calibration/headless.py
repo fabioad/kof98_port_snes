@@ -26,6 +26,7 @@ class Core:
         self.capture_audio = False
         self.audio_samples = 0
         self.audio_nonzero_batches = 0
+        self.audio_pcm = None          # a list: every captured batch is kept
         self.directory = b'/tmp'
         def env(command, data):
             if command in (9, 31, 30):  # system/assets/save directory
@@ -47,6 +48,8 @@ class Core:
                 self.audio_samples += n
                 if any(C.string_at(data, n * 4)):
                     self.audio_nonzero_batches += 1
+                if self.audio_pcm is not None:          # stereo s16 frames
+                    self.audio_pcm.append(C.string_at(data, n * 4))
             return n
         callbacks = [
             ('environment', C.CFUNCTYPE(C.c_bool, C.c_uint, C.c_void_p), env),

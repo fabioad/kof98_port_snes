@@ -280,10 +280,20 @@ def pan_bucket(cc10):
 
 
 def convert(sdir, mid, out, name, mix=96, max_seconds=None, merge_pan=False,
-            loop_tick=None, rpb=None):
+            loop_tick=None, rpb=None, kit=None, layers=None, voices=None):
     """loop_tick: MIDI tick where the song loops back after its end.  The
     patterns are split there and the last row jumps (Bxx) to that order, so
-    an intro plays once and the loop repeats.  rpb forces rows per beat."""
+    an intro plays once and the loop repeats.  rpb forces rows per beat.
+    kit: {piece: 16-bit mono wav} replacing that kit piece's Capcom sample
+    (played at the wav's own rate on the piece's IT note).
+    layers: {piece: n} plays each hit of that piece on n voices at once.
+    Same sample, same tick: the copies add in phase, +6 dB for 2, past the
+    one-voice ceiling (volume 64, GV 128).
+    voices: {family: (sample id, transpose, envelope, gain)} for this song
+    only, over MELODIC; envelope is an ENVELOPES kind or (nodes, sustain)."""
+    kit = kit or {}
+    layers = layers or {}
+    melodic = {**MELODIC, **(voices or {})}
     meta = json.load(open(os.path.join(sdir, 'samples.json')))['base']['samples']
     notes, tempos, ppq, end = read_midi(mid)
     total = -(-end // ppq) * ppq
@@ -324,6 +334,17 @@ def convert(sdir, mid, out, name, mix=96, max_seconds=None, merge_pan=False,
         smp_of[key] = len(samples) - 1
         return smp_of[key]
 
+    def add_custom(path, vol):
+        key = ('wav', str(path))
+        if key not in smp_of:
+            w = wave.open(str(path))
+            assert w.getnchannels() == 1 and w.getsampwidth() == 2, path
+            pcm = list(struct.unpack('<%dh' % w.getnframes(), w.readframes(w.getnframes())))
+            samples.append((os.path.splitext(os.path.basename(str(path)))[0], pcm,
+                            w.getframerate(), None, vol))
+            smp_of[key] = len(samples) - 1
+        return smp_of[key]
+
     def add_inst(key, smp, nna, pan, env):
         if key in ins_of:
             return ins_of[key]
@@ -333,13 +354,28 @@ def convert(sdir, mid, out, name, mix=96, max_seconds=None, merge_pan=False,
 
     def melodic_inst(prog, cc10):
         fam = gm_family(prog)
-        sid, tr, kind, gain = MELODIC[fam]
-        m = meta[str(sid)]
-        period = m['length'] - m['loop_sample']
-        c5 = int(round(261.626 * period))
-        smp = add_sample(sid, c5, (m['loop_sample'], m['length']), gain)
+        sid, tr, kind, gain = melodic[fam]
+        if isinstance(sid, (str, os.PathLike)):
+            # a wav holding exactly one cycle, looped whole
+            key = ('wave', str(sid))
+            if key not in smp_of:
+                w = wave.open(str(sid))
+                assert w.getnchannels() == 1 and w.getsampwidth() == 2, sid
+                pcm = list(struct.unpack('<%dh' % w.getnframes(), w.readframes(w.getnframes())))
+                assert len(pcm) % 16 == 0, 'BRR loop: whole 16-sample blocks'
+                samples.append((os.path.splitext(os.path.basename(str(sid)))[0], pcm,
+                                int(round(261.626 * len(pcm))), (0, len(pcm)), gain))
+                smp_of[key] = len(samples) - 1
+            smp = smp_of[key]
+            c5 = samples[smp][2]
+        else:
+            m = meta[str(sid)]
+            period = m['length'] - m['loop_sample']
+            c5 = int(round(261.626 * period))
+            smp = add_sample(sid, c5, (m['loop_sample'], m['length']), gain)
         pan = pan_bucket(cc10)
-        return add_inst((fam, pan), smp, 0, pan, ENVELOPES[kind]), c5, tr, fam
+        env = ENVELOPES[kind] if isinstance(kind, str) else kind
+        return add_inst((fam, pan), smp, 0, pan, env), c5, tr, fam
 
     evs = []
     maxv = max([n[3] for n in notes] or [1])
@@ -351,9 +387,14 @@ def convert(sdir, mid, out, name, mix=96, max_seconds=None, merge_pan=False,
                 continue
             piece, itn, prio = DRUMS[nt]
             sid, cap, dv, dpan = KIT[piece]
-            smp = add_sample(sid, 32000, None, dv, cap)
+            if piece in kit:
+                smp = add_custom(kit[piece], dv)
+                itn = 60
+            else:
+                smp = add_sample(sid, 32000, None, dv, cap)
             ins = add_inst((piece,), smp, 3, dpan, None)
-            evs.append((r0, None, itn, ins, vol, prio, ch))
+            for _ in range(layers.get(piece, 1)):
+                evs.append((r0, None, itn, ins, vol, prio, ch))
         else:
             ins, c5, tr, fam = melodic_inst(p, pn)
             n = nt + tr
