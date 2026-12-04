@@ -370,5 +370,66 @@
       "Elegiste la casa equivocada, idiota! Ja!",
       "Grove Street de por vida, tio. Ah, mierda. Otra vez vamos."
     ]
+  },
+  "jl_ending": {
+    "01": [
+      "LUCIA: Todos nos siguen llamando los nuevos Bonnie y Clyde.",
+      "LUCIA: Como si fuéramos una leyenda de revista barata.",
+      "LUCIA: Pero Bonnie y Clyde murieron acribillados en un camino de tierra, cariño.",
+      "LUCIA: Esos no somos nosotros. Nunca vamos a ser nosotros.",
+      "LUCIA: No sobreviví a todo esto solo para ser un titular.",
+      "LUCIA: Tengo a Jason. Tengo a mi hijo. Esa es la banda que importa ahora.",
+      "LUCIA: ¿Cómo le ganamos a la historia que escribieron? Fácil. No hacemos el papel.",
+      "LUCIA: Seguimos juntos - yo, Jason y mi niño - y escribimos nuestro propio final.",
+      "LUCIA: Uno donde de verdad salimos vivos."
+    ],
+    "02": [
+      "LUCIA: Mirando atrás... los golpes, los sustos...",
+      "LUCIA: ...las noches en que no sabía si íbamos a ver la mañana.",
+      "LUCIA: Las cartas siempre estuvieron en contra. Siempre.",
+      "LUCIA: ¿Pero sabes qué? Solo salimos adelante porque nos mantuvimos juntos.",
+      "LUCIA: Tal como se lo dije desde el primer día.",
+      "LUCIA: No sé qué viene ahora. Nadie lo sabe.",
+      "LUCIA: Pero por primera vez en mucho tiempo... creo que vamos a estar bien.",
+      "(Suena el teléfono. Ella contesta.)",
+      "JASON: Oye, soy yo. ¿Qué estás haciendo ahora?",
+      "LUCIA: Nada. Solo pensaba.",
+      "JASON: ¿Sí? Pues deja de pensar. El niño y yo te vamos a sacar.",
+      "JASON: Día en familia. Sin negocios, sin nada. Solo nosotros.",
+      "LUCIA (sonriendo): ...Está bien, cariño. Me apunto."
+    ],
+    "03": [
+      "JASON: ¿Sabes cuál es el problema, Lucia? Soy demasiado buen tipo. En serio.",
+      "JASON: Soy ladrón, claro - pero tipo... un ladrón de lo más tierno.",
+      "JASON: El criminal más amable de todo Leonida.",
+      "LUCIA: Mmm. ¿Y si tienen razón sobre mí? Quizá yo sí soy la mala.",
+      "LUCIA: La mujer sin escrúpulos, sin corazón, como dicen en las noticias.",
+      "JASON: Oye, oye. Mírame. Al diablo con lo que digan. Al diablo con todo.",
+      "JASON: No nos conocen - nunca nos conocieron.",
+      "JASON: Ahora vamos. Olvida todo ese ruido. Vamos por un helado.",
+      "JASON: Tú, yo y el niño. Hora del helado en familia, y eso no se negocia.",
+      "LUCIA (riendo): De verdad eres un ladrón tierno, ¿lo sabías?"
+    ],
+    "05": [
+      "¡Ring! ¡Ring!",
+      "¡Ring! ¡Ring!"
+    ],
+    "06": [
+      "LUCIA: Jason. JASON. No te lo vas a creer.",
+      "LUCIA: Estoy en medio de la maldita calle SIN BLUSA por un bug de Rockstar.",
+      "LUCIA: Mi blusa simplemente - desapareció. Se fue al vacío. Te lo juro-",
+      "JASON (aguantando la risa): Ay, hombre. Ay, qué hermoso.",
+      "JASON: Bueno, oye - mira el lado bueno, cariño.",
+      "JASON: Hoy estás haciendo muy felices a un montón de ojos.",
+      "JASON: Servicio público, cortesía del departamento de glitches de Rockstar.",
+      "LUCIA: ¡HIJO DE PUTA! ¿Te parece gracioso?!",
+      "LUCIA: ¿Sabes qué? ¡Quizá los rumores SÍ son ciertos!",
+      "LUCIA: ¡Quizá de verdad ERES un blando, un inútil, una gallina de mierda!",
+      "LUCIA: Trae tu trasero aquí AHORA MISMO con una chaqueta...",
+      "LUCIA: ...o te juro por Dios, Jason, que te haré lamentar el día en que-",
+      "JASON: ¡Ya, ya! ¡Ya voy, ya voy!",
+      "JASON: ¡No le dispares al mensajero, dispárale a los devs!",
+      "LUCIA: ¡MUÉVETE! ¡MÁS RÁPIDO!"
+    ]
   }
 }

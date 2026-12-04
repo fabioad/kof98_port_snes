@@ -16,12 +16,19 @@
 ; frames to/from the cut / 2, written after FightPresent like
 ; BossFadeTickFar).  START skips straight to the next ending.
 ;
-; RAM: the CJ block is reused -- CJ_FRAME is the clock since the song
-; started, CJ_SCENE the scene; CJ_DIRTY stays 0 so CjEndPresentFar never
-; flushes subtitles.
+; Subtitles (assets/jason_lucia_ending/quotes.md, the "jl_ending" block of
+; the Q_LANG quote pack): the same look and place as CJ's -- HUD typeface
+; with its outline, rows 23-26, centred, no box -- on BG2 over the still,
+; priority tiles in palette 7.  build_jl_ending.py times the cards (JlCues,
+; frames since the song started) and bakes them per language (JlLines).
 ;
-; PPU while the ending runs (no OBJ, BG1 only, away from the OBJ CHR):
-;   BG1 4bpp  tiles $4000-$77FF (<= 896), map $7800, palettes 0-3
+; RAM: the CJ block is reused -- CJ_FRAME is the clock since the song
+; started, CJ_SCENE the scene, CJ_CUE the card on screen ($FF none), CJ_BUF
+; its text rows; CJ_DIRTY makes CjEndPresentFar flush them (to $3800 here).
+;
+; PPU while the ending runs (no OBJ, away from the OBJ CHR):
+;   BG1 4bpp  art   tiles $4000-$77FF (<= 896), map $7800, palettes 0-3
+;   BG2 4bpp  text  tiles $2000 (font, tile 0 blank), map $3800, palette 7
 ; ---------------------------------------------------------------------------
 
 .BASE $00
@@ -35,6 +42,7 @@ JlEndStartFar:
     .ACCU 8
     lda #0
     jsr JlLoadScene                      ; scene 1, still black, NMI off
+    jsr JlLoadFont                       ; subtitle font + palette 7
     lda #SONG_JL.b                       ; spcLoad (~30 frames, NMI off):
     jsl MusPlaySongFar                   ;   the screen stays in forced blank
     rep #$20
@@ -54,6 +62,10 @@ JlEndTickFar:
     lda.w FP+F_JOYPR                     ; START: straight to the next ending
     and #JOY_ST.w
     bne JLT_finish
+    jsr JlUpdateCue                      ; subtitle card for this frame
+    rep #$30
+    .ACCU 16
+    .INDEX 16
     lda.w CJ_SCENE
     and #$00FF.w
     asl a
@@ -120,6 +132,20 @@ JlLoadScene:
     stz.b camx
     stz.b camx+1
     stz.b shaketmr
+    lda #$FF.b
+    sta.w CJ_CUE                         ; no card yet: the scan redraws
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    ldx #0
+    lda #0
+-   sta.w CJ_BUF,x                       ; blank subtitle rows
+    inx
+    inx
+    cpx #256.w
+    bne -
+    ldx #$3800.w
+    jsr CjClearMap                       ; BG2 text map: all blank (tile 0)
     rep #$30
     .ACCU 16
     .INDEX 16
@@ -187,10 +213,12 @@ JlLoadScene:
     sta.l $2105                          ; mode 1
     lda #$78.b
     sta.l $2107                          ; BG1SC: map $7800, 32x32
-    lda #$04.b
-    sta.l $210B                          ; BG1 tiles $4000
-    lda #$01.b
-    sta.l $212C                          ; TM = BG1 only
+    lda #$38.b
+    sta.l $2108                          ; BG2SC: text map $3800, 32x32
+    lda #$24.b
+    sta.l $210B                          ; BG1 tiles $4000, BG2 tiles $2000
+    lda #$03.b
+    sta.l $212C                          ; TM = BG1 (art) + BG2 (text)
     lda #0
     sta.l $212D                          ; no subscreen, windows, colour
     sta.l $212E                          ;   math or mosaic left over from
@@ -202,6 +230,198 @@ JlLoadScene:
     sta.l $210D
     sta.l $210E
     sta.l $210E
+    sta.l $210F                          ; BG2 scroll 0,0
+    sta.l $210F
+    sta.l $2110
+    sta.l $2110
+    plp
+    rts
+
+; Forced blank, NMI off: the subtitle font to BG2's tiles ($2000) and the
+; outline/fill palette CJ's ending uses to CGRAM 112 (BG palette 7).
+JlLoadFont:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    lda #JlFont.w
+    sta.b sptr
+    sep #$20
+    .ACCU 8
+    lda #:JlFont
+    sta.b sptr+2
+    rep #$20
+    .ACCU 16
+    lda #JlFontLen.w
+    sta.b scr2
+    ldx #$2000.w
+    jsr JlDmaVram
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    lda #CjFontPal.w
+    sta.b sptr
+    sep #$20
+    .ACCU 8
+    lda #:CjFontPal
+    sta.b sptr+2
+    ldx #112.w
+    jsr CjCopyPal16
+    plp
+    rts
+
+; Show the card JlCues assigns to CJ_FRAME (or none): rebuild CJ_BUF and
+; let CjEndPresentFar flush it when it changes.  DB = $7E.
+JlUpdateCue:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    ldx #0
+    ldy #JlCueCount.w
+JUC_scan:
+    lda.l JlCues,x                       ; first frame (sorted)
+    cmp.w CJ_FRAME
+    beq JUC_hit
+    bcs JUC_none                         ; starts later: nothing on screen
+    lda.l JlCues+2,x                     ; last frame (inclusive)
+    cmp.w CJ_FRAME
+    bcs JUC_hit
+    inx
+    inx
+    inx
+    inx
+    inx
+    dey
+    bne JUC_scan
+JUC_none:
+    sep #$20
+    .ACCU 8
+    lda #$FF.b
+    bra JUC_have
+JUC_hit:
+    sep #$20
+    .ACCU 8
+    lda.l JlCues+4,x                     ; card id
+JUC_have:
+    cmp.w CJ_CUE
+    beq JUC_out
+    sta.w CJ_CUE
+    jsr JlBuildText                      ; A = card id or $FF (blank)
+    lda #1
+    sta.w CJ_DIRTY
+JUC_out:
+    plp
+    rts
+
+; A(8) = card id or $FF -> CJ_BUF: the card's rows in the Q_LANG language,
+; centred, palette 7 + priority (over the still's BG1 tiles).
+JlBuildText:
+    php
+    sep #$20
+    .ACCU 8
+    sta.b scr6
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    ldx #0
+    lda #0
+-   sta.w CJ_BUF,x
+    inx
+    inx
+    cpx #256.w
+    bne -
+    sep #$20
+    .ACCU 8
+    lda.b scr6
+    cmp #$FF.b
+    bne +
+    jmp JBT_out
++   lda.w Q_LANG
+    cmp #5
+    bcc +
+    lda #0                               ; unknown language: English
++   rep #$20
+    .ACCU 16
+    and #$00FF.w
+    sta.b scr4
+    lda #0
+-   dec.b scr4                           ; lang * JlCueCount
+    bmi +
+    clc
+    adc #JlCueCount.w
+    bra -
++   sta.b scr4
+    lda.b scr6
+    and #$00FF.w
+    clc
+    adc.b scr4                           ; + card
+    sta.b scr4
+    asl a
+    clc
+    adc.b scr4                           ; * 3: 24-bit pointers
+    tax
+    lda.l JlLines,x
+    sta.b sptr
+    sep #$20
+    .ACCU 8
+    lda.l JlLines+2,x
+    sta.b sptr+2
+    ldy #0
+    lda [sptr],y                         ; row count
+    sta.b scr1
+    iny
+    stz.b scr2                           ; row
+JBT_row:
+    lda.b scr2
+    cmp.b scr1
+    bcs JBT_out
+    lda [sptr],y                         ; glyph count
+    iny
+    sta.b scr3
+    ; dst = row * 64 + ((32 - len) / 2) * 2
+    lda #32
+    sec
+    sbc.b scr3
+    lsr a
+    asl a
+    rep #$20
+    .ACCU 16
+    and #$00FF.w
+    sta.b scr5
+    lda.b scr2
+    and #$00FF.w
+    asl a
+    asl a
+    asl a
+    asl a
+    asl a
+    asl a
+    clc
+    adc.b scr5
+    tax
+    sep #$20
+    .ACCU 8
+    lda.b scr3
+    beq JBT_next
+JBT_cell:
+    lda [sptr],y                         ; tile id (BG2 base $2000)
+    iny
+    rep #$20
+    .ACCU 16
+    and #$00FF.w
+    ora #$3C00.w                         ; palette 7 + priority
+    sta.w CJ_BUF,x
+    inx
+    inx
+    sep #$20
+    .ACCU 8
+    dec.b scr3
+    bne JBT_cell
+JBT_next:
+    inc.b scr2
+    bra JBT_row
+JBT_out:
     plp
     rts
 

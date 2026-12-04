@@ -370,5 +370,66 @@
       "You picked the wrong house, fool! Ha!",
       "Grove Street for life, homie. Ah shit. Here we go again."
     ]
+  },
+  "jl_ending": {
+    "01": [
+      "LUCIA: Everybody keeps calling us the new Bonnie and Clyde.",
+      "LUCIA: Like we're some kinda legend they read about in a cheap magazine.",
+      "LUCIA: But Bonnie and Clyde died in a hail of bullets on a dirt road, baby.",
+      "LUCIA: That ain't us. That ain't ever gonna be us.",
+      "LUCIA: I didn't come out the other side of all this just to be a headline.",
+      "LUCIA: I got Jason. I got my kid. That's the crew that matters now.",
+      "LUCIA: So how do we beat the story they wrote for us? Simple. We don't play the part.",
+      "LUCIA: We stick together - me, Jason, and my boy - and we write our own ending.",
+      "LUCIA: One where we actually make it out."
+    ],
+    "02": [
+      "LUCIA: Looking back at all of it... the scores, the close calls...",
+      "LUCIA: ...the nights I didn't know if we were gonna see the morning.",
+      "LUCIA: The deck was always stacked against us. Always.",
+      "LUCIA: But you know what? The only way we got through it was by sticking together.",
+      "LUCIA: Just like I told him from day one.",
+      "LUCIA: I don't know what's coming next. Nobody does.",
+      "LUCIA: But for the first time in a long time... I think we're gonna be okay.",
+      "(Phone rings. She picks up.)",
+      "JASON: Hey, it's me. What are you doing right now?",
+      "LUCIA: Nothing. Just thinking.",
+      "JASON: Yeah? Well, stop thinking. Me and the kid are taking you out.",
+      "JASON: Family day. No business, no nothing. Just us.",
+      "LUCIA (smiling): ...Alright, baby. I'm in."
+    ],
+    "03": [
+      "JASON: You know what the problem is, Lucia? I'm too much of a nice guy. I mean it.",
+      "JASON: I'm a robber, sure - but I'm, like... a real sweetheart of a robber.",
+      "JASON: The friendliest damn criminal in Leonida.",
+      "LUCIA: Mmm. And maybe they're right about me, huh? Maybe I really am the bad one.",
+      "LUCIA: The woman with no scruples, no heart, just like they say on the news.",
+      "JASON: Hey, hey. Look at me. Screw what they say. Screw all of it.",
+      "JASON: They don't know us - they never did.",
+      "JASON: Now come on. Forget all that noise. We're getting ice cream.",
+      "JASON: You, me, the kid. Family ice cream time, and that's non-negotiable.",
+      "LUCIA (laughing): You really are a sweetheart of a robber, you know that?"
+    ],
+    "05": [
+      "Ring! Ring!",
+      "Ring! Ring!"
+    ],
+    "06": [
+      "LUCIA: Jason. JASON. You're not gonna believe this.",
+      "LUCIA: I'm standing in the middle of the damn street TOPLESS because of some Rockstar bug.",
+      "LUCIA: My shirt is just - gone. Glitched into the void. I swear to God-",
+      "JASON (holding back laughter): Oh man. Oh, that's beautiful.",
+      "JASON: Well hey - look on the bright side, baby.",
+      "JASON: You're out there makin' a whole lotta eyes real happy today.",
+      "JASON: Public service, courtesy of the Rockstar glitch department.",
+      "LUCIA: YOU SON OF A BITCH! You think this is funny?!",
+      "LUCIA: You know what - maybe the rumors ARE true!",
+      "LUCIA: Maybe you really ARE a soft-ass, good-for-nothing, chicken-shit excuse of a man!",
+      "LUCIA: Get your ass over here RIGHT NOW with a jacket...",
+      "LUCIA: ...or so help me God, Jason, I will make you regret the day you ever-",
+      "JASON: Alright, alright! I'm coming, I'm coming!",
+      "JASON: Don't shoot the messenger, shoot the devs!",
+      "LUCIA: MOVE! FASTER!"
+    ]
   }
 }

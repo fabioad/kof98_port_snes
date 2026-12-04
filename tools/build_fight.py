@@ -10602,8 +10602,11 @@ def load_quote_db():
             path = os.path.join(QUOTE_DIR, fname + ".json")
             with open(path, encoding="utf-8") as f:
                 data = json.load(f)
+            # Victory quotes are per-fighter lists; the ending subtitle
+            # blocks (cj_ending, jl_ending) are objects read by their own
+            # builders (build_cj_ending.py, build_jl_ending.py).
             _QUOTE_DB[tag] = {k: v for k, v in data.items()
-                              if not k.startswith("_")}
+                              if not k.startswith("_") and isinstance(v, list)}
     return _QUOTE_DB
 
 

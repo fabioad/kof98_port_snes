@@ -316,8 +316,11 @@ $(JL_ITS) $(JL_REPORT) &: tools/build_jl_music.py tools/build_cj_music.py \
 		$(wildcard assets/audio/jl/kit/*.wav)
 	python3 tools/build_jl_music.py
 JL_PNGS := $(sort $(wildcard assets/jason_lucia_ending/*.png))
-JL_END_GEN := $(GEN_DIR)/jl_ending.inc $(GEN_DIR)/jl_art.inc
+JL_END_GEN := $(GEN_DIR)/jl_ending.inc $(GEN_DIR)/jl_art.inc $(GEN_DIR)/jl_font.chr
 $(JL_END_GEN) &: tools/build_jl_ending.py tools/build_endings.py \
+		tools/build_cj_ending.py tools/build_fight.py tools/kana_charset.py \
+		$(GEN_DIR)/hud.chr $(GEN_DIR)/hudkana.chr \
+		$(wildcard assets/data/quotes/*.json) \
 		$(JL_PNGS) $(JL_REPORT) assets/cj_ending/end21.png | $(GEN_DIR)
 	python3 tools/build_jl_ending.py $(GEN_DIR)
 

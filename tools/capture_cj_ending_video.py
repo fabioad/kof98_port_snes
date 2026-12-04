@@ -9,6 +9,7 @@ ending (cemetery + hero outfit + PRODUCED BY SNK card) with MSU audio.
     python3 tools/capture_cj_ending_video.py
     python3 tools/capture_cj_ending_video.py --no-audio --out /tmp/x.mp4
     python3 tools/capture_cj_ending_video.py --char jason
+    python3 tools/capture_cj_ending_video.py --char jason --lang pt
 """
 import argparse
 import ctypes as C
@@ -29,6 +30,9 @@ ROOT = Path(__file__).resolve().parents[1]
 FRAME_W, FRAME_H = 256, 224
 # --char -> (roster entry, fighter descriptor)
 CHARS = {'cj': (CJ, 'CharCj'), 'jason': (54, 'CharJason'), 'lucia': (56, 'CharLucia')}
+# OPTIONS > LANGUAGE (Q_LANG, $F07F): the subtitles' language
+LANGS = {'en': 0, 'pt': 1, 'es': 2, 'fr': 3, 'ja': 4}
+Q_LANG = 0xF07F
 
 
 def frame_image(core):
@@ -152,14 +156,18 @@ def main():
     ap.add_argument('--no-audio', action='store_true')
     ap.add_argument('--pre-fight', type=float, default=3.0)
     ap.add_argument('--png-dir', type=Path)
+    ap.add_argument('--lang', choices=sorted(LANGS), default='en',
+                    help='subtitle language (OPTIONS > LANGUAGE)')
     args = ap.parse_args()
-    args.out = args.out or ROOT / f'work/videos/{args.char}_ending.mp4'
+    suffix = '' if args.lang == 'en' else f'_{args.lang}'
+    args.out = args.out or ROOT / f'work/videos/{args.char}_ending{suffix}.mp4'
 
     core = Core(CORE, args.rom.resolve())
     try:
         timing = av_info(core).timing
         single_char(core, *CHARS[args.char])
         boss(core, final_ko=False)
+        core.ram[Q_LANG] = LANGS[args.lang]
         core.capture_video = True
         if args.png_dir:
             args.png_dir.mkdir(parents=True, exist_ok=True)

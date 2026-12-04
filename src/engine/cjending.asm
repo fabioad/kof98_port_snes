@@ -742,7 +742,8 @@ CSS_none:
 
 ; ---------------------------------------------------------------------------
 ; Vblank text flush.  FightPresent has already forced the blank, and the
-; 256-byte BG1 map band (rows 23..26) is the only thing that moves.
+; 256-byte text map band (rows 23..26) is the only thing that moves: BG2's
+; map at $1400 for CJ, at $3800 for Jason/Lucia (jlending.asm).
 ; ---------------------------------------------------------------------------
 CjEndPresentFar:
     phb
@@ -758,11 +759,16 @@ CjEndPresentFar:
     sta.w CJ_DIRTY
     lda #$80.b
     sta.l $2115
+    lda.w CJ_ISCJ                       ; Jason/Lucia: text map at $3800
+    cmp #2
     rep #$30
     .ACCU 16
     .INDEX 16
+    beq +
     lda #((CJ_BUFROW*32)+$1400).w
-    sta.l $2116
+    bra ++
++   lda #((CJ_BUFROW*32)+$3800).w
+++  sta.l $2116
     ldx #0
 -   lda.w CJ_BUF,x
     sta.l $2118

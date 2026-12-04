@@ -370,5 +370,66 @@
       "T'as choisi la mauvaise maison, idiot! Ha!",
       "Grove Street a vie, mec. Ah merde. C'est reparti."
     ]
+  },
+  "jl_ending": {
+    "01": [
+      "LUCIA: Tout le monde nous appelle les nouveaux Bonnie et Clyde.",
+      "LUCIA: Comme si on était une légende dans un magazine bon marché.",
+      "LUCIA: Mais Bonnie et Clyde sont morts sous les balles sur un chemin de terre, chéri.",
+      "LUCIA: C'est pas nous. Ça sera jamais nous.",
+      "LUCIA: J'ai pas traversé tout ça juste pour faire la une.",
+      "LUCIA: J'ai Jason. J'ai mon fils. C'est ça, l'équipe qui compte maintenant.",
+      "LUCIA: Comment battre l'histoire qu'ils ont écrite pour nous? Simple. On joue pas le rôle.",
+      "LUCIA: On reste ensemble - moi, Jason et mon fils - et on écrit notre propre fin.",
+      "LUCIA: Une fin où on s'en sort vraiment."
+    ],
+    "02": [
+      "LUCIA: Quand je repense à tout ça... les coups, les frayeurs...",
+      "LUCIA: ...les nuits où je savais pas si on verrait le matin.",
+      "LUCIA: Les cartes ont toujours été contre nous. Toujours.",
+      "LUCIA: Mais tu sais quoi? On s'en est sortis seulement parce qu'on est restés ensemble.",
+      "LUCIA: Comme je lui ai dit dès le premier jour.",
+      "LUCIA: Je sais pas ce qui nous attend. Personne le sait.",
+      "LUCIA: Mais pour la première fois depuis longtemps... je crois que ça va aller.",
+      "(Le téléphone sonne. Elle décroche.)",
+      "JASON: Hé, c'est moi. Tu fais quoi, là?",
+      "LUCIA: Rien. Je réfléchis.",
+      "JASON: Ah ouais? Arrête de réfléchir. Le petit et moi, on t'emmène sortir.",
+      "JASON: Journée en famille. Pas de business, rien. Juste nous.",
+      "LUCIA (souriante): ...D'accord, chéri. Je suis partante."
+    ],
+    "03": [
+      "JASON: Tu sais c'est quoi le problème, Lucia? Je suis trop gentil. Sérieux.",
+      "JASON: Je suis un voleur, d'accord - mais genre... un voleur adorable.",
+      "JASON: Le criminel le plus sympa de tout Leonida.",
+      "LUCIA: Mmm. Et s'ils avaient raison sur moi, hein? Peut-être que c'est moi la méchante.",
+      "LUCIA: La femme sans scrupules, sans coeur, comme ils disent aux infos.",
+      "JASON: Hé, hé. Regarde-moi. On s'en fout de ce qu'ils disent. On s'en fout de tout.",
+      "JASON: Ils nous connaissent pas - ils nous ont jamais connus.",
+      "JASON: Allez, viens. Oublie tout ce bruit. On va manger une glace.",
+      "JASON: Toi, moi et le petit. L'heure de la glace en famille, c'est non négociable.",
+      "LUCIA (en riant): T'es vraiment un voleur adorable, tu sais?"
+    ],
+    "05": [
+      "Dring! Dring!",
+      "Dring! Dring!"
+    ],
+    "06": [
+      "LUCIA: Jason. JASON. Tu vas pas le croire.",
+      "LUCIA: Je suis en plein milieu de la rue SEINS NUS à cause d'un bug de Rockstar.",
+      "LUCIA: Mon haut a juste - disparu. Glitché dans le néant. Je te jure-",
+      "JASON (retenant son rire): Oh mec. Oh, c'est magnifique.",
+      "JASON: Bon, hé - vois le bon côté, chérie.",
+      "JASON: Tu rends plein de regards très heureux aujourd'hui.",
+      "JASON: Service public, offert par le département des glitchs de Rockstar.",
+      "LUCIA: ESPÈCE DE FILS DE PUTE! Tu trouves ça drôle?!",
+      "LUCIA: Tu sais quoi - peut-être que les rumeurs SONT vraies!",
+      "LUCIA: Peut-être que t'es VRAIMENT un mou, un bon à rien, un trouillard de merde!",
+      "LUCIA: Ramène tes fesses ici TOUT DE SUITE avec une veste...",
+      "LUCIA: ...ou je te jure, Jason, je vais te faire regretter le jour où t'as-",
+      "JASON: Ok, ok! J'arrive, j'arrive!",
+      "JASON: Tirez pas sur le messager, tirez sur les devs!",
+      "LUCIA: BOUGE! PLUS VITE!"
+    ]
   }
 }
