@@ -100,10 +100,15 @@ OptS13: .db 5,6,1,9,18,25                    ; FAIRY (Women)
 OptS14: .db 4,19,12,21,13                    ; SLUM (Wharf B)
 OptS15: .db 8,1,18,20,6,9,7,8,20             ; ARTFIGHT (Wharf)
 OptS16: .db 8,21,19,1,0,25,1,18,4            ; USA YARD
+; 17..19: the ending songs.  CJ's two are SF2's Chun-Li ending themes.
+OptS17: .db 9,3,8,21,14,42,12,9,0,28          ; CHUN-LI 1 (CJ ending, cemetery)
+OptS18: .db 9,3,8,21,14,42,12,9,0,29          ; CHUN-LI 2 (CJ ending, hero outfit)
+OptS19: .db 2,10,12                           ; JL (Jason & Lucia ending)
 OptSongPtrTab:
     .dw OptS0, OptS1, OptS2, OptS3, OptS4, OptS5
     .dw OptS6, OptS7, OptS8, OptS9, OptS10, OptS11
     .dw OptS12, OptS13, OptS14, OptS15, OptS16
+    .dw OptS17, OptS18, OptS19
 
 ; MSU boot screen credit rows, drawn on BG3 as length-prefixed 8x8 tiles.
 ; Charset: 46 = ",", 47 = "@", 48 = '"', 49 = "_". Each row must fit 32 columns.

@@ -300,11 +300,11 @@ OAD_song:
     lda.w OPT_SONG
     clc
     adc.b scr3
-    cmp #17
+    cmp #20                             ; 20 entries: 17-19 = SONG_CJ1/CJ2/JL
     bcc +
-    cmp #17
+    cmp #20
     beq ++
-    lda #16
+    lda #19
     bra +
 ++  lda #0
 +   sta.w OPT_SONG

@@ -23637,8 +23637,8 @@ SongModTab: .db 11, 12, 13, 14, 15, 16, 17, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
             .db 18, 19, 20
 ; Sound-test ids 7..16 are the ten stage modules; the first seven are the
 ; frontend/ending songs used by SONG_*.  17..18 are the CJ ending songs
-; (SONG_CJ1/SONG_CJ2) and 19 the Jason & Lucia ending (SONG_JL), past the
-; sound test's last entry.
+; (SONG_CJ1/SONG_CJ2, listed as CHUN-LI 1/2: SF2's Chun-Li ending themes)
+; and 19 the Jason & Lucia ending (SONG_JL, listed as JL).
 ; Fight-module effect slots 0..4 <- soundbank sources.  Combat needs the
 ; swing/hit sources plus the FIGHT! and K.O. announcers only; slots 3/4 are
 ; reserved for the winner/select voices on UI modules.

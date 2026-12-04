@@ -110,7 +110,7 @@ def run(library, rom):
         tap(core, LEFT)
         assert core.ram[SONG] == 0
         tap(core, LEFT)
-        assert core.ram[SONG] == 16
+        assert core.ram[SONG] == 19, f"LEFT from the first track gave {core.ram[SONG]}"
         tap(core, START)
         assert core.ram[SONG] == 0, "START did not restart the first song"
         print("PASS SOUND TEST plays audio, changes tracks and wraps", flush=True)
