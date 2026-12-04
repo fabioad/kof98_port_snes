@@ -3441,6 +3441,10 @@ if "terry" in CHARS:
         (89, 3250, 3250),      # MAX Buster Wolf
         (103, 3205, 3205),     # Buster Wolf finisher
         (104, 3255, 3205),     # MAX finisher (reuses AIR 3205)
+        # Second blast contact of the finisher (slice of AIR 3205 from
+        # AnimElem 8, the last Clsn1 cels).  See the Buster Wolf notes below.
+        (107, 3205, 3205),
+        (108, 3255, 3205),
         (60, 1050, 1050),      # Power Wave EX
         (61, 1450, 1450),      # Power Dunk MOW
         (62, 1600, 1600),      # Fire Kick
@@ -3467,17 +3471,28 @@ if "terry" in CHARS:
         "act_drop": {3000: [9], 3010: [9]},
         "slice_damage": {
             61: 12, 62: 16, 63: 20, 64: 16, 65: 20,
-            88: 7, 89: 7, 103: 20, 104: 34,
+            # Buster Wolf 34 / MAX 58 in total, as before: rush, blast,
+            # blast (the arcade shows the same three contacts).
+            88: 10, 89: 14, 103: 10, 104: 14, 107: 14, 108: 30,
             105: 18, 106: 18,
         },
-        # Buster Wolf: the second rush contact re-arms the HitDef, and the
-        # finisher (3205/3255) supplies the third contact.  Both rush rows
-        # stay in hitstun so the finisher can connect.
-        "hit_soft_resets": {3200: [13], 3250: [13]},
-        "slice_no_fall": [88, 89],
+        # Buster Wolf: the source rush (3200/3250) has one HitDef and
+        # leaves on `movecontact` straight into the blast (3205/3255); a
+        # whiffed rush plays out and returns to stand.  The old anim-end
+        # link held the first contact through the whole rush (elems 11-17,
+        # ~40 ticks plus the 31-tick hold) and fired the finisher even on a
+        # whiff.  Chain on contact instead, like the arcade: punch, then the
+        # explosion ~10 ticks later.  The blast is sliced in two (AIR 3205
+        # elems 1-7 / 8-23) so it lands the arcade's second and third
+        # contacts; the first slice keeps the victim in hitstun.
+        "slices": {103: (3205, 0, 6), 107: (3205, 7, 22),
+                   104: (3205, 0, 6), 108: (3205, 7, 22)},
+        "slice_hits": {103: (0, 107), 107: (0, 0),
+                       104: (0, 108), 108: (0, 0)},
+        "slice_no_fall": [88, 89, 103, 104],
         "extra_trans": [
-            (88, 103, 0, 0),
-            (89, 104, 0, 0),
+            (88, 103, 3, 0),
+            (89, 104, 3, 0),
         ],
         "cmd_priority": [
             # QCBx2 + punch is the extra Power Geyser input; the MAX form
@@ -3877,6 +3892,28 @@ if "andy" in CHARS:
                       (0, 12)],
         }])
 
+# Andy's Hishou Ryuusei Ken (3100/3110 -> sids 85/86, MAX 3150 -> 87).
+# Source: two (MAX: three) close strikes that leave the victim standing, a
+# contact SuperPause, then helper 3105/3155 -- the point-blank energy burst
+# that carries the real damage -- on AnimElem 24 (MAX: 27, 32, 37).  The
+# port only had the strikes: the first one knocked down (the parsed HitDef
+# kept air.fall as fall) and the burst never existed, so the arcade's
+# six-hit sequence became one hit and a whiff.  Keep the strikes in hitstun
+# and fire the burst as the native super projectile (five sequential
+# contacts, the last one knocks down).  Andy's orb clip stands in for the
+# burst art.  Release frames are compiled indices (AIR elem - 1).
+if "andy" in CHARS:
+    _ahw = POST_CAL_TWEAKS.setdefault("andy", {})
+    _ahw["slice_no_fall"] = sorted(
+        set(_ahw.get("slice_no_fall", ())) | {85, 86, 87})
+    _ahw.setdefault("slice_damage", {}).update({85: 6, 86: 6, 87: 5})
+    POST_CAL_PROJS.setdefault("andy", {}).update({
+        85: (0x0200, 4, 0x0A),
+        86: (0x0200, 4, 0x0A),
+        87: (0x0200, 5, 0x0A),
+    })
+    PROJECTILE_RELEASE.setdefault("andy", {}).update({85: 23, 86: 23, 87: 26})
+
 # ---------------------------------------------------------------------------
 # Ryo: Ko'ou Ken EX (1050), Kyokugenryuu Renbu Ken (1400) and the air
 # Ko'ou Ken (2000/2010).
@@ -4108,7 +4145,7 @@ if "takuma" in CHARS:
 # ---------------------------------------------------------------------------
 if "joe" in CHARS:
     POST_CAL_REACTIVATED.setdefault("joe", []).extend([
-        (107, 3010, 3100),     # Screw Upper (reuse the flurry clip)
+        (107, 3010, 3010),     # Screw Upper (see ARCADE_RUSHES)
         (108, 3100, 3100),     # Bakuretsu Hurricane Tiger Kakato
         (109, 3101, 3101),     # ... air follow-up
         (110, 3200, 3200),     # Thunder Fire
@@ -4122,6 +4159,10 @@ if "joe" in CHARS:
     # first) always won.  Joe.cmd fires 1000 + 50*(var(10)=1), and var(10)
     # is only set on palettes 7-12 (EX mode, absent here): keep 1000.
     _joe.setdefault("cmd_drop_states", []).append(1050)
+    # Screw Upper: the source contact is the helper tornado 48 px ahead
+    # (AnimElem 6); Joe's own cels carry no Clsn1 there.
+    _joe.setdefault("air_box_patch_frames", {})[3010] = {
+        i: [(20, -110, 76, 0)] for i in (5, 6, 7)}
     _joe.setdefault("slice_damage", {}).update({
         107: 20, 108: 35, 109: 15, 110: 25,
         111: 20, 112: 35, 113: 25, 114: 19})
@@ -4835,9 +4876,15 @@ if "shermie" in CHARS:
         (114, 8100, 8100),     # Ankoku Raikouken (projectile)
     ])
     PROJECTILE_RELEASE.setdefault("shermie", {}).update({114: 5})
+    # Ankoku Raikouken (8100): the source fires five lightning shots during
+    # AnimElem 6 (1, 11, 20, 29 and 38 ticks in); the port fired one shot
+    # for the whole 25.  Five shots of 5: the release frame fires the first
+    # and ActTab op24 (ProjRepeat) the other four at the source spacing.
     POST_CAL_PROJS.setdefault("shermie", {}).update({
-        114: (0x0500, 25, 0x0A),
+        114: (0x0500, 5, 0x0A),
     })
+    POST_CAL_ACT_OVERRIDE.setdefault("shermie", {}).update({
+        8100: [(0x80 | t, 24, 0, 0) for t in (42, 51, 60, 69)]})
     _sher = POST_CAL_TWEAKS.setdefault("shermie", {})
     # The source charges these command supers with an expression
     # (poweradd = IfElse(Life <= 150, 0, -1000)), which the plain-int parser
@@ -11780,6 +11827,12 @@ def build_char(name, cfg, global_pal=None):
         cns_binds, cns_acts, cns_posadds)
     if _feedback:
         print(f"{name}: completed video-feedback moves {_feedback}")
+    from remaining_specials import arcade_rush_captures
+    _rushes = arcade_rush_captures(
+        name, cfg, anims, air, cns_moves, cns_headers, cns_statedefs,
+        cns_binds, cns_acts, cns_posadds)
+    if _rushes:
+        print(f"{name}: arcade rush captures {_rushes}")
     # Timed step-in (POST_CAL_VEL).  Runs after repair_remaining_specials,
     # which rewrites cns_acts for the flattened timelines.  ActTab op5 sets
     # the velocity; a matching Time row clears it, so the fighter closes a

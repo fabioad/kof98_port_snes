@@ -91,7 +91,10 @@ GRABS = {
  'daimon': {1200:(1200,(1210,),26),1300:(1300,(1310,),26),
             1500:(1505,(1520,),26),1510:(1505,(1520,),30),
             1700:(1700,(1710,),28),3000:(3000,(3010,),42)},
- 'shermie': {1400:(1405,(1420,1425),26),1450:(1455,(1470,1475),30)},
+ # Shermie Carnival (2100 -> 2110) is a command grab; without the held
+ # phase the port only struck once and knocked the victim down.
+ 'shermie': {1400:(1405,(1420,1425),26),1450:(1455,(1470,1475),30),
+             2100:(2100,(2110,),30)},
 }
 # Explicit actions for source header expressions/helper-only attack states.
 ACTIONS = {('shingo',3150):3151,('chang',1350):1300,
@@ -570,4 +573,178 @@ def complete_video_feedback(name, cfg, anims, air, moves, headers, states,
         for sid in (52, 53):
             capture(sid, 1220, 0)
         changes.append(((52, 53), 117, (1220, 1221)))
+    return changes
+
+
+# ---------------------------------------------------------------------------
+# Arcade multi-hit rushes (supers group A, 2026-12-04).  The flattened
+# strike (STRIKES) or the root clip keeps the first contact; on that contact
+# the victim is captured (S_VHELD, like Kim's Houou Kyaku) and the attacker
+# plays the rest of the source loop in a dedicated slot.  Every source
+# HitDef element of that loop becomes one Time row: op19 (TargetLifeAdd +
+# combo + spark) plus the hit sound; the last contact releases the victim
+# into the thrown flight (op4 77), i.e. the knockdown.  Time rows because
+# AA_row only scans a state's first 16 element rows.
+#
+# name -> list of dicts:
+#   roots:   {root sid: capture damage}
+#   active:  optional root HitDef element (1-based) when the root clip is not
+#            a flattened STRIKE
+#   slot, state, clip: free runtime sid, synthetic MUGEN state, AIR id
+#   phases:  [(action, first elem, last elem, contact elems)] (1-based)
+#   per_hit, final: TargetLifeAdd per contact / on the last contact
+#   bind:    (dx, dy) victim offset; a list of (tick, dx, dy) ramps it
+#   drop_proj: root sids whose old stand-in projectile must go
+ARCADE_RUSHES = {
+    # Million Bash Stream: 3000 (2 hits) -> 3001 loop (2 hits each, mashed
+    # up to 5 extra loops) -> 3002 uppercut.  Four loops: 11 contacts,
+    # totals 40 / 41 (was 38 / 44 in one hit).
+    'yashiro': [
+        {'roots': {85: 4, 86: 5}, 'slot': 113, 'state': 23101,
+         'clip': 65301,
+         'phases': [(3000, 10, 16, (13,))]
+                   + [(3001, 1, 12, (5, 9))] * 4
+                   + [(3002, 1, 10, (4,))],
+         'per_hit': 3, 'final': 9, 'bind': (38, 0)},
+    ],
+    'chris': [
+        # Chain Slide Touch (SDM): the 2260 slide loops seven times
+        # (var(2) < 7) and 2270 closes.  First contact + 5 loops + the
+        # 2270 kick = 7 contacts; total stays 44.
+        {'roots': {48: 8, 49: 8}, 'slot': 115, 'state': 23111,
+         'clip': 65311,
+         'phases': [(2260, 9, 9, ())] + [(2260, 1, 9, (8,))] * 5
+                   + [(2270, 1, 9, (8,))],
+         'per_hit': 5, 'final': 11, 'bind': (40, 0)},
+        # Twister Drive (SDM, 2150 -> 2155): contacts at AnimElem 4 (the
+        # capture), 6, 8, 10, 12.  Total stays 34.
+        {'roots': {55: 10}, 'slot': 116, 'state': 23112, 'clip': 65312,
+         'phases': [(2155, 5, 15, (6, 8, 10, 12))],
+         'per_hit': 5, 'final': 9, 'bind': (36, -16)},
+        # Twister Drive (2100 -> 2110): the port ran it as a travelling
+        # stand-in projectile (one hit).  Source contacts: AnimElem 4, the
+        # spin re-issues at 7..21 (odd) and the 23 finisher; the arcade
+        # counts 15, so the spin plays once more from 13.  Total stays 35.
+        {'roots': {110: 3}, 'active': 4, 'slot': 117, 'state': 23113,
+         'clip': 65313,
+         'phases': [(2110, 5, 22, (7, 9, 11, 13, 15, 17, 19, 21)),
+                    (2110, 13, 22, (13, 15, 17, 19, 21)),
+                    (2110, 23, 27, (23,))],
+         'per_hit': 2, 'final': 6, 'bind': (36, -24),
+         'drop_proj': (110,)},
+    ],
+    'joe': [
+        # Screw Upper (3010): the helper tornado (3001, 48 px ahead,
+        # AnimElem 6) lifts the victim through several contacts.  The port
+        # used the Bakuretsu flurry clip and one body hit; play Joe's own
+        # 3010 clip, capture at the tornado and lift the victim with it.
+        {'roots': {107: 4}, 'active': 6, 'slot': 115, 'state': 23121,
+         'clip': 65321,
+         'phases': [(3010, 7, 17, (7, 9, 11, 13, 15))],
+         'per_hit': 3, 'final': 4,
+         'bind': [(0, 48, 0), (2, 48, -16), (4, 48, -32), (6, 48, -48),
+                  (8, 48, -60)]},
+    ],
+}
+
+
+def arcade_rush_captures(name, cfg, anims, air, moves, headers, states,
+                         binds, acts, posadds):
+    if name not in ARCADE_RUSHES or os.environ.get('KOF_NO_FB'):
+        return []
+    changes = []
+    for spec in ARCADE_RUSHES[name]:
+        frames, times, frame_of = [], [], []
+        t = 0
+        for action, lo, hi, contacts in spec['phases']:
+            src = air.get(action, ([], -1))[0]
+            for e in range(lo, hi + 1):
+                if e - 1 >= len(src):
+                    break
+                f = src[e - 1]
+                ticks = max(1, min(12, f[4] if f[4] > 0 else 4))
+                if e in contacts:
+                    times.append(t)
+                frame_of.append(t)
+                # Damage comes from the captured-target timeline only.
+                frames.append((*f[:4], ticks, f[5], [], f[7]))
+                t += ticks
+        if not frames or not times:
+            raise ValueError(f'{name} rush {spec["state"]}: empty timeline')
+        if times[-1] + 1 > 126:
+            raise ValueError(f'{name} rush {spec["state"]}: contact past '
+                             f'the 126-tick time rows')
+        slot, state, clip_id = spec['slot'], spec['state'], spec['clip']
+        if slot in cfg['moves'] and cfg['moves'][slot] != state:
+            raise ValueError(f'{name}: rush slot {slot} already used')
+        if clip_id in air:
+            raise ValueError(f'{name}: rush clip {clip_id} collides')
+        air[clip_id] = (frames, -1)
+        cfg['moves'][slot] = state
+        cfg.setdefault('anims', {})[slot] = anims[slot] = clip_id
+        for key in ('slices', 'frame_cap', 'slice_hits', 'state_vel'):
+            cfg.get(key, {}).pop(slot, None)
+        cfg.setdefault('loop_off', []).append(slot)
+        headers[state] = dict(type='S', movetype='A', physics='N',
+                              velset='0,0', anim=str(clip_id), poweradd='0')
+        states[state] = [{'type': 'ChangeState', 'value': '0',
+                          'triggers': ['AnimTime = 0'],
+                          'trigger_groups': ['trigger1']}]
+        posadds[state] = []
+        cfg.setdefault('trans_drop', []).extend((slot, k) for k in (0, 1, 3))
+        cfg['extra_trans'] = [r for r in cfg.get('extra_trans', [])
+                              if r[0] != slot]
+        cfg['extra_trans'].append((slot, 0, 0, 0))
+        cfg.setdefault('hitdef_override', {})[slot] = {
+            'active': 0, 'damage': 0, 'gdamage': 0, 'p2state': 255}
+        cfg.setdefault('slice_damage', {})[slot] = 0
+        bind = spec['bind']
+        if isinstance(bind, tuple):
+            binds[state] = [(0, len(frames) - 1, bind[0], bind[1])]
+        else:
+            # (tick, dx, dy) ramp -> frame windows
+            rows = []
+            for i, (bt, dx, dy) in enumerate(bind):
+                lo_f = next((k for k, ft in enumerate(frame_of) if ft >= bt),
+                            len(frames) - 1)
+                if i + 1 < len(bind):
+                    nxt = bind[i + 1][0]
+                    hi_f = next((k for k, ft in enumerate(frame_of)
+                                 if ft >= nxt), len(frames)) - 1
+                else:
+                    hi_f = len(frames) - 1
+                if hi_f >= lo_f:
+                    rows.append((lo_f, hi_f, dx, dy))
+            binds[state] = rows
+        # Root sids of one entry share the slot, so the final contact amount
+        # can only differ through the per-root capture damage; a dict final
+        # uses its largest value (MAX/strong variants).
+        final = spec['final']
+        if isinstance(final, dict):
+            final = max(final.values())
+        rows = [(0, 5, 0, 0), (0, 15, 0, 0)]
+        for tt in times:
+            amount = final if tt == times[-1] else spec['per_hit']
+            rows += [(tt, 19, -amount, 0), (tt, 7, 5, 0)]
+        rows.append((times[-1] + 1, 4, 77, 0))
+        acts[state] = sorted({(0x80 | tt, op, arg & 0xFF, c)
+                              for tt, op, arg, c in rows})
+        if len(acts[state]) > 64:
+            raise ValueError(f'{name} rush {state}: too many time rows')
+        for root_sid, cap_dmg in spec['roots'].items():
+            if root_sid not in cfg['moves']:
+                continue
+            row = dict(moves.get(cfg['moves'][root_sid], {}))
+            row.update(cfg.get('hitdef_override', {}).get(root_sid, {}))
+            row.update(damage=cap_dmg, gdamage=2, fall=0, trip=0,
+                       gvx=0, gvy=0, avx=0, avy=0, p1mugen=state,
+                       p2state=76, target_flags=1, throw=0)
+            if 'active' in spec:
+                row['active'] = spec['active']
+            cfg.setdefault('hitdef_override', {})[root_sid] = row
+            cfg.setdefault('slice_damage', {})[root_sid] = cap_dmg
+            changes.append((root_sid, slot, len(times) + 1))
+        for psid in spec.get('drop_proj', ()):
+            cfg['projs_drop'] = sorted(set(cfg.get('projs_drop', ()))
+                                       | {psid})
     return changes
