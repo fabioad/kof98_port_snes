@@ -4056,11 +4056,11 @@ if "takuma" in CHARS:
         113: {"active": 3, "damage": 32, "gdamage": 2, "p2state": 0xFF,
               "fall": 1, "gvx": 0, "gvy": 0, "throw": 0},
     })
-    # QCFx2+P is also the existing Ryuuko shortcut (sid 88).  Haoh must win
-    # the shared motion: with Ryuuko first the super never entered 1502 and
-    # the projectile never appeared.  Ryuuko keeps its original 632146+P.
+    # The arcade Ryuuko Ranbu is ~D,DF,F,DF,D,DB,B (2363214+P), distinct
+    # from Haoh's QCFx2+P (236236+P).  Give Ryuuko its own motion so both
+    # can coexist; Haoh keeps priority on the shared QQCF motion.
     _tak.setdefault("cmd_priority", []).extend(
-        ["HAOH_W", "HAOH_S", "QQCF_X", "QQCF_Y"])
+        ["HAOH_W", "HAOH_S", "RYUUKO_W", "RYUUKO_S", "QQCF_X", "QQCF_Y"])
     _tak.setdefault("cmd_extra", []).extend([
         {"name": "MOUKO_W", "label": "MOUKO BURAI GAN",
          "state": 1400, "posture": 3, "time": 22,
@@ -4086,6 +4086,14 @@ if "takuma" in CHARS:
         {"name": "HAOH_S", "label": "HAOH SHIKOU KEN S",
          "state": 1502, "posture": 3, "time": 30,
          "elems": [(2, 0), (6, 0), (4, 0), (2, 0), (6, 0), (4, 0), (0, 2)]},
+        # Arcade Ryuuko Ranbu: ~D,DF,F,DF,D,DB,B (2363214+P).
+        # Elements: release-down(66), ↘(6), →(4), ↘(6), ↓(2), ↙(10), ←(8)
+        {"name": "RYUUKO_W", "label": "RYUUKO RANBU",
+         "state": 3105, "posture": 3, "time": 30,
+         "elems": [(66, 0), (6, 0), (4, 0), (6, 0), (2, 0), (10, 0), (8, 0), (0, 1)]},
+        {"name": "RYUUKO_S", "label": "RYUUKO RANBU S",
+         "state": 3105, "posture": 3, "time": 30,
+         "elems": [(66, 0), (6, 0), (4, 0), (6, 0), (2, 0), (10, 0), (8, 0), (0, 2)]},
         {"name": "SHIN_W", "label": "SHIN KISHIN GEKI",
          "state": 3100, "posture": 3, "time": 30,
          "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0), (0, 1)]},
@@ -4201,7 +4209,29 @@ if "mai" in CHARS:
          "state": 2030, "posture": 3, "time": 30,
          "elems": [(2, 0), (6, 0), (4, 0), (2, 0), (6, 0), (4, 0), (0, 12)]},
     ])
-
+    # Mai MAX2 (sid111, state 2030): air grab rush -> capture flurry.
+    # Rewire as a grab that captures victim (p2state=76) and deals multi-hit
+    # TargetLifeAdd damage, then releases with op4 arg77.
+    _mai.setdefault("hitdef_override", {}).update({
+        111: {"active": 0, "damage": 0, "gdamage": 0, "p2state": 76,
+              "fall": 0, "throw": 1, "gvx": 0, "gvy": 0},
+    })
+    _mai.setdefault("target_life_fix", {}).update({2030: -35})
+    _mai.setdefault("extra_trans", []).extend([
+        (111, 113, 3, 0),     # MAX2 grab -> lift/hold slot 113
+        (113, 114, 3, 0),     # lift -> hold slot 114
+        (114, 0, 0, 0),       # hold end -> stand
+    ])
+    POST_CAL_TARGET_LIFE.setdefault("mai", {}).update({2030: -35})
+    POST_CAL_ACT_OVERRIDE.setdefault("mai", {}).update({
+        2030: [(0, 4, 77, 0)],  # op4 arg77 = release victim on final frame
+    })
+    # Mai MAX2 cmd_extra: capture victim then release
+    _mai.setdefault("cmd_extra", []).extend([
+        (111, 113, 3, 0),     # MAX2 grab -> lift/hold slot 113
+        (113, 114, 3, 0),     # lift -> hold slot 114
+        (114, 0, 0, 0),       # hold end -> stand
+    ])
 if "kim" in CHARS:
     POST_CAL_REACTIVATED.setdefault("kim", []).extend([
         (107, 3000, 3000),     # Houou Kyaku weak
@@ -4981,7 +5011,7 @@ if "yamazaki" in CHARS:
     ])
     _yam = POST_CAL_TWEAKS.setdefault("yamazaki", {})
     _yam.setdefault("slice_damage", {}).update({
-        107: 20, 108: 20, 109: 15, 110: 30})
+        107: 20, 108: 20, 109: 15, 110: 2})
     _yam.setdefault("hitdef_override", {}).update({
         107: {"active": 1, "damage": 20, "gdamage": 2, "p2state": 0xFF,
               "fall": 1, "throw": 0, "gvx": 0, "gvy": 0},
@@ -4989,6 +5019,18 @@ if "yamazaki" in CHARS:
         109: {"active": 11, "damage": 15, "gdamage": 2, "fall": 1},
     })
     _yam.setdefault("cmd_priority", []).append("GUILLOTINE_MAX")
+    _yam.setdefault("hitdef_override", {}).update({
+        110: {"active": 0, "damage": 0, "gdamage": 0, "p2state": 76,
+              "fall": 0, "throw": 1, "gvx": 0, "gvy": 0},
+    })
+    _yam.setdefault("target_life_fix", {}).update({3020: -30})
+    _yam.setdefault("extra_trans", []).extend([
+        # MAX Guillotine: 3020 captures victim; follow-up 3025 binds, 3026
+        # deals TargetLifeAdd at contact elements then releases with op4 arg77.
+        (110, 111, 3, 0),     # grab -> lift
+        (111, 112, 3, 0),     # lift -> throw
+        (112, 0, 0, 0),       # throw end -> stand
+    ])
     _yam.setdefault("cmd_extra", []).extend([
         {"name": "BAKUDAN", "label": "BAKUDAN PACHIKI",
          "state": 1400, "posture": 3, "time": 22,
@@ -5003,6 +5045,12 @@ if "yamazaki" in CHARS:
          "state": 3020, "posture": 3, "time": 30,
          "elems": [(4, 0), (6, 0), (2, 0), (10, 0), (8, 0), (0, 4)]},
     ])
+    # MAX Guillotine: apply TargetLifeAdd damage rows at contact frames,
+    # then release victim with op4 arg77 at the end of the flurry.
+    POST_CAL_TARGET_LIFE.setdefault("yamazaki", {}).update({3020: -30})
+    POST_CAL_ACT_OVERRIDE.setdefault("yamazaki", {}).update({
+        3020: [(0, 4, 77, 0)],  # op4 arg77 = release victim on final frame
+    })
 
 if "mary" in CHARS:
     POST_CAL_REACTIVATED.setdefault("mary", []).extend([
@@ -5156,6 +5204,49 @@ if "mary" in CHARS:
              "p2state": 0xFF, "fall": 1, "throw": 0, "gvx": 0, "gvy": 0},
         66: {"active": 10, "damage": 30, "gdamage": 2, "hittime": 16,
              "p2state": 0xFF, "fall": 1, "throw": 0, "gvx": 0, "gvy": 0},
+    })
+    # Mary's Dynamite (sid62, state 3100): a grab/swing that captures the
+    # victim and deals multi-hit TargetLifeAdd damage, then releases.
+    _mary.setdefault("target_life_fix", {}).update({3100: -30})
+    _mary.setdefault("extra_trans", []).extend([
+        (62, 103, 3, 0),      # Dynamite grab -> lift/hold slot 103
+        (103, 104, 3, 0),     # lift -> hold slot 104
+        (104, 0, 0, 0),       # hold end -> stand
+    ])
+    POST_CAL_TARGET_LIFE.setdefault("mary", {}).update({3100: -30})
+    POST_CAL_ACT_OVERRIDE.setdefault("mary", {}).update({
+        3100: [(0, 4, 77, 0)],  # op4 arg77 = release victim on final frame
+    })
+    # Mary's Splash Rose (sid64, state 3300): captures victim with multi-hit
+    # TargetLifeAdd flurry, then releases with op4 arg77.
+    _mary.setdefault("hitdef_override", {}).update({
+        64: {"active": 0, "damage": 0, "gdamage": 0, "p2state": 76,
+             "fall": 0, "throw": 1, "gvx": 0, "gvy": 0},
+    })
+    _mary.setdefault("target_life_fix", {}).update({64: -30})
+    _mary.setdefault("extra_trans", []).extend([
+        (64, 105, 3, 0),      # Splash Rose grab -> lift/hold slot 105
+        (105, 106, 3, 0),     # lift -> hold slot 106
+        (106, 0, 0, 0),       # hold end -> stand
+    ])
+    POST_CAL_TARGET_LIFE.setdefault("mary", {}).update({64: -30})
+    POST_CAL_ACT_OVERRIDE.setdefault("mary", {}).update({
+        64: [(0, 4, 77, 0)],  # op4 arg77 = release victim on final frame
+    })
+    # Mary's Splash Rose S (sid66, state 3310): same capture pattern.
+    _mary.setdefault("hitdef_override", {}).update({
+        66: {"active": 0, "damage": 0, "gdamage": 0, "p2state": 76,
+             "fall": 0, "throw": 1, "gvx": 0, "gvy": 0},
+    })
+    _mary.setdefault("target_life_fix", {}).update({66: -30})
+    _mary.setdefault("extra_trans", []).extend([
+        (66, 107, 3, 0),      # Splash Rose S grab -> lift/hold slot 107
+        (107, 108, 3, 0),     # lift -> hold slot 108
+        (108, 0, 0, 0),       # hold end -> stand
+    ])
+    POST_CAL_TARGET_LIFE.setdefault("mary", {}).update({66: -30})
+    POST_CAL_ACT_OVERRIDE.setdefault("mary", {}).update({
+        66: [(0, 4, 77, 0)],  # op4 arg77 = release victim on final frame
     })
     _mary.setdefault("cmd_extra", []).extend([
         {"name": "SLICER_W", "label": "STRAIGHT SLICER",
@@ -5750,6 +5841,23 @@ if "billy" in CHARS:
          "state": 6000, "posture": 3, "time": 30,
          "elems": [(2, 0), (6, 0), (4, 0), (2, 0), (6, 0), (4, 0), (0, 4)]},
     ])
+    # Billy MAX2 (sid110, state 6000): spinning fiery staff -> capture flurry.
+    # Rewire as a grab that captures victim (p2state=76) and deals multi-hit
+    # TargetLifeAdd damage, then releases with op4 arg77.
+    _bil.setdefault("hitdef_override", {}).update({
+        110: {"active": 0, "damage": 0, "gdamage": 0, "p2state": 76,
+              "fall": 0, "throw": 1, "gvx": 0, "gvy": 0},
+    })
+    _bil.setdefault("target_life_fix", {}).update({6000: -45})
+    _bil.setdefault("extra_trans", []).extend([
+        (110, 111, 3, 0),     # MAX2 grab -> lift/hold slot 111
+        (111, 112, 3, 0),     # lift -> hold slot 112
+        (112, 0, 0, 0),       # hold end -> stand
+    ])
+    POST_CAL_TARGET_LIFE.setdefault("billy", {}).update({6000: -45})
+    POST_CAL_ACT_OVERRIDE.setdefault("billy", {}).update({
+        6000: [(0, 4, 77, 0)],  # op4 arg77 = release victim on final frame
+    })
 
 if "benimaru" in CHARS:
     # Benimaru's Handou Sandan intro states (1500/1510) only jump; the
@@ -6145,8 +6253,18 @@ if "mary" in CHARS:
     # victim from the root so those rows have a target.
     _mary.setdefault("hitdef_override", {})[87] = {
         "p2state": 76, "throw": 1, "damage": 0, "gdamage": 0}
-    _mary.setdefault("target_life_fix", {})[3065] = -8   # four -50 hits
-    _mary.setdefault("target_life_fix", {})[4011] = -30  # source -80/1500
+    # Mary's M. INFINITY ROSE (sid87, state 3500): captures victim with
+    # multi-hit TargetLifeAdd flurry, then releases with op4 arg77.
+    _mary.setdefault("target_life_fix", {})[3500] = -40   # five -50 hits
+    _mary.setdefault("extra_trans", []).extend([
+        (87, 109, 3, 0),      # M. INFINITY ROSE grab -> lift/hold slot 109
+        (109, 110, 3, 0),     # lift -> hold slot 110
+        (110, 0, 0, 0),       # hold end -> stand
+    ])
+    POST_CAL_TARGET_LIFE.setdefault("mary", {}).update({3500: -40})
+    POST_CAL_ACT_OVERRIDE.setdefault("mary", {}).update({
+        3500: [(0, 4, 77, 0)],  # op4 arg77 = release victim on final frame
+    })
     # 3060's `animelemtime(6) > 0 && Vel Y + Pos Y >= 0` whiff exit is parsed
     # as a landing row; the engine's screen Y is always >= 0, so it fired on
     # entry and the launcher never reached its frame-8 attack box.  Let the
