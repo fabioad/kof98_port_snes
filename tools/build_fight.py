@@ -4648,7 +4648,10 @@ if "chang" in CHARS:
     POST_CAL_ACT_OVERRIDE["chang"][3420].extend(_reset_rows)
     POST_CAL_ACT_OVERRIDE["chang"][3440].extend(
         [(0x80 | 6, 18, 1, 0), (0x80 | 12, 18, 1, 0),
-         (0x80 | 18, 18, 1, 0), (0x80 | 24, 18, 1, 0)])
+         (0x80 | 18, 18, 1, 0)])
+    # Cap the rebound at four contacts (initial + three re-arms): the
+    # five-hit same-state finisher would otherwise knock the victim down
+    # inside 65 and the final slam (69) would whiff entirely.
     POST_CAL_ACT_OVERRIDE["chang"][3430].extend(
         [(0x80 | 4, 18, 1, 0)])
     POST_CAL_TWEAKS.setdefault("chang", {}).setdefault(
@@ -4659,6 +4662,12 @@ if "chang" in CHARS:
         (65, 69, 1, 0),             # rebound touches ground -> final slam
         (69, 0, 0, 0),              # final slam anim end -> stand
     ])
+    # The flight states wait on their kind-1 landing rules, but AnimTick
+    # fires kind-0 rows before the TransLive freeze can hold the last
+    # frame: the source's anim-end rows (3420/3440 -> stand) chained the
+    # fall out after two loop ticks, long before touching down.  Drop
+    # them; the chain rows above own the exits.
+    _chang.setdefault("trans_drop", []).extend([(61, 0), (65, 0)])
     # The leap: 3420 starts already falling in the source (the rise happens
     # inside 3410, a two-frame clip).  Give the fall phase its entry pop
     # through ActTab: frame 0 VelSet y up, so the whole arc is visible.
@@ -14085,10 +14094,16 @@ def build_char(name, cfg, global_pal=None):
     for sid, (_hi, nxt) in cfg.get("slice_hits", {}).items():
         trows.append((sid, nxt, 0, 0))
     # a sid whose only rows are "live" (kind>=1) would freeze on its last
-    # frame when the trigger never fires; give 85 the mugen anim-end exit
+    # frame when the trigger never fires; give 85 the mugen anim-end exit.
+    # States whose kind-0 rows were explicitly dropped (trans_drop) must be
+    # exempt: the drop exists precisely so TransLive freezes the last frame
+    # until the live rule fires -- re-adding the stand exit would re-break
+    # the chain (Chang's Tekkyuu bounces).
+    _dropped_k0 = {_f for _f, _k in (cfg.get("trans_drop") or ())
+                   if _k == 0}
     have_k0 = {r[0] for r in trows if r[2] == 0}
     have_live = {r[0] for r in trows if r[2] >= 1}
-    for sid in have_live - have_k0:
+    for sid in have_live - have_k0 - _dropped_k0:
         trows.append((sid, 0, 0, 0))
     for row in cfg.get("extra_trans", ()):
         trows.append(tuple(row))

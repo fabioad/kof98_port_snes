@@ -304,7 +304,9 @@
 .DEFINE F_REDRAW    189                 ; current pose was dropped mid-upload
 .DEFINE F_QFR       190                 ; elem of the last queued tile upload
 .DEFINE ct_cut      $53                 ; CmdTry: ring age cap (frames)
-.DEFINE F_PROJDONE  180                 ; spare tail byte; must not alias F_MAX
+.DEFINE F_PROJDONE  191                 ; spare tail byte; 180 collided with
+                                        ; F_NOGRAV (F_PSPRID+$85), so a fired
+                                        ; projectile silenced gravity forever
 .DEFINE F_AIRPROJ   181                 ; projectile already juggled this fall
 .DEFINE F_PATKBOX   182                 ; collision geometry queued with tiles
 .DEFINE F_PHURTBOX  184
