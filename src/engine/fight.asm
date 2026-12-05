@@ -11330,18 +11330,24 @@ HitOne:                                 ; X=attacker, Y=victim
     bcc HO_atkst                          ; knee family 60-69
     cmp #S_THROW-S_KNEE
     beq HO_atkst                          ; 74 = throw attempt
-    lda FP+F_STATE,x
-    sec
-    sbc #S_SUPPER.b
-    cmp #5
-    bcc HO_atkst                          ; supers 85-89
+    ; state still in A as state-60: supers and their chained
+    ; continuations 85-98 attack (Mature's Nocturnal Rites slash/finisher
+    ; live at 98/99 and whiffed entirely before the window covered them).
+    ; Win/lose/intro 90-92 carry no HitDef rows, so the ActiveTab gate
+    ; rejects them anyway; the counter-grab slots 99-102 stay out.
+    cmp #25.b                             ; 85-60
+    bcc HO_chksp
+    cmp #39.b                             ; 99-60
+    bcc HO_atkst
+HO_chksp:
     lda FP+F_STATE,x
     sec
     sbc #S_REVACT.b
     cmp #(S_EXT_LAST-S_REVACT+1)
     bcc HO_atkst                          ; parry counter follow-ups 103-106
                                           ;   + imported follow-ups 107-111
-        jmp HO_no
+HO_no2:
+    jmp HO_no
 HO_atkst:
     sep #$20
     .ACCU 8
@@ -24096,11 +24102,11 @@ OrderPortraits_End:
 ; It used to sit in the sound bank's tail (bank 55), but the full 8-voice
 ; FFG HQ soundbank (2026-11-12) now fills bank 55 up to ~$E900.  Take
 ; the tail of bank 59 instead: HeidernData and the ES quote strings grow
-; up from $0000 and may reach $C600 (tools/build_fight.py asserts both
+; up from $0000 and may reach $C000 (tools/build_fight.py asserts both
 ; sides).  .BASE $C0 makes the full 64 KiB file bank reachable at CPU $FB.
 .BASE $C0
 .BANK 59 SLOT 0
-.ORGA $C600                          ; = build_fight.MATURE_ORG
+.ORGA $C000                          ; = build_fight.MATURE_ORG
 .SECTION "MatureData" FORCE
 .INCLUDE "gen_fight/mature_spr.inc"
 .ENDS

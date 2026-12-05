@@ -1807,7 +1807,7 @@ PROJECTILE_EXCLUDE = {
     # Nocturnal Rites (3500/3600) is a melee rush.  Its 3501/3601 follow-up
     # HitDefs carry a dash velocity but no p1/p2 bind, so the same heuristic
     # invented a travelling flame projectile; keep the move, drop the shot.
-    "mature": (87, 88),
+    "mature": (87, 88, 89, 98, 99),
     # Heavy D!'s moving specials chain into hit states with a VelSet; the
     # heuristic turned R.S.D., Ducking Combination and D. Crazy into bogus
     # fireballs.  Only D. Magnum (87/88, calibrated in projectiles.py) is a
@@ -4596,13 +4596,79 @@ if "chin" in CHARS:
 if "chang" in CHARS:
     POST_CAL_REACTIVATED.setdefault("chang", []).extend([
         (107, 1400, 1400),     # Haki Kyaku
-        (108, 3400, 1400),     # Tekkyuu Dai Assatsu lvl 2
+        (108, 3400, 3400),     # Tekkyuu Dai Assatsu lvl 2 startup
+        # Arcade chain: the startup leaps high (3410) and the falling belly
+        # (3420, anim 3020) pins the victim under repeated slam contacts,
+        # lands (3430), rebounds once (3440) and slams down for good (3450).
+        # Free special slots dispatch the air phases through StAirSpec, so
+        # gravity and the TransTab landing rules drive the bounces.
+        (61, 3420, 3020),      # long fall, pinning contacts
+        (63, 3430, 3430),      # first slam landing
+        (65, 3440, 3440),      # small rebound
+        (69, 3450, 3450),      # final landing + recovery
     ])
     _chang = POST_CAL_TWEAKS.setdefault("chang", {})
-    _chang.setdefault("slice_damage", {}).update({107: 20, 108: 40})
+    _chang.setdefault("slice_damage", {}).update({
+        107: 20, 108: 8, 61: 5, 63: 7, 65: 4, 69: 18})
     _chang.setdefault("hitdef_override", {}).update({
-        108: {"active": 2, "damage": 40, "gdamage": 2, "fall": 1},
+        # The startup hit only launches the victim a little; the slam chain
+        # pins it in place, so the contacts carry no knockback and no fall.
+        108: {"active": 2, "damage": 8, "gdamage": 1, "fall": 0,
+              "hittime": 40, "gvx": 0, "gvy": 0, "avx": 0, "avy": 0},
+        61: {"damage": 5, "gdamage": 1, "fall": 0,
+             "hittime": 34, "gvx": 0, "gvy": 0, "avx": 0, "avy": 0},
+        63: {"damage": 7, "gdamage": 1, "fall": 0,
+             "hittime": 30, "gvx": 0, "gvy": 0, "avx": 0, "avy": 0},
+        65: {"damage": 4, "gdamage": 1, "fall": 0,
+             "hittime": 30, "gvx": 0, "gvy": 0, "avx": 0, "avy": 0},
+        # Only the last slam knocks down, like the arcade.
+        69: {"damage": 18, "gdamage": 2, "fall": 1,
+             "gvx": 0, "gvy": 0, "avx": 0, "avy": 0},
     })
+    # Clip 3450 (final slam) has no Clsn1 in the source -- the last impact
+    # there is visual, with the damage coming from 3430's Hit Piso helper.
+    # The port has no helpers, so give the final landing a body-sized box.
+    _chang.setdefault("air_box_add", {}).update({
+        3450: (-64, -48, 64, 0)})
+    # Re-arm the HitDef latch through the long falling clips so the victim
+    # is hit again every few ticks while Chang's body overlaps it, like the
+    # source's persistent HitDef (3420 uses trigger1=1).  Clip 3020 is a
+    # 2-frame loop, so the re-arm uses time rows instead of element rows.
+    _chang.setdefault("hitdef_override", {})  # keep key ordering stable
+    _chang["hitdef_override"][61]["active"] = 2
+    _chang["hitdef_override"][63]["active"] = 1
+    _chang["hitdef_override"][65]["active"] = 2
+    _chang["hitdef_override"][69]["active"] = 1
+    POST_CAL_ACT_OVERRIDE.setdefault("chang", {}).setdefault(3420, [])
+    POST_CAL_ACT_OVERRIDE["chang"].setdefault(3440, [])
+    POST_CAL_ACT_OVERRIDE["chang"].setdefault(3430, [])
+    _reset_rows = []
+    for _t in (6, 12, 18, 24, 30, 36, 42, 48, 54, 60):
+        _reset_rows.append((0x80 | _t, 18, 1, 0))
+    POST_CAL_ACT_OVERRIDE["chang"][3420].extend(_reset_rows)
+    POST_CAL_ACT_OVERRIDE["chang"][3440].extend(
+        [(0x80 | 6, 18, 1, 0), (0x80 | 12, 18, 1, 0),
+         (0x80 | 18, 18, 1, 0), (0x80 | 24, 18, 1, 0)])
+    POST_CAL_ACT_OVERRIDE["chang"][3430].extend(
+        [(0x80 | 4, 18, 1, 0)])
+    POST_CAL_TWEAKS.setdefault("chang", {}).setdefault(
+        "extra_trans", []).extend([
+        (108, 61, 0, 0),            # startup anim end -> leap/fall
+        (61, 63, 1, 0),             # falling pin touches ground -> slam
+        (63, 65, 0, 0),             # slam anim end -> rebound
+        (65, 69, 1, 0),             # rebound touches ground -> final slam
+        (69, 0, 0, 0),              # final slam anim end -> stand
+    ])
+    # The leap: 3420 starts already falling in the source (the rise happens
+    # inside 3410, a two-frame clip).  Give the fall phase its entry pop
+    # through ActTab: frame 0 VelSet y up, so the whole arc is visible.
+    # .extend, never .update: the timed hit-reset rows were added above.
+    POST_CAL_ACT_OVERRIDE["chang"][3420].extend(
+        [(0, 15, -50 & 0xFF, 0),           # vy = -12.5 px/tick at entry
+         (0, 5, 2, 0)])                    # keep the forward drift
+    POST_CAL_ACT_OVERRIDE["chang"][3440].extend(
+        [(0, 15, -24 & 0xFF, 0),           # rebound vy = -6 px/tick
+         (0, 5, 2, 0)])
     _chang.setdefault("cmd_priority", []).append("TEKKYUU_L2")
     _chang.setdefault("cmd_extra", []).extend([
         {"name": "HAKI_KYAKU", "label": "HAKI KYAKU",
@@ -6718,6 +6784,56 @@ _tweak("mature", "hitdef_override", {
     108: {"damage": 30, "gdamage": 2, "fall": 0}})
 _tweak("mature", "slice_damage", {108: 20})
 
+# Mature: Nocturnal Rites (3500/3600).  The source chains the root clip into
+# the 3501/3601 follow-up slash and re-issues the same HitDef on elements
+# 7/16/25 (3 hits).  The port only ever landed the first contact: the
+# auto hit-reset scan reads a single AnimElem per HitDef trigger, so the
+# "AnimElem = 7 || 16 || 25" controller rearms nothing, and the source's
+# air.fall=1 knocked the victim down on the first hit, ending the rush.
+# Wire the chain with the free 89 slot and reset the HitDef latch at each
+# strike element; the final slash knocks down.
+POST_CAL_REACTIVATED.setdefault("mature", []).extend([
+    (89, 3501, 3501),           # DM final slash
+    (98, 3601, 3501),           # SDM slash (same 3501 clip)
+    (99, 3602, 3600),           # SDM second rush clip
+])
+_tweak("mature", "hit_soft_resets", {
+    3500: [16, 25], 3600: [16, 25], 3602: [11, 22]})
+_tweak("mature", "atk_span", {3501: 2, 3601: 2})
+_tweak("mature", "atk_pad", {3501: 24, 3601: 24})
+_tweak("mature", "hitdef_override", {
+    # The HitDef latch re-arms at every strike element, so the rush lands
+    # several small slashes instead of one 12 hp hit.  Damage goes through
+    # slice_damage below (it is applied after the Kyo-relative damage
+    # normalization, which would otherwise crush these rows to 1 hp).
+    # hittime 30 bridges the ~9-element gap between strikes so the victim
+    # stays in hitstun instead of flickering back to the stand pose.
+    # The rushes carry no upward launch: the source keeps the victim in
+    # ground hitstun, and the inherited air HitVel was juggling the victim
+    # through the follow-up slash for repeated contacts.
+    87: {"fall": 0, "hittime": 30, "gvx": 0, "gvy": 0, "avx": 0, "avy": 0},
+    88: {"fall": 0, "hittime": 30, "gvx": 0, "gvy": 0, "avx": 0, "avy": 0},
+    # The slash knocks the victim down (fall:1) with a small backward slide so
+    # they actually reach the ground -- DownedGateFar then blocks the slash's
+    # repeated contacts while downed.  Without gvx the victim never leaves the
+    # stand hitstun spot and the slash juggles them 4-5 times (arcade: one hit
+    # of the slash at most while the victim is grounded).
+    89: {"fall": 1, "gvx": -(1 << 8), "gvy": 0, "avx": 0, "avy": 0},
+    # The SDM slash mirrors the DM's: it knocks down with a small backward
+    # slide.  The source chains into the 3602 rush on MoveHit, but the
+    # victim is downed by then so the rush whiffs in MUGEN too unless the
+    # victim was caught airborne; the port keeps the rush clip for the
+    # visual follow-through (it ends into stand).
+    98: {"fall": 1, "gvx": -(1 << 8), "gvy": 0, "avx": -(4 << 8), "avy": -(7 << 8)},
+    99: {"fall": 1, "gvx": -(1 << 8), "gvy": 0, "avx": 0, "avy": 0}})
+_tweak("mature", "slice_damage", {87: 6, 88: 7, 89: 16, 98: 14, 99: 9})
+POST_CAL_TWEAKS.setdefault("mature", {}).setdefault(
+    "slice_no_fall", []).extend([87, 88])
+POST_CAL_TWEAKS.setdefault("mature", {}).setdefault(
+    "extra_trans", []).extend([
+    (98, 99, 0, 0),             # 3601 anim end -> 3602 second rush
+    (99, 0, 0, 0),              # 3602 anim end -> stand (3603 helper not ported)
+])
 # Vice: Withering Surface's 3000/3010 are startup/air poses; 3020 owns the
 # only HitDef, whose source damage extracted as zero.
 _wire_followups("vice", [(103, 3020, 3020)])
@@ -13181,10 +13297,52 @@ def build_char(name, cfg, global_pal=None):
         return list(boxes) + [(min(b[0] for b in boxes), _ht["top"],
                                max(b[2] for b in boxes), low)]
 
+    # atk_pad: stretch the attack boxes of a state backward (toward the
+    # attacker's own axis) by N px.  Mature's 3501/3601 slash Clsn1 starts
+    # at x+24, but a victim reeling in early hitstun only extends to x+15,
+    # so the chained slash whiffed at point blank; MUGEN never noticed
+    # because its projectiles/binds keep the victim aligned.  Padding the
+    # box back keeps the arcade reach forward unchanged.
+    _atk_pad = {}
+    for _state, _pad in (cfg.get("atk_pad") or {}).items():
+        for _sid, _mstate in (cfg.get("moves") or {}).items():
+            if _mstate == _state:
+                _atk_pad[_sid] = _pad
+
     for sid, (frames, _loopstart) in anim_tables.items():
         for i, frame in enumerate(frames):
-            frame_boxes[(sid, i)] = (get_box_id(frame[6]),
+            _boxes = frame[6]
+            if _boxes and sid in _atk_pad:
+                _pad = _atk_pad[sid]
+                _boxes = [(b[0] - _pad, b[1], b[2], b[3]) for b in _boxes]
+            frame_boxes[(sid, i)] = (get_box_id(_boxes),
                                      get_box_id(_raise_hurt(frame[7])))
+
+    # atk_span: copy a lone strike frame's attack box forward for N extra
+    # frames.  MUGEN activates a HitDef on a single AnimElem tick; the
+    # native hit test samples the committed box once per tick, so a 1-tick
+    # atkbox whose contact does not coincide with hitstop can be missed
+    # entirely (Mature's 3501/3601 slash whiffed in the SDM chain while the
+    # DM's copy only connected because hitstop froze the frame).  Widening
+    # the visual box window matches how the source's single active tick
+    # still connects in MUGEN, where the overlap test runs inside the same
+    # frame the HitDef activates.
+    for _state, _span in (cfg.get("atk_span") or {}).items():
+        for _sid, _mstate in (cfg.get("moves") or {}).items():
+            if _mstate != _state or _sid not in anim_tables:
+                continue
+            _frames = anim_tables[_sid][0]
+            _orig = [_i for _i in range(len(_frames))
+                     if frame_boxes.get((_sid, _i), (0, 0))[0]]
+            for _i in _orig:
+                _atk = frame_boxes[(_sid, _i)][0]
+                for _j in range(_i + 1, min(len(_frames), _i + 1 + _span)):
+                    if _j in _orig:
+                        break
+                    _a2, _h2 = frame_boxes.get((_sid, _j), (0, 0))
+                    if _a2:
+                        break
+                    frame_boxes[(_sid, _j)] = (_atk, _h2)
 
     inc = []
     inc.append(f"; generated by build_fight.py -- {name} sprites\n")
@@ -17248,7 +17406,7 @@ def build_hud():
 
 # Bank 59: HeidernData + ES quote strings from $0000, MatureData from here
 # to the end of the bank (src/engine/fight.asm .ORGA must match).
-MATURE_ORG = 0xC600
+MATURE_ORG = 0xC000
 
 
 def _inc_size(fname):
