@@ -1116,9 +1116,26 @@ PTS_idx0:
     ldy fofs
     lda FP+F_STATE,y
     cmp #S_SUPPER.b                      ; 85..89 = super projectile:
-    bcc PTS_notmulti                     ;   five sequential hits
+    bcc PTS_chkiori                      ;   five sequential hits
     cmp #90.b
+    bcs PTS_chkiori
+    bra PTS_multi5
+PTS_chkiori:
+    ; Iori's Ya Sakazuki (sids 106..108) is a stationary super pillar like
+    ; Geese's storm: the arcade flame burns in place for several contacts,
+    ; so it needs the same five-contact tail the 85..89 supers get.
+    cmp #106.b
+    bcc PTS_notmulti
+    cmp #109.b
     bcs PTS_notmulti
+    rep #$20
+    .ACCU 16
+    lda FP+F_CHAR,y
+    cmp #CharIori.w
+    sep #$20
+    .ACCU 8
+    bne PTS_notmulti
+PTS_multi5:
     lda #5
     ldy scr3
     sta.w RT_PROJHITS,y

@@ -111,6 +111,26 @@ PROJECTILE_ALT_EFFECTS = {
         "sids": (85, 86, 87),
         "release": 6,
     },
+    # Iori's Ya Sakazuki.  In the arcade the flame is a stationary purple
+    # pillar that erupts in front of Iori and burns in place (the source
+    # paints it with the 46x235 cel 3101,4 inside AIR 3105).  The port's
+    # primary clip is the low travelling Yami Barai burst, so give the
+    # super slots their own pillar page: squeezed to 48x80 and row-tiled
+    # exactly like Terry's geyser.
+    "iori": {
+        "action": 3105,
+        # Frame 3 (0-based) is the 47-tick hold on the 46x235 pillar cel.
+        "frames": ((3, 20),),
+        "pre_scale": 1,
+        "squeeze_w": 48,
+        "squeeze_h": 80,
+        "zoom": 1,
+        "tile_rows": {"skip_top": 1, "skip_bottom": 1, "repeat": 2},
+        "max_cells": 24,
+        "invisible": False,
+        "sids": (106, 107, 108),
+        "release": 1,
+    },
     # Geese's Raising Storm.  The source paints it with Explod 3001 (front)
     # and 3002 (back) from SFF groups 3005/3010, both already blue.  Compile
     # the front cel as the alternate projectile clip for the super rows
