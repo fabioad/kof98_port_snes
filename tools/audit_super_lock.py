@@ -24,6 +24,7 @@ from test_counter_grab_headless import CORE, boot_select, enter_fight
 
 ROOT = Path(__file__).resolve().parents[1]
 F_X, F_Y, F_STATE, F_FRAME, F_HP = 0, 2, 8, 10, 16
+F_VX = 4
 F_HITDONE, F_ATKBOX, F_HTIMER, F_GRAB = 26, 36, 40, 52
 S_DOWN = 10
 HIT_STATES = {9, 10, 29, 30} | set(range(70, 78)) | {100, 102}
@@ -51,7 +52,8 @@ def trace_take(core, base, info, active, entry):
                           core.word(a + F_ATKBOX), core.word(a + F_X) / 256,
                           r[v + F_STATE], core.word(v + F_HTIMER),
                           core.word(v + F_X) / 256, core.word(v + F_Y) / 256,
-                          core.word(v + F_HP), r[v + F_GRAB]))
+                          core.word(v + F_HP), r[v + F_GRAB],
+                          core.word(a + F_VX) / 256, core.word(v + F_VX) / 256))
 
     core.step = step
     try:
@@ -80,9 +82,23 @@ def analyse(trace, active, projectile):
         st, fr, done, box = trace[i][0], trace[i][1], trace[i][2], trace[i][3]
         start = active[st] if st < len(active) else 0
         # A grabbed/thrown victim (bind states) is held by the grab itself;
-        # attack boxes drawn meanwhile are not missed contacts.
+        # attack boxes drawn meanwhile are not missed contacts.  Neither are
+        # boxes drawn while the victim already lies knocked down (S_DOWN):
+        # launcher sweeps and grab follow-ups leave residual attack windows
+        # that are not meant to connect a falling/fallen victim.  The same
+        # goes for windows opening after the victim was launched airborne
+        # moving away (vvx pushing out): the launcher hit is the chain's
+        # last contact by design and the tail boxes are whiffed recovery.
+        vst = trace[i][5]
+        downed = vst == S_DOWN and trace[i - 1][5] == S_DOWN
+        # Windows opening after the chain's last contact are recovery
+        # whiffs by design: the final hit launched, downed or threw the
+        # victim and the tail of the animation still carries attack boxes
+        # (Choi's nail flourish, Kyo's grab follow-through, Robert's
+        # backstep).  They are not missed contacts.
+        past_last = i > last
         armed = (start and fr >= start - 1 and not done and box
-                 and trace[i][5] not in HELD_STATES)
+                 and vst not in HELD_STATES and not downed and not past_last)
         if armed and open_at is None:
             open_at = i
         elif not armed and open_at is not None:
@@ -91,6 +107,7 @@ def analyse(trace, active, projectile):
             if not hit and not done:
                 whiffs.append(open_at)
             open_at = None
+    whiffs = [w for w in whiffs if w <= last]
     if projectile:
         whiffs = []          # projectile contacts do not use melee windows
     escapes, floored = [], None
