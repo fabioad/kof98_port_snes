@@ -12,13 +12,16 @@ With MSU-1 repeat enabled ($2007 bit 1) the MSU-1 jumps back to that
 frame at end of file, so the intro plays once and the song loops seamlessly --
 the same behaviour as the SF2 sound driver.
 
-    python3 tools/build_cj_msu.py [output_dir]
+    python3 tools/build_cj_msu.py [output_dir] [--base kof98-snes]
+
+The output basename must match the ROM: MSU-1 emulators look for
+<rom-basename>-<track>.pcm next to the .sfc/.msu pair.
 """
+import argparse
 import json
 import os
 import struct
 import subprocess
-import sys
 import tempfile
 import wave
 
@@ -30,7 +33,13 @@ RATE = 44100
 
 
 def main():
-    out = sys.argv[1] if len(sys.argv) > 1 else ROOT
+    ap = argparse.ArgumentParser()
+    ap.add_argument("out", nargs="?", default=ROOT,
+                    help="directory for the .pcm tracks (default: repo root)")
+    ap.add_argument("--base", default="kof98-snes",
+                    help="ROM basename, e.g. kof98-snes-mid")
+    args = ap.parse_args()
+    out = args.out
     meta = json.load(open(META))["tracks"]
     for track, name in TRACKS.items():
         info = meta[name]
@@ -48,11 +57,15 @@ def main():
                     raise SystemExit(f"{src}: resample failed")
                 pcm = w.readframes(w.getnframes())
         loop_frame = int(round(loop_s * RATE))
-        path = os.path.join(out, f"kof98-snes-{track}.pcm")
-        with open(path, "wb") as f:
+        path = os.path.join(out, f"{args.base}-{track}.pcm")
+        # Install through a temp file + rename like the .msu: an emulator may
+        # keep the old track open while the build runs.
+        tmp = path + ".tmp"
+        with open(tmp, "wb") as f:
             f.write(b"MSU1")
             f.write(struct.pack("<I", loop_frame))
             f.write(pcm)
+        os.replace(tmp, path)
         print(f"track {track}: {name} -> {path} "
               f"({len(pcm)} bytes, loop at {loop_s:.3f}s = {loop_frame})")
 
