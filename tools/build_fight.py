@@ -4893,9 +4893,16 @@ if "choi" in CHARS:
     # element (1-based) or the first hit latches and the rest never connect.
     _choi.setdefault("hit_resets", {}).update({
         3000: [13, 14, 15],          # 4 contacts, every 15 source ticks
-        3100: [4, 6],                # 3 contacts in the 3190/3191 nail
-        3110: [4, 6],                # strong variant, same three contacts
+        # Zan En Getsu Rin reuses the Tatsumaki spin clip (anim 1000), whose
+        # source loops the clawing rotation (elems 5-11, loopstart elem 5)
+        # while the tornado grinds forward; the import played one 8-tick
+        # pass, so the flurry read as a blur.  air_spin re-emits the spin
+        # cycle twice more and the re-arm rows drop a contact near the start
+        # of every rotation, spaced over the whole sequence like the arcade.
+        3100: [4, 6, 12, 19, 26],
+        3110: [4, 6, 12, 19, 26],      # strong variant, same spin
     })
+    _choi["air_spin"] = {113: (4, 11, 2), 117: (4, 11, 2)}
     # Houou Kyaku: 3200 is only the startup.  The source dash (3201) carries
     # the HitDef with p1stateno=3210; 3210 owns the TargetBind/TargetLifeAdd
     # throw sequence.  Wire the three phases instead of playing the 3200
@@ -6007,6 +6014,16 @@ if "benimaru" in CHARS:
         62: 30,                # Benimaru Collider command grab
         88: 40,                # Electro Trigger MAX command grab
         89: 30,                # Electro Trigger command grab
+    })
+    # Raiko Katategoma: the arcade loops the spin frames (elems 6-11,
+    # loopstart elem 6) for several full rotations while the flurry grinds
+    # the victim; the import played a single pass, so the drill read as a
+    # 12-tick blur.  Re-emit the spin cycle twice more and re-arm the hit
+    # latch once per extra rotation: contacts now fall spread over the
+    # whole spin like the arcade, and the finisher still floors the victim.
+    _ben["air_spin"] = {66: (5, 12, 2)}
+    _ben.setdefault("hit_resets", {}).update({
+        3300: [8, 11, 18, 25],
     })
     POST_CAL_PROJS.setdefault("benimaru", {}).update({
         # 85-89 are five-contact super projectiles, so the ProjTab byte is
@@ -12521,6 +12538,27 @@ def build_char(name, cfg, global_pal=None):
             # source clips that inherit Loopstart=0 but are meant to hand
             # over on AnimTime=0 (cinematic super follow-ups)
             loopstart = -1
+        spin = (cfg.get("air_spin") or {}).get(sid)
+        if spin and frames:
+            # Rotary supers (Benimaru's Raiko Katategoma, Choi's Zan En
+            # Getsu Rin): the arcade loops the spin frames several turns
+            # while the flurry hits; the import plays a single pass, so the
+            # rotation reads as a blur.  Re-emit the spin elements extra
+            # times before the finisher.  The copies keep their attack
+            # boxes, and the matching hit_resets rows re-arm the latch so
+            # the extra turns land further contacts spaced over the whole
+            # rotation, exactly like the arcade loops.
+            lo, hi, times = spin
+            hi = min(hi, len(frames))
+            if 0 <= lo < hi:
+                base = list(frames)
+                expanded = list(base[:hi])
+                for _ in range(int(times)):
+                    expanded += list(base[lo:hi])
+                expanded += list(base[hi:])
+                if len(expanded) <= 255:
+                    frames = expanded
+                    loopstart = -1
         anim_tables[sid] = (frames, loopstart)
         for g, n, *_ in frames:
             wanted.add((g, n))
@@ -13722,7 +13760,8 @@ def build_char(name, cfg, global_pal=None):
     for sid in range(nsid):
         anum = anims[sid]
         key = ((anum, sid) if (sid in slices or (sid == 97 and charge)
-               or sid in POSE_UNIQUE_ANIM_SIDS.get(name, ())) else
+               or sid in POSE_UNIQUE_ANIM_SIDS.get(name, ())
+               or sid in (cfg.get("air_spin") or {})) else
                (anum, "tween") if sid in tweened_sids else anum)
         if key not in anum_label:
             anum_label[key] = f"{name}Anim{sid}"
@@ -13731,7 +13770,8 @@ def build_char(name, cfg, global_pal=None):
     for sid in range(nsid):
         anum = anims[sid]
         key = ((anum, sid) if (sid in slices or (sid == 97 and charge)
-               or sid in POSE_UNIQUE_ANIM_SIDS.get(name, ())) else
+               or sid in POSE_UNIQUE_ANIM_SIDS.get(name, ())
+               or sid in (cfg.get("air_spin") or {})) else
                (anum, "tween") if sid in tweened_sids else anum)
         if key in emitted:
             continue
