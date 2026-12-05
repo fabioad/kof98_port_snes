@@ -273,7 +273,10 @@
 .DEFINE F_PYOFF     F_PSPRID+$82        ;   copied to the live bytes by
 .DEFINE F_PFLAGS    F_PSPRID+$83        ;   SprDmaFar's commit step
 .DEFINE F_VMUL      F_PSPRID+$84        ; Q8 VelMul x factor; 0 = inactive
-.DEFINE F_NOGRAV    F_PSPRID+$85        ; CNS physics=N: Physics adds no
+.DEFINE F_NOGRAV    191                 ; CNS physics=N: Physics adds no
+                                        ;   (not F_PSPRID+$85 = 180: that is
+                                        ;   F_PROJDONE, and a finished shot
+                                        ;   left fighters floating)
                                         ;   gravity (ActTab op26); cleared by
                                         ;   EnterState like F_VMUL
 .DEFINE F_POWER     48                  ; word: 0..3000 power meter

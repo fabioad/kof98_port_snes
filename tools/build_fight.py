@@ -1872,8 +1872,11 @@ PROJECTILE_EXCLUDE = {
     # follow-ups 1101/1111, whose HitDef inherits the jump VelSet (2,-6 and
     # 6,-8.5).  The heuristic read those follow-ups as travelling shots, so
     # both DP+P moves spawned an invisible projectile on top of the kick.
-    # The ranbu slots 85/86 are the melee flurry/finish, not a shot either.
-    "robert": (50, 51, 85, 86),
+    # The ranbu slots 85/86 are the melee flurry/finish, not a shot either,
+    # and neither is the MAX ranbu (87 kick, 112-114 flurry/launcher): the
+    # 3120 "SDM" helper is only the super flash, yet it fired five 14-point
+    # shots before the kick.
+    "robert": (50, 51, 85, 86, 87, 112, 113, 114),
 }
 
 REFLECTORS = {
@@ -3976,6 +3979,45 @@ if "ryo" in CHARS:
         "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0),
                   (0, 12)],
     })
+
+# ---------------------------------------------------------------------------
+# Robert: MAX Ryuuko Ranbu.  The 3120 flying kick (sid 87) only opens the
+# super; on contact the source plays the 3125 flurry with the victim bound
+# (18 HitDef windows), 3126 (4) and the 3127 launcher (5).  Same layout as
+# Ryo's 3150 -> 3160 -> 3161 above, on the free slots 112-114.
+# ---------------------------------------------------------------------------
+if "robert" in CHARS:
+    POST_CAL_REACTIVATED.setdefault("robert", []).extend([
+        (112, 3125, 3125),     # MAX flurry (victim bound)
+        (113, 3126, 3126),     # rising strikes
+        (114, 3127, 3127),     # launcher
+    ])
+    _rbm = POST_CAL_TWEAKS.setdefault("robert", {})
+    _rbm.setdefault("slice_damage", {}).update(
+        {87: 4, 112: 3, 113: 3, 114: 4})
+    _rbm["slice_no_fall"] = sorted(
+        set(_rbm.get("slice_no_fall", ())) | {87, 112, 113})
+    # The source keeps the victim bound 44 px ahead (TargetBind); without
+    # it every hit pushed Kyo out of reach and the flurry swung at air.
+    # Same as the weak ranbu (85): no hit velocity until the launcher.
+    _rbm.setdefault("hitdef_override", {}).update({
+        87: {"gvx": 0, "gvy": 0},
+        112: {"gvx": 0, "gvy": 0},
+        113: {"gvx": 0, "gvy": 0}})
+    _rbm.setdefault("hit_soft_resets", {}).update({
+        3126: [10, 11, 12], 3127: [4, 6, 8, 10]})
+    # 3125 re-issues its HitDef at 18 elements over 188 ticks.  Element rows
+    # are only scanned in a state's first 16 rows and time rows stop at 126
+    # ticks, so the early windows are time rows and the late ones elements.
+    # The empty hit_resets entry keeps the automatic multi-HitDef pass off.
+    _rbm.setdefault("hit_resets", {})[3125] = []
+    POST_CAL_ACT_OVERRIDE.setdefault("robert", {})[3125] = (
+        [(0x80 | t, 18, 1, 0)
+         for t in (8, 16, 26, 37, 45, 53, 64, 76, 89, 101, 121)]
+        + [(e - 1, 18, 1, 0) for e in (53, 57, 63, 69, 70, 76)])
+    _rbm.setdefault("extra_trans", []).extend([
+        (87, 112, 3, 0), (112, 113, 0, 0), (113, 114, 0, 0),
+        (114, 0, 1, 0)])
 
 # ---------------------------------------------------------------------------
 # Robert: Hien Shippuu Kyaku '95 (1250/1260), Renbu Kyaku (1400),
