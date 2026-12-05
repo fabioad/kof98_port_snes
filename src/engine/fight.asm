@@ -23583,9 +23583,13 @@ CharDaimon:
 
 ; sel index -> descriptor / generated-data bank.  Ids 0-13 = visible
 ; original roster, 14 = hidden Omega Rugal, 15+ = mass MSU import.
-; CharPtr resolves tables through F_TBANK.  Generated tables (incl.
-; CpuPool/NPOOL for the random CPU pick) live in newchars_tabs.inc.
+; CharPtr resolves tables through F_TBANK.  The PVS build keeps the roster
+; tables in their own bank (see NewCharsTabs below) because FightData no
+; longer has room for them after Li-Fen joined; the standalone map keeps the
+; historical include here.
+.IFNDEF PVSNESLIB
 .INCLUDE "gen_fight/newchars_tabs.inc"
+.ENDIF
 
 HudPal:     .INCBIN "gen_fight/hud_pal.bin"
 IoriPal:     .INCBIN "gen_fight/iori_pal.bin"
@@ -23663,6 +23667,20 @@ UiSrc:      .db 16, 17, 18, 3           ; select, move, back (6 kHz), winner voi
 ; mass-import descriptors + palettes (F_TBANK-resident)
 .INCLUDE "gen_fight/newchars_desc.inc"
 .ENDS
+
+; Roster tables (CharSelTab/BankSelTab/AiSelTab/HiddenTab/CpuPool/RomFlags)
+; outgrew the FightData bank once Li-Fen joined.  Every reference uses 24-bit
+; long addressing, so they live in bank 117's free low half: the JA quote
+; strings occupy $0000-$07FF and JaQuoteCode sits at $8000.
+.IFDEF PVSNESLIB
+.BASE $00
+.BANK 117 SLOT 0
+.ORGA $1000
+.SECTION "NewCharsTabs" FORCE
+.INCLUDE "gen_fight/newchars_tabs.inc"
+.ENDS
+.BASE $C0
+.ENDIF
 
 ; Explod page (B) of the static effect atlas.  Bank 126 has no room for a
 ; second 2 KiB page, so it lives in FastROM bank 31 beside the fast paths.

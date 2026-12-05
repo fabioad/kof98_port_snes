@@ -42,7 +42,7 @@ ACTOR = {False: (99, 100), True: (101, 102)}
 # the Kyo cell selects Nests/Ash.  The select code reads held buttons, so
 # the A press must include the shoulder buttons on the same frame.
 HIDDEN = {"omegarugal": {10, 11}, "kyonests": {10}, "kyoash": {11},
-          "cj": {10, 11}}
+          "cj": {10, 11}, "linfen": {10, 11}}
 
 
 def tap(core, button, port=0):

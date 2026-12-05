@@ -341,11 +341,15 @@ The roster brings together the KOF '98 family and a few special guests:
   Daimon, Rugal and Omega Rugal.
 - **Guests:** Ryu, Ken, Chun-Li, Sakura and Vega.
 - **Kyo variants:** Kyo Nests and Kyo Ash.
+- **Li-Fen (Lin Fen):** Chun-Li's adoptive daughter, a hidden alternate with
+  her mother's moves, her own redesigned art, portraits, voice bank and an
+  85%-of-Chun-Li height scale.
 
 Hidden forms:
 
 - **Omega Rugal:** hold **L+R** on Rugal's cell.
 - **Kyo Nests / Kyo Ash:** press **L** or **R** on Kyo's cell.
+- **Li-Fen:** hold **L+R** on Chun-Li's cell.
 - Regular Rugal requires streamed MSU-1 CHR; without the data file the cell
   shows Omega Rugal and regular Rugal is unavailable.
 
