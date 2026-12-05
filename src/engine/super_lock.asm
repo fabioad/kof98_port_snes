@@ -1,0 +1,521 @@
+; Super lock: the victim of a multi-hit super/MAX stays caught until the
+; chain's last contact, instead of being pushed out of reach, recovering
+; between hits or being knocked down by an early contact.
+;
+; The generator marks every sid of a meter-cost move's chain in the
+; per-character LockTab (CH_LOCKTAB, 2 bytes per sid):
+;   b0 bit7  sid belongs to a super chain (root or continuation)
+;   b0 bit6  terminal: no later sid of the chain can still attack
+;   b0 0-5   last MoveHitReset elem; a contact at or after it in a terminal
+;            sid is the chain's final one (63 = not frame-known: projectile
+;            or time-based re-arms, the final contact comes from elsewhere)
+;   b1       last elem with an attack box (63 = unknown / looping)
+;
+; Victim side (fighter page tail): F_LOCK bit7 held, bit6 a held contact
+; deferred its knockdown (launch velocity in F_LOCKVX/F_LOCKVY), F_LOCKT
+; ticks since the last held contact.  EnterState drops the lock whenever
+; the victim leaves S_HIT.
+;
+; Every entry point is far (JSL) and restores the caller's P register.
+
+.BASE $00
+.BANK 64 SLOT 0
+.SECTION "SuperLock" FREE
+
+; A(16) = fighter offset -> LockTab row of its current state:
+;   A(16) = flags (bit7 chain, bit6 terminal) | last re-arm elem << 8
+;   Y(16) = last attack elem
+; (255 = unknown; a sid outside every chain returns flags 0).  The
+; descriptor's CH_LOCKTAB word points into SuperLockTabs: rows
+; `.db sid, flags, last re-arm, last attack`, $FF terminated.  Preserves X
+; and fofs; clobbers boxp.  Callable from any bank.
+SuperLockRowFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    phx
+    tax
+    lda fofs
+    pha
+    stx fofs                             ; CharPtr resolves through fofs
+    lda FP+F_STATE,x
+    and #$00FF.w
+    pha                                  ; 1,s = sid
+    ldy #CH_LOCKTAB.w
+    ldx #boxp
+    jsl MkCombat_CharPtr                 ; boxp = descriptor's table address
+    sep #$20
+    .ACCU 8
+    lda #:SuperLockTabs                  ;   in the shared lock-table bank
+    sta boxp+2
+    ldy #0
+SLR_scan:
+    lda [boxp],y
+    cmp #$FF.b
+    beq SLR_none
+    cmp 1,s
+    beq SLR_hit
+    iny
+    iny
+    iny
+    iny
+    cpy #(4*64).w                        ; malformed-table guard
+    bcc SLR_scan
+SLR_none:
+    rep #$20
+    .ACCU 16
+    lda #$00FF.w
+    sta 1,s
+    lda #$FF00.w
+    bra SLR_out
+SLR_hit:
+    rep #$20
+    .ACCU 16
+    iny
+    iny
+    iny
+    lda [boxp],y                         ; last attack elem
+    and #$00FF.w
+    sta 1,s
+    dey
+    dey
+    lda [boxp],y                         ; flags | last re-arm << 8
+SLR_out:
+    tax
+    ply                                  ; Y = last attack elem
+    pla
+    sta fofs
+    txa
+    plx
+    plp
+    rtl
+
+LkRow:
+    jsl SuperLockRowFar
+    rts
+
+; scr3 = owner offset.  Carry set when the owner has a live multi-hit super
+; shot (its contacts keep the victim held even after the owner recovers).
+; Clobbers X/Y; 16-bit A/X/Y in and out.
+LkShotAlive:
+    ldx #0
+    ldy #0
+LSA_loop:
+    lda.w SPARKS+SPK_ANIM,x
+    beq LSA_next
+    sep #$20
+    .ACCU 8
+    lda.w SPARKS+SPK_ATTR,x
+    bpl LSA_next8                        ; cosmetic spark, not a hitbox shot
+    and #$40.b                           ; bit6 = owner is P2
+    beq +
+    lda #FP2OFS.b
++   cmp scr3
+    bne LSA_next8
+    lda.w RT_PROJHITS,y
+    beq LSA_next8                        ; single-hit or spent
+    rep #$20
+    .ACCU 16
+    sec
+    rts
+LSA_next8:
+    rep #$20
+    .ACCU 16
+LSA_next:
+    iny
+    txa
+    clc
+    adc #SPK_SIZE.w
+    tax
+    cpy #2.w
+    bcc LSA_loop
+    clc
+    rts
+
+; HitOne corner push.  Carry set when the attacker (aofs) is inside a super
+; chain: the cornered victim must not recoil the attacker out of reach.
+; Preserves A, X, Y and every scratch register but boxp.
+SuperLockSidFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    pha
+    phy
+    lda aofs
+    jsr LkRow
+    and #$0080.w
+    beq SLS_no
+    ply
+    pla
+    plp
+    sec
+    rtl
+SLS_no:
+    ply
+    pla
+    plp
+    clc
+    rtl
+
+; HitOne normal-hit path, after MoveHitFinisher/AirBlowForce and before the
+; knockdown branch.  aofs/vofs set, scr4 = sid*2 (kept), scr5 = HitDef flags
+; (bit0 knockdown, bit11 trip; rewritten here), victim F_VX/F_VY already
+; hold this contact's knockback.  Preserves X/Y, scr4 and scr6.
+SuperLockHitFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    phx
+    phy
+    lda aofs
+    jsr LkRow
+    sta scr2
+    ldx vofs
+    and #$0080.w
+    bne SLH_super
+    sep #$20                             ; an ordinary contact: whatever held
+    .ACCU 8                              ;   this victim is over
+    stz FP+F_LOCK,x
+    jmp SLH_out
+SLH_super:
+    .ACCU 16
+    lda scr2                             ; final contact: terminal sid at or
+    and #$0040.w                         ;   past its last re-arm
+    beq SLH_hold
+    lda scr2
+    xba
+    and #$00FF.w                         ; last re-arm elem
+    cmp #$00FF.w
+    beq SLH_hold
+    sta scr3
+    ldy aofs
+    lda FP+F_FRAME,y
+    and #$00FF.w
+    cmp scr3
+    bcc SLH_hold
+    lda FP+F_LOCK,x                      ; land a knockdown an earlier contact
+    and #$0040.w                         ;   deferred, with its own launch
+    beq SLH_free                         ;   when this one has none
+    lda scr5
+    bit #$0001.w
+    bne SLH_free
+    ora #$0001.w
+    sta scr5
+    lda FP+F_LOCKVX,x
+    sta FP+F_VX,x
+    lda FP+F_LOCKVY,x
+    sta FP+F_VY,x
+SLH_free:
+    sep #$20
+    .ACCU 8
+    stz FP+F_LOCK,x
+    jmp SLH_out
+SLH_hold:
+    .ACCU 16
+    lda scr5
+    and #$0001.w
+    beq +
+    lda FP+F_VX,x                        ; this contact wanted the knockdown:
+    sta FP+F_LOCKVX,x                    ;   keep its launch for the release
+    lda FP+F_VY,x
+    sta FP+F_LOCKVY,x
+    sep #$20
+    .ACCU 8
+    lda FP+F_LOCK,x
+    ora #$40.b
+    sta FP+F_LOCK,x
+    rep #$20
+    .ACCU 16
++   lda scr5
+    and #$F7FE.w                         ; held: no knockdown, no trip
+    sta scr5
+    stz FP+F_VX,x                        ; pinned: no pushback, no launch
+    stz FP+F_VY,x
+    lda FP+F_X,x                         ; spacing to carry: victim px minus
+    xba                                  ;   owner px (a rush keeps pushing
+    and #$00FF.w                         ;   the victim instead of running
+    sta scr3                             ;   through it)
+    ldy aofs
+    lda FP+F_X,y
+    xba
+    and #$00FF.w
+    eor #$FFFF.w
+    sec
+    adc scr3
+    bne +
+    lda FP+F_FACING,y                    ; overlapping: carry along the
++   sta FP+F_LOCKDX,x                    ;   attacker's facing
+    sep #$20
+    .ACCU 8
+    lda FP+F_LOCK,x
+    ora #$80.b
+    sta FP+F_LOCK,x
+    stz FP+F_LOCKT,x
+    lda pausecnt                         ; a held contact keeps a short
+    cmp #LOCK_PAUSE+1.b                  ;   hitstop; the final one keeps
+    bcc SLH_out                          ;   its HitDef pausetime
+    lda #LOCK_PAUSE.b
+    sta pausecnt
+SLH_out:
+    rep #$30
+    .ACCU 16
+    ply
+    plx
+    plp
+    rtl
+
+; StHit entry, fofs = victim.  Keeps a held victim in hitstun, in place and
+; (airborne) hanging while the owner is still inside its chain, before the
+; chain's last attack frame, or while its multi-hit shot lives.  Otherwise
+; releases; a deferred knockdown lands then.  Carry set = released into
+; S_DOWN (the caller must leave StHit).  X = fofs on exit.
+SuperLockTickFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    ldx fofs
+    lda FP+F_LOCK,x
+    and #$0080.w
+    bne SLT_locked
+SLT_free:
+    ldx fofs
+    plp
+    clc
+    rtl
+SLT_locked:
+    txa
+    eor #FP2OFS.w
+    sta scr3                             ; owner
+    jsr LkRow
+    sta scr2
+    sty scr1                             ; last attack elem of this sid
+    and #$0080.w
+    beq SLT_shot                         ; owner left its chain
+    lda scr2
+    and #$0040.w
+    beq SLT_hold                         ; a later sid of the chain attacks
+    lda scr1
+    cmp #$00FF.w
+    bcs SLT_hold
+    ldy scr3
+    lda FP+F_FRAME,y
+    and #$00FF.w
+    cmp scr1
+    bcc SLT_hold
+    beq SLT_hold
+SLT_shot:
+    jsr LkShotAlive
+    bcs SLT_hold
+    bra SLT_release
+SLT_hold:
+    ldx fofs
+    sep #$20
+    .ACCU 8
+    lda FP+F_LOCKT,x
+    cmp #LOCK_MAXT.b
+    bcs SLT_release8                     ; fail-safe: no contact for too long
+    inc a
+    sta FP+F_LOCKT,x
+    rep #$20
+    .ACCU 16
+    lda FP+F_HTIMER,x                    ; hitstun cannot run out
+    cmp #2.w
+    bcs +
+    lda #2.w
+    sta FP+F_HTIMER,x
++   stz FP+F_VX,x
+    lda FP+F_Y,x
+    beq SLT_ground
+    stz FP+F_VY,x                        ; airborne: hang until the release
+    sep #$20
+    .ACCU 8
+    lda #1
+    sta FP+F_NOGRAV,x
+    rep #$20
+    .ACCU 16
+SLT_ground:
+    jsr LkCarry
+    ldx fofs
+    plp
+    clc
+    rtl
+
+SLT_release8:
+    rep #$20
+    .ACCU 16
+SLT_release:
+    ldx fofs
+    sep #$20
+    .ACCU 8
+    lda FP+F_LOCK,x
+    stz FP+F_LOCK,x
+    stz FP+F_NOGRAV,x
+    and #$40.b
+    rep #$20
+    .ACCU 16
+    bne +
+    jmp SLT_free
++   lda #S_DOWN.w                        ; the deferred knockdown lands now
+    jsl MkCombat_EnterState
+    ldx fofs
+    lda FP+F_LOCKVX,x
+    sta FP+F_VX,x
+    lda FP+F_LOCKVY,x
+    sta FP+F_VY,x
+    lda #LIEDOWN.w
+    sta FP+F_HTIMER,x
+    plp
+    sec
+    rtl
+
+; ProjHit, after ProjVictimDownFar.  X = spark slot, fofs = victim.  A
+; multi-hit super shot that still has contacts left holds the victim in
+; place (its last contact knocks down in ProjMultiTail); a one-hit shot
+; landing inside an already held chain keeps the hold.  Preserves X/Y.
+SuperLockProjFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    phx
+    phy
+    stz scr2
+    cpx #SPK_SIZE.w
+    bcc +
+    inc scr2                             ; spark slot -> RT_PROJHITS index
++   sep #$20
+    .ACCU 8
+    lda.w SPARKS+SPK_ATTR,x
+    and #$01.b                           ; spawned as a multi-hit super shot
+    beq SLP_single
+    ldy scr2
+    lda.w RT_PROJHITS,y
+    cmp #2.b
+    bcc SLP_out8                         ; last contact: knocked down later
+    bra SLP_hold
+SLP_single:
+    ldy fofs                             ; a knockdown shot already left S_HIT
+    lda FP+F_STATE,y                     ;   (EnterState dropped any lock)
+    cmp #S_HIT.b
+    bne SLP_out8
+    lda FP+F_LOCK,y                      ; inside an already held chain
+    bmi SLP_hold
+    lda.w SPARKS+SPK_ATTR,x              ; or fired by an owner that is still
+    and #$40.b                           ;   inside its super chain
+    beq +
+    lda #FP2OFS.b
++   rep #$20
+    .ACCU 16
+    and #$00FF.w
+    jsr LkRow
+    and #$0080.w
+    beq SLP_out
+    sep #$20
+    .ACCU 8
+SLP_hold:
+    ldx fofs
+    lda FP+F_LOCK,x
+    bmi +
+    stz FP+F_LOCKDX,x                    ; fresh hold by a shot: no carry
+    stz FP+F_LOCKDX+1,x
++   ora #$80.b
+    sta FP+F_LOCK,x
+    stz FP+F_LOCKT,x
+    rep #$20
+    .ACCU 16
+    stz FP+F_VX,x
+    lda FP+F_Y,x
+    beq +
+    stz FP+F_VY,x
++   lda FP+F_HTIMER,x
+    cmp #12.w
+    bcs SLP_out
+    lda #12.w
+    sta FP+F_HTIMER,x
+    bra SLP_out
+SLP_out8:
+    rep #$20
+    .ACCU 16
+SLP_out:
+    ply
+    plx
+    plp
+    rtl
+
+; Carry the held victim (X = fofs) in front of the owner (scr3) at the
+; spacing of the last held contact (F_LOCKDX px, signed; 0 = none), like a
+; TargetBind: a rush pushes the victim along and a step back keeps it in
+; reach.  Against a stage bound the owner backs off instead, so the rush
+; cannot run through a cornered victim.  16-bit A/X/Y.
+LkCarry:
+    lda FP+F_LOCKDX,x
+    bne +
+    rts
++   sta scr1                             ; dx (px, signed)
+    ldy scr3
+    lda FP+F_X,y
+    xba
+    and #$00FF.w
+    clc
+    adc scr1
+    sta scr0                             ; wanted victim px (signed)
+    lda FP+F_X,x
+    xba
+    and #$00FF.w
+    sta scr2                             ; victim px
+    lda scr1
+    bmi LKC_left
+    lda scr0                             ; victim on the owner's right
+    sec
+    sbc #STAGE_R+1.w
+    bmi +
+    lda #STAGE_R.w                       ; cornered: pin the victim on the
+    sta scr2                             ;   bound and back the owner off
+    xba
+    sta FP+F_X,x
+    lda #STAGE_R.w
+    sec
+    sbc scr1
+    xba
+    and #$FF00.w
+    cmp FP+F_X,y
+    bcs LKC_out
+    sta FP+F_X,y
+    rts
++   lda scr0
+    xba
+    and #$FF00.w
+    sta FP+F_X,x
+    rts
+LKC_left:
+    lda scr0                             ; victim on the owner's left
+    sec
+    sbc #STAGE_L.w
+    bpl +
+    lda #STAGE_L.w
+    xba
+    sta FP+F_X,x
+    lda #STAGE_L.w
+    sec
+    sbc scr1                             ; L - dx (dx < 0)
+    xba
+    and #$FF00.w
+    cmp FP+F_X,y
+    bcc LKC_out
+    beq LKC_out
+    sta FP+F_X,y
+    rts
++   lda scr0
+    xba
+    and #$FF00.w
+    sta FP+F_X,x
+LKC_out:
+    rts
+
+.INCLUDE "gen_fight/super_lock_tabs.inc"
+
+.ENDS

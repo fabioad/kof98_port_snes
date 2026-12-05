@@ -778,3 +778,94 @@ TQM_no8:
 TQM_no:
     clc
     rts
+
+; ---------------------------------------------------------------------------
+; Moved out of the full Fight section (bank 50 high half) when the super lock
+; hooks were added; this window shares the Fight CPU bank, so callers keep
+; their near JSR.
+HitModifiers:
+    rep #$20
+    .ACCU 16
+    stz FUS_CTR
+    ; --- juggle budget (airborne victims only) ---------------------------
+    ldx vofs
+    lda FP+F_LOCK,x                     ; a victim held by a super chain is
+    and #$0080.w                        ;   not being juggled: its contacts
+    bne HM_counter                      ;   spend no juggle points
+    lda FP+F_Y,x
+    beq HM_counter
+    lda scr5
+    and #$C000.w                        ; bits14-15 = cost tier
+    xba
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    and #$0003.w
+    bne +
+    lda #1                              ; any real hit costs at least 1
++   sta scr0
+    ldx vofs
+    lda FUS_JUGGLE,x
+    cmp scr0
+    bcc HM_whiff
+    sec
+    sbc scr0
+    sta FUS_JUGGLE,x
+HM_counter:
+    ; --- counter hit: victim was in an attack state ----------------------
+    ldx vofs
+    jsr IsAttackState
+    sta FUS_CTR
+    beq HM_ok
+    sep #$20
+    .ACCU 8
+    lda #30.b
+    sta FUS_FLASH
+    rep #$20
+    .ACCU 16
+    jsl CounterDraw
+    sep #$20
+    .ACCU 8
+    ldx aofs
+    lda #6.b
+    sta FP+F_PFX,x
+    ldx vofs
+    lda #6.b
+    sta FP+F_PFX,x
+    rep #$20
+    .ACCU 16
+HM_ok:
+    rep #$20
+    .ACCU 16
+    clc
+    rts
+HM_whiff:
+    rep #$20
+    .ACCU 16
+    ldx aofs
+    stz FP+F_HITDONE,x                  ; a rejected juggle is not contact
+    sec
+    rts
+
+; A(8) = ActTab element-row scan cap in bytes for fofs' current state: the
+; historical 16 rows, or 63 rows for a super-chain sid (LockTab bit7) --
+; long flurries (Ralf's Vulcan Punch, Heavy D!'s rush) re-arm their HitDef
+; well past the 16th row, and those contacts were silently dropped.
+; Clobbers boxp and Y; X = fofs on exit.
+AA_ScanCap:
+    rep #$20
+    .ACCU 16
+    lda fofs
+    jsl SuperLockRowFar
+    ldx fofs
+    sep #$20
+    .ACCU 8
+    and #$80.b
+    beq +
+    lda #252.b
+    rts
++   lda #64.b
+    rts

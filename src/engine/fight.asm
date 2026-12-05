@@ -274,9 +274,9 @@
 .DEFINE F_PFLAGS    F_PSPRID+$83        ;   SprDmaFar's commit step
 .DEFINE F_VMUL      F_PSPRID+$84        ; Q8 VelMul x factor; 0 = inactive
 .DEFINE F_NOGRAV    191                 ; CNS physics=N: Physics adds no
-                                        ;   (not F_PSPRID+$85 = 180: that is
-                                        ;   F_PROJDONE, and a finished shot
-                                        ;   left fighters floating)
+                                        ;   (must never share a byte with
+                                        ;   F_PROJDONE: a fired shot would
+                                        ;   leave the shooter floating)
                                         ;   gravity (ActTab op26); cleared by
                                         ;   EnterState like F_VMUL
 .DEFINE F_POWER     48                  ; word: 0..3000 power meter
@@ -307,9 +307,22 @@
 .DEFINE F_REDRAW    189                 ; current pose was dropped mid-upload
 .DEFINE F_QFR       190                 ; elem of the last queued tile upload
 .DEFINE ct_cut      $53                 ; CmdTry: ring age cap (frames)
-.DEFINE F_PROJDONE  191                 ; spare tail byte; 180 collided with
-                                        ; F_NOGRAV (F_PSPRID+$85), so a fired
-                                        ; projectile silenced gravity forever
+.DEFINE F_PROJDONE  180                 ; F_PSPRID+$85 (assets/runtime_abi.json).
+                                        ; Groups B and F each moved one of
+                                        ; F_NOGRAV/F_PROJDONE to 191 and the
+                                        ; merge re-collided them: a fired
+                                        ; projectile silenced gravity again.
+; Super lock (engine/super_lock.asm): the victim of a multi-hit super stays
+; in hitstun, in place and on its feet until the chain's last contact.
+.DEFINE F_LOCKDX    164                 ; word: victim px - owner px at the last
+                                        ;   held contact (0 = no carry)
+.DEFINE F_LOCKVX    166                 ; word: deferred knockdown launch vx
+.DEFINE F_LOCKVY    168                 ; word: deferred knockdown launch vy
+.DEFINE F_LOCK      170                 ; bit7 held by the opponent's super,
+                                        ; bit6 a contact deferred its knockdown
+.DEFINE F_LOCKT     171                 ; ticks since the last locked contact
+.DEFINE LOCK_MAXT   240                 ; fail-safe hold without a new contact
+.DEFINE LOCK_PAUSE  4                   ; hitstop cap of a held (non-final) contact
 .DEFINE F_AIRPROJ   181                 ; projectile already juggled this fall
 .DEFINE F_PATKBOX   182                 ; collision geometry queued with tiles
 .DEFINE F_PHURTBOX  184
@@ -373,6 +386,11 @@
                                         ;   in the CancelData bank (.db each)
 .DEFINE CH_WALKF    96                 ; walk.fwd  (8.8 px/tick, facing-relative)
 .DEFINE CH_WALKB    98                 ; walk.back (8.8 px/tick, signed)
+.DEFINE CH_LOCKTAB  100                ; super lock rows, 2 bytes per sid:
+                                       ;   b0 bit7 super chain, bit6 terminal,
+                                       ;   bits0-5 last re-arm elem (63 = the
+                                       ;   final contact is not frame-known);
+                                       ;   b1 last elem with an attack box
 .DEFINE CH_MAXMASK   91                 ; bit0..bit4 = sids 85..89 are MAX/SDM
                                         ;   (byte uses the padding after
                                         ;   CH_CMDLISTBANK; layout unchanged)
@@ -5666,7 +5684,11 @@ ES_valid:
     stz FP+F_PFX,x                        ;   invuln or palette flash
     stz FP+F_VMUL,x                       ;   or VelMul damping
     stz FP+F_NOGRAV,x                     ;   or physics=N
-    rep #$20
+    lda FP+F_STATE,x                      ; a super lock only lives in
+    cmp #S_HIT.b                          ;   hitstun: any other state
+    beq +                                 ;   (knockdown, recovery, a
+    stz FP+F_LOCK,x                       ;   grab) releases it
++   rep #$20
     .ACCU 16
     ldy #CH_FLAGS                         ; hitdefpersist (FlagsTab bit2):
     ldx #lptr                             ;   the carried-over HitDef keeps
@@ -6022,11 +6044,14 @@ PA_done16:
     .ACCU 8
     lda FP+F_TBANK,x
     sta sptr+2
+    jsr AA_ScanCap                      ; A8 = row scan cap (bytes), kept on
+    pha                                 ;   the stack for the whole scan
     ldx fofs
     ldy #0
 AA_row:
-    cpy #64.w                           ; safety cap: a malformed table must
-    bcs AA_done                         ;   not scan the whole data bank
+    tya                                 ; safety cap: a malformed table must
+    cmp 1,s                             ;   not scan the whole data bank
+    bcs AA_done
     lda [sptr],y                        ; trigger; $FF ends the table
     cmp #$FF
     beq AA_done
@@ -6092,6 +6117,7 @@ AA_next:
     iny
     jmp AA_row
 AA_done:
+    pla                                 ; drop the scan cap (8-bit)
     rep #$20
     .ACCU 16
     rts
@@ -10206,6 +10232,10 @@ StHit:
     rep #$20
     .ACCU 16
     ldx fofs
+    jsl SuperLockTickFar                  ; super lock: hold, or release (carry
+    bcc +                                 ;   set = released into the deferred
+    jmp StateRet                          ;   knockdown, state already changed)
++   ldx fofs
     lda FP+F_Y,x
     bne SH_tmr
     lda FP+F_VY,x
@@ -11243,70 +11273,6 @@ IA_yes:
 
 ; FUSION Quick MAX: Y+B+X on a connected normal/special cancels into the
 ; shared MAX burst (state 96).  State 96's PowTab entry pays one stock.
-HitModifiers:
-    rep #$20
-    .ACCU 16
-    stz FUS_CTR
-    ; --- juggle budget (airborne victims only) ---------------------------
-    ldx vofs
-    lda FP+F_Y,x
-    beq HM_counter
-    lda scr5
-    and #$C000.w                        ; bits14-15 = cost tier
-    xba
-    lsr a
-    lsr a
-    lsr a
-    lsr a
-    lsr a
-    lsr a
-    and #$0003.w
-    bne +
-    lda #1                              ; any real hit costs at least 1
-+   sta scr0
-    ldx vofs
-    lda FUS_JUGGLE,x
-    cmp scr0
-    bcc HM_whiff
-    sec
-    sbc scr0
-    sta FUS_JUGGLE,x
-HM_counter:
-    ; --- counter hit: victim was in an attack state ----------------------
-    ldx vofs
-    jsr IsAttackState
-    sta FUS_CTR
-    beq HM_ok
-    sep #$20
-    .ACCU 8
-    lda #30.b
-    sta FUS_FLASH
-    rep #$20
-    .ACCU 16
-    jsl CounterDraw
-    sep #$20
-    .ACCU 8
-    ldx aofs
-    lda #6.b
-    sta FP+F_PFX,x
-    ldx vofs
-    lda #6.b
-    sta FP+F_PFX,x
-    rep #$20
-    .ACCU 16
-HM_ok:
-    rep #$20
-    .ACCU 16
-    clc
-    rts
-HM_whiff:
-    rep #$20
-    .ACCU 16
-    ldx aofs
-    stz FP+F_HITDONE,x                  ; a rejected juggle is not contact
-    sec
-    rts
-
 HitOne:                                 ; X=attacker, Y=victim
     stx fofs
     stx aofs
@@ -11806,6 +11772,8 @@ HO_dmg_done:
     cmp #(STAGE_L+1)<<8.w
     bcs HO_cp_done
 HO_cp_recoil:
+    jsl SuperLockSidFar                     ; a locking super keeps pressing
+    bcs HO_cp_done                          ;   the cornered victim: no recoil
     lda scr2
     eor #$FFFF.w
     inc a                                   ; recoil points back at attacker
@@ -11964,6 +11932,9 @@ HO_aset:
 +
     jsl MoveHitFinisher                   ; multi-hit finishers / Kuuha Dan
     jsr AirBlowForce                      ; R-air latch -> knockdown flags
+    jsl SuperLockHitFar                   ; super chain: hold the victim and
+                                          ;   defer the knockdown to the last
+                                          ;   contact
     lda scr5
     and #$0001.w
     beq +
@@ -14473,6 +14444,7 @@ PH_dmg_done:
     sta fofs
     jsl ProjVictimDownFar             ; brief hitstun, or the sweep-style trip
                                       ;   for a marked shot (ProjTab bit7)
+    jsl SuperLockProjFar              ; multi-hit super shot: hold in place
     ldy fofs
     ; A projectile contact also advances the attacker's combo counter.  The
     ; normal hit path calls ComboBump from HitOne; this shot path used to
@@ -23075,6 +23047,7 @@ CharIori:
     .dw ioriCancelRow
     .dw ioriPoseTab
     .dw $02CD, $FD33                 ; walk.fwd / walk.back (8.8)
+    .dw ioriLockTab                   ; +100 super lock rows
 CharKyo:
     .dw kyoSprOfs, kyoBoxTab, kyoAnimTab
     .dw kyoActiveTab, kyoDamageTab, kyoHitTimeTab
@@ -23115,6 +23088,7 @@ CharKyo:
     .dw kyoCancelRow
     .dw kyoPoseTab
     .dw $02CD, $FD33                 ; walk.fwd / walk.back (8.8)
+    .dw kyoLockTab                   ; +100 super lock rows
 CharShingo:
     .dw shingoSprOfs, shingoBoxTab, shingoAnimTab
     .dw shingoActiveTab, shingoDamageTab, shingoHitTimeTab
@@ -23155,6 +23129,7 @@ CharShingo:
     .dw shingoCancelRow
     .dw shingoPoseTab
     .dw $02CD, $FD33                 ; walk.fwd / walk.back (8.8)
+    .dw shingoLockTab                   ; +100 super lock rows
 CharRugal:
     .dw rugalSprOfs, rugalBoxTab, rugalAnimTab
     .dw rugalActiveTab, rugalDamageTab, rugalHitTimeTab
@@ -23190,6 +23165,7 @@ CharRugal:
     .dw rugalCancelRow
     .dw rugalPoseTab
     .dw $0233, $FDCD                 ; walk.fwd / walk.back (8.8)
+    .dw rugalLockTab                   ; +100 super lock rows
 CharOmegaRugal:
     .dw omegarugalSprOfs, omegarugalBoxTab, omegarugalAnimTab
     .dw omegarugalActiveTab, omegarugalDamageTab, omegarugalHitTimeTab
@@ -23230,6 +23206,7 @@ CharOmegaRugal:
     .dw omegarugalCancelRow
     .dw omegarugalPoseTab
     .dw $0233, $FDCD                 ; walk.fwd / walk.back (8.8)
+    .dw omegarugalLockTab                   ; +100 super lock rows
 
 .IFNDEF BASE4
 CharSaisyu:
@@ -23267,6 +23244,7 @@ CharSaisyu:
     .dw saisyuCancelRow
     .dw saisyuPoseTab
     .dw $029A, $FD66                 ; walk.fwd / walk.back (8.8)
+    .dw saisyuLockTab                   ; +100 super lock rows
 CharHeidern:
     .dw heidernSprOfs, heidernBoxTab, heidernAnimTab
     .dw heidernActiveTab, heidernDamageTab, heidernHitTimeTab
@@ -23302,6 +23280,7 @@ CharHeidern:
     .dw heidernCancelRow
     .dw heidernPoseTab
     .dw $02CD, $FD33                 ; walk.fwd / walk.back (8.8)
+    .dw heidernLockTab                   ; +100 super lock rows
 CharTakuma:
     .dw takumaSprOfs, takumaBoxTab, takumaAnimTab
     .dw takumaActiveTab, takumaDamageTab, takumaHitTimeTab
@@ -23337,6 +23316,7 @@ CharTakuma:
     .dw takumaCancelRow
     .dw takumaPoseTab
     .dw $029A, $FD66                 ; walk.fwd / walk.back (8.8)
+    .dw takumaLockTab                   ; +100 super lock rows
 CharClark:
     .dw clarkSprOfs, clarkBoxTab, clarkAnimTab
     .dw clarkActiveTab, clarkDamageTab, clarkHitTimeTab
@@ -23372,6 +23352,7 @@ CharClark:
     .dw clarkCancelRow
     .dw clarkPoseTab
     .dw $029A, $FD66                 ; walk.fwd / walk.back (8.8)
+    .dw clarkLockTab                   ; +100 super lock rows
 CharRalf:
     .dw ralfSprOfs, ralfBoxTab, ralfAnimTab
     .dw ralfActiveTab, ralfDamageTab, ralfHitTimeTab
@@ -23407,6 +23388,7 @@ CharRalf:
     .dw ralfCancelRow
     .dw ralfPoseTab
     .dw $0266, $FE33                 ; walk.fwd / walk.back (8.8)
+    .dw ralfLockTab                   ; +100 super lock rows
 CharLeona:
     .dw leonaSprOfs, leonaBoxTab, leonaAnimTab
     .dw leonaActiveTab, leonaDamageTab, leonaHitTimeTab
@@ -23442,6 +23424,7 @@ CharLeona:
     .dw leonaCancelRow
     .dw leonaPoseTab
     .dw $0266, $FDCD                 ; walk.fwd / walk.back (8.8)
+    .dw leonaLockTab                   ; +100 super lock rows
 CharMature:
     .dw matureSprOfs, matureBoxTab, matureAnimTab
     .dw matureActiveTab, matureDamageTab, matureHitTimeTab
@@ -23477,6 +23460,7 @@ CharMature:
     .dw matureCancelRow
     .dw maturePoseTab
     .dw $0326, $FCDA                 ; walk.fwd / walk.back (8.8)
+    .dw matureLockTab                   ; +100 super lock rows
 CharVice:
     .dw viceSprOfs, viceBoxTab, viceAnimTab
     .dw viceActiveTab, viceDamageTab, viceHitTimeTab
@@ -23512,6 +23496,7 @@ CharVice:
     .dw viceCancelRow
     .dw vicePoseTab
     .dw $02DA, $FD45                 ; walk.fwd / walk.back (8.8)
+    .dw viceLockTab                   ; +100 super lock rows
 CharBenimaru:
     .dw benimaruSprOfs, benimaruBoxTab, benimaruAnimTab
     .dw benimaruActiveTab, benimaruDamageTab, benimaruHitTimeTab
@@ -23557,6 +23542,7 @@ CharBenimaru:
     .dw benimaruCancelRow
     .dw benimaruPoseTab
     .dw $02CD, $FD33                 ; walk.fwd / walk.back (8.8)
+    .dw benimaruLockTab                   ; +100 super lock rows
 CharDaimon:
     .dw daimonSprOfs, daimonBoxTab, daimonAnimTab
     .dw daimonActiveTab, daimonDamageTab, daimonHitTimeTab
@@ -23592,6 +23578,7 @@ CharDaimon:
     .dw daimonCancelRow
     .dw daimonPoseTab
     .dw $0266, $FD9A                 ; walk.fwd / walk.back (8.8)
+    .dw daimonLockTab                   ; +100 super lock rows
 .ENDIF
 
 ; sel index -> descriptor / generated-data bank.  Ids 0-13 = visible
