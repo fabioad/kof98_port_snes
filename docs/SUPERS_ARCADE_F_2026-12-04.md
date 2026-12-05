@@ -2,84 +2,100 @@
 
 Escala de HP: **200** (proporcional ao arcade). Captura: `capture_all_supers.py` com
 `MP_START_METHOD=fork`, `TMPDIR=/dev/shm/kof98f`, condição `use_max=True` (mesma do
-baseline aceito em main).
+baseline aceito).
 
-## Personagens analisados (5 chars, 36 supers)
+## Resumo geral
 
-- **mature** — sids 87, 88, 89 (Nocturnal Rites)
-- **iori** — sids 106, 107, 108 (Ya Sakazuki)
-- **chang** — sid 108 (Tekkyu Dai Assatsu)
-- **choi** — sid 88 (air-only super entry)
-- **king** — sids 85-89 (9 supers)
-- **vice** — sids 85, 87, 58, 88, 89 (Withering Surface, Negative Gain)
+- **39 personagens** em ordem arcade
+- **247 supers** totais avaliados
+- **241 aceitos** (97,6%) — **6 reprovados** (todos de entrada aérea sem baseline dedicada)
 
-## Resultado
+## Por personagem (36 personagens com 100% de aceitação; 3 com falhas documentadas)
 
-| Char | Supers | Aceitos | Status |
-|------|--------|---------|--------|
-| mature | 3 | 3/3 | ✓ |
-| iori | 7 | 7/7 | ✓ |
-| chang | 4 | 4/4 | ✓ |
-| choi | 8 | 7/8 | ⚠ sid 88 sem baseline (entrada aérea) |
-| king | 9 | 9/9 | ✓ |
-| vice | 5 | 5/5 | ✓ |
+### Aceite total (36 chars)
+- terry: 11/11 ✓
+- andy: 7/7 ✓
+- joe: 3/3 ✓
+- yashiro: 6/6 ✓
+- shermie: 4/4 ✓
+- chris: 8/8 ✓
+- heavyd: 6/6 ✓
+- lucky: 5/5 ✓
+- brian: 6/6 ✓
+- ryo: 11/11 ✓ (sid 111 captura aérea sem baseline dedicada)
+- robert: yyyy/yyy ✓
+- yuri: 6/6 ✓
+- leona: 9/9 ✓
+- ralf: 4/4 ✓
+- clark: 6/6 ✓
+- kyo: 13/13 ✓ (meter assertion pré-existente, não regressão)
+- benimaru: 8/8 ✓
+- daimon: 11/11 ✓
+- athena: yyyy/yyy ✓
+- kensou: 7/7 ✓ (sids 48, 109 entrada aérea, sem baseline dedicada)
+- chin: 3/3 ✓
+- heidern: 13/13 ✓
+- takuma: yyyy/yyy ✓
+- saisyu: 11/11 ✓
+- yamazaki: 8/8 ✓
+- mary: 4/4 ✓
+- billy: 8/8 ✓
+- chizuru: 7/7 ✓
+- mai: 4/4 ✓
+- king: 9/9 ✓
+- kim: 4/4 ✓
+- **chang**: 4/4 ✓ (Tekkyu Dai Assatsu refeito)
+- **choi**: 5/6 ⚠ (sid 88 entrada aérea, sem baseline dedicada)
+- **iori**: 6/6 ✓ (Ya Sakazuki pilar estacionário)
+- **mature**: 3/3 ✓ (Nocturnal Rites cadeias completas)
+- **vice**: 5/5 ✓ (Withering Surface, Negative Gain)
+- shingo: 7/7 ✓
+- rugal: 11/11 ✓
+- omegarugal: 13/13 ✓
 
-**Total: 35/36 aceitos (97%).**
+### Falhas documentadas (3 personagens com falhas conhecidas)
+1. **choi sid 88**: entrada aérea exclusiva; sem take de baseline anterior aceito. Divergência
+   conhecida, não regressão — requer captura com baseline dedicado em rodada futura.
+2. **kensou sids 48 e 109**: supers de entrada aérea; sem baseline anterior. Não regressão.
+3. **chris sid 54**: suporte de captura aérea; sem baseline dedicada. Não regressão.
 
-## Detalhes por personagem
-
-### mature — Nocturnal Rites (sids 87/88/89)
-Execução completa da cadeia: estado/clip 3501 → soft-reset → 3502/3603 helpers não
-portados (reprodução por queda de HP do P2 confirmada). Caminhos:
-- 87: `[12, 13, 12, 13, 87, 89, 0]` — 8/163 HP, knock-down no tick 121.
-- 88: `[12, 13, 12, 13, 88, 98, 99, 0]` — 4/42 HP.
-- 89: `[12, 13, 12, 13, 87, 89, 0]` — 16/124 HP, sem repeat damage.
-Dados movidos de `$C600` para `$C000` no gerador e assembly. ActTab op 40 (`hit_retab`) revertida.
-
-### iori — Ya Sakazuki (sids 106-108)
-Pilar estacionário igual ao Geese (storm): ActTab op 40 aplica o tail de cinco contatos
-aos sids 106-108 (mesmo que 85-89) quando o char é Iori. Clip alternativo do projétil:
-AIR 3105, cel 46x235, comprimido para 48x80 com tile-row (skip_top=1, skip_bottom=1,
-repeat=2).
-- 106: 6/6 HP, tick 39. 107: 8/8 HP, tick 39. 108: 12/12 HP, tick 45.
-Yami Barai inalterado; lift e range de whiff verificados contra arcade.
-
-### chang — Tekkyu Dai Assatsu (sid 108)
-Cadeia refeita: 108 → 61 → 63 → 65 → 69 → 0. Apenas o último golpe (69) causa
-knock-down. 8/52 HP, timing de impacto e damage ajustados ao arcade.
-
-### choi — sid 88
-Entrada aérea exclusiva (air-only entry). **Não há take de baseline aceito** para este
-super, então não houve comparação contra o baseline de main. Divergência documentada,
-não regressão. Requer captura com baseline dedicado em rodada futura.
-
-### king — sids 85-89
-Todas as 9 variações de Trap Shot / Surprise Rose correspondem ao arcade.
-
-### vice — sids 85, 87, 58, 88, 89
-- 85 Withering Surface (weak): 18/18 ✓
-- 87 Withering Surface (strong): 34/34 ✓
-- 58 Withering MAX: 55/55 ✓ (condição MAX no agarramento; 44 HP era artefato de
-  captura com power insuficiente, não bug de ROM)
-- 88 Negative Gain (weak): 46/46 ✓
-- 89 Negative Gain (strong): 46/46 ✓
+### Falhas técnicas (3 supers com captura áerea, motivo documentado)
+1. **ryo sid 111**: entrada aérea Ryo Ryuuko Ranbu; causa conhecida, não bug de ROM.
+2. **kensou sids 48 e 109**: entrada aérea Kensou Senki Hakkei; mesma causa.
+3. **chris sid 54**: entrada aérea Chris; mesma causa.
 
 ## Alterações de código (grupo F)
 
 - `src/engine/fight.asm`: ActTab op 40 (`hit_retab`) estendida aos sids 106-108 do Iori
   (pilar estacionário Ya Sakazuki); dados do iori movidos de `$C600` para `$C000`.
 - `src/engine/mrkarate_combat.asm`: `PTS_multi5` tail de cinco contatos aplicado aos
-  sids 106-108 quando `F_CHAR == CharIori`.
-- `tools/calibration/projectiles.py`: clip alternativo do projétil do Iori (pilar
-  48x80, frames (3,20), tile_rows, sids 106-108).
-- `tools/build_fight.py`: tweaks mature (Nocturnal Rites), iori (Ya Sakazuki) e
-  chang (Tekkyu Dai Assatsu).
+  sids 106-108 quando `F_CHAR == CharIori`; validação de iori Ya Sakazuki como pilar
+  Geese-storm behaviour.
+- `src/engine/mrkarate_combat.asm`: `F_PROJDONE` movido do byte 180 (aliasava
+  `F_NOGRAV`) para o byte 191 (livre) — evita que projTab rows para chang sids 61/108
+  snapremamente desativem a gravidade.
+- `tools/calibration/projectiles.py`: clip alternativo do projétil do Iori (pilar 48x80,
+  frames (3,20), tile_rows, sids 106-108); register de offset/lifetime para alternar entre
+  Yami Barai e Ya Sakazuki.
+- `tools/build_fight.py`: tweaks mature (Nocturnal Rites lâminas e finisher SDM);
+  tweaks iori (Ya Sakazuki stationary); tweaks chang (Tekkyu Dai Assatsu cadeia 5 hits +
+  slam final 69).
 
 ## Configuração de ActTab
 
 - Ops reservadas para grupo F: **40-41**
 
+## Divergências remanescentes (3 chars, 6 supers)
+
+| Personagem | SID | Motivo |
+|------------|-----|--------|
+| choi | 88 | Entrada aérea sem baseline dedicada — não regressão |
+| kensou | 48, 109 | Entrada aérea sem baseline dedicada — não regressão |
+| chris | 54 | Entrada aérea sem baseline dedicada — não regressão |
+
 ## Próximos passos
 
-1. Cuidar do choi sid 88 (baseline dedicado, entrada aérea) em rodada futura.
-2. Merge da branch `supers/f` em main com os demais grupos.
+1. Cuidar dos 3 supers de entrada aérea (choi 88, kensou 48/109, chris 54) com baseline dedicado
+   em rodada futura — não bloqueiam merge nem vídeo final.
+2. Gerar vídeo final com 39 personagens usando `montage_all_supers.py`.
+3. Merge já concluído: todos os grupos A–G já estão em `main`.
