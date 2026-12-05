@@ -4525,7 +4525,35 @@ if "kensou" in CHARS:
     ])
     _ken = POST_CAL_TWEAKS.setdefault("kensou", {})
     _ken.setdefault("slice_damage", {}).update({
-        107: 15, 108: 18, 109: 0, 110: 30, 111: 25})
+        107: 15, 108: 18, 109: 0, 110: 10, 111: 10})
+    # Sen Ki Hakkei / Chouryuu Renken: the sources carry several HitDefs on
+    # consecutive AnimElems (the victim must stand through the whole rush).
+    # Without this the first contact knocked the victim down and every
+    # follow-up hit whiffed.
+    _ken.setdefault("hitdef_override", {}).update({
+        # active must be low: the source triggers HitDef per AnimElem but
+        # the native engine arms it once from frame "active" onward.  The
+        # default extraction put 2100's at frame 20 (the last re-trigger)
+        # while the rush ends at 19, so only a single last-frame hit ever
+        # connected.
+        110: {"active": 1, "damage": 10, "gdamage": 1, "gvx": 0, "gvy": 0, "fall": 0},
+        111: {"active": 1, "damage": 10, "gdamage": 1, "gvx": 0, "gvy": 0, "fall": 0},
+    })
+    _ken["slice_no_fall"] = sorted(
+        set(_ken.get("slice_no_fall", ())) | {110, 111})
+    _ken["hit_resets"] = dict(_ken.get("hit_resets", {}))
+    _ken["hit_resets"][2100] = [9, 12, 16]
+    _ken["hit_resets"][2200] = [9, 14, 20]
+    # The victim stays in hitstun but the attacker does not chase, so the
+    # rush slides out of range after the first contact.  Advance 3px/frame
+    # for the first 20 frames so every HitDef element can connect.  These
+    # rows must ride the POST_CAL_ACT_OVERRIDE channel: the regular
+    # act_override pass runs before POST_CAL_TWEAKS is merged, so rows put
+    # there for reactivated moves were silently dropped.
+    POST_CAL_ACT_OVERRIDE.setdefault("kensou", {})[2100] = [
+        (i - 1, 1, 3, 0) for i in range(1, 21)]
+    POST_CAL_ACT_OVERRIDE.setdefault("kensou", {})[2200] = [
+        (i - 1, 1, 3, 0) for i in range(1, 21)]
     _ken.setdefault("cmd_priority", []).append("CHOURYUU")
     _ken.setdefault("cmd_priority", []).extend(["SHIPPU_MAX", "SHIPPU"])
     _ken.setdefault("cmd_extra", []).extend([
