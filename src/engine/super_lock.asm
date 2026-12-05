@@ -488,6 +488,8 @@ SLP_out:
     plp
     rtl
 
+.DEFINE LKC_CLOSE   22                  ; rush-in target spacing (px)
+
 ; Carry the held victim (X = fofs) in front of the owner (scr3) at the
 ; spacing of the last held contact (F_LOCKDX px, signed; 0 = none), like a
 ; TargetBind: a rush pushes the victim along and a step back keeps it in
@@ -497,7 +499,34 @@ LkCarry:
     lda FP+F_LOCKDX,x
     bne +
     rts
-+   sta scr1                             ; dx (px, signed)
++   ; Arcade rush-in: a multi-hit super's owner closes in between contacts,
+    ;   so the follow-up hits — authored for point-blank — connect.  The
+    ;   port cannot reproduce the source's input-conditioned VelSets, so the
+    ;   held victim's carry spacing tightens 1 px every other tick towards
+    ;   close range instead (the victim slides in hitstun, reading as the
+    ;   owner's advance pushing in).  Without it, a first contact at 40 px
+    ;   pinned the victim at 40 px for the whole chain and every short
+    ;   follow-up whiffed (Benimaru's Raiko Katategoma, Choi's Zan En
+    ;   Getsu Rin, Mai's MAX2 dance, Mature's Nocturnal Rites).
+    sta scr1
+    lda FP+F_LOCKT,x                       ; alternate ticks: 1 px per 2 ticks
+    and #$0001.w
+    bne LKC_have
+    lda scr1
+    bmi LKC_neg
+    cmp #LKC_CLOSE+1.w                     ; positive side: shrink when > CLOSE
+    bcc LKC_have                           ;   (unsigned ok: dx in 1..255 px)
+    dec scr1
+    bra LKC_have
+LKC_neg:
+    eor #$FFFF.w                           ; magnitude = -dx
+    inc a
+    cmp #LKC_CLOSE+1.w                     ; shrink when magnitude > CLOSE
+    bcc LKC_have
+    inc scr1                               ;   pull 1 px towards the owner
+LKC_have:
+    lda scr1
+    sta FP+F_LOCKDX,x
     ldy scr3
     lda FP+F_X,y
     xba
