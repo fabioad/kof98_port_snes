@@ -2054,7 +2054,11 @@ POST_CAL_VEL = {
                  103: (3, 4), 104: (3, 4), 105: (3, 4), 106: (3, 4)},
     "shermie":  {109: (4, 5)},                           # 1300
     "shingo":   {48: (2, 4), 87: (4, 6), 52: (4, 7)},    # Aragami / Kakehourin / Burning
-    "takuma":   {113: (2, 4), 88: (2, 4)},               # Ryuuko Ranbu
+    # takuma 88 deliberately omitted: op23 (StepInOn) latches F_TFLAGS bit4,
+    # and AirBlowForce turns that into a knockdown on the first contact,
+    # which kills the ranbu flurry.  The advance is expressed with ActTab
+    # op1 PosAdd rows on state 3105 instead (see the takuma block below).
+    "takuma":   {113: (2, 4)},                             # Ryuuko Ranbu
     "yamazaki": {111: (3, 4)},                           # 3151 MAX Drill
     "yashiro":  {107: (5, 6), 85: (5, 6), 86: (5, 6),
                  110: (2, 4)},                           # 2200 / Million Bash / 3100
@@ -2991,7 +2995,11 @@ if "kyo" in CHARS:
 if "takuma" in CHARS:
     _takuma = CHARS["takuma"]
     POST_CAL_REACTIVATED["takuma"] = [
-        r for r in POST_CAL_REACTIVATED.get("takuma", []) if r[0] != 88]
+        r for r in POST_CAL_REACTIVATED.get("takuma", ()) if r[0] != 88]
+    # NB: sid 58 (MAX Ryuuko Ranbu) is left on its original state-3220
+    # mapping.  Two runtime sids cannot share mugen state 3105 (the
+    # first-wins state_to_sid lookup would make 58 unreachable), and the
+    # weak/strong ranbu commands already cover the multi-hit flurry.
     _takuma["moves"].update({88: 3105})
     _takuma["anims"].update({88: 1322})
     _takuma["hitdef_override"] = dict(_takuma.get("hitdef_override", {}))
@@ -3003,8 +3011,12 @@ if "takuma" in CHARS:
     # Re-arm after each kick (1-based elements 6/9/12/15).  The source
     # MoveHitReset rows at 10/17 are replaced by act_override.
     _takuma["act_override"] = dict(_takuma.get("act_override", {}))
+    # Re-arm each kick AND advance 4px per element for the first 12 frames
+    # (~48px total, like Robert's source TargetBind + VelSet rush).  Without
+    # this the victim slides out of range and only the first contact lands.
     _takuma["act_override"][3105] = [
-        (e - 1, 18, 1, 0) for e in (6, 9, 12, 15)]
+        (e - 1, 18, 1, 0) for e in (6, 9, 12, 15)] + [
+        (i - 1, 1, 4, 0) for i in range(1, 13)]
     _takuma["air_box_patch_frames"] = dict(
         _takuma.get("air_box_patch_frames", {}))
     _takuma["air_box_patch_frames"][1322] = {
@@ -4055,12 +4067,18 @@ if "takuma" in CHARS:
     _tak.setdefault("hitdef_override", {}).update({
         113: {"active": 3, "damage": 32, "gdamage": 2, "p2state": 0xFF,
               "fall": 1, "gvx": 0, "gvy": 0, "throw": 0},
+        # 88 = RYUUKO RANBU flurry: multi-hit, NO knockdown.  The old
+        # fall=1/damage-32 override knocked the victim down on the first
+        # kick so the remaining re-armed hits whiffed.  Keep every kick a
+        # light, non-falling strike; slice_no_fall clears the fall flag and
+        # act_override re-arms op18 at each kick (elems 6/9/12/15).
+        88:  {"damage": 8, "gdamage": 1, "gvx": 0, "gvy": 0},
     })
     # QCFx2+P is also the existing Ryuuko shortcut (sid 88).  Haoh must win
     # the shared motion: with Ryuuko first the super never entered 1502 and
     # the projectile never appeared.  Ryuuko keeps its original 632146+P.
     _tak.setdefault("cmd_priority", []).extend(
-        ["HAOH_W", "HAOH_S", "QQCF_X", "QQCF_Y"])
+        ["RYUUKO_W", "RYUUKO_S", "HAOH_W", "HAOH_S", "QQCF_X", "QQCF_Y"])
     _tak.setdefault("cmd_extra", []).extend([
         {"name": "MOUKO_W", "label": "MOUKO BURAI GAN",
          "state": 1400, "posture": 3, "time": 22,
@@ -4068,6 +4086,12 @@ if "takuma" in CHARS:
         {"name": "MOUKO_S", "label": "MOUKO BURAI GAN S",
          "state": 1400, "posture": 3, "time": 22,
          "elems": [(2, 0), (10, 0), (8, 0), (0, 2)]},
+        {"name": "RYUUKO_W", "label": "RYUUKO RANBU WEA",
+         "state": 3105, "posture": 3, "time": 30,
+         "elems": [(2, 0), (6, 0), (4, 0), (2, 0), (6, 0), (4, 0), (0, 1)]},
+        {"name": "RYUUKO_S", "label": "RYUUKO RANBU S",
+         "state": 3105, "posture": 3, "time": 30,
+         "elems": [(2, 0), (6, 0), (4, 0), (2, 0), (6, 0), (4, 0), (0, 2)]},
         {"name": "KOHO_W", "label": "KOHO",
          "state": 1600, "posture": 3, "time": 22,
          "elems": [(4, 0), (2, 0), (6, 0), (0, 4)]},
