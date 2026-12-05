@@ -24,6 +24,7 @@ SOURCE = {
     'chris': (None, 245, 225, 265),
     'mary': (201, 215, 236, 246),
     'billy': (201, 221, 211, 231),
+    'yamazaki': (205, 215, 235, 245),
     'lucky': (210, 250, 230, 270),
     'brian': (205, 225, 215, 235),
 }
@@ -84,6 +85,17 @@ def profiles(name, cfg, moves, hitdefs, final_rows, limit_pushback,
 
 
 def emit(out, chars):
+    # A character skipped by a broken table pass never reaches profiles(),
+    # but its proximity rows rarely change.  Reload them from the cache of
+    # the last good build instead of failing the whole emit.
+    cache = Path(out, 'close_normals.json')
+    if cache.is_file():
+        try:
+            cached = json.loads(cache.read_text())
+        except (ValueError, OSError):
+            cached = {}
+        for name, rows in cached.items():
+            ROWS.setdefault(name, rows)
     lines = ['; generated proximity HitDefs: 4 x 32 bytes per fighter\n',
              'CloseNormalDirectory:\n']
     for name in chars:

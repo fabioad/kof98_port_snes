@@ -4135,11 +4135,11 @@ if "takuma" in CHARS:
         113: {"active": 3, "damage": 32, "gdamage": 2, "p2state": 0xFF,
               "fall": 1, "gvx": 0, "gvy": 0, "throw": 0},
     })
-    # QCFx2+P is also the existing Ryuuko shortcut (sid 88).  Haoh must win
-    # the shared motion: with Ryuuko first the super never entered 1502 and
-    # the projectile never appeared.  Ryuuko keeps its original 632146+P.
+    # The arcade Ryuuko Ranbu is ~D,DF,F,DF,D,DB,B (2363214+P), distinct
+    # from Haoh's QCFx2+P (236236+P).  Give Ryuuko its own motion so both
+    # can coexist; Haoh keeps priority on the shared QQCF motion.
     _tak.setdefault("cmd_priority", []).extend(
-        ["HAOH_W", "HAOH_S", "QQCF_X", "QQCF_Y"])
+        ["HAOH_W", "HAOH_S", "RYUUKO_W", "RYUUKO_S", "QQCF_X", "QQCF_Y"])
     _tak.setdefault("cmd_extra", []).extend([
         {"name": "MOUKO_W", "label": "MOUKO BURAI GAN",
          "state": 1400, "posture": 3, "time": 22,
@@ -4165,6 +4165,14 @@ if "takuma" in CHARS:
         {"name": "HAOH_S", "label": "HAOH SHIKOU KEN S",
          "state": 1502, "posture": 3, "time": 30,
          "elems": [(2, 0), (6, 0), (4, 0), (2, 0), (6, 0), (4, 0), (0, 2)]},
+        # Arcade Ryuuko Ranbu: ~D,DF,F,DF,D,DB,B (2363214+P).
+        # Elements: release-down(66), ↘(6), →(4), ↘(6), ↓(2), ↙(10), ←(8)
+        {"name": "RYUUKO_W", "label": "RYUUKO RANBU",
+         "state": 3105, "posture": 3, "time": 30,
+         "elems": [(66, 0), (6, 0), (4, 0), (6, 0), (2, 0), (10, 0), (8, 0), (0, 1)]},
+        {"name": "RYUUKO_S", "label": "RYUUKO RANBU S",
+         "state": 3105, "posture": 3, "time": 30,
+         "elems": [(66, 0), (6, 0), (4, 0), (6, 0), (2, 0), (10, 0), (8, 0), (0, 2)]},
         {"name": "SHIN_W", "label": "SHIN KISHIN GEKI",
          "state": 3100, "posture": 3, "time": 30,
          "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0), (0, 1)]},
@@ -4284,7 +4292,6 @@ if "mai" in CHARS:
          "state": 2030, "posture": 3, "time": 30,
          "elems": [(2, 0), (6, 0), (4, 0), (2, 0), (6, 0), (4, 0), (0, 12)]},
     ])
-
 if "kim" in CHARS:
     POST_CAL_REACTIVATED.setdefault("kim", []).extend([
         (107, 3000, 3000),     # Houou Kyaku weak
@@ -5092,7 +5099,6 @@ if "yamazaki" in CHARS:
          "state": 3020, "posture": 3, "time": 30,
          "elems": [(4, 0), (6, 0), (2, 0), (10, 0), (8, 0), (0, 4)]},
     ])
-
 if "mary" in CHARS:
     POST_CAL_REACTIVATED.setdefault("mary", []).extend([
         (112, 1600, 1600),     # Straight Slicer
@@ -5839,7 +5845,6 @@ if "billy" in CHARS:
          "state": 6000, "posture": 3, "time": 30,
          "elems": [(2, 0), (6, 0), (4, 0), (2, 0), (6, 0), (4, 0), (0, 4)]},
     ])
-
 if "benimaru" in CHARS:
     # Benimaru's Handou Sandan intro states (1500/1510) only jump; the
     # actual kick and HitDef live in 1501/1511.  The super Raikouken
