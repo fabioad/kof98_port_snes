@@ -11618,6 +11618,122 @@ if "mrkarate" in CHARS:
     _mk_tw.setdefault("anims", {})[46] = 43
     _mk_tw.setdefault("tween_skip_sids", []).extend([45, 46])
 
+
+# Super lock (engine/super_lock.asm).  Filled per character by build_char and
+# written to <OUT>/super_lock.json for the audit tools.
+SUPER_LOCK_REPORT = {}
+# Per-state damage factors {char: {sid: factor}} from
+# tools/calibrate_super_lock_damage.py.
+_SLD_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                         "calibration", "super_lock_damage.json")
+SUPER_LOCK_DAMAGE = (json.load(open(_SLD_PATH))
+                     if os.path.exists(_SLD_PATH) else {})
+# Never part of a super chain: guard-cancel blowback/dodge, victim and
+# system states, win/lose/intro/MAX burst/evades and held victims.
+SUPER_LOCK_EXCLUDE = {67, 69} | set(range(70, 78)) | set(range(90, 98)) \
+    | {100, 102}
+# AA_row scans at most 63 element rows (252 bytes) of a super-chain sid.
+SUPER_LOCK_MAX_ROWS = 63
+
+
+def super_lock_rows(name, cfg, nsid, rules, pow_costs, max_sids, move_rows,
+                    projs, trows, act_sids, anim_tables, state_to_sid):
+    """Per-sid LockTab rows: (flags, last re-arm elem, last attack elem).
+
+    The chain starts at every launchable meter-cost move (the same rule as
+    work/supers_catalog.json: PowTab <= -1000, a MAX/SDM slot, or the 85-89
+    super slots) and follows TransTab rows and HitDef p1stateno targets.
+    flags bit7 = chain sid, bit6 = terminal (no later chain sid can attack).
+    last re-arm = last useful MoveHitReset elem (255 = the final contact is
+    not known by frame: projectile sids, time-based or ProjRepeat re-arms).
+    last attack = last elem with an attack box (255 = hold to state end).
+    Config: `super_lock_extra` adds roots, `super_lock_off` removes sids.
+    """
+    def eligible(sid):
+        return 48 <= sid < nsid and sid not in SUPER_LOCK_EXCLUDE
+
+    roots = {r["state"] for r in rules if eligible(r["state"]) and (
+        pow_costs.get(r["state"], 0) <= -1000 or 85 <= r["state"] <= 89
+        or r["state"] in max_sids)}
+    roots |= {s for s in cfg.get("super_lock_extra", ()) if eligible(s)}
+    edges = {}
+    for fsid, tsid, _kind, _arg in trows:
+        edges.setdefault(fsid, set()).add(tsid)
+    for sid, move in enumerate(move_rows):
+        p1 = state_to_sid.get(move.get("p1mugen", -1))
+        if p1 is not None:
+            edges.setdefault(sid, set()).add(p1)
+    chain, todo = set(), list(roots)
+    while todo:
+        sid = todo.pop()
+        if sid in chain or not eligible(sid):
+            continue
+        chain.add(sid)
+        todo.extend(edges.get(sid, ()))
+    chain -= set(cfg.get("super_lock_off", ()))
+
+    def attacks(sid):
+        # A grab finisher (Iori's Ya Otome 115) hurts through target ops
+        # (TargetLifeAdd/TargetState), not an attack box.
+        return (move_rows[sid].get("active", 0) > 0 or sid in projs
+                or any(op in (3, 4, 19) for _f, op, _a, _c
+                       in act_sids.get(sid, ())))
+
+    rows = [(0, 255, 255)] * nsid
+    for sid in sorted(chain):
+        acts = act_sids.get(sid, ())
+        if len(acts) > SUPER_LOCK_MAX_ROWS:
+            print(f"WARNING {name}: super sid {sid} has {len(acts)} ActTab "
+                  f"rows; AA_row scans only {SUPER_LOCK_MAX_ROWS}")
+        terminal = not any(t in chain and t != sid and attacks(t)
+                           for t in edges.get(sid, ()))
+        frames, _loop = anim_tables.get(sid, ([], -1))
+        boxed = [i for i, fr in enumerate(frames) if fr[6]]
+        last_attack = min(254, max(boxed)) if boxed else 0
+        if sid in projs:
+            # The shot leaves after the melee boxes (Andy's Choh Reppa Dan
+            # charges for ~120 ticks): keep holding until the state ends.
+            last_attack = 255
+        rearm = [f for f, op, _a, _c in acts[:SUPER_LOCK_MAX_ROWS] if op == 18]
+        if (sid in projs or any(f & 0x80 for f in rearm)
+                or any(op == 24 for _f, op, _a, _c in acts)):
+            last_rearm = 255
+        else:
+            # A re-arm after the last attack box never produces a contact.
+            useful = [f for f in rearm if f <= max(boxed, default=0)]
+            last_rearm = min(254, max(useful, default=0))
+        rows[sid] = (0x80 | (0x40 if terminal else 0), last_rearm,
+                     last_attack)
+    return rows
+
+
+# Descriptors written by hand in fight.asm also point at a LockTab.
+SUPER_LOCK_FIXED = ("iori", "kyo", "shingo", "rugal", "omegarugal", "saisyu",
+                    "heidern", "takuma", "clark", "ralf", "leona", "mature",
+                    "vice", "benimaru", "daimon")
+
+
+def emit_super_lock_tabs(names):
+    """super_lock_tabs.inc: one sparse table per character, rows
+    `.db sid, flags, last re-arm, last attack` terminated by $FF, all in
+    the SuperLockTabs bank.  A
+    character whose tables failed to regenerate keeps its previous rows
+    (OUT/super_lock/<name>.json); an unknown one gets an empty table."""
+    out = ["; generated by tools/build_fight.py -- do not edit\n",
+           "SuperLockTabs:\n"]
+    for name in sorted(set(names) | set(SUPER_LOCK_FIXED)):
+        path = os.path.join(OUT, "super_lock", f"{name}.json")
+        rows = json.load(open(path)) if os.path.exists(path) else {}
+        out.append(f"{name}LockTab:\n")
+        for sid in sorted(rows, key=int):
+            row = rows[sid]
+            flags = 0x80 | (0x40 if row["terminal"] else 0)
+            out.append(f"    .db {int(sid)},${flags:02X},{row['last_rearm']},"
+                       f"{row['last_attack']}\n")
+        out.append("    .db $FF\n")
+    open(os.path.join(OUT, "super_lock_tabs.inc"), "w").write("".join(out))
+
+
 def build_char(name, cfg, global_pal=None):
     coord_scale = cfg.get("coord_scale", 1)
     char_scale = char_scale_for(name, cfg)
@@ -13736,6 +13852,15 @@ def build_char(name, cfg, global_pal=None):
             row = dict(move_rows[sid])
             row["damage"] = int(dmg)
             move_rows[sid] = row
+    # Super lock damage budget (tools/calibrate_super_lock_damage.py): with
+    # every contact of a super landing, scale the per-hit damage of the
+    # states that dealt it so the whole super stays within its budget.
+    for sid, factor in SUPER_LOCK_DAMAGE.get(name, {}).items():
+        sid = int(sid)
+        if 0 <= sid < len(move_rows) and move_rows[sid].get("damage", 0):
+            row = dict(move_rows[sid])
+            row["damage"] = max(1, int(round(row["damage"] * factor)))
+            move_rows[sid] = row
     # Guard-cancel blowback: the engine enters sid 67 for the X+A cancel.
     # Some source states mapped there are launchers with a very high vertical
     # HitVel; clamp it so the victim stays inside the 190 px playfield
@@ -14163,6 +14288,9 @@ def build_char(name, cfg, global_pal=None):
     inc.append(f"{name}ProjTab:\n")
     for sid in range(nsid):
         vx, dmg, _anim, guard = projs.get(sid, (0, 0, 0, 0))
+        _lock_f = SUPER_LOCK_DAMAGE.get(name, {}).get(str(sid))
+        if _lock_f is not None and dmg:
+            dmg = max(1, int(round(dmg * _lock_f)))
         # Tripping shots mark the damage byte with bit7 (damage is never
         # >= 128).  ProjHit reads it to apply the sweep/trip knockdown.
         if sid in PROJECTILE_KNOCKDOWN.get(name, ()):
@@ -14592,6 +14720,22 @@ def build_char(name, cfg, global_pal=None):
             for frame, op, arg, cond in act_sids[sid]:
                 inc.append(f"    .db {frame},{op},{arg & 0xFF},{cond}\n")
             inc.append("    .db $FF\n")
+
+    # LockTab: super lock rows (engine/super_lock.asm), 2 bytes per sid.
+    lock_rows = super_lock_rows(
+        name, cfg, nsid, rules, pow_costs, max_sids, move_rows, projs,
+        trows, act_sids, anim_tables, state_to_sid)
+    SUPER_LOCK_REPORT[name] = {
+        sid: {"terminal": bool(fl & 0x40), "last_rearm": lr,
+              "last_attack": la}
+        for sid, (fl, lr, la) in enumerate(lock_rows) if fl & 0x80}
+    # The rows are emitted after the roster loop into the shared, sparse
+    # super_lock_tabs.inc (engine/super_lock.asm's bank): the fixed table
+    # banks of the original cast have no room to spare.
+    os.makedirs(os.path.join(OUT, "super_lock"), exist_ok=True)
+    with open(os.path.join(OUT, "super_lock", f"{name}.json"), "w") as _lf:
+        json.dump(SUPER_LOCK_REPORT[name], _lf, indent=1, sort_keys=True)
+        _lf.write("\n")
 
     # Per-state HitDef hitsound: byte = runtime sfx id, $FF = silent.
     inc.append(f"{name}HitSndTab:\n")
@@ -17864,7 +18008,8 @@ def emit_newchars_inc(new_keys, msu_slices):
               f"    .db :{k}CmdList, {MAX_MASKS.get(k, 0)}\n",
               f"    .dw {k}CancelRow\n",
               f"    .dw {k}PoseTab\n",
-              f"    .dw ${ws[0]:04X}, ${ws[1]:04X}\n"]
+              f"    .dw ${ws[0]:04X}, ${ws[1]:04X}\n",
+              f"    .dw {k}LockTab\n"]
     for k in new_keys:
         C = cap(k)
         d += [f"{C}Pal: .INCBIN \"gen_fight/{k}_pal.bin\"\n",
@@ -18816,6 +18961,7 @@ if __name__ == "__main__":
                 traceback.print_exc()
             print(f"{name}: SKIPPED ({type(e).__name__}: {e})")
             skipped.append(name)
+    emit_super_lock_tabs(CHARS)
     build_intro_girls()
     # A skipped character can still have a good CHR blob from the previous
     # build (only the tables failed to regenerate).  Streamed characters reuse
