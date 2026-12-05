@@ -128,3 +128,8 @@ music/ffg_energy/ouvir.html
 /assets/lucia_models/sprites_original/
 /assets/lucia_models/*.png
 /assets/lucia_models/*.jpg
+# oversized/unused working assets (not referenced by the build)
+assets/jason_lucia_sprites/
+assets/jason_lucia_sprites.zip
+assets/lin-fei-prototype/
+assets/cj_ending/backup/
