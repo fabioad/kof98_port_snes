@@ -33,9 +33,18 @@ STRONG_P, STRONG_K = 9, 8
 
 
 def press(core, button, ticks=1, port=0):
+    fofs = 0 if port == 0 else FP2
     core.buttons[port] = {button}
     core.step(ticks)
     core.buttons[port] = set()
+    # The input may be consumed on a later tick (hitstop shifts which tick
+    # the pad is read); step a few ticks so EnterState and its voice drop
+    # have run, but not long enough for the queue to restart the stream.
+    for _ in range(5):
+        if core.ram[F_STATE + fofs] >= 5:
+            core.step(3)
+            break
+        core.step(1)
 
 
 def put_word(core, address, value):

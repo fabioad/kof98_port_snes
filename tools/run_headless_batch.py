@@ -22,10 +22,14 @@ def one(script, rom, logdir):
     log = logdir / (script[:-3] + ".log")
     with open(log, "w") as fh:
         t0 = time.time()
-        proc = subprocess.run(
-            [sys.executable, str(HERE / script), "--rom", str(rom)],
-            stdout=fh, stderr=subprocess.STDOUT, cwd=HERE, timeout=900)
-    return script, proc.returncode, time.time() - t0, log
+        try:
+            proc = subprocess.run(
+                [sys.executable, str(HERE / script), "--rom", str(rom)],
+                stdout=fh, stderr=subprocess.STDOUT, cwd=HERE, timeout=900)
+            rc = proc.returncode
+        except subprocess.TimeoutExpired:
+            rc = 124
+    return script, rc, time.time() - t0, log
 
 
 def main():
@@ -33,13 +37,14 @@ def main():
     ap.add_argument("--rom", type=Path, default=HERE.parent / "kof98-snes.sfc")
     ap.add_argument("--jobs", type=int, default=6)
     ap.add_argument("--tests", nargs="*", default=None)
+    ap.add_argument("--logdir", type=Path, default=None)
     args = ap.parse_args()
     scripts = sorted(p.name for p in HERE.glob("test_*headless*.py")
                      if p.name not in SKIP)
     if args.tests:
         wanted = {t if t.endswith(".py") else t + ".py" for t in args.tests}
         scripts = [s for s in scripts if s in wanted]
-    logdir = HERE.parent / "work" / "headless_logs"
+    logdir = args.logdir or HERE.parent / "work" / "headless_logs"
     logdir.mkdir(parents=True, exist_ok=True)
     print(f"{len(scripts)} tests, rom={args.rom}")
     t0 = time.time()
@@ -48,7 +53,11 @@ def main():
         futs = [pool.submit(one, s, args.rom, logdir) for s in scripts]
         done = 0
         for fut in futs:
-            script, rc, dt, log = fut.result()
+            try:
+                script, rc, dt, log = fut.result()
+            except Exception as exc:
+                script, rc, dt, log = "?", 125, 0, None
+                print(f"ERROR {exc}")
             done += 1
             if rc == 0:
                 print(f"ok   {script} ({dt:.0f}s) [{done}/{len(scripts)}]")
