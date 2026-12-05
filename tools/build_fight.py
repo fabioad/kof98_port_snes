@@ -5945,11 +5945,22 @@ if "iori" in CHARS:
     ])
     PROJECTILE_RELEASE.setdefault("iori", {}).update(
         {106: 1, 107: 1, 108: 1})
-    POST_CAL_PROJS.setdefault("iori", {}).update({
-        106: (0x0400, 6, 0x20),
-        107: (0x0400, 8, 0x20),
-        108: (0x0400, 12, 0x20),
+    # Arcade Ya Sakazuki is a stationary purple pillar that erupts in front
+    # of Iori and burns in place for several contacts (the source helper
+    # 3120 has vel x=4 but the pillar stays on screen as a burst; the SNES
+    # port models it like Geese's Raising Storm).  vx=0 keeps it on the
+    # spot; the low damage rows rely on the engine's multi-contact super
+    # tail for the repeated hits.  Guard 0x02 = mid.
+    POST_CAL_PROJS_FULL.setdefault("iori", {}).update({
+        106: (0x0000, 6, 4, 0x02),
+        107: (0x0000, 8, 4, 0x02),
+        108: (0x0000, 10, 6, 0x02),
     })
+    # Spawn the pillar ~48 px ahead so it does not overlap Iori's body
+    # (same reasoning as Terry's Power Geyser).  Odd codes keep SPK_GRD
+    # bit0 set so the tall pillar covers the jump arc.
+    PROJECTILE_X_OFFSET.setdefault("iori", {}).update(
+        {106: 48, 107: 48, 108: 56})
     POST_CAL_TWEAKS.setdefault("iori", {}).update({
         "cmd_priority": ["MAX_SUPER", "YASAKAZAKI_MAX",
                          "YASAKAZAKI_S", "YASAKAZAKI_W", "HCBF_X"],

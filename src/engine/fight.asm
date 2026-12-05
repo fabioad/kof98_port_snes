@@ -26392,6 +26392,8 @@ PPM_go:
     cmp #terryProjFx2Anim.w
     beq PPM_stationary
     cmp #geeseProjFx2Anim.w
+    beq PPM_stationary
+    cmp #ioriProjFx2Anim.w              ; Ya Sakazuki's purple pillar
     sep #$20
     .ACCU 8
     bne PPM_pin
