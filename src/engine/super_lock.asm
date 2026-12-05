@@ -19,7 +19,7 @@
 ; Every entry point is far (JSL) and restores the caller's P register.
 
 .BASE $00
-.BANK 64 SLOT 0
+.BANK 119 SLOT 0
 .SECTION "SuperLock" FREE
 
 ; A(16) = fighter offset -> LockTab row of its current state:
@@ -198,7 +198,7 @@ SLH_super:
     bcc SLH_hold
     lda FP+F_LOCK,x                      ; land a knockdown an earlier contact
     and #$0040.w                         ;   deferred, with its own launch
-    beq SLH_free                         ;   when this one has none
+    beq SLH_final                        ;   when this one has none
     lda scr5
     bit #$0001.w
     bne SLH_free
@@ -208,6 +208,19 @@ SLH_super:
     sta FP+F_VX,x
     lda FP+F_LOCKVY,x
     sta FP+F_VY,x
+    bra SLH_free
+SLH_final:
+    ; No deferred launch and this contact's HitDef does not knock down on
+    ; its own: the chain's last contact still floors the victim, like the
+    ; arcade finisher of every super/MAX.
+    lda scr5
+    bit #$0001.w
+    bne SLH_free
+    ora #$0001.w
+    sta scr5
+    ldx vofs
+    jsr LkLaunch                         ; victim px launch if it has none
+    ldx vofs
 SLH_free:
     sep #$20
     .ACCU 8
@@ -357,20 +370,49 @@ SLT_release:
     and #$40.b
     rep #$20
     .ACCU 16
-    bne +
-    jmp SLT_free
-+   lda #S_DOWN.w                        ; the deferred knockdown lands now
-    jsl MkCombat_EnterState
+    beq SLR_kdown                        ; no deferred launch: the release
+    lda #S_DOWN.w                        ;   itself is the finisher, the
+    jsl MkCombat_EnterState              ;   deferred knockdown lands now
     ldx fofs
     lda FP+F_LOCKVX,x
     sta FP+F_VX,x
     lda FP+F_LOCKVY,x
     sta FP+F_VY,x
+    bra SLR_lie
+SLR_kdown:
+    lda #S_DOWN.w                        ; the last contact of a super/MAX
+    jsl MkCombat_EnterState              ;   always floors the victim
+    ldx fofs
+    jsr LkLaunch
+    bra SLR_lie
+SLR_lie:
+    ldx fofs
     lda #LIEDOWN.w
     sta FP+F_HTIMER,x
     plp
     sec
     rtl
+
+; X = victim offset: give it the finisher launch — lift off the floor when
+; grounded, 4 px/tick away from the owner when it has no momentum of its
+; own.  16-bit A/X/Y in and out; clobbers Y.
+LkLaunch:
+    lda FP+F_Y,x
+    bne +
+    lda #KOVY.w                          ; grounded: lift off the floor
+    sta FP+F_VY,x
++   lda FP+F_VX,x                        ; keep whatever momentum it had
+    bne ++
+    txa
+    eor #FP2OFS.w
+    tay
+    lda FP+F_FACING,y                    ; or 4 px/tick away from the owner
+    bmi +
+    lda #$0400.w
+    bra +++
++   lda #$FC00.w
++++ sta FP+F_VX,x
+++  rts
 
 ; ProjHit, after ProjVictimDownFar.  X = spark slot, fofs = victim.  A
 ; multi-hit super shot that still has contacts left holds the victim in
