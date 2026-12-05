@@ -2057,7 +2057,11 @@ POST_CAL_VEL = {
                  103: (3, 4), 104: (3, 4), 105: (3, 4), 106: (3, 4)},
     "shermie":  {109: (4, 5)},                           # 1300
     "shingo":   {48: (2, 4), 87: (4, 6), 52: (4, 7)},    # Aragami / Kakehourin / Burning
-    "takuma":   {113: (2, 4), 88: (2, 4)},               # Ryuuko Ranbu
+    # takuma 88 deliberately omitted: op23 (StepInOn) latches F_TFLAGS bit4,
+    # and AirBlowForce turns that into a knockdown on the first contact,
+    # which kills the ranbu flurry.  The advance is expressed with ActTab
+    # op1 PosAdd rows on state 3105 instead (see the takuma block below).
+    "takuma":   {113: (2, 4)},                             # Ryuuko Ranbu
     "yamazaki": {111: (3, 4)},                           # 3151 MAX Drill
     "yashiro":  {107: (5, 6), 85: (5, 6), 86: (5, 6),
                  110: (2, 4)},                           # 2200 / Million Bash / 3100
@@ -2994,7 +2998,11 @@ if "kyo" in CHARS:
 if "takuma" in CHARS:
     _takuma = CHARS["takuma"]
     POST_CAL_REACTIVATED["takuma"] = [
-        r for r in POST_CAL_REACTIVATED.get("takuma", []) if r[0] != 88]
+        r for r in POST_CAL_REACTIVATED.get("takuma", ()) if r[0] != 88]
+    # NB: sid 58 (MAX Ryuuko Ranbu) is left on its original state-3220
+    # mapping.  Two runtime sids cannot share mugen state 3105 (the
+    # first-wins state_to_sid lookup would make 58 unreachable), and the
+    # weak/strong ranbu commands already cover the multi-hit flurry.
     _takuma["moves"].update({88: 3105})
     _takuma["anims"].update({88: 1322})
     _takuma["hitdef_override"] = dict(_takuma.get("hitdef_override", {}))
@@ -3006,8 +3014,12 @@ if "takuma" in CHARS:
     # Re-arm after each kick (1-based elements 6/9/12/15).  The source
     # MoveHitReset rows at 10/17 are replaced by act_override.
     _takuma["act_override"] = dict(_takuma.get("act_override", {}))
+    # Re-arm each kick AND advance 4px per element for the first 12 frames
+    # (~48px total, like Robert's source TargetBind + VelSet rush).  Without
+    # this the victim slides out of range and only the first contact lands.
     _takuma["act_override"][3105] = [
-        (e - 1, 18, 1, 0) for e in (6, 9, 12, 15)]
+        (e - 1, 18, 1, 0) for e in (6, 9, 12, 15)] + [
+        (i - 1, 1, 4, 0) for i in range(1, 13)]
     _takuma["air_box_patch_frames"] = dict(
         _takuma.get("air_box_patch_frames", {}))
     _takuma["air_box_patch_frames"][1322] = {
@@ -4134,6 +4146,12 @@ if "takuma" in CHARS:
     _tak.setdefault("hitdef_override", {}).update({
         113: {"active": 3, "damage": 32, "gdamage": 2, "p2state": 0xFF,
               "fall": 1, "gvx": 0, "gvy": 0, "throw": 0},
+        # 88 = RYUUKO RANBU flurry: multi-hit, NO knockdown.  The old
+        # fall=1/damage-32 override knocked the victim down on the first
+        # kick so the remaining re-armed hits whiffed.  Keep every kick a
+        # light, non-falling strike; slice_no_fall clears the fall flag and
+        # act_override re-arms op18 at each kick (elems 6/9/12/15).
+        88:  {"damage": 8, "gdamage": 1, "gvx": 0, "gvy": 0},
     })
     # The arcade Ryuuko Ranbu is ~D,DF,F,DF,D,DB,B (2363214+P), distinct
     # from Haoh's QCFx2+P (236236+P).  Give Ryuuko its own motion so both
@@ -4147,6 +4165,12 @@ if "takuma" in CHARS:
         {"name": "MOUKO_S", "label": "MOUKO BURAI GAN S",
          "state": 1400, "posture": 3, "time": 22,
          "elems": [(2, 0), (10, 0), (8, 0), (0, 2)]},
+        {"name": "RYUUKO_W", "label": "RYUUKO RANBU WEA",
+         "state": 3105, "posture": 3, "time": 30,
+         "elems": [(2, 0), (6, 0), (4, 0), (2, 0), (6, 0), (4, 0), (0, 1)]},
+        {"name": "RYUUKO_S", "label": "RYUUKO RANBU S",
+         "state": 3105, "posture": 3, "time": 30,
+         "elems": [(2, 0), (6, 0), (4, 0), (2, 0), (6, 0), (4, 0), (0, 2)]},
         {"name": "KOHO_W", "label": "KOHO",
          "state": 1600, "posture": 3, "time": 22,
          "elems": [(4, 0), (2, 0), (6, 0), (0, 4)]},
@@ -4615,7 +4639,35 @@ if "kensou" in CHARS:
     ])
     _ken = POST_CAL_TWEAKS.setdefault("kensou", {})
     _ken.setdefault("slice_damage", {}).update({
-        107: 15, 108: 18, 109: 0, 110: 30, 111: 25})
+        107: 15, 108: 18, 109: 0, 110: 10, 111: 10})
+    # Sen Ki Hakkei / Chouryuu Renken: the sources carry several HitDefs on
+    # consecutive AnimElems (the victim must stand through the whole rush).
+    # Without this the first contact knocked the victim down and every
+    # follow-up hit whiffed.
+    _ken.setdefault("hitdef_override", {}).update({
+        # active must be low: the source triggers HitDef per AnimElem but
+        # the native engine arms it once from frame "active" onward.  The
+        # default extraction put 2100's at frame 20 (the last re-trigger)
+        # while the rush ends at 19, so only a single last-frame hit ever
+        # connected.
+        110: {"active": 1, "damage": 10, "gdamage": 1, "gvx": 0, "gvy": 0, "fall": 0},
+        111: {"active": 1, "damage": 10, "gdamage": 1, "gvx": 0, "gvy": 0, "fall": 0},
+    })
+    _ken["slice_no_fall"] = sorted(
+        set(_ken.get("slice_no_fall", ())) | {110, 111})
+    _ken["hit_resets"] = dict(_ken.get("hit_resets", {}))
+    _ken["hit_resets"][2100] = [9, 12, 16]
+    _ken["hit_resets"][2200] = [9, 14, 20]
+    # The victim stays in hitstun but the attacker does not chase, so the
+    # rush slides out of range after the first contact.  Advance 3px/frame
+    # for the first 20 frames so every HitDef element can connect.  These
+    # rows must ride the POST_CAL_ACT_OVERRIDE channel: the regular
+    # act_override pass runs before POST_CAL_TWEAKS is merged, so rows put
+    # there for reactivated moves were silently dropped.
+    POST_CAL_ACT_OVERRIDE.setdefault("kensou", {})[2100] = [
+        (i - 1, 1, 3, 0) for i in range(1, 21)]
+    POST_CAL_ACT_OVERRIDE.setdefault("kensou", {})[2200] = [
+        (i - 1, 1, 3, 0) for i in range(1, 21)]
     _ken.setdefault("cmd_priority", []).append("CHOURYUU")
     _ken.setdefault("cmd_priority", []).extend(["SHIPPU_MAX", "SHIPPU"])
     _ken.setdefault("cmd_extra", []).extend([
