@@ -111,6 +111,9 @@ ROSTER = [
     (_nsff("john"),                  51),
     (_nsff("lucia"),                 52),
     (_nsff("cj"),                    51, True),  # L+R on John; no grid icon
+    # Li-Fen (id 58): hidden Chun-Li alternate.  L+R on the Chun-Li cell;
+    # borrows cell 45 for the cursor and ships her own portrait art.
+    (_nsff("linfen"),                45, True),
 ]
 
 if os.environ.get("KOF_BASE4"):        # 8 MiB fallback: original roster

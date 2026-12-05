@@ -36,7 +36,8 @@
 
 .BASE $00
 .BANK 64 SLOT 0
-.ORGA $7600                         ; after CloseNormalProfiles (grows with roster)
+.ORGA $7700                         ; after CloseNormalProfiles (grows with roster;
+                                    ; Li-Fen pushed it past $7600)
 .SECTION "MrKarateCombat" FORCE
 .INCLUDE "gen_fight/mrkarate_kind.inc"
 

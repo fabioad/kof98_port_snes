@@ -81,3 +81,39 @@ Translations are free adaptations. John keeps his AOF2 bravado in all four
 languages; Jason/Lucia keep the trailer dialogue's tone; CJ keeps the San
 Andreas slang ("playa", "fool", Ganton bravado) in every language.
 References to an opposing Ryo remain references to Ryo.
+
+### Li-Fen (Lin Fen)
+
+Li-Fen is 18, Chun-Li's **adoptive daughter** and the resident computer
+expert.  Her four slots mix the family backstory with Linux/sysadmin culture:
+
+- **"Vega killed mom's parents. Don't care: tech and info win."** — the story
+  slot.  Vega (M. Bison in the US naming used by the roster) killed
+  Chun-Li's father and mother; Li-Fen calls Chun-Li her mother, says she
+  does not care, and refuses to be intimidated because technology and
+  information outlive his brutality.  The rows say "mom/my mother"
+  rather than "adoptive mother" to stay inside the 2x30 HUD limit; the
+  adoption is documented here and in her character entry.  Japanese uses
+  the same structure ("I don't care. IT and information win!").
+- **"Talk is cheap. Show me the code."** — Linus Torvalds, Linux Kernel
+  Mailing List, 25 Aug 2000
+  ([LKML](https://lkml.org/lkml/2000/8/25/132);
+  [Wikiquote](https://en.wikiquote.org/wiki/Linus_Torvalds)).
+- **"I use Arch. Have you tried turning it off and on again?"** — combines
+  the Arch Linux user meme with the IT-support line popularised by *The IT
+  Crowd* (2006), covering the Linux-professional side in one row set.
+- **"Linus, you're being a dick. Stop it."** — condensed from Sarah Sharp's
+  July 2013 LKML call-out of Torvalds ("Linus, you're one of the worst
+  offenders when it comes to verbally abusing people and publicly tearing
+  their emotions apart... I'm not going to put up with that shit any more";
+  [LKML thread](https://lkml.org/lkml/2013/7/15/407)).  The blunt "being a
+  dick" framing is the one used by the 2018 press coverage of Torvalds's
+  apology (Fast Company, Gizmodo).  Japanese softens it to "don't hurt
+  people".
+
+Torvalds's "So Nvidia, f*** you!" (Aalto University, 2012) was researched but
+left out: the HUD font has no `*`, and the four slots already cover the
+family story, the programmer, the Linux professional, and the woman who
+called him out.  Translations are free adaptations; the Japanese build shows
+only the first quote (the Vega story) because the 8x8 kana cache has room for
+one line set.

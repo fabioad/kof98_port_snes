@@ -1,0 +1,18 @@
+[Info]
+name ="xi_LinFen"
+displayname ="LIN FEN"
+versiondate =12,05,2026
+mugenversion =04,06,2004
+author ="Fervicante , Edited by KamranBernstein (Lin Fen redesign)"
+pal.defaults =1
+
+; Lin Fen uses Chun-Li's moves: same cmd/cns/air, own sprites/sound/palette.
+[Files]
+cmd      =xi_chunli.cmd.cns
+cns      =xi_chunli.cns
+st       =xi_chunli.cns
+stcommon =common1.cns
+sprite   =xi_linfen.sff
+anim     =xi_chunli.air
+sound    =xi_linfen.snd
+pal1=xi_linfen01.act

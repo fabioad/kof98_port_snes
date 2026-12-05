@@ -21,6 +21,37 @@ MkResetFar:
 ; the side is latched so the round sanitizer can tell a real pick apart from
 ; a form the CPU was never allowed to choose.
 MkSelectFar:
+    ; Li-Fen (Lin Fen): L+R held while picking Chun-Li selects the hidden
+    ; 18-year-old alternate.  Her tiles stream from MSU-1, so without the
+    ; data file the plain Chun-Li pick stands; CPU/attract picks never get
+    ; the alternate (the random pool also excludes hidden entries).
+    cmp #CHUNLI_ID.b
+    bne MKSEL_cj
+    lda.b msuok
+    beq MKSEL_chunli
+    cpx #0
+    bne MKSEL_lf_p2
+    lda.b cpu1
+    bra MKSEL_lf_cpu
+MKSEL_lf_p2:
+    lda.b cpu2
+MKSEL_lf_cpu:
+    bne MKSEL_chunli
+    rep #$20
+    .ACCU 16
+    lda FP+F_JOY,x
+    and #(JOY_L|JOY_R).w
+    cmp #(JOY_L|JOY_R).w
+    sep #$20
+    .ACCU 8
+    bne MKSEL_chunli
+    lda #LINFEN_ID.b
+    bra MKSEL_out
+MKSEL_chunli:
+    lda #CHUNLI_ID.b
+    bra MKSEL_out
+
+MKSEL_cj:
     ; Resolve CJ before recording the trusted P1 pick for campaign/Survivor.
     cmp #JOHN_ID.b
     bne MKSEL_robert
