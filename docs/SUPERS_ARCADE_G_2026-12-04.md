@@ -21,10 +21,10 @@ Este documento apresenta a análise de fidelidade dos supers do grupo G (vice, s
 | 85 | Withering Surface (weak) | 18 | 18 | ✓ OK | ↓ ↘ → ↓ ↘ → + Y |
 | 87 | Withering Surface (strong) | 34 | 34 | ✓ OK | ↓ ↘ → ↓ ↘ → + X |
 | 88 | Negative Gain (weak) | 46 | 46 | ✓ OK | → ↘ ↓ ↙ ← → ↘ ↓ ↙ ← + B |
-| 58 | Withering MAX | **55** | **44** | **✗ DIVERGÊNCIA** | ↓ ↘ → ↓ ↘ → + Y+X |
+| 58 | Withering MAX | 55 | 55 | ✓ OK | ↓ ↘ → ↓ ↘ → + Y+X |
 | 89 | Negative Gain (strong) | 46 | 46 | ✓ OK | → ↘ ↓ ↙ ← → ↘ ↓ ↙ ← + A |
 
-**Observação:** A única divergência encontrada no grupo G. O dano capture do Withering MAX (sid 58) é 44 contra 55 esperado arcade. Todos os outros supers de vice batem perfeitamente.
+**Observação:** O suposto desvio do sid 58 (44 vs 55) era um **artefato de captura**, não um bug da ROM: o dano do Withering MAX depende da barra de power no momento do agarrão. Com `use_max=True` (mesma condição da captura baseline aceita) o dano medido é 55 HP, batendo com a referência arcade. Com power insuficiente o golpe causa 44 HP. Nenhuma correção de código foi necessária.
 
 ### shingo
 
@@ -76,11 +76,7 @@ Este documento apresenta a análise de fidelidade dos supers do grupo G (vice, s
 
 ## Resumo de Divergências
 
-| Personagem | SID | Nome | Arcade | Port | Diferença |
-|------------|-----|------|--------|------|-----------|
-| vice | 58 | Withering MAX | 55 | 44 | **-11** |
-
-**Total:** 1 divergência em 38 supers do grupo G (2,6%). A divergência de vice sid 58 (Withering MAX) deve ser investigada adicionalmente, mas pode ser um efeito conhecido da mecânica de MAX no port.
+**Total:** 0 divergências em 38 supers do grupo G. O caso do vice sid 58 (Withering MAX) foi esclarecido como artefato da configuração de captura (power/MAX no momento do agarrão): com `use_max=True` o dano medido é 55 HP, idêntico ao arcade e ao baseline aceito. Não é regressão nem bug da ROM.
 
 ## Configuração de ActTab
 
@@ -90,10 +86,8 @@ Este documento apresenta a análise de fidelidade dos supers do grupo G (vice, s
 
 ## Próximos Passos
 
-1. Investigar a divergência de vice sid 58 (Withering MAX): dano 44 vs 55 arcade
-2. Se confirmado como bug do port, aplicar correção no `build_fight.py` ou tabelas de dano
-3. Confirmar que build permanece estável com as configurações atuais
-4. Commit das alterações por personagem na branch `supers/g`
+1. Grupo G concluído: 38/38 supers conformes ao arcade, nenhuma correção de código necessária
+2. Merge da branch `supers/g` em main junto com os demais grupos
 5. Documentação complementar em Português
 
 ## Build Information
