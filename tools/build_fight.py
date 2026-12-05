@@ -117,10 +117,10 @@ _FULL_SCALE_OVERRIDES = {
 # so 0.86 is the largest verified scale that fits (64,920 bytes).  The
 # default 0.88 profile applies only this map; KOF_SCALE_CAPS=full keeps the
 # older aesthetic caps as well.
-# Li-Fen is a hidden Chun-Li alternate and stands at 85% of her mother's
-# height in every profile.  The values below are 0.85 x the scale Chun-Li
-# gets from the same profile (0.99 PRO, 0.94 minimal, 0.88 MID base).
-_STRUCTURAL_SCALE_OVERRIDES = {"chang": 0.86, "linfen": 0.748}
+# Li-Fen is a hidden Chun-Li alternate; at 18 she stands eye-to-eye
+# with Sakura.  The values below are 0.90 x the scale Chun-Li gets from
+# the same profile (0.99 PRO, 0.94 minimal, 0.88 MID base).
+_STRUCTURAL_SCALE_OVERRIDES = {"chang": 0.86, "linfen": 0.792}
 # PRO (make pro): full 1.0 art for every fighter except a few size caps.
 # Requested: Chang 0.80, Billy 0.85, Rugal 0.94.  Sakura now uses the full
 # 1.0 art from her expanded SFF.  Chun-Li and Omega Rugal cannot reach 1.0 at
@@ -131,7 +131,7 @@ _STRUCTURAL_SCALE_OVERRIDES = {"chang": 0.86, "linfen": 0.748}
 # the calibration hashes stay valid.
 _PRO_SCALE_OVERRIDES = {"chang": 0.80, "billy": 0.85,
                         "rugal": 0.94, "chunli": 0.99,
-                        "linfen": 0.8415,
+                        "linfen": 0.891,
                         "omegarugal": 0.94}
 # The 1.0 test profile only keeps the structural Billy cap (his 1.0 meta is
 # larger than one 64 KiB CH_MBANK).  It intentionally keeps every other pose
@@ -146,7 +146,7 @@ HI_SCALE_OVERRIDES = ({"billy": 0.88, "shingo": 0.95,
                           # Female fighters share one cap in the HI test;
                           # Sakura keeps the deeper 0.90 structural cap.
                           "athena": 0.94, "chizuru": 0.94, "chunli": 0.94,
-                          "linfen": 0.799,
+                          "linfen": 0.846,
                           "kasumi": 0.94, "king": 0.94, "leona": 0.94,
                           "mai": 0.94, "mary": 0.94, "mature": 0.94,
                           "shermie": 0.94, "vice": 0.94, "yuki": 0.94,
@@ -7223,10 +7223,10 @@ if "linfen" in NEW_CHARS and "chunli" in CHARS:
         "air": "assets/characters/Chunli/xi_chunli.air",
         "palette_act": "assets/characters/Chunli/xi_linfen01.act",
         "snd": "assets/characters/Chunli/xi_linfen.snd",
-        "display": "LIN FEN",
+        "display": "LI-FEN",
         "hidden": True,
-        # Li-Fen reaches her mother's shoulder: 85% of Chun-Li's height.
-        "char_scale": round(_base_scale * 0.85, 4),
+        # Li-Fen is 18: 90% of her mother's height, eye-to-eye with Sakura.
+        "char_scale": round(_base_scale * 0.90, 4),
     })
     CHARS["linfen"] = _lf
     AI_TUNING["linfen"] = AI_TUNING.get("chunli", AI_STYLE_PROFILE[0])

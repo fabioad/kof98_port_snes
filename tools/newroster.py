@@ -1441,7 +1441,7 @@ NEW_CHARS['cj'] = {
 
 # --- Li-Fen (Lin Fen), hidden Chun-Li alternate --------------------------
 # Same moves, CNS, CMD and AIR as her mother; only the SFF/ACT/SND and the
-# 85%-of-Chun-Li height differ.  The full combat config is cloned from the
+# near-Chun-Li height differ.  The full combat config is cloned from the
 # tuned Chun-Li entry in tools/build_fight.py; this stub only fixes the
 # roster order (last id) and the select-screen artwork.
 NEW_CHARS['linfen'] = {
@@ -1450,5 +1450,5 @@ NEW_CHARS['linfen'] = {
     'cns': 'assets/characters/Chunli/Chunli_SNES.cns',
     'cmd': 'assets/characters/Chunli/Chunli_SNES.cmd',
     'anims': {}, 'moves': {}, 'msu': True, 'hidden': True,
-    'display': 'LIN FEN',
+    'display': 'LI-FEN',
 }
