@@ -101,7 +101,9 @@ def attempt(core, base, info, rule, distance=24, hold=2, keep_direction=True,
             limit=700, complement=False, opponent_attack=False,
             power=5000, opponent_air=False, air_height=72, combine_finish=False,
             input_game_ticks=False, opponent_at=3, opponent_button=1,
-            natural_jump=False, hold_air=False):
+            natural_jump=False, hold_air=False, use_max=False, lead=16,
+            expand_half_circle=False, tail_padding=0, strict_target=False,
+            opponent_height=64):
     core.load(base)
     core.buttons = [set(), set()]
     core.ram[0x1090] = core.ram[0x1091] = 0
@@ -109,13 +111,21 @@ def attempt(core, base, info, rule, distance=24, hold=2, keep_direction=True,
     core.put(P2, (80 + distance) << 8)
     core.put(P1 + 16, 200)
     core.put(P2 + 16, 200)
-    core.put(P1 + 48, power)
-    core.step(16)
+    core.put(P1 + 48, power + (1000 if use_max else 0))
+    core.step(lead)
+    if use_max:
+        core.buttons[0] = {0, 1, 9}  # Fusion MAX activation, via the real pad
+        core.step(2)
+        core.buttons[0] = set()
+        for _ in range(120):
+            core.step()
+            if core.ram[P1 + 59] and core.ram[P1 + 8] == 0:
+                break
     if opponent_air:
         core.buttons[1] = {4}
         core.step(6)
         core.buttons[1] = set()
-        core.put(P2 + 2, 64 << 8)
+        core.put(P2 + 2, opponent_height << 8)
         core.put(P2 + 6, 0)
     airborne = not (rule["row"][3] & 3)
     if airborne:
@@ -133,10 +143,13 @@ def attempt(core, base, info, rule, distance=24, hold=2, keep_direction=True,
             core.put(P1 + 2, air_height << 8)
             core.put(P1 + 6, (-6 * 256) & 65535)
     expected = {rule["sid"]}
-    if info["target"][rule["sid"]][2] != 255:
+    if not strict_target and info["target"][rule["sid"]][2] != 255:
         expected.add(info["target"][rule["sid"]][2])
     path, victim_path = [], []
-    min_hp, last_hp = 200, 200
+    initial_hp = core.word(P2 + 16)
+    min_hp = last_hp = initial_hp
+    impacts = []
+    first_entry = None
     healed = False
     entered = False
     ticks = 0
@@ -148,7 +161,7 @@ def attempt(core, base, info, rule, distance=24, hold=2, keep_direction=True,
 
     def step(buttons, count):
         nonlocal min_hp, last_hp, healed, entered, ticks, held_seen
-        nonlocal stagnation, longest_stagnation, last_clock
+        nonlocal stagnation, longest_stagnation, last_clock, first_entry
         core.buttons[0] = set(buttons)
         for _ in range(count):
             core.step()
@@ -158,7 +171,9 @@ def attempt(core, base, info, rule, distance=24, hold=2, keep_direction=True,
                 path.append(st)
             if not victim_path or victim_path[-1] != victim:
                 victim_path.append(victim)
-            entered |= st in expected
+            if not entered and st in expected:
+                entered = True
+                first_entry = ticks
             if hold_air and airborne and not entered:
                 # Worst case: the player inputs the motion without losing
                 # altitude.  The engine must still bring the cast into a
@@ -170,6 +185,9 @@ def attempt(core, base, info, rule, distance=24, hold=2, keep_direction=True,
             # A KO ends the round and StartFight refills both bars; an
             # increase from 0 is that reset, not a healing move.
             healed |= hp > last_hp and last_hp > 0
+            if hp < last_hp:
+                impacts.append({"tick": ticks, "state": st, "hp_before": last_hp,
+                                "hp_after": hp, "after_entry": entered})
             last_hp = hp
             min_hp = min(min_hp, hp)
             if entered:
@@ -197,6 +215,19 @@ def attempt(core, base, info, rule, distance=24, hold=2, keep_direction=True,
             and not elements[-2][1] and not elements[-2][0] & 32):
         elements[-2][1] = elements[-1][1]
         elements.pop()
+    if expand_half_circle:
+        # Compiled HCB/HCF can store just the cardinals, but the real pad
+        # can roll the diagonal between them, keeping the matched history.
+        expanded = []
+        for direction, buttons in elements:
+            if expanded:
+                prev, prev_buttons = expanded[-1]
+                if (prev & 15 in (2, 4, 8) and direction & 15 in (2, 4, 8)
+                        and (prev | direction) & 15 in (6, 10)
+                        and not (prev | direction) & 32 and not prev_buttons and not buttons):
+                    expanded.append([(prev | direction) & 15, 0])
+            expanded.append([direction, buttons])
+        elements = expanded
     required, forbidden = rule["row"][1:3]
     previous_token = None
     for direction, button_mask in elements:
@@ -258,8 +289,12 @@ def attempt(core, base, info, rule, distance=24, hold=2, keep_direction=True,
             break
         if longest_stagnation > 360:
             break
+    if recovery is not None and tail_padding:
+        step(set(), tail_padding)
     return {"entered": bool(entered), "path": path, "victim_path": victim_path,
-            "damage": 200 - min_hp, "final_damage": 200 - core.word(P2 + 16),
+            "entry_tick": first_entry, "impacts": impacts, "hp_before": initial_hp,
+            "hp_min": min_hp, "damage": initial_hp - min_hp,
+            "final_damage": initial_hp - core.word(P2 + 16),
             "healing": healed, "recovery": recovery, "ticks": ticks,
             "clock_stall": longest_stagnation,
             "x_range": [min(xs), max(xs)] if xs else [],
