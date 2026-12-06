@@ -7,7 +7,7 @@ values.
 # Character name -> AIR action carrying the projectile effect artwork.
 PROJECTILE_ACTIONS = {
     "kyo": 1005, "iori": 1001, "heidern": 1003, "takuma": 1001,
-    "terry": 1070, "joe": 1001,
+    "terry": 1070, "joe": 1002,   # helper anim 1002: the cyclone body
     "ryo": 3005, "athena": 1001, "kensou": 1025,
     "chin": 1901, "king": 1010, "mai": 1003, "krauser": 1025,
     "ryu": 1021, "ken": 1021, "chunli": 1010,

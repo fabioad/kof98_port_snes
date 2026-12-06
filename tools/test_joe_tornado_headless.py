@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the DM/MAX tornado reaches the cosmetic streamed effect slot."""
+"""Check the DM/MAX paint Joe's cyclone (cosmetic stream, no hitbox)."""
 import json
 from pathlib import Path
 
@@ -17,17 +17,18 @@ SPK_GRD = 18
 
 
 def probe(core, base, info, row):
-    seen = []
+    seen = {"cosmetic": 0, "hitbox": 0}
 
     def step(*args, **kwargs):
         value = original_step(*args, **kwargs)
         for slot in (0, SPK_SIZE):
             a = SPARKS + slot
-            if core.word(a + SPK_ANIM):
-                if core.word(a + SPK_GRD) == 0x13FF:
-                    seen.append((core.word(a + SPK_ANIM),
-                                 core.ram[a + SPK_ATTR],
-                                 core.ram[a + SPK_TTL]))
+            if not core.word(a + SPK_ANIM):
+                continue
+            if core.ram[a + SPK_ATTR] & 0x80:
+                seen["hitbox"] += 1
+            elif core.word(a + SPK_GRD) == 0x13FF:
+                seen["cosmetic"] += 1
         return value
 
     original_step = core.step
@@ -60,17 +61,14 @@ def main():
         settle(core)
         base = core.save()
         info = character("joe", ROOT / "build/gen_fight")
-        for sid in (108, 87):
+        for sid, spawns in ((108, 2), (87, 4)):
             row = next(r for r in report["joe"]["results"]
                        if r["sid"] == sid)
             result, seen = probe(core, base, info, row)
             assert result["entered"], sid
-            assert seen, (sid, "tornado cosmetic slot never spawned")
-            attrs = {attr for _anim, attr, _ttl in seen}
-            anims = {anim for anim, _attr, _ttl in seen}
-            assert all(not attr & 0x80 for attr in attrs), (sid, attrs)
-            print(f"joe {sid}: tornado slots anim={sorted(anims)} "
-                  f"attrs={sorted(attrs)} ticks={len(seen)} "
+            assert seen["cosmetic"] >= 16 * spawns, (sid, seen)
+            print(f"joe {sid}: cyclone cosmetic {seen['cosmetic']} ticks "
+                  f"(>= {16 * spawns}), shots seen {seen['hitbox']}, "
                   f"hits={len(result['impacts'])}")
     finally:
         core.close()

@@ -7899,26 +7899,19 @@ if "joe" in CHARS:
     _joe.setdefault("slice_no_fall", []).extend([87, 108, 109, 117])
     _joe.setdefault("slice_damage", {}).update({
         87: 6, 108: 6, 109: 6, 117: 6})
-    # The source paints the tornado around Joe with Explod AIR 1001 on
-    # elements 40/49 (3100) and 73/82/91/100 (3150).  The old overlay used
-    # Kyo's orange FlameRise; dropping it left no tornado at all.  Compile
-    # the full eight-frame tornado as a second ProjFx clip (one 2 KiB page
-    # per frame) and spawn it as a cosmetic streamed effect (ActTab op29).
-    # It carries no hitbox or damage: the rush HitDefs stay untouched.
-    _joe["projectile_alt"] = {
-        "action": 1001,
-        # AIR 1001 holds all eight growing frames with 2 ticks each (the
-        # last one 3).  The primary shot keeps its compact two-frame clip.
-        "frames": tuple((i, 2 if i < 7 else 3) for i in range(8)),
-        "zoom": 1,
-        "per_frame_atlas": True,
-    }
+    # Joe's projectile is the cyclone, not the thin wind slash: the source
+    # helpers (1005/1015 for Hurricane Upper, 1055 for Thunder Fire) draw
+    # AIR 1002/1051, both built from SFF group 1002.  PROJECTILE_ACTIONS
+    # points the shared ProjFx clip at that group, so the normal shot, the
+    # Super (87) and the MAX (108) all show the same cyclone.  The source's
+    # Explod AIR 1001 at Joe's feet is only the launch wind slash; paint the
+    # cyclone there too (op29, primary clip, no hitbox) so the rushes read
+    # as the same tornado as the projectile.
     _joe.setdefault("cosmetic_override", {}).update({
-        # arg 1 selects the alternate ProjFx clip (the full tornado).
-        # Frame values are 0-based animation elements (AnimElem 40/49 and
-        # 73/82/91/100 in the source).
-        3100: [(39, 1), (48, 1)],
-        3150: [(72, 1), (81, 1), (90, 1), (99, 1)],
+        # 0-based animation elements: AnimElem 40/49 (3100) and
+        # 73/82/91/100 (3150).  arg 0 = the primary cyclone ProjFx clip.
+        3100: [(39, 0), (48, 0)],
+        3150: [(72, 0), (81, 0), (90, 0), (99, 0)],
     })
 
 # --- Athena: sid 87 is the Shining Crystal Bit root, not the helper body ---
