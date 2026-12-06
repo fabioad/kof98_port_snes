@@ -100,7 +100,7 @@ MSU_CHR_OVERRIDE = set()
 # absolute per-character scales; the stable build never reads this map.
 _FULL_SCALE_OVERRIDES = {
     "billy": 0.88,
-    "chang": 0.86,
+    "chang": 0.82,
     "omegarugal": 0.92,
     "rugal": 0.93,
     "mrbig": 0.92,
@@ -129,7 +129,7 @@ _STRUCTURAL_SCALE_OVERRIDES = {"chang": 0.86, "linfen": 0.792}
 # largest values that still fit.  These are absolute caps applied only while
 # scaling fighter sprites and collision boxes; no character cfg is edited, so
 # the calibration hashes stay valid.
-_PRO_SCALE_OVERRIDES = {"chang": 0.86, "billy": 0.88,
+_PRO_SCALE_OVERRIDES = {"chang": 0.80, "billy": 0.85,
                         "rugal": 0.94, "chunli": 0.99,
                         "linfen": 0.891,
                         "omegarugal": 0.94}
