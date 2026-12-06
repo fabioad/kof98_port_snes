@@ -890,7 +890,23 @@ DownedGateFar:
     cmp #S_DOWN.w
     bne DG_getup
     lda FP+F_Y,x
-    beq DG_block
+    bne DG_down_air                       ; airborne: the normal juggle path
+    ; Grounded downed victim (y=0): a true OTG.  Iori's rush (87) and the
+    ; Saku Tsumakushi pickup (88) must reach a body lying on the floor, or
+    ; the arcade sequence (knock down -> pick up -> launch) can never run:
+    ; the body stands up long before the pickup's active frame.
+    ldx aofs
+    lda FP+F_CHAR,x
+    cmp #CharIori.w
+    bne DG_block
+    lda FP+F_STATE,x
+    and #$00FF.w
+    cmp #87.w
+    beq DG_allow
+    cmp #88.w
+    beq DG_allow
+    bra DG_block
+DG_down_air:
     ldx aofs
     lda FP+F_CHAR,x
     cmp #CharCj.w
@@ -933,12 +949,14 @@ DG_block:
     rtl
 
 ; Iori OTG: the Ya Otome opening strike (85/86) floors the victim like the
-; arcade DM.  Once the victim lies downed (S_DOWN grounded), the first rush
-; (87) or pickup (88) contact connects off the ground (DownedGateFar above)
-; and this launches him straight back up so the remaining rush contacts
-; juggle in place and the finisher has a live target.  In from HitOne
-; before the knockdown branch: aofs/vofs, scr5 = HitDef flags.  Lives here
-; because bank 126 is full.  Preserves X/Y/scr4-6.
+; arcade DM.  The rush (87) then keeps connecting off the ground: the gate
+; above lets it reach a body lying on the floor, and it deliberately does
+; NOT launch -- the body stays down so every rush contact lands, exactly
+; like the arcade flurry, until the finisher takes over.  The Saku
+; Tsumakushi pickup (88) is the one that lifts the floored victim straight
+; up so the follow-up has a live airborne target.  In from HitOne before
+; the knockdown branch: aofs/vofs, scr5 = HitDef flags.  Lives here because
+; bank 126 is full.  Preserves X/Y/scr4-6.
 IoriOtgHitFar:
     php
     rep #$30
@@ -960,16 +978,14 @@ IoriOtgHitFar:
     bne IOH_out
     lda FP+F_STATE,y
     and #$00FF.w
-    cmp #87.w
-    beq IOH_launch
     cmp #88.w
     beq IOH_launch
     bra IOH_out
 IOH_launch:
-    ; The rush/pickup HitDefs carry zeroed ground velocities (the old
-    ; pinned design kept the victim close); a floored victim needs the
-    ; arcade pickup launch instead: straight up, barely drifting away, so
-    ; the later rush contacts juggle him in place.
+    ; The pickup HitDef carries zeroed ground velocities (the old pinned
+    ; design kept the victim close); a floored victim needs the arcade
+    ; pickup launch instead: straight up, barely drifting away, so the
+    ; follow-up stays in range.
     lda FP+F_VY,x
     bmi +                                 ; HitDef already launches: keep it
     lda #$F980.w                          ; -6.5 px/tick up
