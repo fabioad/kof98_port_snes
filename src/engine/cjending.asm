@@ -1,5 +1,12 @@
 ; ---------------------------------------------------------------------------
-; CJ's exclusive campaign ending (Chun-Li homage).
+; CJ's exclusive campaign ending (Chun-Li homage), and Chun-Li & Li-Fen's.
+;
+; Chun-Li & Li-Fen (CJ_ISCJ = 3) run on this same engine with their own two
+; stills, cues and subtitles and the same two songs: scene 1 Chun-Li and
+; Li-Fen pray at her father's grave (the SF2 ending's words), scene 2 they
+; spot CJ praying at his mother's grave.  Every table below is indexed by
+; the slot (CjSlot): the scene for CJ, scene + 2 for Chun-Li & Li-Fen; their
+; data comes from gen_fight/cl_ending.inc (free-placed, banks 64-125).
 ;
 ; After ending1 (Rugal's ship exploding), a campaign whose final boss fell to
 ; CJ plays two stills -- the cemetery and the hero outfit -- each with its own
@@ -31,7 +38,8 @@
 .SECTION "CjEndCode" FORCE
 
 ; Latch who won the last decided round: CJ (CJ_ISCJ = 1), Jason or Lucia
-; (2, jlending.asm), anyone else (0).  Runs every MainLoop frame and samples
+; (2, jlending.asm), Chun-Li or Li-Fen (3), anyone else (0).  Runs every
+; MainLoop frame and samples
 ; the round winner's active fighter during the KO (gs 2), while FP is still
 ; valid (the ending clears it).  Every final-boss path runs the KO first (the
 ; Omega/Mr. Karate round end then fades out through gs 13).  The last KO
@@ -63,6 +71,10 @@ CjLatchFar:
     beq CJL_jl                          ;   (jlending.asm)
     cmp #CharLucia.w
     beq CJL_jl
+    cmp #CharChunli.w                   ; Chun-Li or Li-Fen: their ending
+    beq CJL_cl                          ;   (this engine, slots 2/3)
+    cmp #CharLinfen.w
+    beq CJL_cl
     sep #$20
     .ACCU 8
     lda #0
@@ -74,6 +86,10 @@ CJL_cj:
 CJL_jl:
     sep #$20
     lda #2
+    bra CJL_store
+CJL_cl:
+    sep #$20
+    lda #3
 CJL_store:
     sta.w CJ_ISCJ
 CJL_out:
@@ -154,10 +170,10 @@ CjLoadScene:
     .INDEX 16
     ldx #$1400.w                         ; clear the BG1 text map
     jsr CjClearMap
+    jsr CjSlot                           ; art slot: CJ 0/1, Chun-Li 2/3
     rep #$30
     .ACCU 16
     .INDEX 16
-    lda.w CJ_SCENE
     and #$00FF.w
     sta.w CJ_TMP
     sta scr3
@@ -299,6 +315,25 @@ CJS_done:
     plp
     rts
 
+; A(low byte) = table slot: CJ_SCENE for CJ, CJ_SCENE + 2 for Chun-Li &
+; Li-Fen (CJ_ISCJ = 3).  Keeps the caller's register widths (a 16-bit caller
+; must AND #$00FF).  DB = $7E.
+CjSlot:
+    php
+    sep #$20
+    .ACCU 8
+    lda.w CJ_ISCJ
+    cmp #3
+    beq +
+    lda.w CJ_SCENE
+    plp
+    rts
++   lda.w CJ_SCENE
+    clc
+    adc #2
+    plp
+    rts
+
 ; ---- uploads (forced blank only) -----------------------------------------
 ; sptr = 24-bit source, scr2 = byte length, X = VRAM word address.
 CjCopyVram:
@@ -417,17 +452,16 @@ CjEndTickFar:
     sep #$20
     .ACCU 8
     bne CJT_advance
-    rep #$20
+    jsr CjSlot                           ; scene length for this slot
+    rep #$30
     .ACCU 16
-    lda.w CJ_SCENE
+    .INDEX 16
     and #$00FF.w
-    beq +
+    asl a
+    tax
     lda.w CJ_FRAME
-    cmp #CjScene2Len.w
-    bra ++
-+   lda.w CJ_FRAME
-    cmp #CjScene1Len.w
-++  sep #$20
+    cmp.l CjSceneLenTab,x
+    sep #$20
     .ACCU 8
     bcs CJT_advance
     jsr CjUpdateCue
@@ -557,14 +591,16 @@ CjBuildText:
     bcc +
     lda #0
 +   sta scr5
-    lda.w CJ_SCENE
-    cmp #1
-    beq CBT_second
-    lda #CjCue1Count.b
-    bra +
-CBT_second:
-    lda #CjCue2Count.b
-+   sta scr4                            ; count
+    jsr CjSlot
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    and #$00FF.w
+    tax
+    sep #$20
+    .ACCU 8
+    lda.l CjCueCountTab,x
+    sta scr4                            ; count
     stz scr3
     lda scr5
     beq CBT_idx
@@ -586,21 +622,28 @@ CBT_idx:
     .ACCU 16
     .INDEX 16
     and #$00FF.w
+    pha                                 ; entry offset in the slot's table
+    jsr CjSlot
+    and #$00FF.w
+    sta scr3
+    asl a
+    clc
+    adc scr3                            ; slot * 3
     tax
-    lda.w CJ_SCENE
-    and #$00FF.w
-    bne +
-    lda.l CjLines1,x
+    lda.l CjLinesTab,x                  ; sptr = the slot's line table
     sta sptr
-    lda.l CjLines1+2,x
+    lda.l CjLinesTab+2,x
     and #$00FF.w
     sta sptr+2
-    bra CBT_have
-+   lda.l CjLines2,x
-    sta sptr
-    lda.l CjLines2+2,x
+    ply
+    lda [sptr],y                        ; -> this line's rows
+    tax
+    iny
+    iny
+    lda [sptr],y
     and #$00FF.w
     sta sptr+2
+    stx sptr
 CBT_have:
     ldy #0
     sep #$20
@@ -671,32 +714,26 @@ CjCueScan:
     php
     rep #$10
     .INDEX 16
-    sep #$20
-    .ACCU 8
-    lda.w CJ_SCENE
-    cmp #1
-    beq CSS_second
-    rep #$20
+    jsr CjSlot
+    rep #$30
     .ACCU 16
-    lda #CjCues1.w
+    .INDEX 16
+    and #$00FF.w
+    pha
+    asl a
+    clc
+    adc 1,s                             ; slot * 3
+    tax
+    lda.l CjCuesTab,x                   ; sptr = the slot's cue table
     sta sptr
+    lda.l CjCuesTab+2,x
+    and #$00FF.w
+    sta sptr+2
+    plx                                 ; slot
     sep #$20
     .ACCU 8
-    lda #:CjCues1
-    sta sptr+2
-    lda #CjCue1Count.b
-    bra +
-CSS_second:
-    rep #$20
-    .ACCU 16
-    lda #CjCues2.w
-    sta sptr
-    sep #$20
-    .ACCU 8
-    lda #:CjCues2
-    sta sptr+2
-    lda #CjCue2Count.b
-+   sta scr1                            ; remaining cues
+    lda.l CjCueCountTab,x
+    sta scr1                            ; remaining cues
     rep #$20
     .ACCU 16
     ldy #0
@@ -784,14 +821,23 @@ CEP_out:
     rtl
 
 ; ---- data ---------------------------------------------------------------
+; Indexed by slot (CjSlot): CJ scene 1/2, then Chun-Li & Li-Fen scene 1/2.
 CjArtChr:
-    .dl CjS1Chr, CjS2Chr
+    .dl CjS1Chr, CjS2Chr, ClS1Chr, ClS2Chr
 CjArtMap:
-    .dl CjS1Map, CjS2Map
+    .dl CjS1Map, CjS2Map, ClS1Map, ClS2Map
 CjArtPal:
-    .dl CjS1Pal, CjS2Pal
+    .dl CjS1Pal, CjS2Pal, ClS1Pal, ClS2Pal
 CjArtLen:
-    .dw CjS1ChrLen, CjS2ChrLen
+    .dw CjS1ChrLen, CjS2ChrLen, ClS1ChrLen, ClS2ChrLen
+CjSceneLenTab:
+    .dw CjScene1Len, CjScene2Len, ClScene1Len, ClScene2Len
+CjCueCountTab:
+    .db CjCue1Count, CjCue2Count, ClCue1Count, ClCue2Count
+CjCuesTab:
+    .dl CjCues1, CjCues2, ClCues1, ClCues2
+CjLinesTab:
+    .dl CjLines1, CjLines2, ClLines1, ClLines2
 
 CjFont:      .INCBIN "gen_fight/cj_font.chr"
 CjFont_End:
@@ -813,4 +859,7 @@ CjS2Chr_End:
 CjS2Map:     .INCBIN "gen_fight/cj_s2.map"
 CjS2Pal:     .INCBIN "gen_fight/cj_s2.pal"
 .ENDS
+
+; Chun-Li & Li-Fen: constants, stills and subtitles (build_cj_ending.py).
+.INCLUDE "gen_fight/cl_ending.inc"
 

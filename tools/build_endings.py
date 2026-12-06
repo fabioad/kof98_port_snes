@@ -75,8 +75,15 @@ def _enc4(px):
 
 
 def build_frame(path, outbase, crop=None, colors=15, blur=0.0, gamma=1.0,
-                img=None):
-    from PIL import Image
+                img=None, method=None):
+    """method: PIL quantizer per band (default median cut).  Pass
+    Image.Quantize.LIBIMAGEQUANT for busy, many-hued art: median cut folds
+    small saturated areas (a yellow top, a red sash) into the dominant
+    greens and greys."""
+    from PIL import Image, features
+    if method is None or (method == Image.Quantize.LIBIMAGEQUANT
+                          and not features.check("libimagequant")):
+        method = Image.MEDIANCUT
     im = (img if img is not None else Image.open(path)).convert("RGB")
     if crop is not None:
         im = im.crop(crop)
@@ -96,7 +103,7 @@ def build_frame(path, outbase, crop=None, colors=15, blur=0.0, gamma=1.0,
     mwords = [0] * (32 * 32)
     for band in range(4):
         crop = im.crop((0, band * 56, 256, (band + 1) * 56)).convert("RGB")
-        q = crop.quantize(colors=colors, method=Image.MEDIANCUT,
+        q = crop.quantize(colors=colors, method=method,
                           dither=Image.NONE)
         qp = q.getpalette()
         ncol = len(qp) // 3
