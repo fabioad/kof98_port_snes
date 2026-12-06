@@ -7899,18 +7899,11 @@ if "joe" in CHARS:
     _joe.setdefault("slice_no_fall", []).extend([87, 108, 109, 117])
     _joe.setdefault("slice_damage", {}).update({
         87: 6, 108: 6, 109: 6, 117: 6})
-    # Show the tornado on the frames where the source spawns its helper.
-    # The shared effect pages are already full, so reuse the compiled tall
-    # FlameRise column instead of adding another 304x224 atlas; the result is
-    # the same spinning column silhouette that trails Joe through the rush.
-    _joe.setdefault("explod_override", {}).update({
-        3100: [(40, "FlameRise", 48, -40, 24, 0x3E),
-               (49, "FlameRise", 48, -40, 24, 0x3E)],
-        3150: [(73, "FlameRise", 48, -40, 24, 0x3E),
-               (82, "FlameRise", 48, -40, 24, 0x3E),
-               (91, "FlameRise", 48, -40, 24, 0x3E),
-               (100, "FlameRise", 48, -40, 24, 0x3E)],
-    })
+    # The super and MAX already launch native shots using Joe's Hurricane
+    # Upper AIR 1001 tiles (MAX AIR 3021 repeats the same SFF cels). The
+    # old cosmetic overlay used Kyo's orange FlameRise on top, making both
+    # read as fire rather than Joe's grey tornado. Keep the actual shots and
+    # remove only that substitute effect: no new atlas or damage change.
 
 # --- Athena: sid 87 is the Shining Crystal Bit root, not the helper body ---
 if "athena" in CHARS:
