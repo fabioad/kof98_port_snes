@@ -32,7 +32,10 @@ UP, DOWN, LEFT, RIGHT = 4, 5, 6, 7
 # MUGEN a = SNES B, b = SNES A (weak/strong kick buttons on this port).
 MOTION_RIGHT = ((LEFT,), (LEFT, DOWN), (DOWN,), (DOWN, RIGHT), (RIGHT,))
 MOTION_LEFT = ((RIGHT,), (RIGHT, DOWN), (DOWN,), (DOWN, LEFT), (LEFT,))
-REVERSAL_SID = 103
+# The follow-up is wired to the first free ReversalDef actor slot.  Yamazaki
+# now uses 106 (103-105 are taken by other moves), so watch the whole pool
+# instead of pinning the generated slot number.
+REVERSAL_SIDS = (103, 104, 105, 106)
 MIN_DAMAGE = 20          # full hit is 26; counter hit is 32
 
 
@@ -57,8 +60,8 @@ def watch(core, attacker_hp, frames=280):
     hp0 = core.word(attacker_hp)
     seen = False
     for _ in range(frames):
-        if (core.ram[F_STATE] == REVERSAL_SID
-                or core.ram[F_STATE + FP2] == REVERSAL_SID):
+        if (core.ram[F_STATE] in REVERSAL_SIDS
+                or core.ram[F_STATE + FP2] in REVERSAL_SIDS):
             seen = True
         core.step()
     return seen, hp0 - core.word(attacker_hp)
@@ -107,10 +110,13 @@ def main(core_path, rom):
             press(core, port, {X}, 3)        # MUGEN y
 
         def jump_in(core, port):
+            # An 8-frame hold gives the jump enough height for the air normal
+            # to reach the counter inside its 43-frame stance window.  The old
+            # 2-frame tap fell short and never tested the airborne posture.
             core.buttons[port] = {UP}
-            core.step(2)
+            core.step(8)
             core.buttons[port] = set()
-            core.step(20)
+            core.step(16)
             press(core, port, {Y}, 3)
 
         # Yamazaki as P2 (CPU/opponent side), strong Sadomazo vs a punch.

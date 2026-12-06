@@ -44,7 +44,10 @@ def title_frame(core, snapshot, skip, hud_dirty=False):
     if skip:
         tap(core, START)
     wait(core, lambda: core.word(GS) == 0, "title", 8000)
-    core.step(24)                            # same blink phase for both
+    # gs0 is entered while the title art is still loading; the screen stays
+    # black for about 24 frames on the natural path.  Wait for the finished
+    # title (60 frames in) so both branches show the same blink phase.
+    core.step(60)
     return core.last_frame
 
 

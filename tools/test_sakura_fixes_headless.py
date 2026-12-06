@@ -234,10 +234,15 @@ def main():
                 gap = abs(core.word(FP2) - core.word(FP1)) / 256.0
                 gaps.append(gap)
         assert gaps, "throw/choke states were never sampled"
-        assert min(gaps) >= 6 and max(gaps) <= 14, (
-            f"choke spacing out of range: {min(gaps):.1f}..{max(gaps):.1f}px")
+        # The victim enters VHELD at grab distance and the bind pulls it in
+        # after the throw wind-up (about 7 frames).  Measure the choke itself,
+        # not the entry slide.
+        settled = gaps[10:] or gaps
+        assert min(settled) >= 6 and max(settled) <= 14, (
+            f"choke spacing out of range: "
+            f"{min(settled):.1f}..{max(settled):.1f}px")
         print(f"PASS Sakura choke: victim centred at "
-              f"{sum(gaps) / len(gaps):.1f}px")
+              f"{sum(settled) / len(settled):.1f}px")
 
         # --- Shinkuu Hadouken projectile ------------------------------------
         start(core, select_state)

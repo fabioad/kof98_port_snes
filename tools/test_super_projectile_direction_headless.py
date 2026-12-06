@@ -51,23 +51,21 @@ def run(core, select, caster_x, victim_x):
     motion(core, facing_right=caster_x < victim_x)
 
     hp0 = core.word(P2 + 16)
-    first_x = later_x = last_x = None
-    since_hit = 0
+    first_x = None
+    final_x = None
     down = False
     for _ in range(140):
         core.step()
         hp = core.word(P2 + 16)
         x = core.word(P2) >> 8
-        if hp < hp0:
-            if first_x is None:
-                first_x = x
-            last_x = x
-            if later_x is None:
-                since_hit += 1
-                if since_hit >= 15:
-                    later_x = x
+        final_x = x
+        if hp < hp0 and first_x is None:
+            first_x = x
         down |= core.ram[P2 + 8] == DOWN_STATE
-    return hp0 - core.word(P2 + 16), first_x, later_x, last_x, down
+    # The super now pins the victim through every contact and launches on the
+    # last one, so the direction has to be read after the whole sequence.  The
+    # previous sample at first-hit+15 frames always saw the pinned position.
+    return hp0 - core.word(P2 + 16), first_x, final_x, down
 
 
 def main():
@@ -78,26 +76,20 @@ def main():
 
         # Caster on the right, facing left: the victim (also on the left)
         # must travel left, away from him.
-        dmg, first, later, last, down = run(core, select, 200, 140)
-        if first is None or later is None or later > first - 15:
+        dmg, first, final, down = run(core, select, 200, 140)
+        if first is None or final is None or final > first - 15:
             fails.append(f"right side: victim did not move left "
-                         f"(first={first} later={later})")
+                         f"(first={first} final={final})")
         if dmg == 0 or not down:
             fails.append(f"right side: dmg={dmg} down={down}")
-        elif last is not None and last > first:
-            fails.append(f"right side: victim ended closer to the caster "
-                         f"({first}->{last})")
 
         # Caster on the left: unchanged behaviour, the victim flies right.
-        dmg, first, later, last, down = run(core, select, 100, 160)
-        if first is None or later is None or later < first + 15:
+        dmg, first, final, down = run(core, select, 100, 160)
+        if first is None or final is None or final < first + 15:
             fails.append(f"left side: victim did not move right "
-                         f"(first={first} later={later})")
+                         f"(first={first} final={final})")
         if dmg == 0 or not down:
             fails.append(f"left side: dmg={dmg} down={down}")
-        elif last is not None and last < first:
-            fails.append(f"left side: victim ended closer to the caster "
-                         f"({first}->{last})")
 
         if fails:
             for failure in fails:

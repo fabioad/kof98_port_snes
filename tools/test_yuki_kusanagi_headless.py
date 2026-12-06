@@ -29,7 +29,7 @@ CORE = "/usr/lib/x86_64-linux-gnu/libretro/snes9x_libretro.so"
 F_STATE = 0x4008
 F_POWER = 0x4030
 HP2 = 0x4050
-OAMTOP = 0x102A
+OAM = 0x1800
 SPARKS = 0x4200
 SPK_ANIM = 4
 SPK_ATTR = 15
@@ -42,6 +42,13 @@ Y, X = 1, 9
 
 def word(core, address):
     return core.ram[address] | core.ram[address + 1] << 8
+
+
+def effect_cells(core):
+    """Palette-2 OAM cells written by DrawSparks (sparks/projectiles)."""
+    oam = bytes(core.ram[OAM:OAM + 512])
+    return sum(1 for i in range(128)
+               if (oam[i * 4 + 3] & 0x0E) == 4 and oam[i * 4 + 1] < 0xF0)
 
 
 def trigger_super(core):
@@ -67,22 +74,17 @@ def run_case(opponent):
         hp_before = word(core, HP2)
         trigger_super(core)
 
-        pre_oam = 0
-        active_oam = 0
+        active_cells = 0
         projectile_seen = False
-        hidden = None
         anim = 0
         recovery = None
         for tick in range(1, 220):
             core.step()
-            if tick <= 90:
-                pre_oam = max(pre_oam, word(core, OAMTOP))
             if 91 <= tick <= 116:
-                active_oam = max(active_oam, word(core, OAMTOP))
+                active_cells = max(active_cells, effect_cells(core))
             if word(core, SPARKS + SPK_ANIM):
                 projectile_seen = True
-                if hidden is None:
-                    hidden = bool(word(core, SPARKS + SPK_GRD) & 0x0002)
+                if not anim:
                     anim = word(core, SPARKS + SPK_ANIM)
             if core.ram[F_STATE] != 89 and tick > 10 and recovery is None:
                 recovery = tick
@@ -93,14 +95,14 @@ def run_case(opponent):
             f"{opponent}: recovery tick {recovery} (expected ~123)"
         assert hp_after < hp_before, \
             f"{opponent}: super did not connect ({hp_before}->{hp_after})"
-        # The shot is always visible now: no hidden bit, and the active OAM
-        # grows with the effect either way.
-        assert hidden is False, f"{opponent}: shot was hidden"
-        assert active_oam - pre_oam >= 20, \
+        # Count the effect's own palette-2 OAM cells.  The old check read the
+        # global OAM top and SPK_GRD bit1, but that bit now marks the super
+        # tier and a busy opponent can saturate the 128-cell OAM list.
+        assert active_cells >= 5, \
             (f"{opponent}: shot cells missing from OAM "
-             f"({pre_oam}->{active_oam})")
+             f"({active_cells} effect cells)")
         print(f"PASS vs {opponent}: recovery={recovery}, "
-              f"shot drawn (+{active_oam - pre_oam} OAM bytes), "
+              f"shot drawn ({active_cells} effect cells), "
               f"super hits {hp_before}->{hp_after}")
         return anim
     finally:
