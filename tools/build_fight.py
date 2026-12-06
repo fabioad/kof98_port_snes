@@ -3409,6 +3409,164 @@ for _k in ("kyo", "kyonests", "kyoash"):
                   (0, 32)],
     }])
 
+# --- Kyo supers, arcade pass (Kyo, Nests, Ash) ----------------------------
+# The three share Kyo_SNES.cns; their AIRs only add recovery frames at the
+# tail of these actions, so every element index below is valid for all of
+# them.  Element indices are 0-based (source AnimElem - 1).
+#
+# Kyo's CHR streams from MSU-1 in the HI build (MSU_CHR_OVERRIDE), so the
+# real Orochinagi sheets fit; the ROM-resident profiles keep the old
+# Oniyaki stand-ins.
+KYO_ARCADE_SUPERS = CHAR_SCALE_OVERRIDE is not None
+for _k in ("kyo", "kyonests", "kyoash"):
+    if _k not in CHARS or not KYO_ARCADE_SUPERS:
+        continue
+    _kc = CHARS[_k]
+    _kt = POST_CAL_TWEAKS.setdefault(_k, {})
+    _kc.setdefault("air_elem_patch", {})
+    _kc.setdefault("explod_override", {})
+    _kc.setdefault("act_override", {})
+    _kc.setdefault("act_drop", {})
+    _kc.setdefault("bind_extra", {})
+    _kc.setdefault("projs", {})
+    _kc.setdefault("hitdef_override", {})
+
+    # Saishuu Kessen Ougi Mushiki: during the 26-tick dash (AnimElem 11,
+    # sprite 9999 = invisible) the source spawns three gold Player-helper
+    # clones whose anim alternates a dash cel with an empty frame, so Kyo
+    # vanishes into a flickering streak.  Helpers do not exist here: draw a
+    # gold dash clone in front of him on alternate ticks instead.
+    for _a in (3200, 3210):
+        _kc["air_elem_patch"][_a] = {10: (3200, 5, 32, 0, 26, "B")}
+
+    # 182 Shiki '99 (3305): the slot played the 7-element grab clip 3500,
+    # so the second punch (AnimElem 15) and its re-arm never ran -- one weak
+    # hit, no finish.  Play the real 17-element rush and paint the source's
+    # S6005 fire bursts on both punches.
+    _kc["anims"][88] = 3305
+    _kc["slice_damage"] = dict(_kc.get("slice_damage", {}))
+    _kc["slice_damage"][88] = 26
+    _kc["explod_override"][3305] = [
+        (5, "FlameTop", 44, -15, 16, 0x3E),
+        (5, "FlameRise", 40, -40, 16, 0x3E),
+        (14, "FlameTop", 48, -23, 20, 0x3E),
+        (14, "FlameRise", 44, -48, 18, 0x3E),
+        (14, "FlameTop", 44, -41, 16, 0x3E),
+    ]
+
+    # Chou Hissatsu Waza (3500 grab -> 3501).  Source: explosion on AnimElem
+    # 3 (TargetLifeAdd + TargetState 3503, a standing burn stagger), then
+    # the gold flame uppercut's HitDef (AnimElem 10) launches.  The port maps
+    # 3503 to the thrown slot, so the victim fell at the explosion and the
+    # uppercut hit air.  Keep the victim bound through the gold rush, burn
+    # on AnimElem 3, launch on the uppercut.
+    _kc["act_override"][3501] = [
+        (0, 4, 76, 0),
+        (2, 19, -26, 0),
+        (9, 19, -26, 0),
+        (10, 4, 77, 0),
+    ]
+    _kc["act_drop"][3501] = [3]
+    _kc["hitdef_override"][65] = {"active": 0, "damage": 0, "gdamage": 0}
+    _kc["explod_override"][3501] = [
+        (0, "FlameTop", 32, -21, 14, 0x3E),          # 6021 contact
+        (2, "FlameTop", 40, -15, 20, 0x3E),          # 6102-6104 burn
+        (2, "FlameRise", 36, -40, 18, 0x3E),
+        (7, "FlameRise", 24, -50, 20, 0x3E),           # 3356 flame arc
+        (9, "FlameTop", 34, -55, 16, 0x3E),
+        (9, "FlameTop", 40, -35, 16, 0x3E),
+    ]
+
+    # MAX Saishuu Kessen Ougi Mushiki: 3550 grab -> 3551 (explosion) ->
+    # 3560 gold rush (target bound at 32 px, six hits with 1602/1607
+    # bursts) -> 3561 rising kicks -> 3562 Orochinagi swing whose flame
+    # helper 3563 is bound to Kyo.  Only 3551 was wired; it released the
+    # victim at once and the import turned it into a 4 px/tick shot.
+    _kc["moves"].update({106: 3560, 119: 3561, 121: 3562})
+    _kc["anims"].update({106: 3560, 119: 3561, 121: 3562})
+    _kc["projs_drop"] = sorted(set(_kc.get("projs_drop", ())) | {103})
+    _kc.setdefault("extra_trans", []).extend([
+        (103, 106, 0, 0), (106, 119, 0, 0), (119, 121, 0, 0)])
+    _kc["act_override"][3551] = [(0, 4, 76, 0), (4, 19, -20, 0)]
+    _kc["act_drop"][3551] = [3]
+    _kc["explod_override"][3551] = [
+        (0, "FlameTop", 32, -21, 14, 0x3E),          # 6021
+        (4, "FlameTop", 60, -5, 24, 0x3E),          # 6105 blast
+        (4, "FlameRise", 52, -36, 20, 0x3E),
+    ]
+    _kc["act_override"][3560] = [
+        (i, 19, -8, 0) for i in (9, 18, 25, 34, 40, 47)]
+    _kc["explod_override"][3560] = [
+        (9, "FlameTop", 40, -21, 14, 0x3E),
+        (18, "FlameTop", 40, -13, 14, 0x3E),
+        (25, "FlameTop", 40, -21, 14, 0x3E),
+        (34, "FlameTop", 40, -13, 14, 0x3E),
+        (40, "FlameRise", 36, -50, 16, 0x3E),          # 1607
+        (47, "FlameTop", 36, -35, 16, 0x3E),           # 1326
+    ]
+    # 3561 has no TargetBind in the source (the victim is juggled); keep it
+    # bound here and launch it on the second kick.  The source jump
+    # (VelSet y=-5, gravity .4) is drawn as an arc on the grounded state.
+    _kc["bind_extra"][3561] = [(0, 9, 32, 0)]
+    _kc["act_override"][3561] = [
+        (4, 19, -8, 0), (9, 19, -10, 0), (10, 4, 77, 0)]
+    _kc["act_drop"][3561] = [15]        # the arc below replaces VelSet y
+    _kc["air_elem_patch"][3561] = {
+        6: (0, -8), 7: (0, -16), 8: (0, -22), 9: (0, -26),
+        10: (0, -26), 11: (0, -18), 12: (0, -8)}
+    for _s in (106, 119, 121):
+        _kc["hitdef_override"][_s] = {"active": 0, "damage": 0,
+                                      "gdamage": 0}
+
+    # Ura 108 Shiki Orochinagi: real charge (3000) and swing (3005, the
+    # orange-lit Kyo) instead of the Oniyaki stand-ins, and the flame wave
+    # (helper 3020, BindToParent) as a stationary shot from the alternate
+    # projectile page.
+    _kc["projs"].update({
+        # Five sequential contacts (the engine's stationary-pillar tail,
+        # PTS_kyo in mrkarate_combat.asm), so the wave keeps burning on
+        # screen instead of vanishing with the first contact.  The ProjTab
+        # byte is the damage per contact.
+        60: (0x0000, 14, 0, 0x0A),      # weak/strong/MAX swing: 70
+        121: (0x0000, 4, 0, 0x0A),      # MAX Mushiki finisher flame
+    })
+    for _tab in (_kc.get("hitdef_from_state", {}),
+                 _kt.get("hitdef_from_state", {})):
+        _tab.pop(60, None)
+        _tab.pop(104, None)
+    for _tab in (_kc.get("slice_damage", {}), _kt.get("slice_damage", {})):
+        _tab.pop(104, None)
+    _kc["slice_no_fall"] = [s for s in _kc.get("slice_no_fall", ())
+                            if s != 60]
+    _kt["slice_no_fall"] = [s for s in _kt.get("slice_no_fall", ())
+                            if s != 60]
+    _kc["act_drop"][3005] = [18]
+    _kt.get("act_override", {}).pop(3005, None)
+    _kc["act_override"].pop(3005, None)
+    _kt.setdefault("extra_trans", []).append((104, 60, 0, 0))
+    POST_CAL_REACTIVATED[_k] = [
+        {(98, 3000, 1110): (98, 3000, 3000),
+         (60, 3005, 3026): (60, 3005, 3005),
+         (104, 3010, 3051): (104, 3010, 3000)}.get(_r, _r)
+        for _r in POST_CAL_REACTIVATED.get(_k, [])]
+    PROJECTILE_ALT_EFFECTS[_k] = {
+        "action": 3020,
+        # 3005,5: the full-height orange wave (78x107).  Fit it to the
+        # 16-cell page as 64x64 and double the two middle rows: 64x96.
+        "frames": ((5, 30),),
+        "pre_scale": 1,
+        "squeeze_w": 64,
+        "squeeze_h": 64,
+        "zoom": 1,
+        "tile_rows": {"skip_top": 1, "skip_bottom": 1, "repeat": 2},
+        "max_cells": 24,
+        "invisible": False,
+        "sids": (60, 121),
+        # 0-based compiled frame: the helper spawns on AnimElem 6 / 8.
+        "release": {60: 5, 121: 7},
+    }
+    PROJECTILE_X_OFFSET.setdefault(_k, {}).update({60: 40, 121: 40})
+
 if "athena" in CHARS:
     # Phoenix Fang charge levels: the source helper spawns a stationary
     # 7701 hitbox with a visible 7700 ball.  The native pool fires the
@@ -7595,6 +7753,35 @@ def scale_sprite_f(s, f):
     return ns
 
 
+def apply_air_elem_patch(cfg, air):
+    """Rewrite single AIR elements in place: {anum: {index: (g, n, x, y,
+    ticks, flip)}}.  The element count never changes, so every element-
+    indexed table (ActTab rows, HitDef windows, binds, explods) stays valid;
+    the patched element keeps its collision boxes.  A "B" in `flip` sets the
+    blink flag (AnimTab flags bit2): the fighter is drawn on alternate
+    ticks only, the port's stand-in for the source's flickering helper
+    clones (Kyo's Mushiki afterimages)."""
+    for anum, elems in (cfg.get("air_elem_patch") or {}).items():
+        if anum not in air:
+            continue
+        frames, loopstart = air[anum]
+        frames = list(frames)
+        for index, spec in elems.items():
+            if not 0 <= index < len(frames):
+                continue
+            old = frames[index]
+            if len(spec) == 2:
+                # (dx, dy): shift the source element (a jump arc drawn on a
+                # grounded state, without physics)
+                dx, dy = spec
+                frames[index] = (old[0], old[1], old[2] + dx, old[3] + dy,
+                                 *old[4:])
+            else:
+                g, n, x, y, t, flip = spec
+                frames[index] = (g, n, x, y, t, flip, old[6], old[7])
+        air[anum] = (frames, loopstart)
+
+
 def parse_air(path):
     # .air comments may be Shift-JIS / Latin-1; only ASCII tokens matter
     with open(path, encoding="utf-8-sig", errors="replace") as src:
@@ -11688,6 +11875,22 @@ _SLD_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                          "calibration", "super_lock_damage.json")
 SUPER_LOCK_DAMAGE = (json.load(open(_SLD_PATH))
                      if os.path.exists(_SLD_PATH) else {})
+# Damage floor factors (>= 1) {char: {sid: factor}} from
+# tools/calibrate_super_floor_damage.py: every super takes at least 1/4 of
+# the bar and every MAX 1/3.  Applied on top of SUPER_LOCK_DAMAGE to the
+# DamageTab, ProjTab and TargetLifeAdd rows of the scaled sids, rounded up.
+_SFD_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                         "calibration", "super_floor_damage.json")
+SUPER_FLOOR_DAMAGE = (json.load(open(_SFD_PATH))
+                      if os.path.exists(_SFD_PATH) else {})
+
+
+def super_floor_scale(name, sid, dmg, cap):
+    """Raise one damage value by the sid's floor factor (ceil, <= cap)."""
+    factor = SUPER_FLOOR_DAMAGE.get(name, {}).get(str(sid))
+    if not factor or factor <= 1 or not dmg:
+        return dmg
+    return min(cap, max(dmg, math.ceil(dmg * factor - 1e-6)))
 # Never part of a super chain: guard-cancel blowback/dodge, victim and
 # system states, win/lose/intro/MAX burst/evades and held victims.
 SUPER_LOCK_EXCLUDE = {67, 69} | set(range(70, 78)) | set(range(90, 98)) \
@@ -11911,6 +12114,7 @@ def build_char(name, cfg, global_pal=None):
     for anum, src in (cfg.get("air_synth") or {}).items():
         if anum not in air and src in air:
             air[anum] = air[src]
+    apply_air_elem_patch(cfg, air)
     anims = resolve_import_anims(cfg, air) if name in NEW_CHARS else cfg["anims"]
     anims = dict(anims)
     # Counter-grab runtime slots (RevTab p2stateno): every fighter can be the
@@ -13783,7 +13987,8 @@ def build_char(name, cfg, global_pal=None):
                 t = max(t, cfg["idle_frame_ticks"])
             if sid == 0 and cfg.get("idle_frame_scale"):
                 t = max(1, round(t * cfg["idle_frame_scale"]))
-            flags = ("H" in flip and 1 or 0) | ("V" in flip and 2 or 0)
+            flags = (("H" in flip and 1 or 0) | ("V" in flip and 2 or 0)
+                     | ("B" in flip and 4 or 0))   # bit2 blink (DrawFighter)
             atk_id, hurt_id = frame_boxes[(sid, i)]
             sx, sy = spr_shift.get((g, n), (0, 0))
             inc.append(f"    .dw {spr_ids[(g, n)]}\n"
@@ -13943,6 +14148,12 @@ def build_char(name, cfg, global_pal=None):
         if 0 <= sid < len(move_rows) and move_rows[sid].get("damage", 0):
             row = dict(move_rows[sid])
             row["damage"] = max(1, int(round(row["damage"] * factor)))
+            move_rows[sid] = row
+    for sid in SUPER_FLOOR_DAMAGE.get(name, {}):
+        sid = int(sid)
+        if 0 <= sid < len(move_rows) and move_rows[sid].get("damage", 0):
+            row = dict(move_rows[sid])
+            row["damage"] = super_floor_scale(name, sid, row["damage"], 200)
             move_rows[sid] = row
     # Guard-cancel blowback: the engine enters sid 67 for the X+A cancel.
     # Some source states mapped there are launchers with a very high vertical
@@ -14374,6 +14585,7 @@ def build_char(name, cfg, global_pal=None):
         _lock_f = SUPER_LOCK_DAMAGE.get(name, {}).get(str(sid))
         if _lock_f is not None and dmg:
             dmg = max(1, int(round(dmg * _lock_f)))
+        dmg = super_floor_scale(name, sid, dmg, 127)   # bit7 = trip marker
         # Tripping shots mark the damage byte with bit7 (damage is never
         # >= 128).  ProjHit reads it to apply the sweep/trip knockdown.
         if sid in PROJECTILE_KNOCKDOWN.get(name, ()):
@@ -14785,6 +14997,12 @@ def build_char(name, cfg, global_pal=None):
             if sid == 75 and op == 3 and not -128 <= arg <= 127:
                 raise ValueError(f"{name}: normal-throw life delta {arg} "
                                  "does not fit the signed ActTab byte")
+            if op in (3, 19) and 128 <= arg <= 255:
+                arg -= 256              # some overrides store the raw byte
+            if op in (3, 19) and arg < 0:
+                # TargetLifeAdd damage of a floored super sid (op19 is the
+                # multi-hit variant with spark and combo count)
+                arg = -super_floor_scale(name, sid, -arg, 128)
             if op == 4:
                 arg = VICTIM_STATE_IDS.get(arg, state_to_sid.get(arg, 0xFF))
                 if arg == 0xFF:

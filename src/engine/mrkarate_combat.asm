@@ -1122,6 +1122,31 @@ PTS_idx0:
     bcs PTS_chkiori
     bra PTS_multi5
 PTS_chkiori:
+    ; Kyo's Orochinagi wave (sid 60) and the MAX Mushiki finisher flame
+    ; (sid 121), for Kyo/Nests/Ash: the stationary flame burns through
+    ; five contacts instead of vanishing on the first one.
+    cmp #60.b
+    beq PTS_kyo
+    cmp #121.b
+    bne PTS_iori
+PTS_kyo:
+    rep #$20
+    .ACCU 16
+    lda FP+F_CHAR,y
+    cmp #CharKyo.w
+    beq PTS_kyo_yes
+    cmp #CharKyonests.w
+    beq PTS_kyo_yes
+    cmp #CharKyoash.w
+    beq PTS_kyo_yes
+    sep #$20
+    .ACCU 8
+    bra PTS_notmulti
+PTS_kyo_yes:
+    sep #$20
+    .ACCU 8
+    bra PTS_multi5
+PTS_iori:
     ; Iori's Ya Sakazuki (sids 106..108) is a stationary super pillar like
     ; Geese's storm: the arcade flame burns in place for several contacts,
     ; so it needs the same five-contact tail the 85..89 supers get.

@@ -19697,6 +19697,35 @@ CmdScanCap:
 ; FastROM bank 31 (DfcTryFar/DfcStoreFar, fast_paths.asm); only the call to
 ; the near DrawFighter stays here.
 DrawFighterCache:
+    ; AnimTab flags bit2 = blink: draw on alternate animation ticks only
+    ; (the source's flickering helper clones, e.g. Kyo's Mushiki
+    ; afterimages).  The element's own tick countdown is the clock, so the
+    ; blink holds still through hit pauses like the rest of the pose.
+    ; Skipped ticks leave the OAM cache untouched.
+    sep #$20
+    .ACCU 8
+    ldx fofs
+    lda FP+F_FLAGS,x
+    and #$04.b
+    beq DFC_vis
+    lda FP+F_FTICK,x
+    lsr a
+    bcc DFC_vis
+    ; Hidden tick: the closing OAM fill hides this fighter's old entries,
+    ; so break the cache key -- a "same pose, same slot" hit on the next
+    ; tick would otherwise keep the hidden entries and never redraw.
+    rep #$20
+    .ACCU 16
+    lda #0
+    cpx #0
+    bne +
+    sta.l $7E0000|OAMC1
+    bra DFC_done
++   sta.l $7E0000|OAMC2
+    bra DFC_done
+DFC_vis:
+    rep #$20
+    .ACCU 16
     jsl DfcTryFar                       ; C=1: hit or translated in place
 .IFDEF DFC_CHECK
     bcc DFC_draw
