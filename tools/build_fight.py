@@ -7847,14 +7847,11 @@ if "saisyu" in CHARS:
     })
     _sai.setdefault("slice_damage", {}).update({66: 4, 109: 4})
 
-# --- Takuma: Haoh Shikou Ken is a five-contact super projectile ------------
-if "takuma" in CHARS:
-    # The engine's super-projectile tail now includes Takuma sid 111 (see
-    # mrkarate_combat.asm).  Keep each of the five contacts light so the
-    # whole Haoh stays in the usual super damage budget.
-    POST_CAL_PROJS.setdefault("takuma", {})[111] = (0x0500, 11, 0x0A)
-    # The MAX Ryuuko (58) keeps its own state 3020: pointing it at 3105
-    # collided with sid 88 and the first-wins state map dropped its command.
+# --- Takuma: Haoh Shikou Ken is a single heavy super projectile -----------
+# 1502's helper shot is one big palm blast in the arcade.  Keep the
+# 56-point row from the Haoh block above (the floor factor turns it into
+# ~68 on the 200 HP bar); the old five-contact tail only landed one hit
+# because the 5 px/tick shot crosses the victim.
 
 # --- Leona: both Rebel Spark strengths use the working 3102->3105 chain ----
 if "leona" in CHARS:
