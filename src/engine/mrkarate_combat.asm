@@ -1146,6 +1146,20 @@ PTS_kyo_yes:
     sep #$20
     .ACCU 8
     bra PTS_multi5
+    ; Takuma's Haoh Shikou Ken lives on sid 111 in the port (the source
+    ; helper projectile is the only visible Haoh), just outside the 85..89
+    ; super window.  Give it the same five-contact sequential tail as Ryo's
+    ; and Robert's Haoh shots so the super lands like the arcade.
+    cmp #111.b
+    bne PTS_iori
+    rep #$20
+    .ACCU 16
+    lda FP+F_CHAR,y
+    cmp #CharTakuma.w
+    sep #$20
+    .ACCU 8
+    bne PTS_notmulti
+    bra PTS_multi5
 PTS_iori:
     ; Iori's Ya Sakazuki (sids 106..108) is a stationary super pillar like
     ; Geese's storm: the arcade flame burns in place for several contacts,

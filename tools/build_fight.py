@@ -100,7 +100,7 @@ MSU_CHR_OVERRIDE = set()
 # absolute per-character scales; the stable build never reads this map.
 _FULL_SCALE_OVERRIDES = {
     "billy": 0.88,
-    "chang": 0.82,
+    "chang": 0.86,
     "omegarugal": 0.92,
     "rugal": 0.93,
     "mrbig": 0.92,
@@ -129,7 +129,7 @@ _STRUCTURAL_SCALE_OVERRIDES = {"chang": 0.86, "linfen": 0.792}
 # largest values that still fit.  These are absolute caps applied only while
 # scaling fighter sprites and collision boxes; no character cfg is edited, so
 # the calibration hashes stay valid.
-_PRO_SCALE_OVERRIDES = {"chang": 0.80, "billy": 0.85,
+_PRO_SCALE_OVERRIDES = {"chang": 0.86, "billy": 0.88,
                         "rugal": 0.94, "chunli": 0.99,
                         "linfen": 0.891,
                         "omegarugal": 0.94}
@@ -7610,6 +7610,264 @@ if "john" in CHARS:
         1400: [(6, 7, 21, 0)],
         1410: [(6, 7, 21, 0)],
     })
+
+# ===========================================================================
+# Arcade-fidelity pass (2026-12-06)
+# ---------------------------------------------------------------------------
+# The rows below are deliberately late (after apply_profile) so adding a
+# follow-up, re-arm or projectile cannot invalidate a verified calibration
+# hash.  Each block mirrors the source state chain named in its comment.
+# ===========================================================================
+
+# --- Rugal: Gigantic Pressure carries the victim to the screen edge --------
+if "rugal" in CHARS:
+    _rug = POST_CAL_TWEAKS.setdefault("rugal", {})
+    # The source 3000/3010 dash stops after ~6 elements (54 px).  The native
+    # FrontEdgeDist hand-off to 3002/3003 is not representable, so extend the
+    # forward step to a full-screen carry; the super lock keeps the victim in
+    # front of Rugal until the last contact, which floors him.
+    _rug.setdefault("act_override", {}).update({
+        3000: [(i - 1, 1, 8, 0) for i in range(1, 17)],
+        3010: [(i - 1, 1, 8, 0) for i in range(1, 17)],
+    })
+    _rug.setdefault("slice_no_fall", []).extend([85, 86])
+
+# --- Saisyu: Tsumugari MAX must hit throughout the whole slash -------------
+if "saisyu" in CHARS:
+    _sai = POST_CAL_TWEAKS.setdefault("saisyu", {})
+    # 3150 only poses; its 3160 finisher owns the multi-HitDef slash sequence
+    # and was not wired.  Put 3160 on a free slot and chain it on the first
+    # contact of the MAX starter.
+    POST_CAL_REACTIVATED.setdefault("saisyu", []).append((109, 3160, 3160))
+    _sai.setdefault("extra_trans", []).extend([
+        (66, 109, 3, 0), (109, 0, 0, 0)])
+    _sai.setdefault("hit_resets", {}).update({
+        3150: [2, 4, 6, 8],
+        3160: [4, 6, 13, 15, 17, 19, 21, 23],
+    })
+    _sai.setdefault("slice_damage", {}).update({66: 4, 109: 4})
+
+# --- Takuma: Haoh Shikou Ken is a five-contact super projectile ------------
+if "takuma" in CHARS:
+    # The engine's super-projectile tail now includes Takuma sid 111 (see
+    # mrkarate_combat.asm).  Keep each of the five contacts light so the
+    # whole Haoh stays in the usual super damage budget.
+    POST_CAL_PROJS.setdefault("takuma", {})[111] = (0x0500, 11, 0x0A)
+    # The MAX Ryuuko Ranbu (sid 58) still used the source 3220 one-hit
+    # launch.  Point it at the same five-kick 3105 flurry as sid 88; sharing
+    # the MUGEN state is safe because the runtime tables are per state.
+    POST_CAL_REACTIVATED.setdefault("takuma", []).append((58, 3105, 1322))
+    _tak = POST_CAL_TWEAKS.setdefault("takuma", {})
+    _tak.setdefault("slice_damage", {})[58] = 8
+    _tak.setdefault("slice_no_fall", []).append(58)
+    _tak.setdefault("hitdef_override", {})[58] = {
+        "damage": 8, "gdamage": 1, "gvx": 0, "gvy": 0}
+
+# --- Leona: both Rebel Spark strengths use the working 3102->3105 chain ----
+if "leona" in CHARS:
+    POST_CAL_REACTIVATED.setdefault("leona", []).append((88, 3100, 3100))
+    _leo = POST_CAL_TWEAKS.setdefault("leona", {})
+    _leo.setdefault("extra_trans", []).append((88, 103, 0, 0))
+    _leo.setdefault("slice_damage", {}).update({87: 8, 88: 8})
+
+# --- Andy: the Hishou Ryuusei burst must finish with a knockdown -----------
+if "andy" in CHARS:
+    _and = POST_CAL_TWEAKS.setdefault("andy", {})
+    # The opening strikes keep the victim standing (they are the rush); the
+    # native five-contact burst's final hit floors him.  Make sure the last
+    # melee strike does not consume the knockdown before the burst fires.
+    _and.setdefault("slice_damage", {}).update({85: 5, 86: 5, 87: 5})
+    _and.setdefault("hitdef_override", {}).update({
+        85: {"fall": 0, "gvx": 0, "gvy": 0},
+        86: {"fall": 0, "gvx": 0, "gvy": 0},
+        87: {"fall": 0, "gvx": 0, "gvy": 0},
+    })
+
+# --- Joe: Bakuretsu Hurricane chain, knockdown and tornado visual ----------
+if "joe" in CHARS:
+    _joe = POST_CAL_TWEAKS.setdefault("joe", {})
+    # MAX 3150 changes to the air phase 3151; 3151 then lands into 3152.
+    POST_CAL_REACTIVATED.setdefault("joe", []).extend([
+        (115, 3151, 3151), (116, 3152, 3152)])
+    _joe.setdefault("extra_trans", []).extend([
+        (87, 115, 0, 0), (115, 116, 0, 0), (116, 0, 0, 0)])
+    # Re-arm every slash of the normal and MAX rushes; the source lists the
+    # elements in OR-ed trigger lines that the one-pass extractor collapsed
+    # to a single window.
+    _joe.setdefault("hit_resets", {}).update({
+        3100: [4, 9, 14, 23, 29, 33, 57],
+        3150: [4, 9, 14, 23, 29, 33, 37, 42, 47, 56, 62, 66, 108],
+        3101: [10],
+        3151: [10],
+    })
+    _joe.setdefault("slice_no_fall", []).extend([87, 108, 109, 115])
+    _joe.setdefault("slice_damage", {}).update({
+        87: 6, 108: 6, 109: 6, 115: 6})
+    # Show the tornado on the frames where the source spawns its helper.
+    # The shared effect pages are already full, so reuse the compiled tall
+    # FlameRise column instead of adding another 304x224 atlas; the result is
+    # the same spinning column silhouette that trails Joe through the rush.
+    _joe.setdefault("explod_override", {}).update({
+        3100: [(40, "FlameRise", 48, -40, 24, 0x3E),
+               (49, "FlameRise", 48, -40, 24, 0x3E)],
+        3150: [(73, "FlameRise", 48, -40, 24, 0x3E),
+               (82, "FlameRise", 48, -40, 24, 0x3E),
+               (91, "FlameRise", 48, -40, 24, 0x3E),
+               (100, "FlameRise", 48, -40, 24, 0x3E)],
+    })
+
+# --- Athena: sid 87 is the Shining Crystal Bit root, not the helper body ---
+if "athena" in CHARS:
+    # Source 3000 is the pointing pose that owns the finger animation; 3050
+    # is the helper body and made the port hold a long, silent pose.
+    POST_CAL_REACTIVATED.setdefault("athena", []).append((87, 3000, 3000))
+    _ath = POST_CAL_TWEAKS.setdefault("athena", {})
+    _ath.setdefault("tail_ticks", {})[3000] = 36
+    _ath.setdefault("slice_damage", {})[87] = 8
+    POST_CAL_PROJS_FULL.setdefault("athena", {})[87] = (
+        0x0400, 8, 4, 0x05)          # travelling, alternate grey orb clip
+    PROJECTILE_RELEASE.setdefault("athena", {})[87] = 4
+
+# --- Chin: Zake Fireball X knockdown + Long Walk Hell multi-hit ------------
+if "chin" in CHARS:
+    _chin = POST_CAL_TWEAKS.setdefault("chin", {})
+    # 1750 has one HitDef re-armed by 43 OR-ed animation elements.  Re-arm
+    # every third element so the walk lands repeated contacts until it ends.
+    _chin.setdefault("hit_resets", {})[1750] = list(range(3, 46, 3))
+    _chin.setdefault("slice_damage", {}).update({110: 4})
+    # The MAX Hyper Long Walk has the same long rush; give it the same
+    # treatment so it is not a single 40-damage hit.
+    _chin.setdefault("hit_resets", {})[2200] = list(range(3, 60, 3))
+    _chin.setdefault("slice_damage", {})[111] = 5
+
+# --- Omega Rugal: helper-driven supers become native multi-hit chains ------
+if "omegarugal" in CHARS:
+    _or = POST_CAL_TWEAKS.setdefault("omegarugal", {})
+    # 85 Misogi: 2800 is only the leap.  Wire 2801/2803 and add a native
+    # body attack plus periodic re-arms so the slam sequence reads as a
+    # multi-contact super instead of a single pose.
+    POST_CAL_REACTIVATED.setdefault("omegarugal", []).extend([
+        (113, 2801, 2801), (114, 2803, 2803)])
+    _or.setdefault("extra_trans", []).extend([
+        (85, 113, 0, 0), (113, 114, 0, 0), (114, 0, 0, 0)])
+    _or.setdefault("hitdef_override", {}).update({
+        85: {"active": 1, "damage": 5, "gdamage": 1, "fall": 0,
+             "gvx": 0, "gvy": 0},
+        86: {"active": 1, "damage": 5, "gdamage": 1, "fall": 0,
+             "gvx": 0, "gvy": 0},
+        87: {"active": 1, "damage": 8, "gdamage": 1, "fall": 0,
+             "gvx": 0, "gvy": 0},
+        89: {"active": 1, "damage": 20, "gdamage": 2, "fall": 0,
+             "gvx": 0, "gvy": 0},
+        114: {"active": 1, "damage": 30, "gdamage": 2, "fall": 1},
+    })
+    _or.setdefault("slice_no_fall", []).extend([85, 86, 87, 88, 89])
+    _or.setdefault("slice_damage", {}).update({
+        85: 5, 86: 5, 87: 8, 88: 3, 89: 20, 113: 5, 114: 30})
+    _or.setdefault("air_box_patch_frames", {}).update({
+        1300: {f: [(0, -105, 70, 0)] for f in range(6)},
+        1331: {f: [(0, -105, 70, 0)] for f in range(8)},
+    })
+    # 2800's source leap has no Clsn1; 3000's helper field and 7000's arm
+    # rush use time-based re-arms the one-pass HitDef extractor cannot see.
+    POST_CAL_ACT_OVERRIDE.setdefault("omegarugal", {}).update({
+        2800: [(0x80 | t, 18, 1, 0) for t in range(0, 48, 6)],
+        3000: [(0x80 | t, 18, 1, 0) for t in range(0, 110, 10)],
+        7000: [(0x80 | t, 18, 1, 0) for t in range(0, 120, 5)],
+    })
+    _or.setdefault("hit_resets", {})[8100] = [4, 14]
+
+# --- Choi: Toppa rises over the opponent and drills down -------------------
+if "choi" in CHARS:
+    POST_CAL_REACTIVATED.setdefault("choi", []).extend([
+        (119, 3051, 3051), (120, 3061, 3061), (121, 3052, 105)])
+    _choi = POST_CAL_TWEAKS.setdefault("choi", {})
+    _choi.setdefault("extra_trans", []).extend([
+        (85, 119, 0, 0), (86, 120, 0, 0),
+        (119, 121, 0, 0), (120, 121, 0, 0), (121, 0, 0, 0)])
+    # The source Toppa is an air super: rise above the head, then spin down.
+    _choi.setdefault("state_vel", {}).update({85: (0, -5), 86: (0, -5)})
+    _choi.setdefault("velset_sids", []).extend([85, 86])
+    _choi.setdefault("hit_resets", {}).update({
+        3051: [1, 9, 17, 25, 33, 41, 49, 57],
+        3061: [1, 9, 17, 25, 33, 41, 49, 57],
+    })
+    _choi.setdefault("slice_damage", {}).update({85: 5, 86: 5})
+    _choi.setdefault("slice_no_fall", []).extend([85, 86])
+
+# --- Shermie: both Shukumei strengths slide across the screen --------------
+if "shermie" in CHARS:
+    POST_CAL_REACTIVATED.setdefault("shermie", []).extend([
+        (115, 8010, 8010), (116, 8030, 8030),
+        (117, 8060, 8060), (118, 8080, 8080)])
+    _sher = POST_CAL_TWEAKS.setdefault("shermie", {})
+    _sher.setdefault("extra_trans", []).extend([
+        (113, 115, 0, 0), (115, 116, 0, 0), (116, 0, 0, 0),
+        (85, 117, 0, 0), (117, 118, 0, 0), (118, 0, 0, 0)])
+    VICTIM_STATE_IDS.setdefault(9000, 76)
+    _sher.setdefault("slice_damage", {}).update({115: 10, 117: 10})
+    _sher.setdefault("hitdef_override", {}).update({
+        115: {"damage": 10, "fall": 0, "gvx": 0, "gvy": 0},
+        117: {"damage": 10, "fall": 0, "gvx": 0, "gvy": 0},
+    })
+
+# --- Yamazaki: the drill grab must not tunnel through the victim -----------
+if "yamazaki" in CHARS:
+    POST_CAL_VEL.setdefault("yamazaki", {})[111] = (0, 0)
+
+# --- Blue Mary: Dynamite slam + Splash Rose multi-hit ----------------------
+if "mary" in CHARS:
+    _mary = POST_CAL_TWEAKS.setdefault("mary", {})
+    _mary.setdefault("hit_resets", {}).update({
+        3300: [2, 4, 6],
+        3400: [2, 4, 6],
+    })
+    _mary.setdefault("slice_damage", {}).update({64: 8, 66: 8})
+    # The air slam pays only -13; raise it to a super-sized hit while
+    # keeping the release row that throws the victim out of the hold.
+    POST_CAL_ACT_OVERRIDE.setdefault("mary", {})[3110] = [
+        (0, 3, (-20) & 0xFF, 0), (2, 4, 3012, 0)]
+
+# --- Mr. Big: Rising Spear grab chain + Bou Dotsuki Spin re-arms -----------
+if "mrbig" in CHARS:
+    POST_CAL_REACTIVATED.setdefault("mrbig", []).append((112, 3110, 3110))
+    _big = POST_CAL_TWEAKS.setdefault("mrbig", {})
+    _big.setdefault("extra_trans", []).append((111, 112, 3, 0))
+    _big.setdefault("hitdef_override", {}).update({
+        111: {"active": 1, "damage": 5, "gdamage": 0, "p2state": 76,
+              "throw": 1, "fall": 0, "p1mugen": 3110,
+              "gvx": 0, "gvy": 0},
+    })
+    _big.setdefault("hit_resets", {}).update({
+        3200: [7, 11, 16, 20],
+        3210: [7, 11, 15, 19],
+        3250: [7, 11, 16, 20, 25, 29, 34, 38],
+    })
+    _big.setdefault("slice_damage", {}).update({
+        85: 4, 86: 4, 87: 4, 111: 5, 112: 0})
+    POST_CAL_ACT_OVERRIDE.setdefault("mrbig", {})[3110] = (
+        [(e - 1, 3, -3, 0) for e in
+         (7, 10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40, 43, 46)]
+        + [(51, 4, 821, 0)])
+
+# --- Yuki: Naku Ko / MAX Naku Ko hit through every slash -------------------
+if "yuki" in CHARS:
+    POST_CAL_REACTIVATED.setdefault("yuki", []).append((119, 3155, 3155))
+    _yuk = POST_CAL_TWEAKS.setdefault("yuki", {})
+    _yuk.setdefault("extra_trans", []).append((88, 119, 0, 0))
+    _yuk.setdefault("hit_resets", {}).update({
+        3100: [7, 8, 9, 14, 15, 16, 21, 22, 23, 29, 30, 31, 35, 37],
+        3150: [10, 11],
+        3155: [15, 16, 22, 23, 32, 33, 47],
+    })
+    _yuk.setdefault("slice_damage", {}).update({86: 3, 88: 3, 119: 3})
+
+# --- Jason / Lucia / John: projectiles leave at arm height -----------------
+# Jason and Lucia already use the fixed upper-torso row; John's descriptor
+# still used the floor row for every shot, so his Mega Smash fell out of the
+# hand toward the floor.  Make the torso row the character default; his
+# Flame Raid keeps its floor-wave artwork and its ground-level hit window.
+TORSO_PROJECTILES.add("john")
 
 # Runtime SFX ids -- kept in sync with the SAMPLES order in
 # tools/build_audio.py (spc_ids.inc is generated from that list).
@@ -16834,7 +17092,8 @@ def build_spark():
                 if quad not in pool:
                     if len(pool) >= len(SPARK_SLOTS):
                         raise SystemExit(
-                            f"spark: cell pool exceeds {len(SPARK_SLOTS)} slots")
+                            f"spark: page {cur_page[0]} cell pool exceeds "
+                            f"{len(SPARK_SLOTS)} slots ({len(pool)}+1)")
                     pool[quad] = len(pool)
                 cells.append((cx * CELL - s.ax, cy * CELL - s.ay,
                               SPARK_SLOTS[pool[quad]]))

@@ -227,6 +227,17 @@ PROJECTILE_ALT_EFFECTS = {
         "squeeze_w": 64,
         "squeeze_h": 64,
     },
+    # Athena's Shining Crystal Bit projectile is the helper body (AIR 7700)
+    # while the source Projectile controller points at the invisible 7701
+    # hitbox.  Compile the grey orb for sid 87 so the finger-point pose
+    # actually throws the shot the player sees in the arcade.
+    "athena": {
+        "action": 7700,
+        "frames": ((4, 4), (6, 8)),
+        "zoom": 1,
+        "sids": (87,),
+        "release": 4,
+    },
 }
 
 # Characters that reuse another character's compiled projectile effect.  The
@@ -612,6 +623,9 @@ PROJECTILE_KNOCKDOWN = {
     "cj": (53,),
     # John's Flame Raid (states 1400/1410): floor wave that trips on contact.
     "john": (56, 57),
+    # Chin's Zake Fireball X (state 1203 / sid 107) knocks the victim down
+    # in the arcade; the strong shot (108) keeps its ordinary hitstun.
+    "chin": (107,),
 }
 
 # sid -> AIR body launch action played while the projectile effect flies.
