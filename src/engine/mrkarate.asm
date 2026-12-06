@@ -894,12 +894,27 @@ DownedGateFar:
     ldx aofs
     lda FP+F_CHAR,x
     cmp #CharCj.w
-    bne DG_block
+    bne DG_iori
     lda FP+F_STATE,x
     and #$00FF.w
     cmp #S_CSPUNCH.w
     bne DG_block
     bra DG_allow
+DG_iori:
+    ; Iori's Ya Otome: the opening strike (85/86) now floors the victim
+    ; like the arcade DM, so the rush (87) keeps connecting off the ground.
+    ; The first rush contact on a floored victim launches him back up
+    ; (IoriOtgHitFar), the later ones juggle.  The Saku Tsumakushi pickup
+    ; (88) connects the same way.
+    cmp #CharIori.w
+    bne DG_block
+    lda FP+F_STATE,x
+    and #$00FF.w
+    cmp #87.w
+    beq DG_allow
+    cmp #88.w
+    beq DG_allow
+    bra DG_block
 DG_getup:
     cmp #S_GETUP.w
     beq DG_block
@@ -914,6 +929,70 @@ DG_block:
     .ACCU 8
     lda #1
     sta scr5
+    plp
+    rtl
+
+; Iori OTG: the Ya Otome opening strike (85/86) floors the victim like the
+; arcade DM.  Once the victim lies downed (S_DOWN grounded), the first rush
+; (87) or pickup (88) contact connects off the ground (DownedGateFar above)
+; and this launches him straight back up so the remaining rush contacts
+; juggle in place and the finisher has a live target.  In from HitOne
+; before the knockdown branch: aofs/vofs, scr5 = HitDef flags.  Lives here
+; because bank 126 is full.  Preserves X/Y/scr4-6.
+IoriOtgHitFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    phx
+    phy
+    ldx vofs
+    lda FP+F_STATE,x
+    and #$00FF.w
+    cmp #S_DOWN.w
+    bne IOH_out                           ; victim not floored: nothing to do
+    lda FP+F_Y,x
+    bne IOH_out                           ; still falling: the normal airborne
+                                        ;   hit path handles the juggle
+    ldy aofs
+    lda FP+F_CHAR,y
+    cmp #CharIori.w
+    bne IOH_out
+    lda FP+F_STATE,y
+    and #$00FF.w
+    cmp #87.w
+    beq IOH_launch
+    cmp #88.w
+    beq IOH_launch
+    bra IOH_out
+IOH_launch:
+    ; The rush/pickup HitDefs carry zeroed ground velocities (the old
+    ; pinned design kept the victim close); a floored victim needs the
+    ; arcade pickup launch instead: straight up, barely drifting away, so
+    ; the later rush contacts juggle him in place.
+    lda FP+F_VY,x
+    bmi +                                 ; HitDef already launches: keep it
+    lda #$F980.w                          ; -6.5 px/tick up
+    sta FP+F_VY,x
+    lda #$0080.w                          ; 0.5 px/tick away
+    sta scr0
+    ldy aofs
+    lda FP+F_FACING,y
+    bpl ++
+    lda scr0
+    eor #$FFFF.w
+    inc a
+    sta scr0
+++  lda scr0
+    sta FP+F_VX,x
++   lda scr5                              ; never pin a floored victim: this
+    ora #$0001.w                          ;   contact always knocks down again
+    sta scr5
+    stz FUS_JUGGLE,x                      ; spend the juggle budget: no
+    bra IOH_out                           ;   re-grounding loops off the lift
+IOH_out:
+    ply
+    plx
     plp
     rtl
 
