@@ -7923,11 +7923,14 @@ if "joe" in CHARS:
 
 # --- Athena: sid 87 is the Shining Crystal Bit root, not the helper body ---
 if "athena" in CHARS:
-    # Source 3000 is the pointing pose that owns the finger animation; 3050
-    # is the helper body and made the port hold a long, silent pose.
-    POST_CAL_REACTIVATED.setdefault("athena", []).append((87, 3000, 3000))
+    # State 3000 already belongs to sid 85; pointing 87's *state* at it made
+    # the first-wins map shadow the MAX command (SUP3/3100) and the move
+    # disappeared from CmdTab.  Keep the MAX root state (3100) for the
+    # command/projectile and use the 3000 pointing clip for the animation.
+    POST_CAL_REACTIVATED.setdefault("athena", []).append((87, 3100, 3000))
     _ath = POST_CAL_TWEAKS.setdefault("athena", {})
     _ath.setdefault("tail_ticks", {})[3000] = 36
+    _ath.setdefault("tail_ticks", {})[3100] = 36
     _ath.setdefault("slice_damage", {})[87] = 8
     POST_CAL_PROJS_FULL.setdefault("athena", {})[87] = (
         0x0400, 8, 4, 0x05)          # travelling, alternate grey orb clip
