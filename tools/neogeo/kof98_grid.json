@@ -1,0 +1,21 @@
+{
+  "_comment": "KOF98 character select grid. Row 0 = top. Columns 0-11 across 4 team clusters. Rows 0-2 main grid (12 cols x 3 rows = 36), plus bottom row y=3 singles. Cursor starting position is Benimaru (1,0). Navigation wraps vertically within column and horizontally across rows.",
+  "grid": {
+    "0,0": "Kyo",       "1,0": "Benimaru", "2,0": "Daimon",
+    "3,0": "Terry",     "4,0": "Andy",     "5,0": "Joe",
+    "6,0": "Ryo",       "7,0": "Robert",   "8,0": "Yuri",
+    "9,0": "Saisyu",    "10,0": "Rugal",   "11,0": "Heidern",
+    "0,1": "Leona",     "1,1": "Ralf",     "2,1": "Clark",
+    "3,1": "Athena",    "4,1": "Kensou",   "5,1": "Chin",
+    "6,1": "Chizuru",   "7,1": "Mai",      "8,1": "King",
+    "9,1": "Kim",       "10,1": "Chang",   "11,1": "Choi",
+    "0,2": "Yamada?",   "1,2": "Chang_beard?", "2,2": "Choi_hat?",
+    "3,2": "Kensou_alt?", "4,2": "Chris",  "5,2": "Shermie",
+    "6,2": "Yashiro",   "7,2": "Mary",     "8,2": "Billy",
+    "9,2": "HeavyD",    "10,2": "Lucky",   "11,2": "Brian",
+    "0,3": "Iori",      "1,3": "Mature",   "2,3": "Vice",
+    "4,3": "Takuma",    "5,3": "Random?",  "6,3": "Shingo",
+    "9,3": "Brian?",    "10,3": "Yamazaki?", "11,3": "Geese?"
+  },
+  "_note": "Bottom rows uncertain; see README. Names with ? need verification via harness."
+}

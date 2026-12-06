@@ -1,0 +1,1037 @@
+{
+  "metadata": {
+    "game": "The King of Fighters 98: The Slugfest (original Neo Geo arcade / MVS; not KOF 98 Ultimate Match)",
+    "purpose": "Frame-script-ready DM/SDM input catalog for the original arcade roster, hidden variants, EX/style variants, and BIOS/home boss variants.",
+    "notation": {
+      "directional": "ASCII numpad notation, assuming player 1 facing right: 1 down-back, 2 down, 3 down-forward, 4 back, 5 neutral, 6 forward, 7 up-back, 8 up, 9 up-forward.",
+      "buttons": {
+        "A": "light punch",
+        "B": "light kick",
+        "C": "heavy punch",
+        "D": "heavy kick",
+        "A/C": "either punch button",
+        "B/D": "either kick button",
+        "ABCD": "all four buttons"
+      },
+      "syntax": {
+        "plus": "+ means press together with the final direction or motion completion",
+        "brackets": "Bracketed text is a condition or follow-up, not part of the motion",
+        "close": "Must be within normal/command throw range",
+        "air": "Must be performed while airborne",
+        "hold": "Keep the noted button held, then release for the attack or powered stage",
+        "tap": "Repeated button presses increase hits or select the Drill follow-up where noted"
+      },
+      "examples": {
+        "236236+A/C": "quarter-circle forward twice + punch",
+        "6321463214+A/C [close]": "half-circle back twice + punch while close"
+      }
+    },
+    "mode_rules": {
+      "advanced": "DM costs one stocked power stock. SDM uses the same input under the powered/flashing-red MAX condition; behavior, hit count, or properties change but motion input does not.",
+      "extra": "DM is available when the gauge is full or under low-life flashing rules; the same input becomes SDM when the low-life flashing and full-gauge conditions overlap. Inputs do not change.",
+      "note": "Entries list canonical motion once. type DM/SDM means both versions share that input; subtype entries such as Daimon's DM-only and SDM-only continuations are preserved."
+    },
+    "selection_notes": {
+      "standard_roster": "The normal original arcade roster has 38 characters.",
+      "hidden_variants": "Orochi Yashiro/Shermie/Chris are hidden variants in original KOF98; exact access depends on board/version and documented codes.",
+      "ex_style_variants": "KoF95-style Kyo, Real Bout 2 style Terry/Andy/Mai/Billy, and KoF94-style Joe/Ryo/Robert/Yuri are alternate style versions represented in the guide. Exact select methods vary by version.",
+      "omega_rugal": "Omega Rugal is a boss/home-mode/BIOS or cheat-related selection. He is not normally selectable on stock MVS in the same manner as ordinary hidden variants.",
+      "video_scope": "work/videos/kof98_all_supers_max.summary.json contains non-arcade or modded labels such as Geese, Krauser, Ryu, Ken, Chun-Li, and Sakura. They are outside the original Neo Geo arcade roster and are intentionally omitted."
+    },
+    "sources": [
+      {
+        "type": "primary",
+        "url": "https://gamefaqs.gamespot.com/arcade/562642-the-king-of-fighters-98-the-slugfest/faqs/185",
+        "local_copy": "/home/fabio/.local/share/opencode/tool-output/tool_23f151a31001rrXICLfpq47N5y",
+        "note": "Kao_Megura, The King of Fighters 98 FAQ v0.6. Primary source for command spellings, move relationships, and DM/SDM hit/property notes."
+      },
+      {
+        "type": "cross-check",
+        "url": "https://pskakuge.com/game/snk_neogeo/kof98/command_kof98",
+        "note": "Japanese original KOF98 command list including hidden variants and Omega Rugal."
+      },
+      {
+        "type": "cross-check",
+        "url": "https://www.neo-arcadia.com/neoencyclopedia/king_of_fighters98_moves.pdf",
+        "note": "Neo Geo moves encyclopedia command table."
+      },
+      {
+        "type": "cross-check",
+        "url": "https://www.neo-arcadia.com/neoencyclopedia/king_of_fighters98_codes.pdf",
+        "note": "Codes/selection reference; distinguishes Omega Rugal home/BIOS-style access from normal hidden variants."
+      },
+      {
+        "type": "scope",
+        "path": "work/videos/kof98_all_supers_max.summary.json",
+        "note": "Video chapter labels used only as roster scope reference."
+      }
+    ]
+  },
+  "characters": {
+    "KYO": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Ura Hyaku Hachi Shiki: Orochi Nagi",
+          "input": "2141236+A/C",
+          "type": "DM/SDM",
+          "condition": "hold A/C",
+          "source_raw": "qcb,hcf + P (hold P to delay)"
+        },
+        {
+          "name": "Saishuu Kessen Ougi \"Mu Shiki\"",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        }
+      ]
+    },
+    "BENIMARU": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Raikou Ken",
+          "input": "236236+A",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + A (DM); qcf,qcf + A/C (SDM)"
+        },
+        {
+          "name": "Taikuu Raikou Ken",
+          "input": "236236+C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + C"
+        },
+        {
+          "name": "Elec-Trigger",
+          "input": "6321463214+A/C",
+          "type": "DM/SDM",
+          "condition": "close",
+          "source_raw": "When close, hcb,hcb + P"
+        }
+      ]
+    },
+    "DAIMON": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Jigoku Gokuraku Otoshi",
+          "input": "6321463214+A/C",
+          "type": "DM/SDM",
+          "condition": "close",
+          "source_raw": "When close, hcb,hcb + P"
+        },
+        {
+          "name": "Arashi no Yama (Nekko Nuki)",
+          "input": "4123641236+B/D Gaeshior the normal Kirikabu Gaeshi.",
+          "type": "DM/SDM",
+          "condition": "close",
+          "source_raw": "When close, hcf,hcf + K Gaeshi, or the normal Kirikabu Gaeshi."
+        },
+        {
+          "name": "Arashi no Yama (Zoku Kirikabu Gaeshi)",
+          "input": "41236+B/D",
+          "type": "DM/SDM",
+          "condition": "after Nekko Nuki",
+          "source_raw": "hcf + K after Nekko Nuki"
+        },
+        {
+          "name": "Arashi no Yama (Bukko Nuki Ura Nage)",
+          "input": "623+B/D",
+          "type": "DM",
+          "condition": "after DM Zoku Kirikabu Gaeshi",
+          "source_raw": "f,d,df + K after DM Zoku Kirikabu Gaeshi"
+        },
+        {
+          "name": "Arashi no Yama (Zoku Tenchi Gaeshi)",
+          "input": "623+B/D",
+          "type": "SDM",
+          "condition": "after SDM Zoku Kirikabu Gaeshi",
+          "source_raw": "f,d,df + K after SDM Zoku Kirikabu Gaeshi"
+        }
+      ]
+    },
+    "TERRY": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Power Geyser",
+          "input": "2147896+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcb,db,f + P"
+        },
+        {
+          "name": "High Angle Geyser",
+          "input": "236236+B/D",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + K"
+        }
+      ]
+    },
+    "ANDY": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Chou Reppa Dan",
+          "input": "2147896+B/D",
+          "type": "DM/SDM",
+          "source_raw": "qcb,db,f + K"
+        },
+        {
+          "name": "Hishou Ryuusei Ken",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        },
+        {
+          "name": "Dan Da Dan",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "condition": "tap A/C rapidly",
+          "source_raw": "qcf,qcf + P, tap P rapidly"
+        }
+      ]
+    },
+    "JOE": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Screw Upper",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        },
+        {
+          "name": "Bakuretsu Hurricane Tiger Kakato",
+          "input": "2363214+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,hcb + P"
+        }
+      ]
+    },
+    "RYO": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Ryuuko Ranbu",
+          "input": "2363214+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,hcb + P"
+        },
+        {
+          "name": "Tenchi Haou Ken",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        },
+        {
+          "name": "Haou Shoukou Ken",
+          "input": "641236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "f,hcf + P"
+        }
+      ]
+    },
+    "ROBERT": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Ryuuko Ranbu",
+          "input": "2363214+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,hcb + P"
+        },
+        {
+          "name": "Muei Shippuu Juudan Kyaku",
+          "input": "236236+B/D",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + K"
+        },
+        {
+          "name": "Haou Shoukou Ken",
+          "input": "641236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "f,hcf + P"
+        }
+      ]
+    },
+    "YURI": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Hien Hou'ou Kyaku",
+          "input": "2363214+B/D",
+          "type": "DM/SDM",
+          "source_raw": "qcf,hcb + K"
+        },
+        {
+          "name": "Hien Rekkou",
+          "input": "236236+B/D",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + K"
+        },
+        {
+          "name": "Haou Shoukou Ken",
+          "input": "641236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "f,hcf + P"
+        },
+        {
+          "name": "Shin! Yuri Chou Upper (Ura Mekki Zan Kuuga)",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        }
+      ]
+    },
+    "LEONA": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "V Slasher",
+          "input": "2363214+A/C",
+          "type": "DM/SDM",
+          "condition": "air",
+          "source_raw": "In air, qcf,hcb + P"
+        },
+        {
+          "name": "Gravity Storm",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        },
+        {
+          "name": "Rebel Spark",
+          "input": "2141236+B/D \"Yami no naka Orochi no chi ni mezameru Leona\"which in English means \"In the middle of the nightLeona is awakened by Orochi blood\".",
+          "type": "DM/SDM",
+          "source_raw": "qcb,hcf + K \"Yami no naka Orochi no chi ni mezameru Leona\", which in English means \"In the middle of the night, Leona is awakened by Orochi blood\"."
+        }
+      ]
+    },
+    "RALF": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Baribari Vulcan Punch",
+          "input": "2363214+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,hcb + P"
+        },
+        {
+          "name": "Umanori Vulcan Punch",
+          "input": "2141236+B/D",
+          "type": "DM/SDM",
+          "source_raw": "qcb,hcf + K"
+        },
+        {
+          "name": "Galactica Phantom",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        }
+      ]
+    },
+    "CLARK": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Ultra Argentine Backbreaker",
+          "input": "6321463214+A/C",
+          "type": "DM/SDM",
+          "condition": "close",
+          "source_raw": "When close, hcb,hcb + P"
+        },
+        {
+          "name": "Running Three",
+          "input": "4123641236+B/D",
+          "type": "DM/SDM",
+          "source_raw": "hcf,hcf + K"
+        }
+      ]
+    },
+    "ATHENA": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Shining Crystal Bit",
+          "input": "6321463214+A/C(air) in a bikini outfit (from the old \"Athena\" game on the NES) when this move is performed. I don't think it gives you any sort of bonus or benefitthough.",
+          "type": "DM/SDM",
+          "condition": "press A+B+C+D to cancel",
+          "source_raw": "hcb,hcb + P, press ABCD to cancel (air) in a bikini outfit (from the old \"Athena\" game on the NES) when this move is performed. I don't think it gives you any sort of bonus or benefit, though."
+        },
+        {
+          "name": "Crystal Shoot",
+          "input": "214+A/C",
+          "type": "DM/SDM",
+          "condition": "hold A/C; during Shining Crystal Bit",
+          "source_raw": "qcb + P during Shining Crystal Bit (hold P to delay)"
+        },
+        {
+          "name": "Phoenix Fang Arrow",
+          "input": "236236+B/D",
+          "type": "DM/SDM",
+          "condition": "air",
+          "source_raw": "In air, qcf,qcf + K"
+        }
+      ]
+    },
+    "KENSOU": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Shinryuu Seiou Rekkyaku",
+          "input": "2363214+B",
+          "type": "DM/SDM",
+          "source_raw": "qcf,hcb + B"
+        },
+        {
+          "name": "Shinryuu Tenbu Kyaku",
+          "input": "2363214+D",
+          "type": "DM/SDM",
+          "source_raw": "qcf,hcb + D"
+        },
+        {
+          "name": "Senki Hakkei",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "condition": "close",
+          "source_raw": "When close, qcf,qcf + P"
+        },
+        {
+          "name": "Niku Man o Kuu",
+          "input": "214214+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcb,qcb + P"
+        }
+      ]
+    },
+    "CHIN": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Gouran Enpou",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        },
+        {
+          "name": "Gou'en Shourai",
+          "input": "2363214+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,hcb + P"
+        }
+      ]
+    },
+    "CHIZURU": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Rimen Hachi Juu Go Katsu: Reigi no Ishizue",
+          "input": "2141236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcb,hcf + P"
+        },
+        {
+          "name": "Rimen Ichi Katsu: Sanrai no Fujin",
+          "input": "236236+B/D",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + K"
+        }
+      ]
+    },
+    "KING": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Illusion Dance",
+          "input": "2363214+B/D",
+          "type": "DM/SDM",
+          "source_raw": "qcf,hcb + K"
+        },
+        {
+          "name": "Silent Flash",
+          "input": "214214+B/D",
+          "type": "DM/SDM",
+          "source_raw": "qcb,qcb + K"
+        }
+      ]
+    },
+    "MAI": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Chou Hissatsu Shinobi Bachi",
+          "input": "2141236+B/D",
+          "type": "DM/SDM",
+          "source_raw": "qcb,hcf + K"
+        },
+        {
+          "name": "Mizudori no Mai",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        },
+        {
+          "name": "Hou'ou no Mai",
+          "input": "214214+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcb,qcb + P"
+        }
+      ]
+    },
+    "KIM": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Hou'ou Kyaku",
+          "input": "2147896+B/D",
+          "type": "DM/SDM",
+          "condition": "air",
+          "source_raw": "qcb,db,f + K (air)"
+        },
+        {
+          "name": "Hou'ou Tenbu Kyaku",
+          "input": "236236+B/D",
+          "type": "DM/SDM",
+          "condition": "air",
+          "source_raw": "In air, qcf,qcf + K"
+        }
+      ]
+    },
+    "CHANG": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Tekkyuu Dai Bousou",
+          "input": "2363214+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,hcb + P"
+        },
+        {
+          "name": "Tekkyuu Dai Assatsu",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        }
+      ]
+    },
+    "CHOI": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Shin! Chouzetsu Tatsumaki Shinkuu Zan",
+          "input": "6321463214+A/C",
+          "type": "DM/SDM",
+          "condition": "move 4/6 during move",
+          "source_raw": "hcb,hcb + P, move b / f"
+        },
+        {
+          "name": "Hou'ou Kyaku",
+          "input": "2363214+B/D",
+          "type": "DM/SDM",
+          "source_raw": "qcf,hcb + K"
+        }
+      ]
+    },
+    "YASHIRO": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Million Bash Stream",
+          "input": "2141236+A/C",
+          "type": "DM/SDM",
+          "condition": "tap A/C rapidly",
+          "source_raw": "qcb,hcf + P, tap P rapidly"
+        },
+        {
+          "name": "Final Impact",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "condition": "hold A/C",
+          "source_raw": "qcf,qcf + P (hold P to power-up)"
+        }
+      ]
+    },
+    "SHERMIE": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Shermie Flash",
+          "input": "6321463214+A/C",
+          "type": "DM/SDM",
+          "condition": "close",
+          "source_raw": "When close, hcb,hcb + P"
+        },
+        {
+          "name": "Shermie Carnival",
+          "input": "4123641236+A/C",
+          "type": "DM/SDM",
+          "condition": "close",
+          "source_raw": "When close, hcf,hcf + P"
+        }
+      ]
+    },
+    "CHRIS": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Chain Slide Touch",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        },
+        {
+          "name": "Twister Drive",
+          "input": "214214+B/D",
+          "type": "DM/SDM",
+          "source_raw": "qcb,qcb + K"
+        }
+      ]
+    },
+    "IORI": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Kin Sen Ni Hyaku Juu Itsu Shiki: Ya Otome",
+          "input": "2363214+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,hcb + P"
+        },
+        {
+          "name": "Ura Hyaku Hachi Shiki: Ya Sakazuki",
+          "input": "2141236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcb,hcf + P"
+        }
+      ]
+    },
+    "MATURE": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Heaven's Gates",
+          "input": "2141236+B/D",
+          "type": "DM/SDM",
+          "source_raw": "qcb,hcf + K"
+        },
+        {
+          "name": "Nocturnal Lights",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        }
+      ]
+    },
+    "VICE": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Negative Gain",
+          "input": "6321463214+A/C",
+          "type": "DM/SDM",
+          "condition": "close",
+          "source_raw": "When close, hcb,hcb + P"
+        },
+        {
+          "name": "Withering Surface",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        }
+      ]
+    },
+    "HEIDERN": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Final Bringer",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        },
+        {
+          "name": "Heidern End",
+          "input": "2141236+B/D",
+          "type": "DM/SDM",
+          "source_raw": "qcb,hcf + K"
+        }
+      ]
+    },
+    "TAKUMA": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Ryuuko Ranbu",
+          "input": "2363214+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,hcb + P"
+        },
+        {
+          "name": "Shin Kishin Geki",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "condition": "close",
+          "source_raw": "When close, qcf,qcf + P"
+        }
+      ]
+    },
+    "SAISYU": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Ura Hyaku Hachi Shiki: Orochi Nagi",
+          "input": "2141236+A/C",
+          "type": "DM/SDM",
+          "condition": "hold A/C",
+          "source_raw": "qcb,hcf + P (hold P to delay)"
+        },
+        {
+          "name": "Sen Hyaku Ni Juu Nana: Tsumugari",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        }
+      ]
+    },
+    "HEAVY D!": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "D. Crazy",
+          "input": "2141236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcb,hcf + P"
+        },
+        {
+          "name": "D. Magnum",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "condition": "hold A/C",
+          "source_raw": "qcf,qcf + P (hold P to delay)"
+        }
+      ]
+    },
+    "LUCKY": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Hell Bound",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        },
+        {
+          "name": "Lucky Driver",
+          "input": "236236+B/D",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + K"
+        }
+      ]
+    },
+    "BRIAN": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "American Supernova",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        },
+        {
+          "name": "Big Bang Tackle",
+          "input": "236236+B/D",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + K"
+        }
+      ]
+    },
+    "RUGAL": {
+      "availability": "edit_boss",
+      "moves": [
+        {
+          "name": "Gigantic Pressure",
+          "input": "2363214+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,hcb + P"
+        },
+        {
+          "name": "Dead End Screamer",
+          "input": "236236+B/D",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + K"
+        }
+      ]
+    },
+    "SHINGO": {
+      "availability": "edit",
+      "moves": [
+        {
+          "name": "Ge Shiki: Kake Hourin",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        },
+        {
+          "name": "Burning Shingo",
+          "input": "2141236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcb,hcf + P"
+        }
+      ]
+    },
+    "OROCHI YASHIRO": {
+      "availability": "hidden_variant",
+      "moves": [
+        {
+          "name": "Araburu Daichi",
+          "input": "236236+B/D",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + K"
+        },
+        {
+          "name": "Hoeru Daichi",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "condition": "hold A/C",
+          "source_raw": "qcf,qcf + P (hold P to power-up)"
+        },
+        {
+          "name": "Ankoku Jigoku Gokuraku Otoshi",
+          "input": "6321463214+A/C",
+          "type": "DM/SDM",
+          "condition": "close",
+          "source_raw": "When close, hcb,hcb + P"
+        }
+      ]
+    },
+    "OROCHI SHERMIE": {
+      "availability": "hidden_variant",
+      "moves": [
+        {
+          "name": "Shukumei, Gen'ei, Shinshi",
+          "input": "236236+B/D",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + K"
+        },
+        {
+          "name": "Ankoku Raikou Ken",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        }
+      ]
+    },
+    "OROCHI CHRIS": {
+      "availability": "hidden_variant",
+      "moves": [
+        {
+          "name": "Daichi o Harau Gouka",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        },
+        {
+          "name": "Ankoku Orochi Nagi",
+          "input": "2141236+A/C",
+          "type": "DM/SDM",
+          "condition": "hold A/C",
+          "source_raw": "qcb,hcf + P (hold P to delay)"
+        }
+      ]
+    },
+    "OMEGA RUGAL": {
+      "availability": "boss_home_bios_or_cheat",
+      "moves": [
+        {
+          "name": "Gigantic Pressure",
+          "input": "2363214+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,hcb + P"
+        },
+        {
+          "name": "Rugal Execution",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        },
+        {
+          "name": "Destruction Omega",
+          "input": "236236+B/D",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + K"
+        }
+      ]
+    },
+    "KYO-1 / KOF95 KYO": {
+      "availability": "style_variant",
+      "moves": [
+        {
+          "name": "Ura Hyaku Hachi Shiki: Orochi Nagi",
+          "input": "2141236+A/C",
+          "type": "DM/SDM",
+          "condition": "hold A/C",
+          "source_raw": "qcb,hcf + P (hold P to delay)"
+        },
+        {
+          "name": "Saishuu Kessen Ougi \"Mu Shiki\"",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        }
+      ]
+    },
+    "EX TERRY / RB2 TERRY": {
+      "availability": "style_variant",
+      "moves": [
+        {
+          "name": "Power Geyser",
+          "input": "2147896+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcb,db,f + P"
+        },
+        {
+          "name": "High Angle Geyser",
+          "input": "236236+B/D",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + K"
+        }
+      ]
+    },
+    "EX ANDY / RB2 ANDY": {
+      "availability": "style_variant",
+      "moves": [
+        {
+          "name": "Chou Reppa Dan",
+          "input": "2147896+B/D",
+          "type": "DM/SDM",
+          "source_raw": "qcb,db,f + K"
+        },
+        {
+          "name": "Dan Da Dan",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "condition": "tap A/C rapidly",
+          "source_raw": "qcf,qcf + P, tap P rapidly"
+        }
+      ]
+    },
+    "EX JOE / KOF94 JOE": {
+      "availability": "style_variant",
+      "moves": [
+        {
+          "name": "Screw Upper",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        }
+      ]
+    },
+    "EX RYO / KOF94 RYO": {
+      "availability": "style_variant",
+      "moves": [
+        {
+          "name": "Ryuuko Ranbu",
+          "input": "2363214+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,hcb + P"
+        },
+        {
+          "name": "Haou Shoukou Ken",
+          "input": "641236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "f,hcf + P"
+        }
+      ]
+    },
+    "EX ROBERT / KOF94 ROBERT": {
+      "availability": "style_variant",
+      "moves": [
+        {
+          "name": "Ryuuko Ranbu",
+          "input": "2363214+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,hcb + P"
+        },
+        {
+          "name": "Haou Shoukou Ken",
+          "input": "641236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "f,hcf + P"
+        }
+      ]
+    },
+    "EX YURI / KOF94 YURI": {
+      "availability": "style_variant",
+      "moves": [
+        {
+          "name": "Hien Hou'ou Kyaku",
+          "input": "2363214+B/D",
+          "type": "DM/SDM",
+          "source_raw": "qcf,hcb + K"
+        },
+        {
+          "name": "Shin! Yuri Chou Upper",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        },
+        {
+          "name": "Haou Shoukou Ken",
+          "input": "641236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "f,hcf + P"
+        }
+      ]
+    },
+    "EX MAI / RB2 MAI": {
+      "availability": "style_variant",
+      "moves": [
+        {
+          "name": "Chou Hissatsu Shinobi Bachi",
+          "input": "2141236+B/D",
+          "type": "DM/SDM",
+          "source_raw": "qcb,hcf + K"
+        },
+        {
+          "name": "Hana Arashi",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        }
+      ]
+    },
+    "EX BILLY / RB2 BILLY": {
+      "availability": "style_variant",
+      "moves": [
+        {
+          "name": "Chou Kaen Senpuu Kon",
+          "input": "2363214+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,hcb + P"
+        },
+        {
+          "name": "Salamander Stream",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        }
+      ]
+    },
+    "BILLY KANE": {
+      "availability": "standard",
+      "moves": [
+        {
+          "name": "Chou Kaen Senpuu Kon",
+          "input": "2363214+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,hcb + P"
+        },
+        {
+          "name": "Dai Senpuu",
+          "input": "236236+A/C",
+          "type": "DM/SDM",
+          "source_raw": "qcf,qcf + P"
+        }
+      ]
+    }
+  }
+}
