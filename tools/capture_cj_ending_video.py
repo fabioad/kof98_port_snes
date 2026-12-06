@@ -29,7 +29,8 @@ from test_cj_ending_headless import CJ, CJ_SCENE, GS, boss, single_char
 ROOT = Path(__file__).resolve().parents[1]
 FRAME_W, FRAME_H = 256, 224
 # --char -> (roster entry, fighter descriptor)
-CHARS = {'cj': (CJ, 'CharCj'), 'jason': (54, 'CharJason'), 'lucia': (56, 'CharLucia')}
+CHARS = {'cj': (CJ, 'CharCj'), 'jason': (54, 'CharJason'), 'lucia': (56, 'CharLucia'),
+        'chunli': (46, 'CharChunli'), 'linfen': (58, 'CharLinfen')}
 # OPTIONS > LANGUAGE (Q_LANG, $F07F): the subtitles' language
 LANGS = {'en': 0, 'pt': 1, 'es': 2, 'fr': 3, 'ja': 4}
 Q_LANG = 0xF07F
