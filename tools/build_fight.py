@@ -131,7 +131,7 @@ _STRUCTURAL_SCALE_OVERRIDES = {"chang": 0.86, "linfen": 0.792}
 # the calibration hashes stay valid.
 _PRO_SCALE_OVERRIDES = {"chang": 0.80, "billy": 0.85,
                         "rugal": 0.94, "chunli": 0.99,
-                        "linfen": 0.891,
+                        "linfen": 0.891, "sakuraclassic": 0.90,
                         "omegarugal": 0.94}
 # The 1.0 test profile only keeps the structural Billy cap (his 1.0 meta is
 # larger than one 64 KiB CH_MBANK).  It intentionally keeps every other pose
@@ -7867,9 +7867,9 @@ if "joe" in CHARS:
     _joe = POST_CAL_TWEAKS.setdefault("joe", {})
     # MAX 3150 changes to the air phase 3151; 3151 then lands into 3152.
     POST_CAL_REACTIVATED.setdefault("joe", []).extend([
-        (115, 3151, 3151), (116, 3152, 3152)])
+        (117, 3151, 3151), (118, 3152, 3152)])
     _joe.setdefault("extra_trans", []).extend([
-        (87, 115, 0, 0), (115, 116, 0, 0), (116, 0, 0, 0)])
+        (87, 117, 0, 0), (117, 118, 0, 0), (118, 0, 0, 0)])
     # Re-arm every slash of the normal and MAX rushes; the source lists the
     # elements in OR-ed trigger lines that the one-pass extractor collapsed
     # to a single window.
@@ -7879,9 +7879,9 @@ if "joe" in CHARS:
         3101: [10],
         3151: [10],
     })
-    _joe.setdefault("slice_no_fall", []).extend([87, 108, 109, 115])
+    _joe.setdefault("slice_no_fall", []).extend([87, 108, 109, 117])
     _joe.setdefault("slice_damage", {}).update({
-        87: 6, 108: 6, 109: 6, 115: 6})
+        87: 6, 108: 6, 109: 6, 117: 6})
     # Show the tornado on the frames where the source spawns its helper.
     # The shared effect pages are already full, so reuse the compiled tall
     # FlameRise column instead of adding another 304x224 atlas; the result is
@@ -7926,9 +7926,9 @@ if "omegarugal" in CHARS:
     # body attack plus periodic re-arms so the slam sequence reads as a
     # multi-contact super instead of a single pose.
     POST_CAL_REACTIVATED.setdefault("omegarugal", []).extend([
-        (113, 2801, 2801), (114, 2803, 2803)])
+        (115, 2801, 1305), (116, 2803, 1301)])
     _or.setdefault("extra_trans", []).extend([
-        (85, 113, 0, 0), (113, 114, 0, 0), (114, 0, 0, 0)])
+        (85, 115, 0, 0), (115, 116, 0, 0), (116, 0, 0, 0)])
     _or.setdefault("hitdef_override", {}).update({
         85: {"active": 1, "damage": 5, "gdamage": 1, "fall": 0,
              "gvx": 0, "gvy": 0},
@@ -7938,11 +7938,11 @@ if "omegarugal" in CHARS:
              "gvx": 0, "gvy": 0},
         89: {"active": 1, "damage": 20, "gdamage": 2, "fall": 0,
              "gvx": 0, "gvy": 0},
-        114: {"active": 1, "damage": 30, "gdamage": 2, "fall": 1},
+        116: {"active": 1, "damage": 30, "gdamage": 2, "fall": 1},
     })
     _or.setdefault("slice_no_fall", []).extend([85, 86, 87, 88, 89])
     _or.setdefault("slice_damage", {}).update({
-        85: 5, 86: 5, 87: 8, 88: 3, 89: 20, 113: 5, 114: 30})
+        85: 5, 86: 5, 87: 8, 88: 3, 89: 20, 115: 5, 116: 30})
     _or.setdefault("air_box_patch_frames", {}).update({
         1300: {f: [(0, -105, 70, 0)] for f in range(6)},
         1331: {f: [(0, -105, 70, 0)] for f in range(8)},
