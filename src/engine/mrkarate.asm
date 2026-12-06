@@ -1012,6 +1012,35 @@ IOH_out:
     plp
     rtl
 
+; A(16) = how long the victim stays floored after this knockdown.  Iori's
+; Saku Tsumakushi (89) gets a longer lie-down so the 3210 dash uppercut
+; (88), whose active frame only comes ~90 ticks after the chain, can pick
+; the body off the floor and launch it -- the arcade sequence.  Every other
+; knockdown keeps the standard 60-tick LIEDOWN.  Called from HO_kdown with
+; fofs/vofs/aofs live; preserves X/Y/DP/flags.
+IoriLieDownFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    phx
+    phy
+    ldy aofs
+    lda FP+F_STATE,y
+    and #$00FF.w
+    cmp #89.w
+    bne +
+    lda FP+F_CHAR,y
+    cmp #CharIori.w
+    bne +
+    lda #130.w                            ; covers the 88's wind-up
+    bra ++
++   lda #60.w                             ; LIEDOWN
+++  ply
+    plx
+    plp
+    rtl
+
 ; OBJ palette 7 is shared with the intro wood explods (WoodPal, uploaded at
 ; boot).  The smoke borrows it for the descent+fade tail: request the bluish
 ; ramp at spawn and the wood ramp back when the tail ends or the screen

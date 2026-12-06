@@ -12034,7 +12034,12 @@ HO_kdown:
     lda #ANIM_TRIP                        ;   the launched 5050 fall
     jsr SetAnimSlot
 +   ldx fofs
-    lda #LIEDOWN.w
+    ; Iori's Saku Tsumakushi (89) floors the victim long enough for the
+    ; 3210 dash uppercut (88) to reach him: the arcade sequence is a
+    ; knockdown followed by a pickup off the floor.  Every other knockdown
+    ; keeps the standard LIEDOWN.  Helper lives in bank 122 (the Fight
+    ; window has no slack); it returns the tick count in A.
+    jsl IoriLieDownFar
     sta FP+F_HTIMER,x
     jsr MeleeShoryuBurst
     jmp HO_done
