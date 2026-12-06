@@ -163,8 +163,9 @@ PMT_last:
     ; Storm) must not launch the victim sideways on the final contact:
     ; that slid them to the wall and panned the camera onto the stage edge.
     lda.w SPARKS+SPK_GRD,x
-    and #$01.b
-    beq +
+    and #$0001.w                        ; A is 16-bit here: an 8-bit `#$01.b`
+    beq +                               ;   immediate swallowed the BEQ opcode
+                                        ;   and ran the rest as garbage (BRK)
     lda #0
     bra ++
 +   ; SPK_VX is zeroed by ProjPinIfMultiFar once the shot latches onto the
@@ -177,7 +178,10 @@ PMT_last:
 +   lda #$0400.w
 ++  sta scr5
     phx                                 ; keep the slot for PH_fx
-    txy                                 ; victim offset from Y to X
+    tyx                                 ; victim offset from Y to X (TXY wrote
+                                        ;   the launch into FP+slot: the
+                                        ;   caster flew across the stage and
+                                        ;   the victim was never launched)
     lda #LIEDOWN.w
     sta FP+F_HTIMER,x
     lda #KOVY.w
