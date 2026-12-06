@@ -2018,10 +2018,13 @@ POST_CAL_TARGET_LIFE = {}
 # hit must chain into the 3210 anti-air on contact.
 LATE_EXTRA_TRANS = {"iori": [(89, 88, 3, 0), (87, 115, 0, 0), (115, 0, 0, 0)]}
 # HitDef rows that must survive apply_profile for the same reason.  Iori's
-# 3200 ground strike must leave the victim in hitstun (not knocked down) so
-# the 3210 anti-air can connect.
+# 3200 ground strike now floors the victim in place (arcade behaviour: the
+# opening hit knocks down and the 3210 dash uppercut picks him off the
+# ground -- see IoriOtgHitFar).  The source HitDef carries no fall=1 (the
+# mugen author relied on the chained anti-air), so force it here; zero
+# velocities keep the body within the pickup's reach.
 LATE_HITDEF_OVERRIDES = {
-    "iori": {89: {"fall": 0, "gvx": 0, "gvy": 0,
+    "iori": {89: {"fall": 1, "gvx": 0, "gvy": 0,
                   "avx": 0, "avy": 0}},
 }
 POST_CAL_ACT_OVERRIDE = {}
@@ -2797,8 +2800,18 @@ if "iori" in CHARS:
     ])
     _iori["hit_soft_resets"] = dict(_iori.get("hit_soft_resets", {}))
     _iori["hit_soft_resets"][3020] = [10, 17, 26, 32, 37, 44]
-    _iori["slice_no_fall"] = sorted(
-        set(_iori.get("slice_no_fall", ())) | {85, 86, 87})
+    # slice_no_fall for 85/86/87 removed: the arcade Ya Otome opening hit
+    # floors the victim, the rush whiffs over the body and the anti-air
+    # pickup (sid 88) launches him off the ground (IoriOtgHitFar).
+    # 85-89 belong to two different supers here.  The Ya Otome opening hit
+    # must floor the victim (arcade DM), which a locked chain can never do:
+    # the lock pins every contact until the terminal one.  Drop the whole
+    # Ya Otome chain from the super lock (85/86/87) plus the pickup (88)
+    # and the standalone Saku Tsumakushi (89).  Hitstun between the floored
+    # victim and the OTG pickup is now governed by the victim's own downed
+    # frames, exactly like the arcade sequence.
+    _iori["super_lock_off"] = sorted(
+        set(_iori.get("super_lock_off", ())) | {85, 86, 87, 88, 89})
     _iori["hitdef_override"] = dict(_iori.get("hitdef_override", {}))
     _iori["hitdef_override"][85] = {
         "damage": 2, "gdamage": 1, "gvx": 0, "gvy": 0,
