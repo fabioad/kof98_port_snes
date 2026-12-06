@@ -841,7 +841,17 @@ OVERRIDES.update({
             # The source -50/-150/-270 rows target the 1000-point life
             # scale; -270 even overflows the signed ActTab byte.  Keep the
             # 200-point scale: 4 x -15 = 60 (Hold-Up), 4 x -22 = 88 (MAX).
-            "target_life_fix": {3110: -15, 3160: -22},
+            #
+            # Normal throw (800 -> 801): the source release row is -110 on
+            # the 1000-point life scale, but the port never rescaled the
+            # literal TargetLifeAdd (only HitDefs go through damage_scale),
+            # so one throw removed 55% of the 200-point bar instead of the
+            # intended 11%; /5 = -22.  811 is the unused strong-throw
+            # variant; keep its three hits proportional (-28/-28/-50 ->
+            # -6/-6/-10) in case it is wired later.
+            "target_life_fix": {801: -22, 3110: -15, 3160: -22},
+            "act_override": {811: [(3, 3, -6, 0), (6, 3, -6, 0),
+                                   (8, 3, -10, 0)]},
             # The blowback's source guard-cancel PowerAdd -1000 is
             # unconditional in PowTab, so every CD spent a stock and raised
             # the super flash/dim.  The normal blowback is free.
@@ -870,7 +880,13 @@ OVERRIDES.update({
             "hitdef_override": {88: {"fall": 0}, 89: {"fall": 0}},
             "tween_skip_sids": list(range(98)),
             # 4 x -14 = 56 (Atraco), 5 x -16 = 80 (MAX) on the 200 scale.
-            "target_life_fix": {3110: -14, 3160: -16},
+            #
+            # Normal throw (800 -> 801): same 1000 -> 200 rescale as Jason
+            # (-110 -> -22).  811 is the unused strong-throw variant; keep
+            # its hits proportional (-22/-22/-22/-50 -> -4/-4/-4/-10).
+            "target_life_fix": {801: -22, 3110: -14, 3160: -16},
+            "act_override": {811: [(2, 3, -4, 0), (4, 3, -4, 0),
+                                   (6, 3, -4, 0), (7, 3, -10, 0)]},
             # Same unconditional guard-cancel PowerAdd on the blowback.
             "pow_override": {67: 0},
             "cmd_priority": [
