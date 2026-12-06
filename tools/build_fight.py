@@ -4341,8 +4341,9 @@ if "takuma" in CHARS:
     # from Haoh's QCFx2+P (236236+P).  Give Ryuuko its own motion so both
     # can coexist; Haoh keeps priority on the shared QQCF motion.
     _tak.setdefault("cmd_priority", []).extend(
-        ["HAOH_X", "HAOH_Y", "RYUUKO_X", "RYUUKO_Y",
-         "HAOH_W", "HAOH_S", "RYUUKO_W", "RYUUKO_S", "QQCF_X", "QQCF_Y"])
+        ["HAOH_XY", "RYUUKO_XY", "HAOH_X", "HAOH_Y",
+         "RYUUKO_X", "RYUUKO_Y", "HAOH_W", "HAOH_S",
+         "RYUUKO_W", "RYUUKO_S", "QQCF_X", "QQCF_Y"])
     _tak.setdefault("cmd_extra", []).extend([
         {"name": "MOUKO_W", "label": "MOUKO BURAI GAN",
          "state": 1400, "posture": 3, "time": 22,

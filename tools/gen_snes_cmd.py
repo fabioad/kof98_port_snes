@@ -187,11 +187,10 @@ SPECS = {
             # Source CNS: 3020 = MAX Ryuuko Ranbu, 3220 = MAX Haoh.
             # 3000/3010 = Ryuuko weak/strong; 1502 = Haoh weak/strong
             # (arms-open palm thrust + projectile).
-            # MAX slots keep the port's established MAX inputs (HCBx2+x+y
-            # / HCBx2+x) so they do not collide with the weak/strong Haoh
-            # or Ryuuko motions; the animations are the source MAX states.
-            ("Haoh Shikou Ken MAX", 3220, "MAX_SUPER", GND),
-            ("Ryuuko Ranbu MAX", 3020, "SUPER_X", GND),
+            # MAX uses the arcade motion plus x+y (same as the source
+            # Takuma.cmd); the weak/strong versions use x/y.
+            ("Haoh Shikou Ken MAX", 3220, "HAOH_XY", GND),
+            ("Ryuuko Ranbu MAX", 3020, "RYUUKO_XY", GND),
             ("Haoh Shikou Ken weak", 3200, "HAOH_X", GND),
             ("Haoh Shikou Ken strong", 3210, "HAOH_Y", GND),
             ("Ryuuko Ranbu weak", 3105, "RYUUKO_X", GND),

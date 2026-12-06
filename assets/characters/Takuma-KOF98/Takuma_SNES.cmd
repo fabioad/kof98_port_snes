@@ -424,13 +424,13 @@ command = D
 [State -1, Haoh Shikou Ken MAX]
 type = ChangeState
 value = 3220
-triggerall = command = "MAX_SUPER"
+triggerall = command = "HAOH_XY"
 triggerall = statetype != A
 trigger1 = ctrl
 [State -1, Ryuuko Ranbu MAX]
 type = ChangeState
 value = 3020
-triggerall = command = "SUPER_X"
+triggerall = command = "RYUUKO_XY"
 triggerall = statetype != A
 trigger1 = ctrl
 [State -1, Haoh Shikou Ken weak]
