@@ -1943,7 +1943,7 @@ POST_CAL_REACTIVATED = {
                  (89, 3110, 3111), (66, 3150, 3151)],
     "heidern":  [(87, 3050, 3000), (88, 3100, 3100),
                  (89, 3110, 3110), (66, 3150, 3150)],
-    "takuma":   [(87, 3020, 3020), (58, 3220, 3210),
+    "takuma":   [(87, 3220, 3210), (58, 3020, 3020),
                  (88, 3100, 3100), (89, 3120, 3100)],
     # Ralf: restore the Running Super and its mount chain on free sids.
     # 510/511 dash into 512 through the existing kind-4 distance gate;
@@ -3022,10 +3022,9 @@ if "takuma" in CHARS:
     _takuma = CHARS["takuma"]
     POST_CAL_REACTIVATED["takuma"] = [
         r for r in POST_CAL_REACTIVATED.get("takuma", ()) if r[0] != 88]
-    # NB: sid 58 (MAX Ryuuko Ranbu) is left on its original state-3220
-    # mapping.  Two runtime sids cannot share mugen state 3105 (the
-    # first-wins state_to_sid lookup would make 58 unreachable), and the
-    # weak/strong ranbu commands already cover the multi-hit flurry.
+    # NB: sid 58 (MAX Ryuuko Ranbu) uses state 3020, not 3105.  Two runtime
+    # sids cannot share a mugen state (the first-wins state_to_sid lookup
+    # would make one unreachable), so the MAX keeps the 3020 root.
     _takuma["moves"].update({88: 3105})
     _takuma["anims"].update({88: 1322})
     _takuma["hitdef_override"] = dict(_takuma.get("hitdef_override", {}))
@@ -4297,6 +4296,10 @@ if "takuma" in CHARS:
         (108, 1600, 1600),     # Koho (DP+K)
         (109, 1050, 1050),     # Ko'ou Ken ura weak
         (110, 1060, 1060),     # Ko'ou Ken ura strong
+        # Haoh weak/strong supers: source 3200/3210 (arms open, palm
+        # thrust); 1502 below is the normal QCFx2 special.
+        (85, 3200, 3200),
+        (86, 3210, 3210),
         # The Haoh chain is 1500 (charge) -> 1501 -> 1502 (palm thrust +
         # helper 1505).  The port has no room for the three slices, so play
         # the thrust clip directly: the shot leaves on element 3 instead of
@@ -4338,7 +4341,8 @@ if "takuma" in CHARS:
     # from Haoh's QCFx2+P (236236+P).  Give Ryuuko its own motion so both
     # can coexist; Haoh keeps priority on the shared QQCF motion.
     _tak.setdefault("cmd_priority", []).extend(
-        ["HAOH_W", "HAOH_S", "RYUUKO_W", "RYUUKO_S", "QQCF_X", "QQCF_Y"])
+        ["HAOH_X", "HAOH_Y", "RYUUKO_X", "RYUUKO_Y",
+         "HAOH_W", "HAOH_S", "RYUUKO_W", "RYUUKO_S", "QQCF_X", "QQCF_Y"])
     _tak.setdefault("cmd_extra", []).extend([
         {"name": "MOUKO_W", "label": "MOUKO BURAI GAN",
          "state": 1400, "posture": 3, "time": 22,
@@ -7849,15 +7853,8 @@ if "takuma" in CHARS:
     # mrkarate_combat.asm).  Keep each of the five contacts light so the
     # whole Haoh stays in the usual super damage budget.
     POST_CAL_PROJS.setdefault("takuma", {})[111] = (0x0500, 11, 0x0A)
-    # The MAX Ryuuko Ranbu (sid 58) still used the source 3220 one-hit
-    # launch.  Point it at the same five-kick 3105 flurry as sid 88; sharing
-    # the MUGEN state is safe because the runtime tables are per state.
-    POST_CAL_REACTIVATED.setdefault("takuma", []).append((58, 3105, 1322))
-    _tak = POST_CAL_TWEAKS.setdefault("takuma", {})
-    _tak.setdefault("slice_damage", {})[58] = 8
-    _tak.setdefault("slice_no_fall", []).append(58)
-    _tak.setdefault("hitdef_override", {})[58] = {
-        "damage": 8, "gdamage": 1, "gvx": 0, "gvy": 0}
+    # The MAX Ryuuko (58) keeps its own state 3020: pointing it at 3105
+    # collided with sid 88 and the first-wins state map dropped its command.
 
 # --- Leona: both Rebel Spark strengths use the working 3102->3105 chain ----
 if "leona" in CHARS:

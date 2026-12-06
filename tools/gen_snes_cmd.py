@@ -30,6 +30,14 @@ CMDS = [
     ("QCBHCF_Y", "~D, DB, B, DB, D, DF, F, y", 25),
     ("QCBHCF_A", "~D, DB, B, DB, D, DF, F, a", 25),
     ("QCBHCF_B", "~D, DB, B, DB, D, DF, F, b", 25),
+    # KOF98 Takuma: Ryuuko Ranbu = QCF then HCB, Haoh Shikou Ken = F,B,
+    # DB,D,DF,F (the source Takuma.cmd motions).
+    ("RYUUKO_X", "~D, DF, F, DF, D, DB, B, x", 30),
+    ("RYUUKO_Y", "~D, DF, F, DF, D, DB, B, y", 30),
+    ("RYUUKO_XY", "~D, DF, F, DF, D, DB, B, x+y", 30),
+    ("HAOH_X", "~F, B, DB, D, DF, F, x", 25),
+    ("HAOH_Y", "~F, B, DB, D, DF, F, y", 25),
+    ("HAOH_XY", "~F, B, DB, D, DF, F, x+y", 25),
     ("QQCF_X", "~D, DF, F, D, DF, F, x", 25),
     ("QQCF_Y", "~D, DF, F, D, DF, F, y", 25),
     ("QQCF_A", "~D, DF, F, D, DF, F, a", 25),
@@ -176,12 +184,18 @@ SPECS = {
         throw=800, taunt=160, cd=250,
         rolls=(700, 710, 720, 720, 750, 760),
         specials=[
-            ("Haoh Shikou Ken MAX", 3020, "MAX_SUPER", GND),
-            ("Ryuuko Ranbu MAX", 3220, "SUPER_X", GND),
-            ("Haoh Shikou Ken weak", 3000, "QCBHCF_X", GND),
-            ("Haoh Shikou Ken strong", 3010, "QCBHCF_Y", GND),
-            ("Ryuuko Ranbu weak", 3100, "QQCF_X", GND),
-            ("Ryuuko Ranbu strong", 3120, "QQCF_Y", GND),
+            # Source CNS: 3020 = MAX Ryuuko Ranbu, 3220 = MAX Haoh.
+            # 3000/3010 = Ryuuko weak/strong; 1502 = Haoh weak/strong
+            # (arms-open palm thrust + projectile).
+            # MAX slots keep the port's established MAX inputs (HCBx2+x+y
+            # / HCBx2+x) so they do not collide with the weak/strong Haoh
+            # or Ryuuko motions; the animations are the source MAX states.
+            ("Haoh Shikou Ken MAX", 3220, "MAX_SUPER", GND),
+            ("Ryuuko Ranbu MAX", 3020, "SUPER_X", GND),
+            ("Haoh Shikou Ken weak", 3200, "HAOH_X", GND),
+            ("Haoh Shikou Ken strong", 3210, "HAOH_Y", GND),
+            ("Ryuuko Ranbu weak", 3105, "RYUUKO_X", GND),
+            ("Ryuuko Ranbu strong", 3105, "RYUUKO_Y", GND),
             ("Mouko Burai Gan weak", 1700, "HCB_X", GND),
             ("Mouko Burai Gan strong", 1700, "HCB_Y", GND),
             # Source command order (txt/ReadMe(ENG).txt):

@@ -39,6 +39,36 @@ command = ~D, DB, B, DB, D, DF, F, b
 time = 25
 
 [Command]
+name = "RYUUKO_X"
+command = ~D, DF, F, DF, D, DB, B, x
+time = 30
+
+[Command]
+name = "RYUUKO_Y"
+command = ~D, DF, F, DF, D, DB, B, y
+time = 30
+
+[Command]
+name = "RYUUKO_XY"
+command = ~D, DF, F, DF, D, DB, B, x+y
+time = 30
+
+[Command]
+name = "HAOH_X"
+command = ~F, B, DB, D, DF, F, x
+time = 25
+
+[Command]
+name = "HAOH_Y"
+command = ~F, B, DB, D, DF, F, y
+time = 25
+
+[Command]
+name = "HAOH_XY"
+command = ~F, B, DB, D, DF, F, x+y
+time = 25
+
+[Command]
 name = "QQCF_X"
 command = ~D, DF, F, D, DF, F, x
 time = 25
@@ -393,38 +423,38 @@ command = D
 
 [State -1, Haoh Shikou Ken MAX]
 type = ChangeState
-value = 3020
+value = 3220
 triggerall = command = "MAX_SUPER"
 triggerall = statetype != A
 trigger1 = ctrl
 [State -1, Ryuuko Ranbu MAX]
 type = ChangeState
-value = 3220
+value = 3020
 triggerall = command = "SUPER_X"
 triggerall = statetype != A
 trigger1 = ctrl
 [State -1, Haoh Shikou Ken weak]
 type = ChangeState
-value = 3000
-triggerall = command = "QCBHCF_X"
+value = 3200
+triggerall = command = "HAOH_X"
 triggerall = statetype != A
 trigger1 = ctrl
 [State -1, Haoh Shikou Ken strong]
 type = ChangeState
-value = 3010
-triggerall = command = "QCBHCF_Y"
+value = 3210
+triggerall = command = "HAOH_Y"
 triggerall = statetype != A
 trigger1 = ctrl
 [State -1, Ryuuko Ranbu weak]
 type = ChangeState
 value = 3105
-triggerall = command = "QQCF_X"
+triggerall = command = "RYUUKO_X"
 triggerall = statetype != A
 trigger1 = ctrl
 [State -1, Ryuuko Ranbu strong]
 type = ChangeState
 value = 3105
-triggerall = command = "QQCF_Y"
+triggerall = command = "RYUUKO_Y"
 triggerall = statetype != A
 trigger1 = ctrl
 [State -1, Mouko Burai Gan weak]
