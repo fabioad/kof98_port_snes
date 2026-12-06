@@ -447,13 +447,13 @@ triggerall = statetype != A
 trigger1 = ctrl
 [State -1, Ryuuko Ranbu weak]
 type = ChangeState
-value = 3105
+value = 3000
 triggerall = command = "RYUUKO_X"
 triggerall = statetype != A
 trigger1 = ctrl
 [State -1, Ryuuko Ranbu strong]
 type = ChangeState
-value = 3105
+value = 3010
 triggerall = command = "RYUUKO_Y"
 triggerall = statetype != A
 trigger1 = ctrl

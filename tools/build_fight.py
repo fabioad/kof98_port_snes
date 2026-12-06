@@ -1943,8 +1943,7 @@ POST_CAL_REACTIVATED = {
                  (89, 3110, 3111), (66, 3150, 3151)],
     "heidern":  [(87, 3050, 3000), (88, 3100, 3100),
                  (89, 3110, 3110), (66, 3150, 3150)],
-    "takuma":   [(87, 3220, 3210), (58, 3020, 3020),
-                 (88, 3100, 3100), (89, 3120, 3100)],
+    "takuma":   [(87, 3220, 3210), (58, 3020, 3020)],
     # Ralf: restore the Running Super and its mount chain on free sids.
     # 510/511 dash into 512 through the existing kind-4 distance gate;
     # 512's HitDef binds the victim (p2state 76) and redirects Ralf to 515.
@@ -3012,42 +3011,12 @@ if "kyo" in CHARS:
         (3, "FlameRise", 45, -70, 18, 0x3E),
     ]
 
-# Takuma's Ryuuko Ranbu: the real flurry states (3105/3125) pull a large set
-# of new sprites into TakumaData, which already shares the tight bank 83 low
-# half.  Reuse the already-loaded 1320 held-kick sprites as a synthetic
-# action (1322) with attack boxes on five kicks, and run the source 3105
-# HitDef on the super slot 88.  The command rules now enter 3105 directly;
-# the weak/strong roots are bypassed like Ryo's and Robert's.
-if "takuma" in CHARS:
-    _takuma = CHARS["takuma"]
-    POST_CAL_REACTIVATED["takuma"] = [
-        r for r in POST_CAL_REACTIVATED.get("takuma", ()) if r[0] != 88]
-    # NB: sid 58 (MAX Ryuuko Ranbu) uses state 3020, not 3105.  Two runtime
-    # sids cannot share a mugen state (the first-wins state_to_sid lookup
-    # would make one unreachable), so the MAX keeps the 3020 root.
-    _takuma["moves"].update({88: 3105})
-    _takuma["anims"].update({88: 1322})
-    _takuma["hitdef_override"] = dict(_takuma.get("hitdef_override", {}))
-    _takuma["hitdef_override"][88] = {
-        "damage": 8, "gdamage": 1, "gvx": 0, "gvy": 0,
-    }
-    _takuma["slice_no_fall"] = sorted(
-        set(_takuma.get("slice_no_fall", ())) | {88})
-    # Re-arm after each kick (1-based elements 6/9/12/15).  The source
-    # MoveHitReset rows at 10/17 are replaced by act_override.
-    _takuma["act_override"] = dict(_takuma.get("act_override", {}))
-    # Re-arm each kick AND advance 4px per element for the first 12 frames
-    # (~48px total, like Robert's source TargetBind + VelSet rush).  Without
-    # this the victim slides out of range and only the first contact lands.
-    _takuma["act_override"][3105] = [
-        (e - 1, 18, 1, 0) for e in (6, 9, 12, 15)] + [
-        (i - 1, 1, 4, 0) for i in range(1, 13)]
-    _takuma["air_box_patch_frames"] = dict(
-        _takuma.get("air_box_patch_frames", {}))
-    _takuma["air_box_patch_frames"][1322] = {
-        f: [(-20, -100, 60, 0)] for f in (2, 5, 8, 11, 14)}
-    _takuma["frame_cap"] = dict(_takuma.get("frame_cap", {}))
-    _takuma["frame_cap"][88] = 18
+# Takuma's Ryuuko Ranbu uses the source chain: 3000/3010 (weak/strong dash)
+# -> 3002 (8-hit rush) -> 3003 (palm blast), and 3020 (MAX dash) -> 3022
+# (10-hit rush) -> 3023 (triple blast).  The dash hit is kept in place (no
+# knockdown) and the rush re-arms the native hit latch at every source
+# strike element; the finisher fires a real projectile on the blast frame.
+# Wired in the late block below, after apply_profile, with the other supers.
 
 # Yuri's Hien Hou'ou Kyaku: 510/511 -> 512 -> 513 -> 514.  Every source
 # HitDef carries fall=1, so the opening kick knocked the victim down and the
@@ -4307,15 +4276,29 @@ if "takuma" in CHARS:
         (111, 1502, 1502),     # Haoh Shikou Ken weak (QCFx2+P)
         (113, 3100, 3105),     # Shin Kishin Geki (reuse the flurry clip)
         (114, 3300, 3300),     # Kyokugen Koho weak/strong/MAX
+        # Ryuuko Ranbu: source run -> rush -> blast.  88/89 are the weak
+        # and strong dashes, 66 is the shared 8-hit rush and 68 the palm
+        # blast; the MAX uses 58 (dash), 98 (10-hit rush) and 103 (triple
+        # blast).  The source anims 3002/3022 carry the real strike frames.
+        (88, 3000, 3000), (89, 3010, 3010),
+        (66, 3002, 3002), (68, 3003, 3003),
+        (98, 3022, 3022), (103, 3023, 3023),
     ])
     # The Haoh/Ko'ou ura shots live in helpers the native engine does not
     # run; spawn them from the root state's release element instead.
     PROJECTILE_RELEASE.setdefault("takuma", {}).update(
-        {109: 6, 110: 6, 111: 2})
+        {109: 6, 110: 6, 111: 2,
+         # 3003 elem 3 / 3023 elem 14 = the source helper spawn.
+         68: 2, 103: 13})
     POST_CAL_PROJS.setdefault("takuma", {}).update({
         109: (0x0600, 14, 0x0A),
         110: (0x0600, 18, 0x0A),
         111: (0x0500, 56, 0x0A),
+        # Ryuuko Ranbu finishers: the source helpers 3005/3055 fire the
+        # palm blast on state elements 3 / 14.  The native engine has no
+        # helpers, so spawn the shot from the root finisher state.
+        68: (0x0500, 12, 0x0A),
+        103: (0x0600, 18, 0x0A),
     })
     _tak = POST_CAL_TWEAKS.setdefault("takuma", {})
     # 1502's source header has no meter cost (the -1000 lives in the shared
@@ -4323,20 +4306,51 @@ if "takuma" in CHARS:
     _tak.setdefault("pow_override", {}).update({111: -1000})
     _tak.setdefault("slice_damage", {}).update({
         107: 13, 108: 13, 109: 14, 110: 18,
-        111: 56, 113: 32, 114: 22})
+        111: 56, 113: 32, 114: 22,
+        # Ryuuko Ranbu: the dash is a token hit; the rush carries the
+        # damage (8 contacts x 8 for the DM, 10 x 8 for the MAX, plus
+        # the finisher shot).  slice_damage wins over the per-sid floor
+        # factor, so the multi-hit totals stay proportional.
+        88: 1, 89: 1, 58: 1,
+        66: 8, 98: 8})
+    # The source helper 3005/3055 blast is attributed to every run/rush
+    # root by projectile_rules; only the finisher sids (68/103) may fire it.
+    _tak.setdefault("projs_drop", []).extend([58, 66, 88, 89, 98])
+    _tak.setdefault("slice_no_fall", []).extend([88, 89, 58, 66, 98])
     # 3100's source damage lives in the helper grab state and its own clip
     # has no attack boxes; reuse the flurry clip and give the body a real
     # super-sized hit with a normal knockdown (3106 is not ported).
     _tak.setdefault("hitdef_override", {}).update({
         113: {"active": 3, "damage": 32, "gdamage": 2, "p2state": 0xFF,
               "fall": 1, "gvx": 0, "gvy": 0, "throw": 0},
-        # 88 = RYUUKO RANBU flurry: multi-hit, NO knockdown.  The old
-        # fall=1/damage-32 override knocked the victim down on the first
-        # kick so the remaining re-armed hits whiffed.  Keep every kick a
-        # light, non-falling strike; slice_no_fall clears the fall flag and
-        # act_override re-arms op18 at each kick (elems 6/9/12/15).
-        88:  {"damage": 8, "gdamage": 1, "gvx": 0, "gvy": 0},
+        # Ryuuko Ranbu: the dash contact must not launch the victim or the
+        # rush would whiff.  The rush contacts are light, blockable and
+        # non-falling; the finisher states only spawn the blast projectile.
+        88: {"gdamage": 1, "gvx": 0, "gvy": 0, "guard": 2,
+             "fall": 0, "p2state": 0xFF, "throw": 0},
+        89: {"gdamage": 1, "gvx": 0, "gvy": 0, "guard": 2,
+             "fall": 0, "p2state": 0xFF, "throw": 0},
+        58: {"gdamage": 1, "gvx": 0, "gvy": 0, "guard": 2,
+             "fall": 0, "p2state": 0xFF, "throw": 0},
+        66: {"damage": 8, "gdamage": 1, "gvx": 0, "gvy": 0, "guard": 2,
+             "fall": 0, "p2state": 0xFF, "throw": 0},
+        98: {"damage": 8, "gdamage": 1, "gvx": 0, "gvy": 0, "guard": 2,
+             "fall": 0, "p2state": 0xFF, "throw": 0},
     })
+    # Re-arm at every source strike element so the native F_HITDONE latch
+    # does not stop the rush after the opening contact.  Values are the
+    # 1-based AnimElem numbers (hit_resets subtracts one).
+    _tak.setdefault("hit_resets", {}).update({
+        3002: [8, 16, 21, 25, 31, 37, 41],
+        3022: [7, 12, 17, 24, 36, 40, 46, 56, 64],
+    })
+    _tak.setdefault("extra_trans", []).extend([
+        (88, 66, 3, 0), (89, 66, 3, 0),   # dash connects -> 8-hit rush
+        (66, 68, 0, 0), (68, 0, 0, 0),    # rush end -> blast -> stand
+        (58, 98, 3, 0),                   # MAX dash connects -> 10-hit rush
+        (98, 103, 0, 0), (103, 0, 0, 0),
+        (88, 0, 0, 0), (89, 0, 0, 0), (58, 0, 0, 0),  # whiffed dash
+    ])
     # The arcade Ryuuko Ranbu is ~D,DF,F,DF,D,DB,B (2363214+P), distinct
     # from Haoh's QCFx2+P (236236+P).  Give Ryuuko its own motion so both
     # can coexist; Haoh keeps priority on the shared QQCF motion.
@@ -4352,10 +4366,10 @@ if "takuma" in CHARS:
          "state": 1400, "posture": 3, "time": 22,
          "elems": [(2, 0), (10, 0), (8, 0), (0, 2)]},
         {"name": "RYUUKO_W", "label": "RYUUKO RANBU WEA",
-         "state": 3105, "posture": 3, "time": 30,
+         "state": 3000, "posture": 3, "time": 30,
          "elems": [(2, 0), (6, 0), (4, 0), (2, 0), (6, 0), (4, 0), (0, 1)]},
         {"name": "RYUUKO_S", "label": "RYUUKO RANBU S",
-         "state": 3105, "posture": 3, "time": 30,
+         "state": 3010, "posture": 3, "time": 30,
          "elems": [(2, 0), (6, 0), (4, 0), (2, 0), (6, 0), (4, 0), (0, 2)]},
         {"name": "KOHO_W", "label": "KOHO",
          "state": 1600, "posture": 3, "time": 22,
@@ -4378,10 +4392,10 @@ if "takuma" in CHARS:
         # Arcade Ryuuko Ranbu: ~D,DF,F,DF,D,DB,B (2363214+P).
         # Elements: release-down(66), ↘(6), →(4), ↘(6), ↓(2), ↙(10), ←(8)
         {"name": "RYUUKO_W", "label": "RYUUKO RANBU",
-         "state": 3105, "posture": 3, "time": 30,
+         "state": 3000, "posture": 3, "time": 30,
          "elems": [(66, 0), (6, 0), (4, 0), (6, 0), (2, 0), (10, 0), (8, 0), (0, 1)]},
         {"name": "RYUUKO_S", "label": "RYUUKO RANBU S",
-         "state": 3105, "posture": 3, "time": 30,
+         "state": 3010, "posture": 3, "time": 30,
          "elems": [(66, 0), (6, 0), (4, 0), (6, 0), (2, 0), (10, 0), (8, 0), (0, 2)]},
         {"name": "SHIN_W", "label": "SHIN KISHIN GEKI",
          "state": 3100, "posture": 3, "time": 30,

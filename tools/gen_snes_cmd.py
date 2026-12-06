@@ -193,8 +193,8 @@ SPECS = {
             ("Ryuuko Ranbu MAX", 3020, "RYUUKO_XY", GND),
             ("Haoh Shikou Ken weak", 3200, "HAOH_X", GND),
             ("Haoh Shikou Ken strong", 3210, "HAOH_Y", GND),
-            ("Ryuuko Ranbu weak", 3105, "RYUUKO_X", GND),
-            ("Ryuuko Ranbu strong", 3105, "RYUUKO_Y", GND),
+            ("Ryuuko Ranbu weak", 3000, "RYUUKO_X", GND),
+            ("Ryuuko Ranbu strong", 3010, "RYUUKO_Y", GND),
             ("Mouko Burai Gan weak", 1700, "HCB_X", GND),
             ("Mouko Burai Gan strong", 1700, "HCB_Y", GND),
             # Source command order (txt/ReadMe(ENG).txt):

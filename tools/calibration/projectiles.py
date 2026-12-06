@@ -626,6 +626,9 @@ PROJECTILE_KNOCKDOWN = {
     # Chin's Zake Fireball X (state 1203 / sid 107) knocks the victim down
     # in the arcade; the strong shot (108) keeps its ordinary hitstun.
     "chin": (107,),
+    # Takuma's Ryuuko Ranbu finisher (3003/3023): the source helper blast
+    # carries fall=1, so the palm shot must floor the victim.
+    "takuma": (68, 103),
 }
 
 # sid -> AIR body launch action played while the projectile effect flies.
