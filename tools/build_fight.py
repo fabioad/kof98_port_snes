@@ -6196,6 +6196,11 @@ if "benimaru" in CHARS:
     _ben.setdefault("slice_damage", {}).update({
         58: 22, 59: 28,
         62: 30,                # Benimaru Collider command grab
+        # Raiko Katategoma is a five-contact DM.  The source per-hit value
+        # (35 HP after the port scale) removed 159 of the 200-point bar,
+        # far above the 67..100 MAX budget.  16 per contact gives the
+        # expected combo decay 16/16/14/14/12 = 72 HP.
+        66: 16,
         88: 40,                # Electro Trigger MAX command grab
         89: 30,                # Electro Trigger command grab
     })
