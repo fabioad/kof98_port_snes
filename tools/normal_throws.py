@@ -91,11 +91,18 @@ def _local_element(trigger, frames):
     return len(frames) - 1
 
 
-def repair(name, cfg, anims, air, moves, headers, statedefs, binds, acts, posadds):
+def repair(name, cfg, anims, air, moves, headers, statedefs, binds, acts, posadds,
+           release_elem=None, release_op=27):
     """Repair slot 75 after calibration, voices and late overrides.
 
     Return False for the 31 unaffected roster entries. Synthetic data is
     local to this character build; original special/victim states stay intact.
+
+    ``release_elem(state)`` returns the element of a source phase where the
+    source victim leaves its held pose on its own (Kyo 815 -> 816 at the end
+    of its clip).  The flattened slot then gets a ``release_op`` (ThrowFree)
+    row there, so the victim flies while the thrower finishes the
+    follow-through instead of hanging on until the whole slot ends.
     """
     phases = PLANS.get(name)
     if phases is None:
@@ -107,9 +114,14 @@ def repair(name, cfg, anims, air, moves, headers, statedefs, binds, acts, posadd
         raise ValueError(f"{name}: normal throw has no resident art")
 
     timeline, damage, windows, actions, positions = [], [], [], [], []
+    release = None
     for phase in phases:
         source, last = _frames(phase, air)
         offset = len(timeline)
+        if release is None and release_elem is not None:
+            element = release_elem(phase.state)
+            if element is not None and phase.first < element <= last:
+                release = offset + element - phase.first
         if offset:
             # A flattened phase still has the source state's entry VelSet
             # (notably Ryo 811 stops the jump/rush before the slam).
@@ -178,6 +190,13 @@ def repair(name, cfg, anims, air, moves, headers, statedefs, binds, acts, posadd
         held = [(25 if i < 6 else 35 if i < 8 else 45, 0)
                 for i in range(len(frames))]
 
+    if release is not None:
+        # Victim-bound rows (damage, TargetFacing) must fire before the
+        # release; same-element rows sort ahead of the higher op number.
+        bound = [row[0] for row in damage + actions if row[1] in (2, 3)]
+        release = max([release] + bound)
+        if release < len(frames):
+            actions.append((release, release_op, 0, 0))
     air[ACTION] = (frames, -1)
     anims[75] = cfg.setdefault("anims", {})[75] = ACTION
     cfg.setdefault("moves", {})[75] = STATE

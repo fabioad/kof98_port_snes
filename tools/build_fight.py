@@ -6512,6 +6512,138 @@ VICTIM_STATE_IDS = {1025: 70, 1026: 71, 1027: 72, 1028: 73,
                     # attacker.
                     80010: 77, 80011: 77, 80002: 77, 80018: 77}
 
+# Normal throw: hitstop when the grab connects (global freeze, ticks).  The
+# SNK throws stop on the grab frame and then run straight through; the source
+# HitDefs leave pausetime at 0, so the port had no grab stop at all.
+NORMAL_THROW_GRAB_PAUSE = 8
+# ActTab op27 (ThrowFree): release the bound victim with the normal-throw
+# launch (ThrowRelease) when the thrower enters an animation element.
+ACT_THROW_FREE = 27
+THROW_FREE_REPORT = {}                    # name -> (bind sid, release elem)
+# Target ops whose victim must still be bound when they fire.
+_TARGET_OPS = (2, 3, 19, 21, 22)
+
+
+def _air_ticks(air, anim_no):
+    frames = air.get(anim_no)
+    if not frames or not frames[0]:
+        return None
+    ticks = [int(f[4]) for f in frames[0]]
+    return None if any(t <= 0 for t in ticks) else ticks
+
+
+def _elem_at_or_after(ticks, tick):
+    """First element starting at or after ``tick`` (None past the clip)."""
+    start = 0
+    for index, length in enumerate(ticks):
+        if start >= tick:
+            return index
+        start += length
+    return None
+
+
+def normal_throw_release_elem(p1, statedefs, headers, air, acts,
+                              allow_time=False):
+    """Element of the bind state's clip where the source victim is released.
+
+    KOF98 normal throws put the victim in a held state at Time = 0 of the
+    bind state (Kyo 810 -> TargetState 815) and the *victim* state hands
+    itself to the thrown flight when its ChangeAnim2 clip ends (815:
+    ``ChangeState 816`` on ``AnimTime = 0``).  The thrower keeps playing its
+    follow-through (Kyo's last 810 element is 31 ticks) while the victim is
+    already flying.  The port's held victim has no clock of its own, so it
+    stayed glued to the thrower until the whole bind state ended: the throw
+    froze for half a second before the victim was finally launched.
+
+    Returns the zero-based element of ``p1``'s own clip whose start is the
+    first at or after the source release tick, or None when the source does
+    not follow that pattern / the thrower already releases the victim.  With
+    ``allow_time`` a release inside the final element comes back as an
+    ActTab state-time trigger ($80 | tick) instead.
+    Element timing survives the per-character clip compaction and the
+    normal_throws flattening (both keep the element count).
+    """
+    try:
+        own = _air_ticks(air, int(float(headers.get(p1, {}).get("anim", ""))))
+    except ValueError:
+        return None
+    if not own:
+        return None
+    rows = acts.get(p1, ())
+    if any(op == ACT_THROW_FREE or
+           (op == 4 and VICTIM_STATE_IDS.get(arg) == 77)
+           for _f, op, arg, _c in rows):
+        return None                       # the thrower already releases it
+    release = None
+    for ctrl in statedefs.get(p1, ()):
+        if ctrl.get("type", "").lower() != "targetstate":
+            continue
+        if not any(re.fullmatch(r"\s*time\s*=\s*0\s*", t, re.I)
+                   for t in ctrl.get("triggers", ())):
+            continue
+        try:
+            held = int(float(ctrl.get("value", "").split(",")[0]))
+        except ValueError:
+            continue
+        if VICTIM_STATE_IDS.get(held) != 76:
+            continue
+        clip = out = None
+        for vc in statedefs.get(held, ()):
+            vtype = vc.get("type", "").lower()
+            if vtype == "changeanim2":
+                try:
+                    clip = int(float(vc.get("value", "")))
+                except ValueError:
+                    return None
+            elif vtype == "changestate":
+                trig = vc.get("triggers", ())
+                if len(trig) == 1 and re.fullmatch(
+                        r"\s*animtime\s*=\s*0\s*", trig[0], re.I):
+                    try:
+                        out = int(float(vc.get("value", "")))
+                    except ValueError:
+                        return None
+        if clip is None or out is None or VICTIM_STATE_IDS.get(out) != 77:
+            return None
+        ticks = _air_ticks(air, clip)
+        if not ticks:
+            return None
+        release_tick = sum(ticks)
+        release = _elem_at_or_after(own, release_tick)
+        break
+    else:
+        return None
+    # Damage/facing/pose rows after the release would find no bound victim
+    # (ThrowRelease clears F_GRAB): never release before the last of them.
+    # Same-element rows are fine -- op27 sorts and runs after them.
+    last_elem = last_tick = 0
+    for frame, op, _arg, _cond in rows:
+        if op not in _TARGET_OPS:
+            continue
+        if frame & 0x80:
+            tick = frame & 0x7F
+            elem = _elem_at_or_after(own, tick)
+            if elem is None:
+                return None
+        else:
+            elem, tick = frame, sum(own[:frame])
+        last_elem, last_tick = max(last_elem, elem), max(last_tick, tick)
+    if release is not None:
+        release = max(release, last_elem)
+        if 0 < release < len(own):
+            return release
+        return None
+    # The source release falls inside the long final element (Kim, Mr. Big,
+    # Saisyu: a 30-40 tick follow-through).  No element boundary follows it,
+    # so use an exact state-time row instead -- unless the caller can only
+    # take elements (the normal_throws flattening rescales the ticks).
+    if not allow_time:
+        return None
+    release_tick = max(release_tick, last_tick + 1)
+    if release_tick >= sum(own) - 1 or release_tick > 0x7E:
+        return None
+    return 0x80 | release_tick
+
 # --- Category A: root supers whose damage is in a p1 follow-up ------------
 # The generated import wired the command target but not the state the root
 # HitDef redirects the attacker to (p1stateno).  Without it the super enters
@@ -12942,7 +13074,12 @@ def build_char(name, cfg, global_pal=None):
     # corrected slot keeps the resolved impact/voice events.
     from normal_throws import repair as repair_normal_throw
     repair_normal_throw(name, cfg, anims, air, cns_moves, cns_headers,
-                        cns_statedefs, cns_binds, cns_acts, cns_posadds)
+                        cns_statedefs, cns_binds, cns_acts, cns_posadds,
+                        release_elem=None if cfg.get("throw_free_off") else (
+                            lambda _st: normal_throw_release_elem(
+                                _st, cns_statedefs, cns_headers, air,
+                                cns_acts)),
+                        release_op=ACT_THROW_FREE)
     # Resolve the calibrator before parse_cmd so a per-character button
     # override reaches ButtonTab and the command-list labels too.
     calibration = resolve_input_calibration(name, cfg)
@@ -15270,14 +15407,38 @@ def build_char(name, cfg, global_pal=None):
     # 5=velset x (px/frame, facing-relative), 6=global pause ticks,
     # 7=playsnd (arg = runtime sfx id), 16=velmul x (arg = Q8 factor),
     # 17=clear velmul, 18=MoveHitReset (re-arm HitDef for the next strike),
-    # 26=physics N (arg != 0: no gravity until arg 0 or the next state).
+    # 26=physics N (arg != 0: no gravity until arg 0 or the next state),
+    # 27=ThrowFree (launch the held victim like the end of a normal throw).
     # cond bit0 = only when the F_TFLAGS fwd bit was set at grab time.
     # Element rows (trigger < $80) are only scanned within the first 16 rows
     # of a state (AA_row); time rows ($80|t, t < 127) within the first 64.
     inc.append(f"{name}ActTab:\n")
     act_sids = {}
+    # Normal throw: release the victim when the source's held clip ends
+    # (see normal_throw_release_elem), not when the thrower's state ends.
+    # Flattened throws (normal_throws.py) carry their op27 row already.
+    _free_sid = _free_elem = None
+    if nsid > 74 and move_rows[74].get("throw"):
+        _p1 = move_rows[74].get("p1mugen", -1)
+        _free_sid = state_to_sid.get(_p1)
+        if _free_sid is not None and not cfg.get("throw_free_off"):
+            _free_elem = normal_throw_release_elem(
+                _p1, cns_statedefs, cns_headers, air, cns_acts,
+                allow_time=True)
     for sid in range(nsid):
         rows = _slice_rows(cns_acts, sid)
+        if sid == _free_sid and _free_elem is not None:
+            rows = list(rows or ())
+            if _free_elem & 0x80:
+                # State-time row: ApplyTimeActions scans 64 rows.
+                rows.append((_free_elem, ACT_THROW_FREE, 0, 0))
+            else:
+                # Element rows are only scanned within the first 16 rows:
+                # slot it after the rows of its own element (op27 runs last
+                # there).
+                at = sum(1 for r in rows
+                         if r[0] < 0x80 and r[0] <= _free_elem)
+                rows.insert(at, (_free_elem, ACT_THROW_FREE, 0, 0))
         if sid == 75 and cfg.get("moves", {}).get(75) is not None:
             # Generic grab-connect sound.  Kyo's 810 plays s1,1 (medium
             # impact) on the first bind elements; give every normal throw
@@ -15322,6 +15483,17 @@ def build_char(name, cfg, global_pal=None):
                 if (arg & 0x7F) not in victim_poses:
                     continue
             out.append((frame, op, arg, cond))
+        if sid == _free_sid:
+            _at = [i for i, r in enumerate(out) if r[1] == ACT_THROW_FREE]
+            if any(i >= (64 if out[i][0] & 0x80 else 16) for i in _at):
+                raise ValueError(f"{name}: ThrowFree row past the ActTab "
+                                 f"scan cap: {_at}")
+            THROW_FREE_REPORT[name] = (sid, [out[i][0] for i in _at])
+            if _at:
+                _trig = out[_at[0]][0]
+                print(f"{name}: normal throw releases the victim at sid {sid} "
+                      + (f"time {_trig & 0x7F}" if _trig & 0x80
+                         else f"elem {_trig}"))
         act_sids[sid] = out
         inc.append(f"    .dw {name}Act{sid}\n" if out else "    .dw 0\n")
     for sid in range(nsid):
@@ -15365,9 +15537,12 @@ def build_char(name, cfg, global_pal=None):
     inc.append(f"{name}PauseTab:\n")
     for sid in range(nsid):
         mv = move_rows[sid]
-        inc.append("    .db %d\n" % (mv.get("p1gpause", 0)
-                                     if mv.get("guard") else
-                                     mv.get("p1pause", 0)))
+        pause = (mv.get("p1gpause", 0) if mv.get("guard") else
+                 mv.get("p1pause", 0))
+        if sid == 74 and mv.get("throw") and not pause:
+            # Normal throw: short stop on the grab frame (SNK style).
+            pause = cfg.get("throw_grab_pause", NORMAL_THROW_GRAB_PAUSE)
+        inc.append("    .db %d\n" % pause)
 
     # Per-state HitDef envshake byte ((ampl<<5)|ticks, 0 = none); the engine
     # starts a screen shake when the state's HitDef connects.

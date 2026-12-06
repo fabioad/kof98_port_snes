@@ -6307,7 +6307,36 @@ ActOp:
     ldx fofs                             ; PhysicsN: arg != 0 -> no gravity
     lda scr6+1                           ;   until arg 0 or the next state
     sta FP+F_NOGRAV,x
+    rts
++   cmp #27
+    bne +
+    jmp AO_tfree
 +   rts
+; ThrowFree (op27): the source victim leaves its held clip on its own
+; AnimTime (Kyo 815 -> 816) while the thrower is still in the follow-through.
+; Launch it now through the same path the end of the bind state uses.
+AO_tfree:
+    jsr AO_victim                       ; a16: $FFFF or scr5 = victim ofs
+    .ACCU 16
+    cmp #$FFFF.w
+    beq AO_tfree_out
+    ldx scr5
+    lda FP+F_STATE,x
+    and #$00FF.w
+    cmp #S_VHELD.w
+    bne AO_tfree_out
+    lda fofs
+    pha
+    stx fofs
+    jsr ThrowRelease                    ; C=0: thrower hit -> left for VH_free
+    rep #$20                            ; LaunchVictim returns A8: the word
+    .ACCU 16                            ;   pushed above must come back whole
+    pla
+    sta fofs
+AO_tfree_out:
+    sep #$20
+    .ACCU 8
+    rts
 AO_stepin:                              ; StepInOn: BodySep lets this state
     ldx fofs                            ;   close the gap while F_VX is live
     lda FP+F_TFLAGS,x
@@ -11935,6 +11964,9 @@ HO_aset:
     jsl SuperLockHitFar                   ; super chain: hold the victim and
                                           ;   defer the knockdown to the last
                                           ;   contact
+    jsl IoriOtgHitFar                     ; downed victim + Ya Otome rush or
+                                          ;   pickup: launch him back up
+                                          ;   (bank 122, mrkarate.asm)
     lda scr5
     and #$0001.w
     beq +
