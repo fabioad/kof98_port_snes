@@ -1452,3 +1452,18 @@ NEW_CHARS['linfen'] = {
     'anims': {}, 'moves': {}, 'msu': True, 'hidden': True,
     'display': 'LI-FEN',
 }
+
+# --- Sakura clássica, alternativa oculta da Sakura -------------------------
+# A Sakura padrão usa a roupa SFV (Sakura.sff, tools/sfv_outfit.py no pacote
+# da personagem); Sakura_classic.sff guarda a roupa original do KOF98 com os
+# mesmos quadros, eixos e caixas.  Mesmos golpes, CNS, CMD, AIR e voz: a
+# config de combate é clonada da Sakura já ajustada em tools/build_fight.py.
+# Este stub só fixa a ordem no roster (último id).  L+R na célula da Sakura.
+NEW_CHARS['sakuraclassic'] = {
+    'sff': 'assets/characters/Sakura-KOF98/Sakura_classic.sff',
+    'air': 'assets/characters/Sakura-KOF98/Sakura.air',
+    'cns': 'assets/characters/Sakura-KOF98/Sakura_SNES.cns',
+    'cmd': 'assets/characters/Sakura-KOF98/Sakura_SNES.cmd',
+    'anims': {}, 'moves': {}, 'msu': True, 'hidden': True,
+    'display': 'SAKURA',
+}

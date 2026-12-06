@@ -114,6 +114,9 @@ ROSTER = [
     # Li-Fen (id 58): hidden Chun-Li alternate.  L+R on the Chun-Li cell;
     # borrows cell 45 for the cursor and ships her own portrait art.
     (_nsff("linfen"),                45, True),
+    # Sakura clássica (id 59): roupa original do KOF98.  L+R na célula da
+    # Sakura (a padrão usa a roupa SFV); usa a célula 46 para o cursor.
+    (_nsff("sakuraclassic"),         46, True),
 ]
 
 if os.environ.get("KOF_BASE4"):        # 8 MiB fallback: original roster

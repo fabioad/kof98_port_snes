@@ -206,6 +206,8 @@ MeleeShoryuBurst:
     beq MSB_ken
     cmp #CharSakura
     beq MSB_sakura
+    cmp #CharSakuraclassic                ; classic outfit, same moves
+    beq MSB_sakura
     rts
 MSB_ken:
     lda FP+F_STATE,x

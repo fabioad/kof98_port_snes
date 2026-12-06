@@ -1212,7 +1212,10 @@ PTS_sakura_check:
     ldy fofs
     lda FP+F_CHAR,y
     cmp #CharSakura
+    beq PTS_sak_char
+    cmp #CharSakuraclassic                ; classic outfit, same moves
     bne PTS_notmulti
+PTS_sak_char:
     sep #$20
     .ACCU 8
     lda FP+F_STATE,y

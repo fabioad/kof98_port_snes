@@ -66,3 +66,64 @@ python3 tools/stand_kof98.py apply     # grava no SFF/AIR (recusa se já aplicad
 
 Se `thicken_outlines.mjs` for rodado de novo, ele reconstrói o SFF a partir do
 original e apaga os quadros 0,7..0,15. Depois dele, rode `apply` novamente.
+
+## Roupa SFV (uniforme com colete)
+
+`tools/sfv_outfit.py` troca só a roupa dos 536 quadros únicos do corpo
+(grupos < 6000 com a paleta compartilhada), usando como referência
+`assets/sakura_sf5/Img_sfv_sakura.webp` e `sakura_sfv.jpg`. Pele, cabelo,
+rosto, pulseiras, contornos, eixos e transparência não mudam.
+
+Como a paleta continua com 15 cores, a roupa é refeita por regiões em cada
+quadro:
+
+- saia azul -> preta-arroxeada (índices 13-15 na paleta);
+- tronco da blusa perto da cintura -> colete preto com debrum rosa; mangas,
+  ombros e gola seguem brancos. A barriga exposta e a ponta do lenço perto da
+  cintura entram no colete;
+- lenço amarelo -> rosa (o índice 9 vira rosa, também usado no debrum e na
+  listra da meia);
+- tênis vermelho + meia branca -> bota marrom; meia preta até meia-canela
+  com listra rosa;
+- faixa da cabeça e fitas -> vermelho.
+
+A paleta nova também vai para `act/act01.act` (Pal.Defaults = 4), usada como
+paleta base do P2. As outras ACTs não mudam e seguem coerentes por índice.
+Os ícones 9000/9001 herdam a paleta, então o lenço deles fica rosa e a gola
+mais escura, mas os pixels não foram redesenhados.
+
+```sh
+python3 tools/sfv_outfit.py preview   # prévias em output/sfv-outfit-*
+python3 tools/sfv_outfit.py apply     # grava Sakura.sff, Sakura_classic.sff
+                                      # e act01.act
+```
+
+### No jogo (SNES)
+
+A roupa SFV é a padrão: `Sakura.sff` é o SFF da Sakura normal. A roupa
+clássica do KOF98 fica em `Sakura_classic.sff`, que é cópia exata do SFF
+anterior à troca, com os mesmos quadros, eixos e caixas. No jogo, ela é a
+personagem oculta `sakuraclassic`:
+
+- **Seleção:** segure **L+R** ao confirmar a Sakura. Funciona só para
+  jogador humano e com o arquivo `.msu` presente, como a Li-Fen na célula da
+  Chun-Li. A CPU nunca escolhe a clássica.
+- **Build** (`tools/build_fight.py`, bloco "Sakura clássica"): clona a
+  config da Sakura já ajustada e espelha automaticamente todas as tabelas por
+  personagem que têm linha `"sakura"`. As falas de vitória são as da Sakura
+  (`QUOTE_ALIASES`), e o projétil reaproveita o mesmo atlas.
+- **Engine:** `MkSelectFar` (`src/engine/mrkarate.asm`) faz a troca. O
+  Shoryuken de 5 hits (`cancel_gate.asm`) e o Shinkuu de 8 contatos
+  (`mrkarate_combat.asm`) aceitam `CharSakuraclassic`.
+
+O `apply` sempre parte de `backups/Sakura.pre-sfv-outfit.sff` e
+`backups/act01.pre-sfv-outfit.act`, então pode ser repetido depois de mudar
+os parâmetros. Depois de gravar, ele relê o SFF e confere pixels e paletas.
+Se `thicken_outlines.mjs` ou `stand_kof98.py apply` forem rodados de novo,
+apague esse backup antes de reaplicar a roupa. Os PNGs indexados com a roupa
+nova ficam em `assets/sakura_sf5/sakura_sfv/` para conferência ou retoques
+manuais.
+
+Limitação conhecida: em poucas animações (120/121/800), as pontas da fita
+são largas e grudadas nas costas. Nelas só a faixa da testa fica vermelha e
+as pontas continuam brancas.

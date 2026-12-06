@@ -26,7 +26,7 @@ MkSelectFar:
     ; data file the plain Chun-Li pick stands; CPU/attract picks never get
     ; the alternate (the random pool also excludes hidden entries).
     cmp #CHUNLI_ID.b
-    bne MKSEL_cj
+    bne MKSEL_sak
     lda.b msuok
     beq MKSEL_chunli
     cpx #0
@@ -49,6 +49,36 @@ MKSEL_lf_cpu:
     bra MKSEL_out
 MKSEL_chunli:
     lda #CHUNLI_ID.b
+    bra MKSEL_out
+
+MKSEL_sak:
+    ; Sakura clássica: L+R held while picking Sakura selects the original
+    ; KOF98 outfit (the default Sakura wears the SFV one).  Same rules as
+    ; Li-Fen: human picks only, and only with the MSU data file present.
+    cmp #SAKURA_ID.b
+    bne MKSEL_cj
+    lda.b msuok
+    beq MKSEL_sakura
+    cpx #0
+    bne MKSEL_sak_p2
+    lda.b cpu1
+    bra MKSEL_sak_cpu
+MKSEL_sak_p2:
+    lda.b cpu2
+MKSEL_sak_cpu:
+    bne MKSEL_sakura
+    rep #$20
+    .ACCU 16
+    lda FP+F_JOY,x
+    and #(JOY_L|JOY_R).w
+    cmp #(JOY_L|JOY_R).w
+    sep #$20
+    .ACCU 8
+    bne MKSEL_sakura
+    lda #SAKURA_CLASSIC_ID.b
+    bra MKSEL_out
+MKSEL_sakura:
+    lda #SAKURA_ID.b
     bra MKSEL_out
 
 MKSEL_cj:
