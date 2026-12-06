@@ -237,7 +237,11 @@ def capture_one(core, base, info, name, ent, out, deep):
     result_base = dict(ent, state=meta["state"], validation_version=SCHEMA)
     nonattack = ent.get("non_attack") or BY_DESIGN.get((name, meta["state"]))
     if nonattack:
-        return dict(result_base, accepted=False, reason="non_attack", note=nonattack, tries=0)
+        # Kept out of the damage-take count on purpose: the source state has
+        # no attack controller.  It is a verified effect (Kensou heals; the
+        # awakenings grant NotHitBy), not a failed capture.
+        return dict(result_base, accepted=False, reason="by_design",
+                    by_design=True, note=nonattack, tries=0)
     trials = [iter(setups(name, ent, r, meta, deep)) for r in compiled]
     tries, best = 0, None
     while trials:

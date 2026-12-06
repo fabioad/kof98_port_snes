@@ -6311,6 +6311,9 @@ ActOp:
 +   cmp #27
     bne +
     jmp AO_tfree
++   cmp #28
+    bne +
+    jmp AO_selfdamage
 +   rts
 ; ThrowFree (op27): the source victim leaves its held clip on its own
 ; AnimTime (Kyo 815 -> 816) while the thrower is still in the follow-through.
@@ -20169,6 +20172,22 @@ AO_selfheal:                            ; add HP without overhealing
     cmp #200.w
     bcc +
     lda #200.w
++   sta FP+F_HP,x
+    sep #$20
+    .ACCU 8
+    rts
+AO_selfdamage:                          ; negative LifeAdd, no victim contact
+    rep #$20
+    .ACCU 16
+    lda scr6+1
+    and #$00FF.w
+    ldx fofs
+    sta scr0
+    lda FP+F_HP,x
+    sec
+    sbc scr0
+    bpl +
+    lda #0
 +   sta FP+F_HP,x
     sep #$20
     .ACCU 8

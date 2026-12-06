@@ -4819,6 +4819,18 @@ if "kensou" in CHARS:
         (111, 2200, 2200),     # Chouryuu Renken
     ])
     _ken = POST_CAL_TWEAKS.setdefault("kensou", {})
+    # Niku Man o Kuu does not attack: LifeAdd +10/1000 fires eight times in
+    # 2000, sixteen times in 2050, followed by -140/1000 in the SDM.
+    # The compiled SDM has 56 elements, but AA_row scans only the first 16
+    # action rows. Use exact state times for all the bites (2 HP each on our
+    # 200 HP bar), including the second bite one tick later in the SDM.
+    _bites = [21 + 10 * i for i in range(8)]
+    POST_CAL_ACT_OVERRIDE.setdefault("kensou", {}).update({
+        2000: [(0x80 | t, 25, 2, 0) for t in _bites],
+        2050: ([(0x80 | t, 25, 2, 0) for t in _bites]
+               + [(0x80 | (t + 1), 25, 2, 0) for t in _bites]
+               + [(0x80 | 115, 28, 28, 0)]),
+    })
     _ken.setdefault("slice_damage", {}).update({
         107: 15, 108: 18, 109: 0, 110: 10, 111: 10})
     # Sen Ki Hakkei / Chouryuu Renken: the sources carry several HitDefs on
@@ -15407,8 +15419,8 @@ def build_char(name, cfg, global_pal=None):
     # 5=velset x (px/frame, facing-relative), 6=global pause ticks,
     # 7=playsnd (arg = runtime sfx id), 16=velmul x (arg = Q8 factor),
     # 17=clear velmul, 18=MoveHitReset (re-arm HitDef for the next strike),
-    # 26=physics N (arg != 0: no gravity until arg 0 or the next state),
-    # 27=ThrowFree (launch the held victim like the end of a normal throw).
+    # 25=SelfHeal, 26=physics N (no gravity until next state),
+    # 27=ThrowFree, 28=SelfDamage.
     # cond bit0 = only when the F_TFLAGS fwd bit was set at grab time.
     # Element rows (trigger < $80) are only scanned within the first 16 rows
     # of a state (AA_row); time rows ($80|t, t < 127) within the first 64.
