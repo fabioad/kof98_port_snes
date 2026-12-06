@@ -1323,5 +1323,105 @@ PVD_stun:
     plx
     rtl
 
+; Spawn a cosmetic, streamed ProjFx clip (ActTab op29).  Joe's tornado is
+; painted by the source as Explod AIR 1001; the shared 16-cell explod pages
+; cannot hold the 8-frame growing animation, so this reuses the per-frame
+; streamed projectile layout without a hitbox.  scr6.h selects the clip:
+; 0 = primary ProjFxAnim, 1 = alternate ProjFx2Anim.  SPK_GRD=$FF with
+; SPK_GRD+1=$13 marks the slot as a cosmetic projectile stream (the existing
+; $12 marker is the intro smoke, which forces OBJ palette 7); $13 keeps the
+; shot's shared palette, so no hit spark or damage is ever produced.
+MkCosmeticShotFar:
+    rep #$20
+    .ACCU 16
+    ldx #SPK_SIZE                       ; prefer the character-effect slot
+    lda.w SPARKS+SPK_ANIM,x
+    beq CS_have
+    lda.w SPARKS+SPK_ATTR,x
+    bpl CS_have                         ; cosmetic spark: reuse the slot
+    ldx #0
+    lda.w SPARKS+SPK_ANIM,x
+    beq CS_have
+    lda.w SPARKS+SPK_ATTR,x
+    bpl CS_have
+    clc                                 ; both slots hold shots: drop it
+    rtl
+CS_have:
+    ldy fofs
+    lda FP+F_X,y
+    xba
+    and #$00FF.w
+    sta scr0                            ; screen x
+    lda FP+F_Y,y
+    xba
+    and #$00FF.w
+    eor #$FFFF.w
+    sec
+    adc #GROUND_Y.w
+    sec
+    sbc #40.w                           ; mid torso, like a projectile
+    sta scr1
+    phx
+    ldx #sptr.w
+    ldy #CH_PROJFXTAB.w
+    jsl MkCombat_CharPtr                ; sptr = this char's ProjFxTab
+    plx
+    sep #$20
+    .ACCU 8
+    lda #:ProjFxGlobal                  ; the tab lives in the shared clip bank
+    sta sptr+2
+    rep #$20
+    .ACCU 16
+    lda scr6+1
+    and #$00FF.w
+    beq +
+    ldy #2                              ; alternate clip
+    bra ++
++   ldy #0
+++  lda [sptr],y
+    sta.w SPARKS+SPK_ANIM,x
+    sep #$20
+    .ACCU 8
+    lda #:ProjFxGlobal
+    sta.w SPARKS+SPK_BANK,x
+    sta sptr+2
+    rep #$20
+    .ACCU 16
+    lda.w SPARKS+SPK_ANIM,x
+    sta sptr
+    sep #$20
+    .ACCU 8
+    lda.w SPARKS+SPK_BANK,x
+    sta sptr+2
+    rep #$20
+    .ACCU 16
+    ldy #1
+    lda [sptr],y
+    sta sptr
+    sep #$20
+    .ACCU 8
+    lda [sptr]
+    sta.w SPARKS+SPK_FTIM,x
+    stz.w SPARKS+SPK_FIDX,x
+    lda #20                             ; 8 frames x 2-3 ticks
+    sta.w SPARKS+SPK_TTL,x
+    lda #$34.b                          ; shared FX palette, no hitbox
+    sta.w SPARKS+SPK_ATTR,x
+    lda #$FF.b
+    sta.w SPARKS+SPK_GRD,x
+    lda #$13.b                          ; cosmetic stream, shot palette
+    sta.w SPARKS+SPK_GRD+1,x
+    rep #$20
+    .ACCU 16
+    stz.w SPARKS+SPK_VX,x
+    stz.w SPARKS+SPK_VY,x
+    stz.w SPARKS+SPK_AY,x
+    lda scr0
+    sta.w SPARKS,x
+    lda scr1
+    sta.w SPARKS+2,x
+    clc
+    rtl
+
 .ENDS
 

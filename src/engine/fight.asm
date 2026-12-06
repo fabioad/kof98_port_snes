@@ -5335,16 +5335,6 @@ ProjFxLoadBoth:
     stz.w FX_CACHEBANK+2
     rts
 
-; X = spark slot.  If a projectile owned the slot, drop both page caches so
-; the next static spark must re-upload the shared atlas instead of drawing
-; against the projectile's tiles.  Ordinary spark slots keep their cache.
-ProjFxDropIfProjectile:
-    sep #$20
-    .ACCU 8
-    lda.w SPARKS+SPK_ATTR,x
-    bpl +
-    jmp ProjFxLoadBoth
-+   rts
 
 ; Each live spark slot owns one full 2 KiB OBJ page. Projectiles stream
 ; their enlarged frame; ordinary effects restore the shared static page.
@@ -5372,7 +5362,7 @@ FXP_slot:
     bne FXP_attr_projectile
     lda.w SPARKS+SPK_GRD+1,x
     cmp #$12.b
-    beq FXP_projectile
+    bcs FXP_projectile
 FXP_attr_projectile:
     lda.w SPARKS+SPK_ATTR,x
     bmi FXP_projectile
@@ -5472,7 +5462,7 @@ FXP_upload:
     bne FXP_next8
     lda.w SPARKS+SPK_GRD+1,x
     cmp #$12.b
-    bne FXP_next8
+    bcc FXP_next8
     rep #$20
     .ACCU 16
     bra FXP_do_upload
@@ -6314,6 +6304,10 @@ ActOp:
 +   cmp #28
     bne +
     jmp AO_selfdamage
++   cmp #29
+    bne +
+    jsl MkCosmeticShotFar
+    rts
 +   rts
 ; ThrowFree (op27): the source victim leaves its held clip on its own
 ; AnimTime (Kyo 815 -> 816) while the thrower is still in the follow-through.
@@ -14973,7 +14967,7 @@ TS_frame_step:
     bne TS_attr_bankchk                 ;   bit7 clear, so check the marker first
     lda.w SPARKS+SPK_GRD+1,x
     cmp #$12.b
-    beq TS_stream_bank
+    bcs TS_stream_bank
 TS_attr_bankchk:
     lda.w SPARKS+SPK_ATTR,x
     and #$80.b
@@ -15252,7 +15246,7 @@ DS_slot:
     bne DS_bank_attr
     lda.w SPARKS+SPK_GRD+1,x
     cmp #$12.b
-    beq DS_bank_streamed
+    bcs DS_bank_streamed
 DS_bank_attr:
     lda.w SPARKS+SPK_ATTR,x
     and #$80.b
@@ -15284,7 +15278,7 @@ DS_bank_ready:
     bne DS_attr_projectile
     lda.w SPARKS+SPK_GRD+1,x
     cmp #$12.b
-    beq DS_cache_projectile
+    bcs DS_cache_projectile
 DS_attr_projectile:
     lda.w SPARKS+SPK_ATTR,x
     bmi DS_cache_projectile
@@ -15392,7 +15386,7 @@ DS_palette_done:
     bne +
     lda.w SPARKS+SPK_GRD+1,x
     cmp #$12.b
-    bne +
+    bcc +
     ldy #5                              ; streamed layout: ptr + bank
 +
     ldx oamtop
@@ -20067,6 +20061,24 @@ RRT_no:
 .ELSE
 .BANK 70 SLOT 0
 .ENDIF
+.ORGA $06E8                             ; after ProjLaunchLow ($0600)
+.SECTION "FxDropLow" FORCE
+; X = spark slot.  Clear the $12xx/$13xx cosmetic-stream marker first: a
+; freed slot keeps its bytes, and the next static spark would be read with
+; the streamed frame layout (Joe's tornado tiles scattered over the screen).
+; If a projectile owned the slot, also drop both page caches so the next
+; static spark re-uploads the shared atlas.
+ProjFxDropIfProjectile:
+    sep #$20
+    .ACCU 8
+    stz.w SPARKS+SPK_GRD,x
+    stz.w SPARKS+SPK_GRD+1,x
+    lda.w SPARKS+SPK_ATTR,x
+    bpl +
+    jmp ProjFxLoadBoth
++   rts
+.ENDS
+
 .ORGA $0600
 .SECTION "ProjLaunchLow" FORCE
 ProjRepeat:                             ; scheduled additional volley shot

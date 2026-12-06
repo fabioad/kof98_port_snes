@@ -7899,11 +7899,27 @@ if "joe" in CHARS:
     _joe.setdefault("slice_no_fall", []).extend([87, 108, 109, 117])
     _joe.setdefault("slice_damage", {}).update({
         87: 6, 108: 6, 109: 6, 117: 6})
-    # The super and MAX already launch native shots using Joe's Hurricane
-    # Upper AIR 1001 tiles (MAX AIR 3021 repeats the same SFF cels). The
-    # old cosmetic overlay used Kyo's orange FlameRise on top, making both
-    # read as fire rather than Joe's grey tornado. Keep the actual shots and
-    # remove only that substitute effect: no new atlas or damage change.
+    # The source paints the tornado around Joe with Explod AIR 1001 on
+    # elements 40/49 (3100) and 73/82/91/100 (3150).  The old overlay used
+    # Kyo's orange FlameRise; dropping it left no tornado at all.  Compile
+    # the full eight-frame tornado as a second ProjFx clip (one 2 KiB page
+    # per frame) and spawn it as a cosmetic streamed effect (ActTab op29).
+    # It carries no hitbox or damage: the rush HitDefs stay untouched.
+    _joe["projectile_alt"] = {
+        "action": 1001,
+        # AIR 1001 holds all eight growing frames with 2 ticks each (the
+        # last one 3).  The primary shot keeps its compact two-frame clip.
+        "frames": tuple((i, 2 if i < 7 else 3) for i in range(8)),
+        "zoom": 1,
+        "per_frame_atlas": True,
+    }
+    _joe.setdefault("cosmetic_override", {}).update({
+        # arg 1 selects the alternate ProjFx clip (the full tornado).
+        # Frame values are 0-based animation elements (AnimElem 40/49 and
+        # 73/82/91/100 in the source).
+        3100: [(39, 1), (48, 1)],
+        3150: [(72, 1), (81, 1), (90, 1), (99, 1)],
+    })
 
 # --- Athena: sid 87 is the Shining Crystal Bit root, not the helper body ---
 if "athena" in CHARS:
@@ -12783,6 +12799,16 @@ def build_char(name, cfg, global_pal=None):
         cns_acts[_state] += [(int(f), int(op), int(a), int(c))
                              for f, op, a, c in _rows]
 
+    # Cosmetic streamed effect (ActTab op29): spawn one of the character's
+    # compiled ProjFx clips in a spark slot without a hitbox.  Joe's tornado
+    # is too tall for the shared 16-cell explod pages, so this reuses the
+    # per-frame streamed projectile layout instead.  arg 1 = alternate clip.
+    # Applied after the POST_CAL_TWEAKS merge, unlike explod_override.
+    for _state, _rows in (cfg.get("cosmetic_override") or {}).items():
+        cns_acts.setdefault(_state, [])
+        cns_acts[_state] += [(int(_frame), 29, int(_arg), 0)
+                             for _frame, _arg in _rows]
+
     # Synthetic MoveHitReset rows for flurries whose source re-issues the
     # HitDef on each strike element instead of using a MoveHitReset
     # controller (Sakura's Haru Ichiban 3100).  Values are 1-based source
@@ -15418,7 +15444,7 @@ def build_char(name, cfg, global_pal=None):
     # 7=playsnd (arg = runtime sfx id), 16=velmul x (arg = Q8 factor),
     # 17=clear velmul, 18=MoveHitReset (re-arm HitDef for the next strike),
     # 25=SelfHeal, 26=physics N (no gravity until next state),
-    # 27=ThrowFree, 28=SelfDamage.
+    # 27=ThrowFree, 28=SelfDamage, 29=CosmeticShot (streamed ProjFx clip).
     # cond bit0 = only when the F_TFLAGS fwd bit was set at grab time.
     # Element rows (trigger < $80) are only scanned within the first 16 rows
     # of a state (AA_row); time rows ($80|t, t < 127) within the first 64.
@@ -16881,9 +16907,18 @@ def projectile_effect_alt(name, sff, air, spec):
             if repeat_x:
                 cells = repeat_pillar_x(cells, repeat_x)
             out_frames.append((ticks, cells))
-        if (len(all_cells) <= max_cells
-                and all(len(cells) <= max_cells
-                        for _ticks, cells in out_frames)):
+        if spec.get("per_frame_atlas"):
+            # Every frame owns a separate 2 KiB streamed page, so the page
+            # budget applies per frame.  The primary/alternate fits share one
+            # atlas across all frames, which forced a full growing animation
+            # (Joe's tornado) down to an unreadable size.
+            fits = all(len({slot for _dx, _dy, slot in cells}) <= max_cells
+                       for _ticks, cells in out_frames)
+        else:
+            fits = (len(all_cells) <= max_cells
+                    and all(len(cells) <= max_cells
+                            for _ticks, cells in out_frames))
+        if fits:
             break
         scale += 1
         if scale > 16:
