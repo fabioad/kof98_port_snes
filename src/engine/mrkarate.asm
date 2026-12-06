@@ -46,10 +46,10 @@ MKSEL_lf_cpu:
     .ACCU 8
     bne MKSEL_chunli
     lda #LINFEN_ID.b
-    bra MKSEL_out
+    brl MKSEL_out
 MKSEL_chunli:
     lda #CHUNLI_ID.b
-    bra MKSEL_out
+    brl MKSEL_out
 
 MKSEL_sak:
     ; Sakura clássica: L+R held while picking Sakura selects the original
@@ -76,10 +76,10 @@ MKSEL_sak_cpu:
     .ACCU 8
     bne MKSEL_sakura
     lda #SAKURA_CLASSIC_ID.b
-    bra MKSEL_out
+    brl MKSEL_out
 MKSEL_sakura:
     lda #SAKURA_ID.b
-    bra MKSEL_out
+    brl MKSEL_out
 
 MKSEL_cj:
     ; Resolve CJ before recording the trusted P1 pick for campaign/Survivor.
@@ -102,10 +102,10 @@ MKSEL_cj:
     .ACCU 8
     bne MKSEL_john
     lda #CJ_ID.b
-    bra MKSEL_out
+    brl MKSEL_out
 MKSEL_john:
     lda #JOHN_ID.b
-    bra MKSEL_out
+    brl MKSEL_out
 MKSEL_robert:
     cmp #ROBERT_ID.b
     bne MKSEL_out
@@ -140,7 +140,7 @@ MKSEL_p2:
 MKSEL_latched:
     sta.w MK_PICK
     lda #MRKARATE_ID.b
-    bra MKSEL_out
+    brl MKSEL_out
 MKSEL_base:
     pla
 MKSEL_out:

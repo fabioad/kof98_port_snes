@@ -1120,7 +1120,7 @@ PTS_idx0:
     bcc PTS_chkiori                      ;   five sequential hits
     cmp #90.b
     bcs PTS_chkiori
-    bra PTS_multi5
+    brl PTS_multi5
 PTS_chkiori:
     ; Kyo's Orochinagi wave (sid 60) and the MAX Mushiki finisher flame
     ; (sid 121), for Kyo/Nests/Ash: the stationary flame burns through
@@ -1141,11 +1141,11 @@ PTS_kyo:
     beq PTS_kyo_yes
     sep #$20
     .ACCU 8
-    bra PTS_notmulti
+    brl PTS_notmulti
 PTS_kyo_yes:
     sep #$20
     .ACCU 8
-    bra PTS_multi5
+    brl PTS_multi5
     ; Takuma's Haoh Shikou Ken lives on sid 111 in the port (the source
     ; helper projectile is the only visible Haoh), just outside the 85..89
     ; super window.  Give it the same five-contact sequential tail as Ryo's
@@ -1159,7 +1159,7 @@ PTS_kyo_yes:
     sep #$20
     .ACCU 8
     bne PTS_notmulti
-    bra PTS_multi5
+    brl PTS_multi5
 PTS_iori:
     ; Iori's Ya Sakazuki (sids 106..108) is a stationary super pillar like
     ; Geese's storm: the arcade flame burns in place for several contacts,
@@ -1225,7 +1225,7 @@ PTS_sak_char:
     beq PTS_sak_many
     cmp #87
     beq PTS_sak_many
-    bra PTS_notmulti
+    brl PTS_notmulti
 PTS_sak_many:
     lda #8
     ldy scr3
