@@ -87,14 +87,18 @@ References to an opposing Ryo remain references to Ryo.
 Li-Fen is 18, Chun-Li's **adoptive daughter** and the resident computer
 expert.  Her four slots mix the family backstory with Linux/sysadmin culture:
 
-- **"Vega killed mom's parents. Don't care: tech and info win."** — the story
-  slot.  Vega (M. Bison in the US naming used by the roster) killed
-  Chun-Li's father and mother; Li-Fen calls Chun-Li her mother, says she
-  does not care, and refuses to be intimidated because technology and
-  information outlive his brutality.  The rows say "mom/my mother"
-  rather than "adoptive mother" to stay inside the 2x30 HUD limit; the
-  adoption is documented here and in her character entry.  Japanese uses
-  the same structure ("I don't care. IT and information win!").
+- **"M. Bison killed my mom and my new mom's dad. IT wins."** — the story
+  slot.  The English/Portuguese/Spanish/French rows use **M. Bison**; the
+  Japanese row uses **Vega (ベガ)**, the Japanese name for the same
+  character.  Li-Fen's biological mother and the father of her adoptive
+  ("new") mother, Chun-Li, were killed by him.  She refuses to be
+  intimidated because IT/technology and information outlive his brutality.
+  The rows compress the family clause to fit 2x30: Portuguese says "mãe e o
+  pai da nova mãe" and uses **TI** (Tecnologia da Informação) for
+  tech+info; English/Spanish keep "my mom and my new mom's dad"; French
+  uses "maman et papi" (mom and grandpa) with *l'informatique*; Japanese
+  keeps the full "my mother and my new mother's father" and uses Vega.
+  The adoption is documented here and in her character entry.
 - **"Talk is cheap. Show me the code."** — Linus Torvalds, Linux Kernel
   Mailing List, 25 Aug 2000
   ([LKML](https://lkml.org/lkml/2000/8/25/132);

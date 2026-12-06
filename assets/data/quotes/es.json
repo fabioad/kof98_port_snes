@@ -283,7 +283,7 @@
     "¡No tienes habilidad para vencerme!"
   ],
   "linfen": [
-    "Vega mató a los padres de mamá. Pasa: tech e info ganan.",
+    "M. Bison mató a mamá y al papá de mi nueva mamá. TI gana.",
     "Hablar es barato. Muéstrame el código.",
     "Uso Arch. ¿Has probado apagarlo y encenderlo?",
     "Linus, estás siendo un imbécil. Basta."
@@ -436,6 +436,29 @@
       "JASON: ¡Ya, ya! ¡Ya voy, ya voy!",
       "JASON: ¡No le dispares al mensajero, dispárale a los devs!",
       "LUCIA: ¡MUÉVETE! ¡MÁS RÁPIDO!"
+    ]
+  },
+  "cl_ending": {
+    "scene1": [
+      "CHUN-LI: Padre, tu muerte ha sido vengada.",
+      "CHUN-LI: Ahora que he destruido a M. Bison, su imperio sin duda se derrumbará.",
+      "CHUN-LI: Por fin puedes descansar en paz...",
+      "CHUN-LI: Y yo puedo volver a ser una joven soltera."
+    ],
+    "scene2": [
+      "CHUN-LI: Espera... Li-Fen, mira allí. ¿Es quien creo que es?",
+      "LI-FEN: ¿Camiseta blanca y vaqueros? Sí. Es CJ. Carl Johnson, de Grove Street.",
+      "CHUN-LI: ¿¡Carl Johnson!? Guerras de bandas, tiroteos, cadáveres por todo Los Santos... ¡y está AQUÍ!",
+      "CHUN-LI: Un asesino así, a plena vista. Debería arrestarlo. Ahora mismo.",
+      "LI-FEN: ¡Mamá, espera! Míralo. No viene a buscar problemas. Esa es la tumba de su madre.",
+      "LI-FEN: Leí todo su expediente. Es mucho más complicado. Su madre murió en un tiroteo.",
+      "LI-FEN: Y el peor criminal de esa ciudad llevaba placa. El oficial Tenpenny le tendió una trampa desde el principio.",
+      "CHUN-LI: Un policía corrupto moviendo los hilos... Hmph. Conozco muy bien esa historia.",
+      "CHUN-LI: Aun así, la ley es la ley. Una agente de verdad no mira hacia otro lado.",
+      "LI-FEN: De verdad, claro. Pero estás JUBILADA, ¿recuerdas? Sin placa. Sin esposas. Sin papeleo.",
+      "LI-FEN: ¡Acabas de decirle al abuelo que volverías a ser una joven soltera!",
+      "CHUN-LI: ...Lo dije, ¿verdad? Está bien. Dejemos que llore en paz.",
+      "LI-FEN: ¡Esa es mi mamá! Ahora, bubble tea. ¡Invito yo! ...Bueno, invitas tú."
     ]
   }
 }

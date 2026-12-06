@@ -283,7 +283,7 @@
     "You don't have the skill to beat me!"
   ],
   "linfen": [
-    "Vega killed mom's parents. Don't care: tech and info win.",
+    "M. Bison killed my mom and my new mom's dad. IT wins.",
     "Talk is cheap. Show me the code.",
     "I use Arch. Have you tried turning it off and on again?",
     "Linus, you're being a dick. Stop it."
@@ -436,6 +436,29 @@
       "JASON: Alright, alright! I'm coming, I'm coming!",
       "JASON: Don't shoot the messenger, shoot the devs!",
       "LUCIA: MOVE! FASTER!"
+    ]
+  },
+  "cl_ending": {
+    "scene1": [
+      "CHUN-LI: Father, your death is avenged.",
+      "CHUN-LI: Now that I have destroyed Bison, his empire will surely collapse.",
+      "CHUN-LI: Finally, you can rest in peace...",
+      "CHUN-LI: And I can get back to being a young single girl."
+    ],
+    "scene2": [
+      "CHUN-LI: Wait... Li-Fen, look over there. Is that who I think it is?",
+      "LI-FEN: White tank top, blue jeans? Yep. That's CJ. Carl Johnson, Grove Street.",
+      "CHUN-LI: Carl Johnson?! Gang wars, shootouts, a body count all over Los Santos... and he's right HERE.",
+      "CHUN-LI: A killer like that, out in the open. I should place him under arrest. Right now.",
+      "LI-FEN: Mom, wait! Look at him. He's not here for trouble. That's his mom's grave.",
+      "LI-FEN: I read his whole file. It's way more complicated. His mom died in a drive-by.",
+      "LI-FEN: And the worst criminal in that whole town wore a badge. Officer Tenpenny framed him from day one.",
+      "CHUN-LI: A crooked cop pulling the strings... Hmph. I know that kind of story all too well.",
+      "CHUN-LI: Still, the law is the law. A real officer doesn't look the other way.",
+      "LI-FEN: A real officer, sure. But you're RETIRED, remember? No badge. No handcuffs. No paperwork.",
+      "LI-FEN: You just told Grandpa you'd go back to being a young single girl!",
+      "CHUN-LI: ...I did say that, didn't I? Fine. Let him grieve in peace.",
+      "LI-FEN: That's my mom! Now, bubble tea. My treat! ...Okay, your treat."
     ]
   }
 }

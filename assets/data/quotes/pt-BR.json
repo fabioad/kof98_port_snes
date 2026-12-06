@@ -283,7 +283,7 @@
     "Você não tem habilidade para me vencer!"
   ],
   "linfen": [
-    "Vega matou os pais da mãe. Não ligo: tech e info vencem.",
+    "M. Bison matou mãe e o pai da nova mãe. Não ligo: TI vence.",
     "Falar é fácil. Mostre-me o código.",
     "Eu uso Arch. Já tentou desligar e ligar de novo?",
     "Linus, você está sendo um babaca. Pare."
@@ -436,6 +436,29 @@
       "JASON: Tá bom, tá bom! Tô indo, tô indo!",
       "JASON: Não atira no mensageiro, atira nos devs!",
       "LUCIA: ANDA! MAIS RÁPIDO!"
+    ]
+  },
+  "cl_ending": {
+    "scene1": [
+      "CHUN-LI: Pai, sua morte foi vingada.",
+      "CHUN-LI: Agora que destruí M. Bison, o império dele certamente vai ruir.",
+      "CHUN-LI: Enfim, você pode descansar em paz...",
+      "CHUN-LI: E eu posso voltar a ser uma jovem solteira."
+    ],
+    "scene2": [
+      "CHUN-LI: Espera... Li-Fen, olha ali. É quem eu estou pensando?",
+      "LI-FEN: Regata branca, calça jeans? Isso. É o CJ. Carl Johnson, da Grove Street.",
+      "CHUN-LI: Carl Johnson?! Guerra de gangues, tiroteios, um rastro de corpos por Los Santos... e ele está AQUI.",
+      "CHUN-LI: Um assassino desses, solto por aí. Eu deveria dar voz de prisão a ele. Agora mesmo.",
+      "LI-FEN: Mãe, espera! Olha pra ele. Ele não veio arrumar confusão. Ali é o túmulo da mãe dele.",
+      "LI-FEN: Eu li a ficha inteira dele. É bem mais complicado. A mãe dele morreu num drive-by.",
+      "LI-FEN: E o pior bandido de lá usava distintivo: o policial Tenpenny, que armou pra ele desde o início.",
+      "CHUN-LI: Um policial corrupto mexendo os pauzinhos... Hmph. Conheço bem esse tipo de história.",
+      "CHUN-LI: Mesmo assim, a lei é a lei. Uma policial de verdade não faz vista grossa.",
+      "LI-FEN: De verdade, claro. Mas você está APOSENTADA, lembra? Sem distintivo. Sem algemas. Sem papelada.",
+      "LI-FEN: Você acabou de dizer pro vovô que ia voltar a ser uma jovem solteira!",
+      "CHUN-LI: ...Eu disse isso, não disse? Tá bom. Deixa ele chorar em paz.",
+      "LI-FEN: Essa é a minha mãe! Agora, bubble tea. Eu pago! ...Tá, você paga."
     ]
   }
 }

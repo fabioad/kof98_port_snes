@@ -283,7 +283,7 @@
     "Tu n'as pas le niveau pour me battre !"
   ],
   "linfen": [
-    "Vega a tué mes grands-parents. Bof: tech et info gagnent.",
+    "M. Bison a tué maman et papi. Osef: l'informatique gagne.",
     "Parler ne coûte rien. Montre-moi le code.",
     "J'utilise Arch. Tu as essayé de l'éteindre ?",
     "Linus, tu es un con. Arrête ça."
@@ -436,6 +436,29 @@
       "JASON: Ok, ok! J'arrive, j'arrive!",
       "JASON: Tirez pas sur le messager, tirez sur les devs!",
       "LUCIA: BOUGE! PLUS VITE!"
+    ]
+  },
+  "cl_ending": {
+    "scene1": [
+      "CHUN-LI: Père, ta mort est vengée.",
+      "CHUN-LI: Maintenant que j'ai détruit M. Bison, son empire va forcément s'effondrer.",
+      "CHUN-LI: Enfin, tu peux reposer en paix...",
+      "CHUN-LI: Et je peux redevenir une jeune célibataire."
+    ],
+    "scene2": [
+      "CHUN-LI: Attends... Li-Fen, regarde là-bas. C'est bien celui que je crois ?",
+      "LI-FEN: Débardeur blanc, jean ? Ouais. C'est CJ. Carl Johnson, de Grove Street.",
+      "CHUN-LI: Carl Johnson ?! Guerres de gangs, fusillades, des cadavres partout à Los Santos... et il est ICI.",
+      "CHUN-LI: Un tueur pareil, à découvert. Je devrais l'arrêter. Tout de suite.",
+      "LI-FEN: Maman, attends ! Regarde-le. Il ne cherche pas d'ennuis. C'est la tombe de sa mère.",
+      "LI-FEN: J'ai lu tout son dossier. C'est bien plus compliqué. Sa mère est morte dans une fusillade.",
+      "LI-FEN: Et le pire criminel de cette ville portait un badge. L'agent Tenpenny l'a piégé dès le début.",
+      "CHUN-LI: Un flic ripou qui tire les ficelles... Hmph. Je connais trop bien ce genre d'histoire.",
+      "CHUN-LI: Mais la loi, c'est la loi. Une vraie policière ne détourne pas les yeux.",
+      "LI-FEN: Une vraie policière, oui. Mais tu es À LA RETRAITE, tu te souviens ? Pas de badge. Pas de menottes.",
+      "LI-FEN: Tu viens de dire à papi que tu redeviendrais une jeune célibataire !",
+      "CHUN-LI: ...Je l'ai dit, hein ? Bon. Laissons-le pleurer en paix.",
+      "LI-FEN: Ça, c'est ma maman ! Bon, un bubble tea. C'est moi qui invite ! ...Bon, c'est toi."
     ]
   }
 }
