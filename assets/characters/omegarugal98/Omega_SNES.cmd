@@ -36,16 +36,8 @@ name = "balia2"
 command = ~D, DF, F, b
 
 [Command]
-name = "impact"
-command = ~D, DB, B, b
-
-[Command]
 name = "striker"
 command = ~D, DF, F, s
-
-[Command]
-name = "tamtam"
-command = ~D, DB, B, s
 
 [Command]
 name = "press"
@@ -76,28 +68,8 @@ name = "REMAX"
 command = ~D, F, D, F,x+y
 
 [Command]
-name = "rashomon"
-command = ~D, B, D, F,a
-
-[Command]
-name = "misogi"
-command = ~F, D, B, F, D, B, b
-
-[Command]
-name = "mu"
-command = ~D, B, D, B,y
-
-[Command]
 name = "jibaku"
 command = ~F, B, F, B, D, F, x+y
-
-[Command]
-name = "ude"
-command = ~D, F, DF,x+y
-
-[Command]
-name = "gia"
-command = ~F, B, D, F, y
 
 [Command]
 name = "dark_a_alt"
@@ -110,14 +82,6 @@ command = ~D, DB, B, y
 [Command]
 name = "jibaku_alt"
 command = F, D, DF, F, D, DF, F, b
-
-[Command]
-name = "ude_alt"
-command = F, D, DF, F, D, DF, F, a
-
-[Command]
-name = "gia_alt"
-command = F, D, DF, F, D, DF, F, y
 
 [Command]
 name = "FF"
@@ -303,24 +267,10 @@ triggerall = command = "balia2"
 triggerall = statetype != A
 trigger1 = ctrl
 
-[State -1, special_56]
-type = ChangeState
-value = 2700
-triggerall = command = "impact"
-triggerall = statetype != A
-trigger1 = ctrl
-
 [State -1, special_57]
 type = ChangeState
 value = 2899
 triggerall = command = "striker"
-triggerall = statetype != A
-trigger1 = ctrl
-
-[State -1, special_58]
-type = ChangeState
-value = 7200
-triggerall = command = "tamtam"
 triggerall = statetype != A
 trigger1 = ctrl
 
@@ -373,45 +323,10 @@ triggerall = command = "REMAX"
 triggerall = statetype != A
 trigger1 = ctrl
 
-[State -1, special_66]
-type = ChangeState
-value = 2600
-triggerall = command = "rashomon"
-triggerall = statetype != A
-trigger1 = ctrl
-
-[State -1, special_85]
-type = ChangeState
-value = 2800
-triggerall = command = "misogi"
-triggerall = statetype != A
-trigger1 = ctrl
-
-[State -1, special_86]
-type = ChangeState
-value = 3000
-triggerall = command = "mu"
-triggerall = statetype != A
-trigger1 = ctrl
-
 [State -1, special_87]
 type = ChangeState
 value = 6000
 triggerall = command = "jibaku"
-triggerall = statetype != A
-trigger1 = ctrl
-
-[State -1, special_88]
-type = ChangeState
-value = 7000
-triggerall = command = "ude"
-triggerall = statetype != A
-trigger1 = ctrl
-
-[State -1, special_89]
-type = ChangeState
-value = 8100
-triggerall = command = "gia"
 triggerall = statetype != A
 trigger1 = ctrl
 
@@ -433,20 +348,6 @@ trigger1 = ctrl
 type = ChangeState
 value = 6000
 triggerall = command = "jibaku_alt"
-triggerall = statetype != A
-trigger1 = ctrl
-
-[State -1, special_88]
-type = ChangeState
-value = 7000
-triggerall = command = "ude_alt"
-triggerall = statetype != A
-trigger1 = ctrl
-
-[State -1, special_89]
-type = ChangeState
-value = 8100
-triggerall = command = "gia_alt"
 triggerall = statetype != A
 trigger1 = ctrl
 

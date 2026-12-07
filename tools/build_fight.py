@@ -818,6 +818,14 @@ CHARS = {
         # kind-0 frees a move that never left the ground
         "extra_trans": [(50, 17, 1, 0), (50, 0, 0, 0),
                         (51, 17, 1, 0), (51, 0, 0, 0)],
+        # Move-list names for the slots whose source [State -1] label is
+        # missing or too long for the HUD.
+        "cmd_labels": {
+            52: "DOUBLE TOMAHAWK", 56: "DEAD END MAX",
+            57: "RUGAL EXCURSION", 60: "GRAVITY SMASH",
+            66: "BEADS DESTRUCT", 82: "EYE BEAM",
+            87: "GIGANTIC MAX",
+        },
         "msu": True,
         "display": "RUGAL",
     },
@@ -907,11 +915,8 @@ CHARS = {
             53: 1030,
             54: 1060,
             55: 1060,
-            85: 1300,
             49: 1000,
-            56: 1216,
             57: 195,
-            58: 195,
             59: 1040,
             60: 1040,
             61: 1040,
@@ -919,11 +924,7 @@ CHARS = {
             63: 1070,
             64: 1090,
             65: 1090,
-            66: 809,
-            86: 1331,
             87: 1346,
-            88: 1350,
-            89: 8100,
             67: 47,
             68: 47,
             69: 47,
@@ -964,11 +965,8 @@ CHARS = {
             53: 1045,
             54: 2000,
             55: 2002,
-            85: 2800,
             49: 1005,
-            56: 2700,
             57: 2899,
-            58: 7200,
             59: 1070,
             60: 1085,
             61: 1090,
@@ -976,11 +974,7 @@ CHARS = {
             63: 2200,
             64: 2300,
             65: 2400,
-            66: 2600,
-            86: 3000,
             87: 6000,
-            88: 7000,
-            89: 8100,
         },
         "coord_scale": 1,
         "char_scale": 0.81,
@@ -989,7 +983,22 @@ CHARS = {
         "projs": {48: (51, 6, 4), 49: (77, 6, 4),
                   52: (998, 10, 4), 53: (1638, 12, 4),
                   57: (1792, 10, 4), 62: (77, 12, 4),
-                  63: (77, 18, 4), 88: (256, 10, 4)},
+                  63: (77, 18, 4)},
+        # In-game move list: the source [State -1] blocks are unnamed, so
+        # name the normal-mode moves from the MUGEN list (omegarugal98.htm)
+        # instead of the generic "SPECIAL" fallback.
+        "cmd_labels": {
+            48: "DARK GENOCIDE", 49: "DARK GENOCIDE S",
+            50: "VANISHING RUSH", 51: "VANISHING RUSH S",
+            52: "GRAVITY SMASH", 53: "GRAVITY SMASH S",
+            54: "DARK BARRIER", 55: "DARK BARRIER S",
+            57: "KRYZALID STRIKER", 59: "GIGANTIC PRESS S",
+            60: "GIGANTIC PRESS L", 61: "GIGANTIC MAX",
+            62: "DESTRUCTION OMG", 63: "DESTRUCTION MAX",
+            64: "RUGAL EXEC S", 65: "RUGAL EXEC MAX",
+            87: "JIBAKU", 107: "GRAVITY AIR",
+            108: "GRAVITY AIR S", 109: "RUGAL EXEC L",
+        },
         # ROM-resident so Omega remains the hidden boss even without the
         # MSU-1 data file.  His CHR fits in the high halves of banks 95-117.
         "display": "O.RUGAL",
@@ -1915,9 +1924,6 @@ MAX_SIDS_EXTRA = {
     "clark": (66,),
 }
 MAX_SIDS_OVERRIDE = {
-    # Omega Rugal's ude/gia inputs are the source's MAX-only experiments;
-    # jibaku (87) stays a normal super.
-    "omegarugal": (88, 89),
     # Ryu's 88 is the explicit MAX hadouken.  87 is wired as the normal
     # QCBx2 kick super even though the source state has the SDM cost shape.
     "ryu": (88,),
@@ -3911,13 +3917,11 @@ if "rugal" in CHARS:
         82: (0x0500, 14, 0x0A),
     })
     _rug = POST_CAL_TWEAKS.setdefault("rugal", {})
-    # MAX Gigantic Pressure (3050) is the three-stock version of 3000/3010;
-    # its follow-up chain (3052/3053/3054/3055) uses animations (1402, 3052,
-    # 3002, 3003) that the converted pack does not ship, so the state played
-    # a two-hit poke for one stock.  Send the command to the strong version,
-    # which is the same throw and is fully wired.
-    _rug.setdefault("cmd_remap", {}).update({3050: 3010})
-    _rug.setdefault("slice_damage", {}).update({66: 14})
+    # MAX Gigantic Pressure (3050) uses the source MAX dash clip (same
+    # sprites as the strong 3010, so it costs no extra CHR).  The 3052
+    # follow-up is not in the pack, so the dash contact carries the full
+    # three-stock damage (the old command remap played the strong version).
+    _rug.setdefault("slice_damage", {}).update({66: 14, 87: 70})
     _rug.setdefault("cmd_priority", []).extend([
         "MAX_SUPER", "EYE_BEAM", "BEADS_DESTRUCTION"])
     _rug.setdefault("cmd_extra", []).extend([{
@@ -3942,13 +3946,14 @@ if "rugal" in CHARS:
 if "omegarugal" in CHARS:
     POST_CAL_REACTIVATED.setdefault("omegarugal", []).extend([
         (82, 7100, 1358),      # Gravity shot
-        (83, 8000, 1074),      # RE rush (reuse a close punch clip)
-        (112, 8005, 1074),     # RE finisher (reuse the close punch)
-        (107, 1050, 1074),     # Gravity Smash weak
-        (108, 1055, 1074),     # Gravity Smash strong
-        (109, 2310, 1100),     # RE2
-        (110, 1010, 1009),     # air dash forward
-        (111, 1011, 1010),     # air dash back
+        # Real source clips: RE rush/finisher (AIR 8000/8005) and the
+        # Gravity Smash air dive (AIR 1032).  The EX-only moves were removed
+        # from the normal-mode move set so these fit the ROM meta budget.
+        (83, 8000, 8000), (112, 8005, 8005),
+        (107, 1050, 1032), (108, 1055, 1032),
+        (109, 2310, 1100),     # RE2 (the 2311 dash owns the hit)
+        (110, 1010, 1010),     # air dash forward
+        (111, 1011, 1009),     # air dash back
         # Fusion evades on the system slots used by every character:
         # L+forward, L+back and L alone (port-added state 720).
         (94, 1011, 1010),
@@ -3968,18 +3973,20 @@ if "omegarugal" in CHARS:
     _orug.setdefault("slice_damage", {}).update({
         83: 40, 112: 40, 107: 30, 108: 35, 109: 30, 110: 0, 111: 0})
     _orug.setdefault("hitdef_override", {}).update({
-        83: {"active": 1, "damage": 40, "p2state": 0xFF, "gvx": 0,
+        # 8000 hits on source element 18 (the dash contact); 8005 on
+        # element 4.  The real AIR clips already carry those boxes.
+        83: {"active": 18, "damage": 40, "p2state": 0xFF, "gvx": 0,
              "gvy": 0, "fall": 1},
-        112: {"active": 1, "damage": 40, "p2state": 0xFF, "fall": 1},
+        112: {"active": 4, "damage": 40, "p2state": 0xFF, "fall": 1},
+        # 1032 is a seven-frame dive with no Clsn1; paint a body box on
+        # every frame so the native HitDef can connect during the descent.
         107: {"active": 1, "damage": 30, "fall": 1},
         108: {"active": 1, "damage": 35, "fall": 1},
         109: {"active": 4, "damage": 30, "p2state": 0xFF, "fall": 1},
     })
-    _orug.setdefault("air_box_patch_frames", {})[8005] = {
-        3: [(0, -100, 70, 0)]}
-    # The source 8005 HitDef is armed by its frame-3 ActTab event; replace
-    # the event table so the reused close clip hits from frame 0.
-    _orug.setdefault("act_override", {})[8005] = [(0, 18, 1, 0)]
+    _orug.setdefault("air_box_patch_frames", {})[1032] = {
+        f: [(-20, -110, 60, 0)] for f in range(7)}
+
     _orug.setdefault("extra_trans", []).extend([
         (52, 107, 0, 0), (53, 108, 0, 0),   # Gravity Smash air phase
         (64, 109, 0, 0),                    # RE -> RE2
@@ -7950,42 +7957,18 @@ if "chin" in CHARS:
     _chin.setdefault("hit_resets", {})[2200] = list(range(3, 60, 3))
     _chin.setdefault("slice_damage", {})[111] = 5
 
-# --- Omega Rugal: helper-driven supers become native multi-hit chains ------
+# --- Omega Rugal: Jibaku (self-destruct) stays as a native hit ------------
 if "omegarugal" in CHARS:
     _or = POST_CAL_TWEAKS.setdefault("omegarugal", {})
-    # 85 Misogi: 2800 is only the leap.  Wire 2801/2803 and add a native
-    # body attack plus periodic re-arms so the slam sequence reads as a
-    # multi-contact super instead of a single pose.
-    POST_CAL_REACTIVATED.setdefault("omegarugal", []).extend([
-        (115, 2801, 1305), (116, 2803, 1301)])
-    _or.setdefault("extra_trans", []).extend([
-        (85, 115, 0, 0), (115, 116, 0, 0), (116, 0, 0, 0)])
+    # Normal-mode Omega 98 keeps only the Jibaku super from the old
+    # helper-driven block; the EX-only Misogi/Mu/Ude/Gaia moves and their
+    # follow-ups were removed so the real Gravity Smash/RE clips fit.
     _or.setdefault("hitdef_override", {}).update({
-        85: {"active": 1, "damage": 5, "gdamage": 1, "fall": 0,
-             "gvx": 0, "gvy": 0},
-        86: {"active": 1, "damage": 5, "gdamage": 1, "fall": 0,
-             "gvx": 0, "gvy": 0},
         87: {"active": 1, "damage": 8, "gdamage": 1, "fall": 0,
              "gvx": 0, "gvy": 0},
-        89: {"active": 1, "damage": 20, "gdamage": 2, "fall": 0,
-             "gvx": 0, "gvy": 0},
-        116: {"active": 1, "damage": 30, "gdamage": 2, "fall": 1},
     })
-    _or.setdefault("slice_no_fall", []).extend([85, 86, 87, 88, 89])
-    _or.setdefault("slice_damage", {}).update({
-        85: 5, 86: 5, 87: 8, 88: 3, 89: 20, 115: 5, 116: 30})
-    _or.setdefault("air_box_patch_frames", {}).update({
-        1300: {f: [(0, -105, 70, 0)] for f in range(6)},
-        1331: {f: [(0, -105, 70, 0)] for f in range(8)},
-    })
-    # 2800's source leap has no Clsn1; 3000's helper field and 7000's arm
-    # rush use time-based re-arms the one-pass HitDef extractor cannot see.
-    POST_CAL_ACT_OVERRIDE.setdefault("omegarugal", {}).update({
-        2800: [(0x80 | t, 18, 1, 0) for t in range(0, 48, 6)],
-        3000: [(0x80 | t, 18, 1, 0) for t in range(0, 110, 10)],
-        7000: [(0x80 | t, 18, 1, 0) for t in range(0, 120, 5)],
-    })
-    _or.setdefault("hit_resets", {})[8100] = [4, 14]
+    _or.setdefault("slice_no_fall", []).extend([87])
+    _or.setdefault("slice_damage", {}).update({87: 8})
 
 # --- Choi: Toppa rises over the opponent and drills down -------------------
 if "choi" in CHARS:

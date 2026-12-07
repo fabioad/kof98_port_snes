@@ -628,7 +628,9 @@ OVERRIDES = {
     "omega": {
         # Real Omega Rugal from assets/characters/omegarugal98.  The
         # auto-extractor only saw 7 specials/1 super because the source uses
-        # unnamed [State -1] blocks; these are the 24 wired moves.
+        # unnamed [State -1] blocks; these are the normal-mode (98) moves.
+        # The EX-only Misogi/Mu/Ude/Gaia/Rashomon/Lethal Impact/Tamtam are
+        # intentionally omitted (they are the omegarugalEX mode).
         "specials": [
             (48, 1000, "dark_a", "~F, D, DF, a"),
             (49, 1005, "dark_b", "~F, D, DF, b"),
@@ -638,9 +640,7 @@ OVERRIDES = {
             (53, 1045, "gravity2", "~D, DF, F, y"),
             (54, 2000, "balia", "~D, DF, F, a"),
             (55, 2002, "balia2", "~D, DF, F, b"),
-            (56, 2700, "impact", "~D, DB, B, b"),
             (57, 2899, "striker", "~D, DF, F, s"),
-            (58, 7200, "tamtam", "~D, DB, B, s"),
             (59, 1070, "press", "~D, F, D, B, x"),
             (60, 1085, "press2", "~D, F, D, B, y"),
             (61, 1090, "pressmax", "~D, F, D, B, z"),
@@ -648,12 +648,7 @@ OVERRIDES = {
             (63, 2200, "omegamax", "~D, F, D, F,a+b"),
             (64, 2300, "RE", "~D, F, D, F,x"),
             (65, 2400, "REMAX", "~D, F, D, F,x+y"),
-            (66, 2600, "rashomon", "~D, B, D, F,a"),
-            (85, 2800, "misogi", "~F, D, B, F, D, B, b"),
-            (86, 3000, "mu", "~D, B, D, B,y"),
             (87, 6000, "jibaku", "~F, B, F, B, D, F, x+y"),
-            (88, 7000, "ude", "~D, F, DF,x+y"),
-            (89, 8100, "gia", "~F, B, D, F, y"),
         ],
         # The source's DP motion does not complete in the native matcher;
         # keep the official command and add a working QCB alias.  The long
@@ -663,8 +658,6 @@ OVERRIDES = {
             (48, "dark_a_alt", "~D, DB, B, a", 1),
             (49, "dark_b_alt", "~D, DB, B, y", 1),
             (87, "jibaku_alt", "F, D, DF, F, D, DF, F, b", 1),
-            (88, "ude_alt", "F, D, DF, F, D, DF, F, a", 1),
-            (89, "gia_alt", "F, D, DF, F, D, DF, F, y", 1),
         ],
         "cfg": {
             "msu": False,                 # ROM-resident hidden boss
@@ -672,7 +665,7 @@ OVERRIDES = {
             "projs": {48: (51, 6, 4), 49: (77, 6, 4),
                       52: (998, 10, 4), 53: (1638, 12, 4),
                       57: (1792, 10, 4), 62: (77, 12, 4),
-                      63: (77, 18, 4), 88: (256, 10, 4)},
+                      63: (77, 18, 4)},
         },
     },
 }
@@ -827,7 +820,7 @@ OVERRIDES.update({
         # TargetBind/TargetLifeAdd sequence.  Wire those follow-ups into the
         # engine's imported-grab sid range (103..118, StSpecial) so
         # StVictimHeld keeps the victim bound while the life rows run.
-        "moves": {103: 3110, 104: 3160},
+        "moves": {103: 3110, 104: 3160, 105: 1310},
         "cfg": {
             # The grab HitDef declares fall=1, but the source holds the
             # victim (p2stateno 805) while 3110/3160 chip with TargetLifeAdd.
@@ -849,7 +842,7 @@ OVERRIDES.update({
             # intended 11%; /5 = -22.  811 is the unused strong-throw
             # variant; keep its three hits proportional (-28/-28/-50 ->
             # -6/-6/-10) in case it is wired later.
-            "target_life_fix": {801: -22, 3110: -15, 3160: -22},
+            "target_life_fix": {801: -22, 1310: -8, 3110: -15, 3160: -22},
             "act_override": {811: [(3, 3, -6, 0), (6, 3, -6, 0),
                                    (8, 3, -10, 0)]},
             # The blowback's source guard-cancel PowerAdd -1000 is
@@ -874,7 +867,7 @@ OVERRIDES.update({
                       "~D, DB, B, D, DB, B, a+b")],
         # Atraco Total / MAX: same command-grab HitDef redirect as Jason;
         # use the next two imported-grab sids.
-        "moves": {105: 3110, 106: 3160},
+        "moves": {105: 3110, 106: 3160, 107: 1310},
         "cfg": {
             # Same held command-grab fall fix as Jason (p2stateno 815).
             "hitdef_override": {88: {"fall": 0}, 89: {"fall": 0}},
@@ -884,7 +877,7 @@ OVERRIDES.update({
             # Normal throw (800 -> 801): same 1000 -> 200 rescale as Jason
             # (-110 -> -22).  811 is the unused strong-throw variant; keep
             # its hits proportional (-22/-22/-22/-50 -> -4/-4/-4/-10).
-            "target_life_fix": {801: -22, 3110: -14, 3160: -16},
+            "target_life_fix": {801: -22, 1310: -22, 3110: -14, 3160: -16},
             "act_override": {811: [(2, 3, -4, 0), (4, 3, -4, 0),
                                    (6, 3, -4, 0), (7, 3, -10, 0)]},
             # Same unconditional guard-cancel PowerAdd on the blowback.
