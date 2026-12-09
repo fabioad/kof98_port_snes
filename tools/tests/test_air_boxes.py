@@ -119,13 +119,19 @@ class AirBoxTests(unittest.TestCase):
 
     def test_hit_test_walks_every_pair(self):
         text = (ROOT / "src/engine/fight.asm").read_text()
-        for needle in ("HO_ai:", "HO_hi:", "inc.w HO_AI", "inc.w HO_HI",
-                       "sta.w HO_BSEL"):
+        far = (ROOT / "src/engine/hit_box_far.asm").read_text()
+        for needle in ("jsl HitBoxTest",):
             self.assertIn(needle, text)
-        # A union record had one rectangle; MakeBox now decodes one box of
-        # the authored set (compact or wide coordinates).
-        for needle in ("BoxUnion:", "BoxDecode:", "BoxCoord:"):
-            self.assertIn(needle, text)
+        for needle in ("HBT_ai:", "HBT_hi:", "jsl MakeBox", "jsl BoxUnion",
+                       "BoxUnion:", "BoxDecode:", "BoxCoord:"):
+            self.assertIn(needle, far)
+        # The cheap reject must compare both unions in screen space (after
+        # facing mirror + pixel X + ground Y); axis-relative unions of two
+        # fighters never line up and made every close hit and grab whiff.
+        hbt = far[far.index("HitBoxTest:"):]
+        self.assertEqual(hbt.count("jsr UnionScreen"), 2)
+        self.assertIn("jsr UnionWidenAtk", hbt)
+        self.assertLess(hbt.index("jsr UnionScreen"), hbt.index("HBT_uc1:"))
 
 
 if __name__ == "__main__":

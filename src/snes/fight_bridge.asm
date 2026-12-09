@@ -196,6 +196,7 @@ MsuVideoStage dsb $1900
 .ENDIF
 .INCLUDE "engine/msu_seek.asm"
 .INCLUDE "engine/close_normals.asm"
+.INCLUDE "engine/hit_box_far.asm"       ; bank-119 hit-box helpers (JSL)
 .IFDEF MSU_DIAG
 .IFDEF MSU_DIAG2
 .RAMSECTION ".msu_diag_buffers" BANK $7F SLOT 3 ORGA $3000 FORCE

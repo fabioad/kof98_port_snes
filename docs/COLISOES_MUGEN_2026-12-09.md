@@ -49,8 +49,22 @@ Consequências:
   `-9999` chegam intactas, sem o clamp antigo, e o caso comum (coordenadas
   dentro de ±127) continua compacto para caber na janela de 16 KiB por
   personagem.
-- `HitOne` percorre **todos os pares** `Clsn1 × Clsn2`. `MakeBox` recebe o
-  índice da caixa (`HO_BSEL`) e devolve um retângulo de cada vez.
+- `HitOne` percorre **todos os pares** `Clsn1 × Clsn2` (`HitBoxTest`); `MakeBox`
+  recebe o índice da caixa (`HO_BSEL`) e devolve um retângulo de cada vez.
+- A geometria (`HitBoxTest`, `BoxUnion`, `MakeBox`/`BoxDecode`, `MinReachBox`)
+  saiu da seção `Fight` (banco 50, que chegou ao teto de 32 KiB) para
+  `src/engine/hit_box_far.asm`, no banco 119 junto do SuperLock, chamada por
+  `jsl`.
+- O descarte rápido compara as uniões **em coordenadas de tela**
+  (`UnionScreen`: espelha x quando o lutador olha para a esquerda, soma o X
+  em pixels e pendura y em `GROUND_Y - Y`, igual ao `MakeBox`). Comparar as
+  uniões relativas ao eixo de cada lutador fazia todo golpe de perto e todo
+  agarrão falhar. A união do atacante é antes alargada (`UnionWidenAtk`)
+  para cobrir o que o `MakeBox`/`MinReachBox` podem acrescentar (eixo, 20 px
+  à frente, corpo inteiro no blowback aéreo), então o descarte nunca recusa
+  um par que acertaria.
+- As comparações assinadas usam `SEC`/`SBC`: `CMP` não atualiza o flag V e
+  o `BVC` seguinte lia um valor velho.
 - A compensação de ponto morto (esticar até o eixo, piso de 20 px) agora
   só vale quando o frame tem **uma** caixa de ataque, preservando o
   comportamento antigo dos jabs sem recriar a união em golpes multi-caixa.
