@@ -9,6 +9,7 @@ Generates into build/gen_fight/:
 """
 import os
 import copy
+import collections
 import glob
 import hashlib
 import json
@@ -14338,34 +14339,14 @@ def build_char(name, cfg, global_pal=None):
             adjusted.append((*frame[:4], min(255, ticks), *frame[5:]))
         anim_tables[sid] = (adjusted, loopstart)
 
-    # AIR Clsn1/Clsn2 boxes, reduced to one attack and one hurt rectangle per
-    # animation element. Multiple MUGEN boxes are unioned so the runtime stays
-    # a single 16-bit AABB test; box records are deduplicated.
+    # AIR Clsn1/Clsn2 boxes.  MUGEN registers a hit when ANY Clsn1 rectangle
+    # overlaps ANY Clsn2 rectangle (Elecbyte's AIR/HitDef docs), so each
+    # animation element keeps its authored set instead of the old union of
+    # every rectangle.  The union added phantom reach between the segments of
+    # a staff (Billy's 1790) and between both fists, and its signed-byte
+    # records clipped full-screen boxes to 127 px.
     box_records = []
-    box_ids = {(): 0}
     frame_boxes = {}
-
-    def get_box_id(boxes):
-        if not boxes:
-            return 0
-        cl = lambda v: max(-128, min(127, v))
-        rec = tuple(cl(v) for v in
-                    (min(b[0] for b in boxes), min(b[1] for b in boxes),
-                     max(b[2] for b in boxes), max(b[3] for b in boxes)))
-        if rec not in box_ids:
-            if len(box_records) >= 255:
-                # The animation frame stores attack/hurt box ids in one byte
-                # each.  Billy has 266 distinct AIR rectangles, so fold the
-                # overflow variants onto the closest existing record instead
-                # of emitting ids the runtime cannot address.
-                near = min(range(1, len(box_records) + 1),
-                           key=lambda i: sum(abs(a - b) for a, b in
-                                            zip(box_records[i - 1], rec)))
-                box_ids[rec] = near
-                return near
-            box_ids[rec] = len(box_records) + 1
-            box_records.append(rec)
-        return box_ids[rec]
 
     # Short fighters (Choi) have a hurtbox that ends 2-16 px under the
     # active box of many tall fighters' standing normals, so those attacks
@@ -14396,14 +14377,81 @@ def build_char(name, cfg, global_pal=None):
             if _mstate == _state:
                 _atk_pad[_sid] = _pad
 
+    def _norm_boxes(boxes):
+        """Sorted, de-duplicated set; boxes covered by another are dropped.
+
+        Dropping a contained rectangle is exact for the any-overlap test and
+        keeps the per-record box count, and the runtime scan, small.
+        """
+        uniq = sorted({(int(b[0]), int(b[1]), int(b[2]), int(b[3]))
+                       for b in boxes})
+        kept = []
+        for i, b in enumerate(uniq):
+            covered = any(
+                i != j and a[0] <= b[0] and a[1] <= b[1]
+                and a[2] >= b[2] and a[3] >= b[3]
+                for j, a in enumerate(uniq))
+            if not covered:
+                kept.append(b)
+        return tuple(kept)
+
+    pending = []
     for sid, (frames, _loopstart) in anim_tables.items():
         for i, frame in enumerate(frames):
             _boxes = frame[6]
             if _boxes and sid in _atk_pad:
                 _pad = _atk_pad[sid]
                 _boxes = [(b[0] - _pad, b[1], b[2], b[3]) for b in _boxes]
-            frame_boxes[(sid, i)] = (get_box_id(_boxes),
-                                     get_box_id(_raise_hurt(frame[7])))
+            pending.append((sid, i, _norm_boxes(_boxes),
+                            _norm_boxes(_raise_hurt(frame[7]))))
+
+    # The animation frame stores each box id in one byte, so 255 records max.
+    # Attack sets get a record first (they are few, and an exact Clsn1 is what
+    # makes a hit land or whiff); leftover ids go to the most used hurt sets.
+    # Any rare set that still misses out is folded onto the closest kept set.
+    _atk_uses = collections.Counter()
+    _hurt_uses = collections.Counter()
+    for _sid, _i, _atk, _hurt in pending:
+        if _atk:
+            _atk_uses[_atk] += 1
+        if _hurt:
+            _hurt_uses[_hurt] += 1
+    box_records = [s for s, _n in _atk_uses.most_common(255)]
+    _seen = set(box_records)
+    for s, _n in _hurt_uses.most_common():
+        if len(box_records) >= 255:
+            break
+        if s not in _seen:
+            box_records.append(s)
+            _seen.add(s)
+    box_ids = {s: i for i, s in enumerate(box_records, 1)}
+    _folded = 0
+
+    def _bbox(boxes):
+        return (min(b[0] for b in boxes), min(b[1] for b in boxes),
+                max(b[2] for b in boxes), max(b[3] for b in boxes))
+
+    def _box_distance(a, b):
+        ua, ub = _bbox(a), _bbox(b)
+        return (sum(abs(x - y) for x, y in zip(ua, ub))
+                + 32 * abs(len(a) - len(b)))
+
+    def get_box_id(boxes):
+        nonlocal _folded
+        if not boxes:
+            return 0
+        if boxes not in box_ids:
+            near = min(box_records, key=lambda s: _box_distance(boxes, s))
+            box_ids[boxes] = box_ids[near]
+            _folded += 1
+        return box_ids[boxes]
+
+    for sid, i, atk, hurt in pending:
+        frame_boxes[(sid, i)] = (get_box_id(atk), get_box_id(hurt))
+    if _folded:
+        print(f"{name}: {len(_atk_uses)} attack / {len(_hurt_uses)} hurt box "
+              f"sets, {_folded} rare sets folded onto the "
+              f"{len(box_records)} kept records")
 
     # atk_span: copy a lone strike frame's attack box forward for N extra
     # frames.  MUGEN activates a HitDef on a single AnimElem tick; the
@@ -14461,12 +14509,23 @@ def build_char(name, cfg, global_pal=None):
             for sid in PROJECTILE_ALT_SIDS[name]}
 
     # Box IDs index 16-bit record pointers in this table. ID 0 is no box.
+    # Each record is: count byte, then count boxes.  A box starts with a flag
+    # byte: 0 = four signed bytes, 1 = four signed 16-bit words.  MUGEN boxes
+    # routinely exceed one byte (full-screen supers, -9999 sentinels), so the
+    # wide form is exact, but the compact form keeps the character's 16 KiB
+    # table window from overflowing.
     inc.append(f"{name}BoxTab:\n    .dw 0\n")
     for i, rec in enumerate(box_records, 1):
         inc.append(f"    .dw {name}Box{i}\n")
     for i, rec in enumerate(box_records, 1):
-        inc.append(f"{name}Box{i}:\n    .db " +
-                   ",".join(f"${v & 0xFF:02X}" for v in rec) + "\n")
+        inc.append(f"{name}Box{i}:\n    .db {len(rec)}\n")
+        for box in rec:
+            if all(-128 <= v <= 127 for v in box):
+                inc.append("    .db 0," +
+                           ",".join(f"${v & 0xFF:02X}" for v in box) + "\n")
+            else:
+                inc.append("    .db 1\n    .dw " +
+                           ",".join(f"${v & 0xFFFF:04X}" for v in box) + "\n")
 
     # anim frames: dw sprid, db ticks,xoff,yoff,flags,atkbox,hurtbox (8 bytes)
     # state ids that resolve to the same MUGEN anim share one data body --

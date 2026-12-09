@@ -887,6 +887,24 @@
 .DEFINE RT_GHOSTGEN $5108               ; generation for P1a/P1b/P2a/P2b
 .DEFINE RT_FXUPLOAD $510C               ; cosmetic FX pages per presentation
                                         ;   (projectiles may also use the 2nd)
+; HitOne multi-box scan.  MUGEN registers a hit when ANY Clsn1 box overlaps
+; ANY Clsn2 box, so the hit test walks both authored sets.  These counters
+; live in the free top of WRAM, next to the select-screen scratch ($7F10).
+.DEFINE HO_AN     $7E7F00               ; attacker box count
+.DEFINE HO_HN     $7E7F01               ; victim box count
+.DEFINE HO_AI     $7E7F02               ; attacker box cursor
+.DEFINE HO_HI     $7E7F03               ; victim box cursor
+.DEFINE HO_BSEL   $7E7F04               ; box index read by MakeBox
+.DEFINE HO_NLEFT  $7E7F05               ; boxes left in BoxUnion's scan
+.DEFINE HO_WIDE   $7E7F06               ; current box uses 16-bit coords
+.DEFINE HO_U0     $7E7F13               ; BoxUnion result: x0,y0,x1,y1
+.DEFINE HO_U2     $7E7F15
+.DEFINE HO_U4     $7E7F17
+.DEFINE HO_U6     $7E7F19
+.DEFINE HO_AU0    $7E7F21               ; attacker set bounding rect
+.DEFINE HO_AU2    $7E7F23
+.DEFINE HO_AU4    $7E7F25
+.DEFINE HO_AU6    $7E7F27
 ; Sprite CHR upload staging.  SprPrepOne (logic phase) fills these for the
 ; next chunk and SprDmaFar (bank $3E, vblank) only copies it into VRAM.
 ; Indexed by side: 0 = P1, 2 = P2 (word fields, state ofs = fighter ofs >> 5).
@@ -11406,6 +11424,7 @@ GS_air:
 GS_hit:
     jmp HO_hit
 HO_box:
+    ; --- authored attacker set (Clsn1) ---
     ldx aofs
     lda FP+F_ATKBOX,x
     bne +
@@ -11416,9 +11435,108 @@ HO_box:
     .ACCU 8
     lda FP+F_TBANK,x
     sta boxp+2
+    ldy #0
+    lda [boxp],y                        ; box count
+    sta.l HO_AN
     rep #$20
     .ACCU 16
-    jsr MakeBox                           ; attacker -> box1
+    ; --- authored victim set (Clsn2) ---
+    ldx vofs
+    lda FP+F_HURTBOX,x
+    bne +
+        jmp HO_no
+    +
+    sta boxp
+    sep #$20
+    .ACCU 8
+    lda FP+F_TBANK,x
+    sta boxp+2
+    ldy #0
+    lda [boxp],y                        ; box count
+    sta.l HO_HN
+    lda #0
+    sta.l HO_AI
+    rep #$20
+    .ACCU 16
+    ; --- cheap reject on the two sets' bounding rectangles ---
+    ; If the unions do not overlap, no Clsn1/Clsn2 pair can, so skip the
+    ; O(n*m) MakeBox walk.  A 9x9 frame would otherwise cost 81 box builds
+    ; on every whiff tick.
+    ldx aofs
+    lda FP+F_ATKBOX,x
+    sta boxp
+    sep #$20
+    .ACCU 8
+    lda FP+F_TBANK,x
+    sta boxp+2
+    rep #$20
+    .ACCU 16
+    jsr BoxUnion
+    lda.l HO_U0
+    sta.l HO_AU0
+    lda.l HO_U2
+    sta.l HO_AU2
+    lda.l HO_U4
+    sta.l HO_AU4
+    lda.l HO_U6
+    sta.l HO_AU6
+    ldx vofs
+    lda FP+F_HURTBOX,x
+    sta boxp
+    sep #$20
+    .ACCU 8
+    lda FP+F_TBANK,x
+    sta boxp+2
+    rep #$20
+    .ACCU 16
+    jsr BoxUnion
+    lda.l HO_U0                         ; victim x0 < attacker x1
+    cmp.l HO_AU4
+    bvc HO_uc1
+    eor #$8000.w
+HO_uc1:
+    bmi HO_uc2
+    jmp HO_nohit
+HO_uc2:
+    lda.l HO_U4                         ; victim x1 > attacker x0
+    cmp.l HO_AU0
+    bvc HO_uc3
+    eor #$8000.w
+HO_uc3:
+    bpl HO_uc4
+    jmp HO_nohit
+HO_uc4:
+    lda.l HO_U2                         ; victim y0 < attacker y1
+    cmp.l HO_AU6
+    bvc HO_uc5
+    eor #$8000.w
+HO_uc5:
+    bmi HO_uc6
+    jmp HO_nohit
+HO_uc6:
+    lda.l HO_U6                         ; victim y1 > attacker y0
+    cmp.l HO_AU2
+    bvc HO_uc7
+    eor #$8000.w
+HO_uc7:
+    bpl +
+    jmp HO_nohit
++
+HO_ai:
+    ; one Clsn1 box -> box1
+    ldx aofs
+    stx fofs
+    lda FP+F_ATKBOX,x
+    sta boxp
+    sep #$20
+    .ACCU 8
+    lda FP+F_TBANK,x
+    sta boxp+2
+    lda.l HO_AI
+    sta.l HO_BSEL
+    rep #$20
+    .ACCU 16
+    jsr MakeBox
     lda box0
     sta box1
     lda box0+2
@@ -11427,20 +11545,25 @@ HO_box:
     sta box1+4
     lda box0+6
     sta box1+6
+    lda #0
+    sta.l HO_HI
+HO_hi:
+    ; one Clsn2 box -> box0.  Every pair is tested: MUGEN hits when any
+    ; Clsn1 rectangle overlaps any Clsn2 rectangle, never through the empty
+    ; space between two boxes.
     ldx vofs
     stx fofs
     lda FP+F_HURTBOX,x
-    bne +
-        jmp HO_no
-    + 
     sta boxp
     sep #$20
     .ACCU 8
     lda FP+F_TBANK,x
     sta boxp+2
+    lda.l HO_HI
+    sta.l HO_BSEL
     rep #$20
     .ACCU 16
-    jsr MakeBox                           ; victim -> box0
+    jsr MakeBox
     ; overlap: victim x0<x1' && x1>x0' && y0<y1' && y1>y0'
     ; signed compares: boxes near the left edge legitimately go negative
     lda box0
@@ -11448,29 +11571,50 @@ HO_box:
     bvc +
     eor #$8000.w
 +   bmi +
-        jmp HO_nohit
+        jmp HO_next
     +
     lda box0+4
     cmp box1
     bvc +
     eor #$8000.w
 +   bpl +
-        jmp HO_nohit
+        jmp HO_next
     +
     lda box0+2
     cmp box1+6
     bvc +
     eor #$8000.w
 +   bmi +
-        jmp HO_nohit
+        jmp HO_next
     +
     lda box0+6
     cmp box1+2
     bvc +
     eor #$8000.w
 +   bpl +
-        jmp HO_nohit
+        jmp HO_next
     +
+    bra HO_hit
+HO_next:
+    sep #$20
+    .ACCU 8
+    lda.l HO_HI
+    inc a
+    sta.l HO_HI
+    cmp.l HO_HN
+    rep #$20
+    .ACCU 16
+    bcc HO_hi
+    sep #$20
+    .ACCU 8
+    lda.l HO_AI
+    inc a
+    sta.l HO_AI
+    cmp.l HO_AN
+    rep #$20
+    .ACCU 16
+    bcc HO_ai
+    jmp HO_nohit
 HO_hit:
     ; HIT
     ldx aofs
@@ -12276,48 +12420,150 @@ HO_no:
     .ACCU 16
     rts
 
-; Convert boxp AIR rectangle (x0,y0,x1,y1) for fofs to screen box0.
-MakeBox:
+; Box record at boxp: count byte, then count variable-length boxes.
+; BoxCoord reads one coordinate at Y and advances Y: a signed byte in the
+; compact form, a signed word in the wide form (selected by the box's flag
+; byte, read once per box into HO_WIDE).  Always returns with A 16-bit.
+BoxCoord:
+    sep #$20
+    .ACCU 8
+    lda.l HO_WIDE
+    bne BC_word
+    lda [boxp],y
+    iny
+    rep #$20
+    .ACCU 16
+    and #$00FF.w
+    bit #$0080.w
+    beq +
+    ora #$FF00.w
++   rts
+BC_word:
+    rep #$20
+    .ACCU 16
+    lda [boxp],y
+    iny
+    iny
+    rts
+
+; Decode one box at Y (flag byte + four coordinates) into scr0..scr3 and
+; advance Y past it.
+BoxDecode:
+    sep #$20
+    .ACCU 8
+    lda [boxp],y
+    sta.l HO_WIDE
+    iny
+    rep #$20
+    .ACCU 16
+    jsr BoxCoord
+    sta scr0
+    jsr BoxCoord
+    sta scr1
+    jsr BoxCoord
+    sta scr2
+    jsr BoxCoord
+    sta scr3
+    rts
+
+; Union (bounding rectangle) of the box record at boxp, into HO_U0..HO_U6.
+; Used only to reject a disjoint pair of sets before the all-pairs walk.
+BoxUnion:
     sep #$20
     .ACCU 8
     ldy #0
     lda [boxp],y
-    sta scr0
-    iny
-    lda [boxp],y
-    sta scr1
-    iny
-    lda [boxp],y
-    sta scr2
-    iny
-    lda [boxp],y
-    sta scr3
+    dec a
+    sta.l HO_NLEFT
+    iny                                 ; skip the count byte
     rep #$20
     .ACCU 16
-    lda scr0                            ; sign-extend all AIR coordinates
-    and #$00FF.w
-    bit #$0080.w
-    beq +
-    ora #$FF00.w
-+   sta scr0
+    jsr BoxDecode
+    lda scr0
+    sta.l HO_U0
     lda scr1
-    and #$00FF.w
-    bit #$0080.w
-    beq +
-    ora #$FF00.w
-+   sta scr1
+    sta.l HO_U2
     lda scr2
-    and #$00FF.w
-    bit #$0080.w
-    beq +
-    ora #$FF00.w
-+   sta scr2
+    sta.l HO_U4
     lda scr3
-    and #$00FF.w
-    bit #$0080.w
-    beq +
-    ora #$FF00.w
-+   sta scr3
+    sta.l HO_U6
+BU_loop:
+    sep #$20
+    .ACCU 8
+    lda.l HO_NLEFT
+    beq BU_done
+    dec a
+    sta.l HO_NLEFT
+    jsr BoxDecode
+    jsr BoxUnionLast
+    bra BU_loop
+BU_done:
+    rep #$20
+    .ACCU 16
+    rts
+
+; Fold the last decoded box (scr0..scr3) into HO_U0..HO_U6.
+BoxUnionLast:
+    rep #$20
+    .ACCU 16
+    lda scr0
+    cmp.l HO_U0
+    bvc BU_m1
+    eor #$8000.w
+BU_m1:
+    bpl BU_m2
+    sta.l HO_U0
+BU_m2:
+    lda scr1
+    cmp.l HO_U2
+    bvc BU_m3
+    eor #$8000.w
+BU_m3:
+    bpl BU_m4
+    sta.l HO_U2
+BU_m4:
+    lda scr2
+    cmp.l HO_U4
+    bvc BU_m5
+    eor #$8000.w
+BU_m5:
+    bmi BU_m6
+    sta.l HO_U4
+BU_m6:
+    lda scr3
+    cmp.l HO_U6
+    bvc BU_m7
+    eor #$8000.w
+BU_m7:
+    bmi BU_m8
+    sta.l HO_U6
+BU_m8:
+    rts
+
+; Convert boxp AIR rectangle (x0,y0,x1,y1) for fofs to screen box0.
+MakeBox:
+    rep #$20
+    .ACCU 16
+    ldy #1                              ; first box follows the count byte
+    sep #$20
+    .ACCU 8
+    lda.l HO_BSEL                       ; 0-based box index
+    sta.l HO_NLEFT
+MB_walk:
+    lda.l HO_NLEFT
+    beq MB_got
+    dec a
+    sta.l HO_NLEFT
+    rep #$20
+    .ACCU 16
+    jsr BoxDecode                       ; boxes are variable length
+    sep #$20
+    .ACCU 8
+    bra MB_walk
+MB_got:
+    rep #$20
+    .ACCU 16
+    jsr BoxDecode
     ldx fofs
     lda FP+F_FACING,x
     bpl +
@@ -12331,23 +12577,34 @@ MakeBox:
     sta scr2
     lda scr4
     sta scr0
-+   ; Airborne frames can start their Clsn1 union at the fist/foot, leaving
-    ; the attacker's axis outside the hit box.  At point-blank -- and
-    ; especially with a cornered victim who cannot be pushed back -- that
-    ; makes a move visibly cross the body without registering.  Clamp the
-    ; signed frame offsets so the hit box contains x=0 (the axis); the
-    ; authored forward reach is unchanged.  The victim's hurt box keeps its
-    ; authored geometry (fofs != aofs on that MakeBox call).
++   ; Point-blank compensation for a lone Clsn1 box: airborne frames can
+    ; start their only box at the fist/foot, leaving the attacker's axis
+    ; outside it.  At point-blank a move could visibly cross the body and
+    ; whiff, so the box is widened to contain x=0.  Multi-box frames keep
+    ; their authored geometry: widening each box would rebuild the old
+    ; union and hit through the gaps between a staff's segments.
+    sep #$20
+    .ACCU 8
+    lda.l HO_AN
+    cmp #1
+    bne MB_clamp_done
     lda fofs
     cmp aofs
-    bne +
+    bne MB_clamp_done
+    rep #$20
+    .ACCU 16
     lda scr0                            ; leftmost offset
-    bmi ++
+    bmi +
     stz scr0
-++  lda scr2                            ; rightmost offset
++   lda scr2                            ; rightmost offset
     bpl +
     stz scr2
-+   lda FP+F_X,x
++   sep #$20
+    .ACCU 8
+MB_clamp_done:
+    rep #$20
+    .ACCU 16
+    lda FP+F_X,x
     xba
     and #$00FF.w
     pha
@@ -21263,7 +21520,12 @@ MinReachBox:
     beq MRB_same
     jmp MRB_out
 MRB_same:
-    ldx aofs
+    lda.l HO_AN
+    and #$00FF.w
+    cmp #1.w
+    beq +
+    jmp MRB_out                         ; multi-box frames keep the sets
++   ldx aofs
     lda FP+F_TFLAGS,x
     and #$0010.w
     beq MRB_normal
