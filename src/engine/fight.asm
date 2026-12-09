@@ -14168,6 +14168,11 @@ PH_hitbox:
     ; half-width at 0.81) still overlaps the victim's ~24 px body there, so
     ; the MUGEN shot connects; a 24 px centre radius made it whiff.
     cmp #johnProjFxAnim.w
+    beq PR_wide
+    ; Iori's Ya Sakazuki pillar (helper 3120 at +48, Clsn1 -16..15 in anim
+    ; 3104) covers +32..+63 in the source, which still reaches the body of
+    ; an opponent at point-blank; centre-to-axis there is exactly 24 px.
+    cmp #ioriProjFx2Anim.w
     bne +
 PR_wide:
     ; Power Wave extends ~24px from its origin and the geyser pillar is
