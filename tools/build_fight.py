@@ -6053,6 +6053,21 @@ if "sakura" in CHARS:
         (68, 65, 2, 0x4000), (68, 65, 2, 0x0040),
         (65, 66, 1, 0), (68, 66, 1, 0),
     ])
+    # Flower Kick (source state 300) is a command normal: hold forward and
+    # press light kick.  The source sets it through a helper var
+    # (`a` + holdfwd + !holddown), which the static State -1 extractor cannot
+    # see, so the move was never wired.  State 305 is the cancel-version
+    # duplicate with lower damage; the native hit-cancel path reuses the
+    # same slot, so only 300 needs a runtime sid.  Put it before the plain
+    # light kick in the command scan (cmd_priority) or forward+a keeps
+    # matching the normal.
+    _sak.setdefault("moves", {}).update({64: 300})
+    _sak.setdefault("anims", {}).update({64: 300})
+    _sak.setdefault("cmd_priority", []).append("FLOWER_A")
+    _sak.setdefault("cmd_extra", []).append({
+        "name": "FLOWER_A", "label": "FLOWER KICK",
+        "state": 300, "posture": 1, "time": 15, "held": 4, "nheld": 2,
+        "elems": [(0, 4)]})
     # Do not prioritise the single-QCF SGS rules: the longer QCFx2+b
     # Haru Ichiban rule must win that input, while a single QCF+b still
     # falls through to SGS_B.
@@ -14798,7 +14813,7 @@ def build_char(name, cfg, global_pal=None):
             continue
         rules.append({"motion": _spec["name"],
                       "held": int(_spec.get("held", 0)),
-                      "nheld": 0,
+                      "nheld": int(_spec.get("nheld", 0)),
                       "posture": int(_spec.get("posture", 3)),
                       "dist": 0, "nstate": 0, "state": _sid,
                       "mstate": _spec["state"],

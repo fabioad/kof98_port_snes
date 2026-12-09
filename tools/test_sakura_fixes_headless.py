@@ -244,6 +244,20 @@ def main():
         print(f"PASS Sakura choke: victim centred at "
               f"{sum(settled) / len(settled):.1f}px")
 
+        # --- Flower Kick (forward + light kick) -----------------------------
+        # Source state 300 used a helper var for `a` + holdfwd + !holddown,
+        # so the static command extractor never wired it.  It is a command
+        # normal on sid 64 now; holding forward must beat the plain LK.
+        start(core, select_state)
+        hp0 = core.word(F_HP2)
+        motion(core, (F,), {B_BTN}, keep_last=True)
+        states, p2, hp_min, _, _ = collect(core, 120)
+        assert 64 in states, f"Flower Kick state never played: {states}"
+        assert hp0 - hp_min >= 5, (
+            f"Flower Kick dealt only {hp0 - hp_min} damage")
+        print(f"PASS Sakura Flower Kick: states={states[:6]}, "
+              f"damage={hp0 - hp_min}")
+
         # --- Shinkuu Hadouken projectile ------------------------------------
         start(core, select_state)
         core.put(FP1, 60 << 8)
