@@ -20,7 +20,7 @@ from calibration.headless import Core                    # noqa: E402
 from test_counter_grab_headless import enter_fight, tap, wait  # noqa: E402
 from test_geese_projectiles_headless import (             # noqa: E402
     CORE, F_POWER, FP2, HP1, F_STATE, S_RAGING_STRONG,
-    STRONG_P, RIGHT, UP, qcfx2, wait_state,
+    STRONG_P, DOWN, RIGHT, UP, qcfx2, wait_state,
 )
 
 GS = 0x1020
@@ -92,16 +92,22 @@ def main():
         select = boot_select(core)
         fails = []
 
-        # Ground: exactly one 38-damage hit, untechable knockdown.
+        # Ground: five equal contacts, untechable knockdown.  The super
+        # damage floor (calibration/super_floor_damage.json) scales the
+        # storm to at least a quarter of the bar (50).
         start(core, select)
         loss, drops, down, guard, _ = collect(core)
-        if drops != [8, 8, 8, 8, 8] or not down or guard:
+        if (len(drops) != 5 or len(set(drops)) != 1 or loss < 50
+                or not down or guard):
             fails.append(f"ground: drops={drops} down={down} guard={guard}")
 
         # Block: guard stance, no knockdown.  The native projectile carries
-        # no chip damage yet, so accept 0..4.
+        # no chip damage yet, so accept 0..4.  Crouch-guard (down-back):
+        # standing back would walk out of range during the 54-tick startup,
+        # since guarding needs a live attack in guard distance (MUGEN
+        # InGuardDist); the storm's M mask is stopped by a crouch block.
         start(core, select, p2x=100)
-        loss, drops, down, guard, _ = collect(core, hold=(RIGHT,))
+        loss, drops, down, guard, _ = collect(core, hold=(DOWN, RIGHT))
         if not guard or down or not (0 <= loss <= 4):
             fails.append(
                 f"block: guard={guard} down={down} loss={loss}")
@@ -109,7 +115,7 @@ def main():
         # Air: the tall pillar must catch a jump (KOF98 anti-air).
         start(core, select)
         loss, drops, down, guard, air = collect(core, start_jump=True)
-        if not air or loss != 40 or not down:
+        if not air or loss < 50 or not down:
             fails.append(
                 f"air: airborne={air} loss={loss} down={down}")
 
@@ -117,7 +123,7 @@ def main():
             for failure in fails:
                 print("FAIL:", failure)
             return 1
-        print("Geese Raging Storm: 5 hits / 40 dmg / knockdown, "
+        print(f"Geese Raging Storm: 5 hits / {sum(drops)} dmg / knockdown, "
               "blockable, anti-air OK")
         return 0
     finally:

@@ -88,7 +88,9 @@ CASES = (
     ("mrbig", "3250 Bou Dotsuki Spin MAX WK", QCFHCB, {X, A}, {89}, 12),
     ("mrbig", "1500 Drum Shot", QCB, {X, Y}, {109}, 8),
     ("mrbig", "3050 MAX Blaster Wave", QCF2, {X, Y}, {110}, 12),
-    ("mrbig", "3100 Rising Spear", DP, {A, B_BTN}, {111}, 10),
+    # 111 grabs on contact and hands over to its 3110 chain (112) on the
+    # next tick, often inside the input feed; either sid is the move.
+    ("mrbig", "3100 Rising Spear", DP, {A, B_BTN}, {111, 112}, 10),
     # Eiji
     ("eiji", "1000 Kikouhou", QCF2, {X, Y}, {107}, 8),
     ("eiji", "1600 Mukuro Nui", DP, {A, B_BTN}, {108}, 8),

@@ -84,8 +84,15 @@ def main():
         core.buttons[1] = {UP}
         core.step(2)
         core.buttons[1] = set()
-        core.step(12)
-        assert core.word(BASE + FP2 + F_Y) > 0
+        # The jump squat (anim 40) is 4 ticks, but this early in the round it
+        # was measured at 7-12 video frames, so wait for the takeoff instead
+        # of sampling a fixed frame.
+        for _ in range(40):
+            core.step()
+            if core.word(BASE + FP2 + F_Y) > 0:
+                break
+        assert core.word(BASE + FP2 + F_Y) > 0, "opponent never left the floor"
+        core.step(4)
         dp(core, A)
         for _ in range(120):
             core.step()

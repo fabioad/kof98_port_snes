@@ -155,8 +155,15 @@ def run_case(rom, case):
         core.step(30)
         hp0 = core.word(F_HP2)
         if label.startswith("AIR "):
-            core.buttons[0] = {4}          # jump, then cancel into the air shot
-            core.step(6)
+            # Hold up until takeoff: releasing it inside the squat turns the
+            # jump into a low hop (KOF98), which lands before the air shot
+            # spawns.  This early in the round the 4-tick squat was measured
+            # at 7-12 video frames, so wait for F_Y rather than a fixed count.
+            core.buttons[0] = {4}
+            for _ in range(30):
+                core.step()
+                if core.word(B + 2):
+                    break
             core.buttons[0] = set()
             core.step(2)
         feed(core, steps, buttons, charge)

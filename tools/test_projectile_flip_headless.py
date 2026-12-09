@@ -24,7 +24,10 @@ ROM = ROOT / "kof98-snes.sfc"
 SPARKS, SPK_SIZE = 0x4200, 20
 OAM = 0x1800
 DOWN, LEFT, RIGHT = 5, 6, 7
-STRONG = 9
+# King's Venom Strike is a kick special, as in KOF98: QCF + strong kick
+# (SNES A, MUGEN c) -> state 49 fires the shot.  QCF + X (strong punch)
+# is a different move with no projectile.
+STRONG = 8
 
 
 def step_buttons(core, port, buttons, ticks=2):
@@ -60,9 +63,23 @@ def main():
     try:
         select = boot_select(core)
         enter_fight(core, select, "king", "king")
+        core.ram[0x1090] = 0                # human control for both sides:
+        core.ram[0x1091] = 0                # P2 must fire its own shot
         right_x, right = shot(core, 0, ((DOWN,), (DOWN, RIGHT), (RIGHT,)),
                               lambda x: x >= 140)
         assert all(attr & 0x40 == 0 for _x, attr in right), right
+        # P1's shot knocks P2 down (states 10/18); wait until both fighters
+        # are back to neutral and the shot is gone before P2 fires, else
+        # the motion is fed while P2 is still on the floor.
+        for _ in range(600):
+            core.step()
+            if (core.ram[0x4008] == 0 and core.ram[0x4048] == 0
+                    and not (core.ram[SPARKS + 4] or core.ram[SPARKS + 5])):
+                break
+        else:
+            raise AssertionError("fighters never returned to neutral")
+        # Right after the get-up the 2-frame motion still lands inside the
+        # stand->crouch transition and comes out as a crouching normal.
         core.step(60)
 
         left_x, left = shot(core, 1, ((DOWN,), (DOWN, LEFT), (LEFT,)),

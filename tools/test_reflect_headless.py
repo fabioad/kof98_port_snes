@@ -66,7 +66,9 @@ def symbols():
 
 
 def enter_match(core, roster, p1, p2="ryu"):
-    wait(core, lambda: core.word(GS) == 7, "opening")
+    # The shipping build opens with the MSU video (gs14); older ROMs went
+    # straight to the short intro (gs7).  Skip whichever is present.
+    wait(core, lambda: core.word(GS) in (7, 14), "opening")
     tap(core, START)
     wait(core, lambda: core.word(GS) == 0, "title")
     core.step(60)

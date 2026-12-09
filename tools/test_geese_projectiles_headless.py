@@ -127,10 +127,8 @@ def main():
         assert hp1 < hp0, f"Reppuken did not connect (hp {hp0}->{hp1})"
         print(f"OK Geese Reppuken: vx=$0300, hp {hp0}->{hp1}")
 
-        # Raging Storm: the source's HitDef lives in the invisible helper
-        # 3005, so the port compiles it onto the fighter (sid 86).  It must
-        # deal one 38-damage knockdown and must not spawn a projectile --
-        # the two Explods that draw the pillar use the same two spark slots.
+        # Raging Storm (sid 86): the blue tiled pillar is a stationary
+        # five-contact super projectile (8bc50a1) that ends in a knockdown.
         core.load(baseline)
         core.put(F_X + FP2, 90 << 8)
         core.put(HP1 + FP2, 336)
@@ -139,14 +137,23 @@ def main():
         wait_state(core, S_RAGING_STRONG, "Raging Storm state", limit=300)
         hp0 = core.word(HP1 + FP2)
         down = False
-        for _ in range(90):
+        contacts = 0
+        last = hp0
+        for _ in range(150):
             down |= core.ram[F_STATE + FP2] == 10
-            if core.word(HP1 + FP2) <= hp0 - 38:
+            hp = core.word(HP1 + FP2)
+            if hp < last:
+                contacts += 1
+                last = hp
+            if contacts == 5 and down:
                 break
             core.step()
         hp1 = core.word(HP1 + FP2)
-        # Five-contact blue storm: 5 x 8 = 40 total.
-        assert hp0 - hp1 == 40, f"Raging Storm hp {hp0}->{hp1}, wanted 40"
+        # Five-contact blue storm.  The super damage floor (calibration/
+        # super_floor_damage.json) scales it to at least a quarter bar.
+        assert contacts == 5, f"Raging Storm landed {contacts} contacts"
+        assert hp0 - hp1 >= 50, (
+            f"Raging Storm hp {hp0}->{hp1}, wanted at least 50")
         assert down, "Raging Storm did not knock the victim down"
         print(f"OK Geese Raging Storm: native hit {hp0}->{hp1}, knockdown")
 

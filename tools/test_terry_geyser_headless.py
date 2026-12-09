@@ -85,8 +85,11 @@ def run(buttons, expected_state, expected_damage, expected_power):
     damage = 200 - hp_min
     assert expected_state in states, (
         f"geyser state {expected_state} missing: {states}")
-    assert damage == expected_damage, (
-        f"geyser damage {damage}, want {expected_damage}")
+    # Supers are floored by calibration/super_floor_damage.json (see
+    # tools/calibrate_super_floor_damage.py): a super takes at least a
+    # quarter of the 200-point bar and a MAX at least a third.
+    assert damage >= expected_damage, (
+        f"geyser damage {damage}, want at least {expected_damage}")
     assert power_min == expected_power, (
         f"geyser power {power_min}, want {expected_power}")
     assert shots > 0, "geyser spark/hitbox never existed"
@@ -114,9 +117,9 @@ def main(core_path, rom):
     ROM = rom
     check_visible_clip()
     for tag, buttons, state, damage, power in (
-            ("weak", WEAK, 85, 25, 2000),
-            ("strong", STRONG, 86, 30, 2000),
-            ("MAX", {WEAK, STRONG}, 87, 50, 0)):
+            ("weak", WEAK, 85, 50, 2000),
+            ("strong", STRONG, 86, 50, 2000),
+            ("MAX", {WEAK, STRONG}, 87, 67, 0)):
         states, got = run(buttons, state, damage, power)
         print(f"PASS Power Geyser {tag}: {got} HP, states={states[:4]}, "
               f"power {power}")

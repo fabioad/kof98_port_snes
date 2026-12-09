@@ -90,6 +90,10 @@ def main():
             assert state == sid, f"sid {sid}: state {state}"
             assert fired, f"sid {sid}: no projectile"
             vx, dmg, guard = fired
+            # SPK_GRD keeps the H/M/L/A guard mask in bits 4-7; bits 1-2 are
+            # set at spawn to tag a super/MAX shot (ProjSparkTier) for the
+            # super impact spark, so only the guard nibble is the ProjTab's.
+            guard &= 0xF0
             assert (vx, dmg, guard) == (want_vx, want_dmg, want_guard), (
                 f"sid {sid}: vx={vx:#06x} dmg={dmg} guard=${guard:02X}")
             hp0 = core.word(HP1 + FP2)
