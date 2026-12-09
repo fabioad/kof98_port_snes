@@ -14161,6 +14161,13 @@ PH_hitbox:
     cmp #terryProjFx2Anim.w             ; Power Geyser's stationary pillar
     beq PR_wide
     cmp #geeseProjFx2Anim.w             ; Raising Storm's blue pillar
+    beq PR_wide
+    ; John's gunshot (special and supers) spawns at the muzzle, 64 px ahead
+    ; in the source (~60 px here), already past an opponent standing at
+    ; point-blank.  Its source Clsn1 (anim 1021/3006, 40 px wide -> 16 px
+    ; half-width at 0.81) still overlaps the victim's ~24 px body there, so
+    ; the MUGEN shot connects; a 24 px centre radius made it whiff.
+    cmp #johnProjFxAnim.w
     bne +
 PR_wide:
     ; Power Wave extends ~24px from its origin and the geyser pillar is
@@ -14176,14 +14183,38 @@ PR_wide:
     xba
     and #$00FF.w
     sec
-    sbc scr4                          ; victim.x - proj.x
+    sbc scr4                          ; d1 = victim.x - proj.x
+    pha
     bpl +
     eor #$FFFF.w
     inc a
 +   cmp scr5
-    bcc +
+    bcc PH_xin
+    ; Swept test over this tick's travel.  TickSparks moves a shot before
+    ; its first ProjHit, so the spawn point itself was never tested: a fast
+    ; or muzzle-spawned shot (John's MAX, 17 px/tick, born ~60 px ahead)
+    ; jumped past a point-blank victim.  d0 = victim - previous centre
+    ; = d1 + vx; a sign change means the victim was crossed.
+    lda.w SPARKS+SPK_VX,x
+    xba
+    and #$00FF.w
+    bit #$0080.w
+    beq +
+    ora #$FF00.w
++   clc
+    adc $01,s                         ; d0
+    eor $01,s
+    bmi PH_xin                        ; d0, d1 on opposite sides: crossed
+    eor $01,s                         ; back to d0
+    bpl +
+    eor #$FFFF.w
+    inc a
++   cmp scr5
+    bcc PH_xin
+    pla
     jmp PH_miss
-+
+PH_xin:
+    pla
     ; Floor waves check the victim's feet; higher effects check the torso.
     ; This lets jumps evade floor waves while ordinary hits need no exact
     ; F_Y == 0 match.  The Raging Storm's tall pillar (SPK_GRD bit0) covers
