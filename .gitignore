@@ -16,12 +16,17 @@ linkfile.local
 # Bibliotecas nativas pre-compiladas (Linux x86-64); use as do seu sistema.
 assets/lib/
 
+# Sprites SF5 extraidos localmente (python3 tools/extract_sakura_sprites.py)
+assets/sakura_sf5/
+
 # ---------------------------------------------------------------------------
 # Arquivos de trabalho e backups locais
 # ---------------------------------------------------------------------------
 /work/
 /backup/
 /newpic.png
+# Trilha do video de brincadeira; arquivo local, nao versionado
+/Care.mp3
 assets/stages/stages_png_snes/backups/
 *.before-*
 
