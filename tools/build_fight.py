@@ -6157,6 +6157,35 @@ if "brian" in CHARS:
         109: {"active": 2, "damage": 30, "gdamage": 2, "fall": 1},
         110: {"active": 2, "damage": 40, "gdamage": 2, "fall": 1},
     })
+    # Brian Tornado: the source's spin states (1010/1060) carry the forward
+    # speed in their StateDef `velset` (4 px/tick weak, 7 px/tick strong).
+    # EVelTab applies it on entry, but StSpecial pins F_VX every tick unless
+    # FlagsTab bit12 marks the state as VelSet-driven -- the fighter then
+    # spins in place instead of travelling forward.
+    _bri.setdefault("velset_sids", []).extend([58, 59])
+    _bri.setdefault("state_vel", {}).update({
+        # Hyper Tackle (1110/1160): the source adds an entry VelAdd X of
+        # 13.104 and decays it with VelMul .936 per tick (the op16 row is
+        # already compiled).  Only the entry speed was dropped, so the move
+        # was punching in place.
+        60: (13.104, 0), 62: (13.104, 0),
+        # Screw Body Press (1210/1260): the source copies the jump momentum
+        # into fVar(10/11) and adds +1.72 X / -3.73 Y.  The importer drops
+        # fVar expressions, so approximate with a forward jump's speed plus
+        # the source's fixed boost; the engine's gravity closes the arc.
+        61: (4.2, -3.73), 63: (4.2, -3.73),
+        # Rocket Tackle (1310/1360): the source states start with
+        # VelSet X 7.13 / Y -7.61 (weak) and VelAdd X 10 / Y -9.69 (strong).
+        # Keep the vertical launch here; the horizontal push is bounded by
+        # POST_CAL_VEL below.
+        65: (7.133, -7.605), 66: (10.0, -9.691),
+    })
+    _bri.setdefault("velset_sids", []).extend([60, 62])
+    POST_CAL_VEL.setdefault("brian", {}).update({
+        # Weak/strong Rocket Tackle: the source decays X for ~11/16 ticks
+        # (about 44/80 px) and then stops it before recovery.
+        65: (4, 11), 66: (5, 16),
+    })
     _bri.setdefault("cmd_priority", []).append("GALAXY")
     _bri.setdefault("cmd_extra", []).extend([
         {"name": "SUPERNOVA", "label": "AMERICAN SUPERNOVA",
