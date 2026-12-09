@@ -341,9 +341,9 @@ The roster brings together the KOF '98 family and a few special guests:
   Daimon, Rugal and Omega Rugal.
 - **Guests:** Ryu, Ken, Chun-Li, Sakura and Vega.
 - **Kyo variants:** Kyo Nests and Kyo Ash.
-- **Li-Fen (Lin Fen):** Chun-Li's adoptive daughter, a hidden alternate with
-  her mother's moves, her own redesigned art, portraits, voice bank and an
-  85%-of-Chun-Li height scale.
+- **Li-Fen (Lin Fen):** Chun-Li's adopted younger sister, a hidden alternate
+  with her older sister's moves, her own redesigned art, portraits, voice bank
+  and an 85%-of-Chun-Li height scale.
 
 Hidden forms:
 

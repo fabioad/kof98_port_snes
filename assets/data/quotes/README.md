@@ -84,21 +84,21 @@ References to an opposing Ryo remain references to Ryo.
 
 ### Li-Fen (Lin Fen)
 
-Li-Fen is 18, Chun-Li's **adoptive daughter** and the resident computer
+Li-Fen is 18, Chun-Li's **adopted younger sister** and the resident computer
 expert.  Her four slots mix the family backstory with Linux/sysadmin culture:
 
-- **"M. Bison killed my mom and my new mom's dad. IT wins."** — the story
+- **"M. Bison killed my mom and my older sister's dad. IT wins."** — the story
   slot.  The English/Portuguese/Spanish/French rows use **M. Bison**; the
   Japanese row uses **Vega (ベガ)**, the Japanese name for the same
-  character.  Li-Fen's biological mother and the father of her adoptive
-  ("new") mother, Chun-Li, were killed by him.  She refuses to be
-  intimidated because IT/technology and information outlive his brutality.
-  The rows compress the family clause to fit 2x30: Portuguese says "mãe e o
-  pai da nova mãe" and uses **TI** (Tecnologia da Informação) for
-  tech+info; English/Spanish keep "my mom and my new mom's dad"; French
-  uses "maman et papi" (mom and grandpa) with *l'informatique*; Japanese
-  keeps the full "my mother and my new mother's father" and uses Vega.
-  The adoption is documented here and in her character entry.
+  character.  Li-Fen's biological mother and the father of her adopted older
+  sister, Chun-Li, were killed by him.  She refuses to be intimidated because
+  IT/technology and information outlive his brutality.  The rows compress the
+  family clause to fit 2x30: Portuguese says "mãe e o pai da irmã mais velha"
+  and uses **TI** (Tecnologia da Informação) for tech+info; English/Spanish
+  keep "my mom and my older sister's dad"; French says "maman et papa de ma
+  grande soeur" and uses **IT**; Japanese keeps "my mother and my older
+  sister's father" and uses Vega.  The adoption is documented here and in her
+  character entry.
 - **"Talk is cheap. Show me the code."** — Linus Torvalds, Linux Kernel
   Mailing List, 25 Aug 2000
   ([LKML](https://lkml.org/lkml/2000/8/25/132);
