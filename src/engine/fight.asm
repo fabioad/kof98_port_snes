@@ -397,7 +397,7 @@
 .DEFINE ENGINE_DP   $1000
 .DEFINE ENGINE_DB   $7E
 .DEFINE FP          $4000                ; +ofs: FP1=$4000, FP2=$4040
-.DEFINE OAMBUF      $1800                ; private shadow; PVSnesLib owns oamMemory
+.DEFINE OAMBUF      $1800                ; sent to OAM by FightNmi (fast_paths.asm)
 .DEFINE OAMHI       OAMBUF+512           ; 512-byte low table + 32-byte high table
 .DEFINE HUDMAP      $4700
 .ELSE
@@ -19479,15 +19479,8 @@ MkCall_OpnEnter:
 ; Arm only the MainLoop wait. Other library waits during screen/CHR loads
 ; must never run a presentation against partially initialized buffers.
 WaitFightPresent:
-    ; vblank_flag is still clear here, so the library cannot DMA a partial
-    ; copy if an NMI interrupts this loop. It sends this buffer after WAI.
-    rep #$30
-    .ACCU 16
-    .INDEX 16
-    lda #543.w
-    ldx #OAMBUF.w
-    ldy #oamMemory.w
-    mvn ENGINE_DB,ENGINE_DB
+    ; vblank_flag is still clear here, so FightNmi cannot send OAMBUF while
+    ; it is being built. It sends it after the WAI below.
     sep #$20
     .ACCU 8
     lda #1

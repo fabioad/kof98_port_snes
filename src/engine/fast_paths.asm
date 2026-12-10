@@ -2807,3 +2807,74 @@ DCC_done:
 .ENDIF
 
 .ENDS
+
+; ---------------------------------------------------------------------------
+; NMI (StubNMI in src/snes/boot64.asm).  PVSnesLib's VBlank ISR with two
+; changes: the OAM DMA reads the engine's OAMBUF itself, so MainLoop no longer
+; spends ~20 scanlines a frame copying it to the library's oamMemory; and the
+; library's pad tables are not filled (ReadPads reads the registers).
+; vblank_flag is only set by WaitForVBlank, inside WaitFightPresent: an NMI
+; that lands anywhere else never sends a half-built OAMBUF.
+.SECTION "FightNmiFast" FREE
+FightNmi:
+    rep #$38                            ; A/X/Y 16-bit, decimal off
+    .ACCU 16
+    .INDEX 16
+    phb
+    phd
+    phx
+    phy
+    pha
+    lda #tcc__registers_nmi_isr.w       ; nmi_handler must not clobber the C
+    tcd                                 ;   imaginary registers
+    pea $7E80
+    plb                                 ; DB = $80
+    sep #$10
+    .INDEX 8
+    ldx.w vblank_flag
+    beq +
+    stz.w $2102
+    lda #$0400.w                        ; CPU -> OAM, auto increment
+    sta.w $4370
+    lda #544.w
+    sta.w $4375
+    lda #OAMBUF.w
+    sta.w $4372
+    ldx #ENGINE_DB.b
+    stx.w $4374
+    ldx #$80.b
+    stx.w MDMAEN
++   rep #$30
+    .ACCU 16
+    .INDEX 16
+    plb                                 ; DB = $7E
+    phk
+    pea FNM_back-1
+    jml [nmi_handler]
+FNM_back:
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    inc.w snes_vblank_count
+    sep #$20
+    .ACCU 8
+    lda #$00.b
+    pha
+    plb
+    lda.w vblank_flag
+    beq FNM_out                         ; lag frame
+    stz.w vblank_flag
+    lda #1.b                            ; joypad auto-read must be over before
+-   bit.w $4212                         ;   ReadPads
+    bne -
+FNM_out:
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    pla
+    ply
+    plx
+    pld
+    plb
+    rti
+.ENDS

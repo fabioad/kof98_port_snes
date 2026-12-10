@@ -24,7 +24,7 @@
 .SECTION "Boot64" FORCE
 
 StubReset:  jml tcc__start                    ; RESET
-StubNMI:    jml VBlank                        ; NMI
+StubNMI:    jml FightNmi                      ; NMI (engine/fast_paths.asm)
 StubEmpty:  rti                               ; COP/BRK/IRQ/ABORT
 
 .ENDS
