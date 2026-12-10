@@ -56,7 +56,7 @@ próprio em **65816 + PVSnesLib**, com assets convertidos de pacotes MUGEN/KOF
 | IA | Níveis **1 a 9** |
 | Resolução | 256×224, padrão SNES |
 | ROM | **8 MiB** (`kof98-snes.sfc`) |
-| Dados MSU-1 | **~96 MB** opcionais (`kof98-snes.msu`) |
+| Dados MSU-1 | **~104 MB** opcionais (`kof98-snes.msu`) |
 
 ### Lutadores
 
@@ -102,8 +102,8 @@ Formas ocultas:
 - **Save no cartucho:** LEVEL, LANGUAGE e FIGHTER SCALE ficam gravados na
   SRAM assim que são alterados e voltam ao religar o console.
 - **FIGHTER SCALE** (OPTIONS): **ARCADE** (padrão) ou **SNES**, que reduz
-  lutadores, projéteis, hitboxes e colisões para X 61,0% / Y 87,8%, a mesma
-  proporção do Ryu de Street Fighter II no Super Nintendo. Exige o `.msu`.
+  lutadores, projéteis, hitboxes e colisões para 87,8%, a altura do Ryu de
+  Street Fighter II no Super Nintendo, sem afinar ninguém. Exige o `.msu`.
 - **Áudio:** 17 músicas com timbres e bateria baseados em Final Fight Guy,
   preservando as notas e o andamento. Fontes aprovadas em
   [`assets/audio/ffg`](assets/audio/ffg/README.md).
@@ -212,7 +212,7 @@ Rugal 0.94, Chun-Li 0.99 e Omega Rugal 0.94):
 
 ```text
 kof98-snes.sfc   # ROM de 8 MiB
-kof98-snes.msu   # dados MSU-1 (~96 MB)
+kof98-snes.msu   # dados MSU-1 (~104 MB)
 ```
 
 Para jogar com o roster completo, mantenha os dois arquivos juntos. Para jogar
@@ -333,7 +333,7 @@ emulator).
 | AI | Levels **1 to 9** |
 | Resolution | 256×224, standard SNES |
 | ROM | **8 MiB** (`kof98-snes.sfc`) |
-| MSU-1 data | **~96 MB** optional (`kof98-snes.msu`) |
+| MSU-1 data | **~104 MB** optional (`kof98-snes.msu`) |
 
 ### Fighters
 
@@ -385,8 +385,9 @@ Hidden forms:
 - **Battery save:** LEVEL, LANGUAGE and FIGHTER SCALE are written to the
   cartridge's SRAM as soon as they change and come back at power-on.
 - **FIGHTER SCALE** (OPTIONS): **ARCADE** (default) or **SNES**, which scales
-  fighters, projectiles, hitboxes and collisions to X 61.0% / Y 87.8%, the
-  ratio of Street Fighter II's Ryu on the Super Nintendo. Needs the `.msu`.
+  fighters, projectiles, hitboxes and collisions to 87.8%, the height of
+  Street Fighter II's Ryu on the Super Nintendo, at their own proportions.
+  Needs the `.msu`.
 - **P2 palettes:** in a mirror match, the second player gets the next palette
   from the source package.
 - **AI:** zoner, rush, grappler and balanced profiles; aggression, defense,
@@ -489,7 +490,7 @@ with per-character exceptions (Chang 0.80, Billy 0.85, Rugal
 
 ```text
 kof98-snes.sfc   # 8 MiB ROM
-kof98-snes.msu   # MSU-1 data (~96 MB)
+kof98-snes.msu   # MSU-1 data (~104 MB)
 ```
 
 To play with the full roster, keep both files together. To play without
