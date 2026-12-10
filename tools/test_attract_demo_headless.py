@@ -164,7 +164,8 @@ def run_case(core_path, rom, expect_msu):
         assert core.word(GS) == 2, 'forced KO did not enter KoTick'
         assert core.ram[ROUNDWIN] == 2, \
             f'P2 must win the forced KO, roundwin={core.ram[ROUNDWIN]}'
-        for _ in range(360):
+        # One win in four shows the secret card (~250 frames) first.
+        for _ in range(800):
             if core.word(GS) in (7, 14):
                 break
             core.step()

@@ -35,21 +35,22 @@ QCF = (frozenset({DOWN}), frozenset({DOWN, RIGHT}), frozenset({RIGHT}))
 AIR_Y = 20 << 8
 
 
-def qcf(core, button, twice=False):
-    for _ in range(2 if twice else 1):
-        for direction in QCF:
-            core.buttons[0] = set(direction)
-            core.step(3)
-    core.buttons[0] = {button}
-    core.step(3)
-    core.buttons[0] = set()
-
-
 def hold_air(core, ticks):
     for _ in range(ticks):
         core.put(F_Y2, AIR_Y)
         core.put(F_VY2, 0)
         core.step()
+
+
+def qcf(core, button, twice=False):
+    # held in the air: a foe that lands meanwhile gets a fresh juggle budget
+    for _ in range(2 if twice else 1):
+        for direction in QCF:
+            core.buttons[0] = set(direction)
+            hold_air(core, 3)
+    core.buttons[0] = {button}
+    hold_air(core, 3)
+    core.buttons[0] = set()
 
 
 def main():
