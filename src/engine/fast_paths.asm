@@ -2878,3 +2878,115 @@ FNM_out:
     plb
     rti
 .ENDS
+
+; ---------------------------------------------------------------------------
+; ROUND n / FINAL ROUND callouts.  A(8) = voice index -> soundbank source + 7.
+; They used to go through spcLoadEffect, which only ever appends to SPC RAM:
+; nothing is freed until the next module load, so on the stages with the
+; largest songs a long match ran past $FFFF, wrapped over the sound driver
+; and killed the SPC (no more sound, and a 14-frame stall per voice).  They
+; now stream like the fighters' voices, from the cache slot the voice queue
+; is not using.  As before, a callout is dropped while a voice is playing.
+.DEFINE RV_TABLE $7F40                  ; SNESMOD sample record (8 bytes)
+.DEFINE RV_LEN   $7F48                  ; sample bytes + 4
+.SECTION "RoundVoiceStream" FREE
+RoundVoiceStreamFar:
+    php
+    phb
+    sep #$20
+    .ACCU 8
+    xba
+    lda.l $00015A                       ; digi_active
+    beq +
+    plb
+    plp
+    rtl
++   lda #ENGINE_DB.b
+    pha
+    plb
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    phx
+    phy
+    pei (lptr)
+    pei (lptr+2)
+    xba
+    and #$00FF.w
+    clc
+    adc #7.w
+    sta.w RV_TABLE
+    asl a
+    adc.w RV_TABLE                      ; source * 3
+    tax
+    lda.l SOUNDBANK__+$0184,x           ; SNESMOD source table
+    sta lptr
+    sep #$20
+    .ACCU 8
+    lda.l SOUNDBANK__+$0186,x
+    clc
+    adc #:SOUNDBANK__
+    sta lptr+2
+    rep #$20
+    .ACCU 16
+    lda [lptr]                          ; BRR bytes (then loop.w, data)
+    tay
+    clc
+    adc #4.w
+    sta.w RV_LEN
+    tya
+    ldx #0
+-   inx                                 ; / 9 = blocks
+    sec
+    sbc #9.w
+    beq +
+    bcs -
++   stx.w RV_TABLE+3
+    ldx #VQ_CACHE0.w
+    lda.w VQ_SLOT
+    bne +
+    ldx #VQ_CACHE1.w
++   stx.w RV_TABLE+5
+    lda #$0802.w                        ; pitch 2 = 4 kHz, center pan
+    sta.w RV_TABLE
+    sep #$20
+    .ACCU 8
+    lda #15.b
+    sta.w RV_TABLE+2
+    lda #$7F.b
+    sta.w RV_TABLE+7
+    ldy #4.w
+-   lda [lptr],y
+    sta.l $7F0000,x
+    inx
+    iny
+    cpy.w RV_LEN
+    bne -
+    lda #ENGINE_DB.b
+    sta.l $7E0052                       ; SoundTable = RV_TABLE
+    rep #$20
+    .ACCU 16
+    lda #RV_TABLE.w
+    sta.l $7E0050
+    phd
+    pea 0                               ; index
+    pea 15                              ; volume
+    lda #0.w
+    tcd
+    jsl spcPlaySoundV
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    pla
+    pla
+    pld
+    pla
+    sta lptr+2
+    pla
+    sta lptr
+    ply
+    plx
+    plb
+    plp
+    rtl
+.ENDS

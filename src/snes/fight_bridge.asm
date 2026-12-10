@@ -165,6 +165,7 @@ PV_NMISAVE dsb 128
 ; are already used by the select screen and the voice fallback).
 .RAMSECTION ".msu_read" BANK $7E SLOT 2 ORGA $7F30 FORCE
 MsuReadVars dsb $10
+RoundVoiceVars dsb $10                  ; RV_* (fast_paths.asm)
 .ENDS
 
 ; Opening-video frame table: 665 entries x 8 bytes.  Loading it once keeps the
@@ -591,6 +592,12 @@ MRA_wait:
     sep #$20
     .ACCU 8
     ldx #MSU_POLL_LIMIT.w               ; bounded: caller retries next frame
+    lda.w VQ_SLACK
+    beq MRA_poll
+    lda #VQ_WAIT_LINE.b                 ; idle tail: keep clear of the vblank
+    jsl MsuWaitLineFar
+    bcs MRA_ready
+    bra MRA_busy
 MRA_poll:
     lda.l MSU_STAT
     bpl MRA_ready

@@ -16036,7 +16036,11 @@ RoundVoice:
 +   pla
     sep #$20
     .ACCU 8
-    php
+    cmp #VOICE_SELECT.b
+    beq +
+    jsl RoundVoiceStreamFar
+    rts
++   php
     rep #$30                            ; 16-bit pushes like SfxPlay
     .ACCU 16
     .INDEX 16
