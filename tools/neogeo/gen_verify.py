@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUTDIR = ROOT / 'work/neogeo/states2'
 IDS = {k: v for k, v in json.load(open(ROOT / 'work/neogeo/charids.json')).items() if not k.startswith('_')}
-SCRIPT = '/tmp/opencode/kof98arc/mkstate5.lua'
+SCRIPT = str(ROOT / 'tools/neogeo/mkstate5.lua')
 
 ROWS = [
     ['kyo', 'benimaru', 'daimon', 'terry', 'andy', 'joe', 'ryo', 'robert', 'yuri'],
