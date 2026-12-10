@@ -2261,7 +2261,7 @@ MT_done:
     rts
 
 ; ---------------------------------------------------------------------------
-; OPTIONS submenu: LEVEL 1..8 / LANGUAGE / SOUND TEST / EXIT.
+; OPTIONS submenu: LEVEL 1..8 / LANGUAGE / FIGHTER SCALE / SOUND TEST / EXIT.
 ; Drawn with the menu OBJ font over the title art; the mode menu's baked
 ; OPTIONS row (row 22) opens it.
 ; ---------------------------------------------------------------------------

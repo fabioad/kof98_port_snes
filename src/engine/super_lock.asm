@@ -514,14 +514,14 @@ LkCarry:
     bne LKC_have
     lda scr1
     bmi LKC_neg
-    cmp #LKC_CLOSE+1.w                     ; positive side: shrink when > CLOSE
+    cmp.w FSC_LKC                         ; positive side: shrink when > CLOSE
     bcc LKC_have                           ;   (unsigned ok: dx in 1..255 px)
     dec scr1
     bra LKC_have
 LKC_neg:
     eor #$FFFF.w                           ; magnitude = -dx
     inc a
-    cmp #LKC_CLOSE+1.w                     ; shrink when magnitude > CLOSE
+    cmp.w FSC_LKC                         ; shrink when magnitude > CLOSE
     bcc LKC_have
     inc scr1                               ;   pull 1 px towards the owner
 LKC_have:

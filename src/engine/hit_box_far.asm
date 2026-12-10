@@ -50,6 +50,12 @@ BoxDecode:
     sta scr3
     rts
 
+; The same, in the FIGHTER SCALE in effect.  Clobbers X.
+BoxDecodeS:
+    jsr BoxDecode
+    jsl FscBoxFar
+    rts
+
 ; Union (bounding rectangle) of the box record at boxp, into HO_U0..HO_U6.
 ; Used only to reject a disjoint pair of sets before the all-pairs walk.
 BoxUnion:
@@ -62,7 +68,7 @@ BoxUnion:
     iny                                 ; skip the count byte
     rep #$20
     .ACCU 16
-    jsr BoxDecode
+    jsr BoxDecodeS
     lda scr0
     sta.l HO_U0
     lda scr1
@@ -78,7 +84,7 @@ BU_loop:
     beq BU_done
     dec a
     sta.l HO_NLEFT
-    jsr BoxDecode
+    jsr BoxDecodeS
     jsr BoxUnionLast
     bra BU_loop
 BU_done:
@@ -250,7 +256,7 @@ MB_walk:
 MB_got:
     rep #$20
     .ACCU 16
-    jsr BoxDecode
+    jsr BoxDecodeS
     ldx fofs
     lda FP+F_FACING,x
     bpl +
@@ -362,21 +368,21 @@ MRB_same:
     sta scr2                            ; base screen Y at the feet
     lda scr0
     sec
-    sbc #48.w
+    sbc.w FSC_BLOWX
     cmp box0
     bpl MRB_keep_l
     sta box0
 MRB_keep_l:
     lda scr0
     clc
-    adc #48.w
+    adc.w FSC_BLOWX
     cmp box0+4
     bmi MRB_keep_r
     sta box0+4
 MRB_keep_r:
     lda scr2
     sec
-    sbc #160.w
+    sbc.w FSC_BLOWY
     cmp box0+2
     bpl MRB_keep_t
     sta box0+2
@@ -396,7 +402,7 @@ MRB_normal:
     bmi MRB_left
     lda scr0
     clc
-    adc #20.w
+    adc.w FSC_REACH
     sta scr2                            ; forward edge floor
     lda box0+4
     cmp scr2
@@ -407,7 +413,7 @@ MRB_normal:
 MRB_left:
     lda scr0
     sec
-    sbc #20.w
+    sbc.w FSC_REACH
     sta scr2
     lda box0
     cmp scr2

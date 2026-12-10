@@ -42,7 +42,8 @@ def main():
         wait_for(core, lambda: core.word(GS) == 11, 'options')
         tap(core, 5)
         tap(core, 5)
-        wait_for(core, lambda: core.ram[OPT] == 2, 'sound test')
+        tap(core, 5)
+        wait_for(core, lambda: core.ram[OPT] == 3, 'sound test')
         core.capture_audio = True
         for index, name in enumerate(ORDER):
             wait_for(core, lambda: core.ram[SONG] == index, name + ' select')

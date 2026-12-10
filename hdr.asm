@@ -50,14 +50,14 @@
   ID "SNES"
   NAME "KOF98 SNESFEST"
   FASTROM
-  CARTRIDGETYPE $00
+  CARTRIDGETYPE $02                     ; ROM + RAM + battery
 .IFDEF BIGROM
   ROMSIZE $0E
 .ELSE
   ROMSIZE $0D
 .ENDIF
   ; $0D also covers the 8 MiB image; MSU-1 data is external to the map.
-  SRAMSIZE $00
+  SRAMSIZE $01                          ; 2 KiB: OPTIONS (fighter_scale.asm)
   COUNTRY $01
   LICENSEECODE $00
   VERSION $00

@@ -1127,6 +1127,7 @@ FightMain:
     jsr CmdListReset                      ; fresh PRACTICE usage log
     jsr CampReset                         ; campaign/team vars + STAGEF
     jsr MsuDetect                         ; probe $2002-2007 for "S-MSU1"
+    jsl SettingsBootFar                   ; saved OPTIONS (battery RAM)
 .IFDEF KOF_TINY
     jsl TinySelInit                       ; build the runtime roster table
 .ENDIF
@@ -3558,6 +3559,7 @@ SelLevelTick:
     lda #1
 ++  sta DIFFICULTY
     jsl ApplyDifficulty
+    jsl SettingsSaveFar
     sep #$20
     .ACCU 8
     lda #SFX_MOVE.b
@@ -5640,7 +5642,13 @@ NamePtr:
 ; fetched at F_TBANK but its entries are offsets into the (possibly separate)
 ; meta bank named by descriptor byte CH_MBANK.  Preserves X; cptr clobbered.
 MetaBankX:
-    phx
+    sep #$20
+    .ACCU 8
+    lda.w FSC_ON                        ; FIGHTER SCALE = SNES: expanded
+    beq +                               ;   metasprites in WRAM
+    lda #$7F.b
+    rts
++   phx
     rep #$20
     .ACCU 16
     lda FP+F_CHAR,x
@@ -5915,6 +5923,7 @@ ASF_boxes:
     iny
     lda [lptr],y                        ; frame yoff -> pending
     sta FP+F_PYOFF,x
+    jsl FscOffsFar
     iny
     lda [lptr],y                        ; frame flags -> pending
     sta FP+F_PFLAGS,x
@@ -5997,7 +6006,8 @@ PA_row:
     bit #$0080.w
     beq +
     ora #$FF00.w
-+   xba                                 ; <<8 -> 8.8 fixed point
++   jsl FscPxXFar
+    xba                                 ; <<8 -> 8.8 fixed point
     and #$FF00.w
     sta scr4
     lda FP+F_FACING,x
@@ -7199,6 +7209,7 @@ CT_dist:
     sta scr0
     lda ct_off
     and #$007F.w
+    jsl FscPxXFar
     cmp scr0
     bcs +
     sep #$20
@@ -8567,7 +8578,7 @@ BS_run:
     eor #$FFFF.w
     inc a
 +   sta scr2                              ; |dx|
-    lda #BODY_SEP
+    lda.w FSC_BODYSEP
     sec
     sbc scr2
     bcc BS_done                           ; already far enough
@@ -9027,8 +9038,7 @@ TB_apply:
     rep #$20
     .ACCU 16
     lda scr2                            ; dx in pixels, facing-relative
-    and #$00FF.w
-    xba                                 ; <<8 fixed point
+    jsl FscBindXFar                     ; -> 8.8 fixed point
     ldx fofs
     ldy FP+F_FACING,x
     bpl +
@@ -9041,8 +9051,7 @@ TB_apply:
     lda scr0
     jsr AddXClamped                     ; ... plus the bind offset, clamped
     lda scr2+1
-    and #$00FF.w
-    xba
+    jsl FscBindYFar
     eor #$FFFF.w                        ; our Y grows upward: -dy
     inc a
     ldx fofs
@@ -11712,7 +11721,8 @@ HO_dmg_done:
 +   lda scr0
     eor #$FFFF.w                          ; push away: -magnitude when the
     inc a                                 ;   attacker faces left
-++  ldx vofs
+++  jsl FscVelXFar
+    ldx vofs
     sta FP+F_VX,x
     lda scr1
     sta FP+F_VY,x
@@ -12103,7 +12113,8 @@ HO_gdmg_done:
 +   lda scr0
     eor #$FFFF.w                          ; push away: -magnitude when the
     inc a                                 ;   attacker faces left
-++  ldx vofs
+++  jsl FscVelXFar
+    ldx vofs
     sta FP+F_VX,x
     lda scr1
     sta FP+F_VY,x
@@ -13096,7 +13107,8 @@ AI_Perceive:
     cmp #255.w
     bcc +
     lda #255.w
-+   sta AI_DIST
++   jsl FscAiDistFar
+    sta AI_DIST
     sep #$20
     .ACCU 8
     lda fofs
@@ -13992,7 +14004,10 @@ PR_box:
     eor #$FFFF.w
     inc a
     sta scr2
-+   sep #$20
++   lda scr2
+    jsl FscUnXFar
+    sta scr2
+    sep #$20
     .ACCU 8
     ldy scr4
     iny
@@ -14168,7 +14183,7 @@ PR_wide:
     ; Power Wave extends ~24px from its origin and the geyser pillar is
     ; ~32px wide. Include the opponent's ~16px body radius so their leading
     ; edges connect on first contact.
-    lda #40.w
+    lda.w FSC_R40
     sta scr5
 +
 .ENDIF
@@ -14242,7 +14257,7 @@ PH_normal_height:
     bpl +
     eor #$FFFF.w
     inc a
-+   cmp #34.w
++   cmp.w FSC_H34
     bcc +
     jmp PH_miss
 +
@@ -14256,7 +14271,7 @@ PH_body_height:
     sec
     sbc scr5
     sec
-    sbc #32.w
+    sbc.w FSC_H32
     sta scr5
     lda.w SPARKS+2,x
     sec
@@ -14264,7 +14279,7 @@ PH_body_height:
     bpl +
     eor #$FFFF.w
     inc a
-+   cmp #36.w
++   cmp.w FSC_H36
     bcc +
     jmp PH_miss
 +
@@ -14726,6 +14741,7 @@ XS_slot:
     sta scr4
     ldy #4
     lda [lptr],y                        ; xoff in facing space
+    jsl FscPxXFar
     ldx scr4
     bpl +
     eor #$FFFF.w
@@ -14750,9 +14766,12 @@ XS_slot:
 XS_ground:
     lda #GROUND_Y.w
 XS_yset:
+    sta scr0
     ldy #6
+    lda [lptr],y                        ; + yoff (signed)
+    jsl FscPxYFar
     clc
-    adc [lptr],y                        ; + yoff (signed)
+    adc scr0
     ldx scr6
     sta.w SPARKS+2,x
     ldy #8
@@ -16607,7 +16626,13 @@ SP_gen_done:
     sta scr6+1
     rep #$20
     .ACCU 16
-    lda scr6
+    lda.w FSC_ON
+    and #$00FF.w
+    beq +
+    jsr DataFighterX
+    jsl FscPrepFar                      ; reduced pose -> WRAM metasprite
+    bcs SP_meta_ready
++   lda scr6
     asl a
     tay
     lda [boxp],y
@@ -16618,6 +16643,7 @@ SP_gen_done:
     sta lptr+2
     rep #$20
     .ACCU 16
+SP_meta_ready:
     ldy #1
     lda [lptr],y                        ; tilebase
     sta scr0
@@ -16647,6 +16673,7 @@ SP_gen_done:
     lda scr3
     and #$00FF.w
     sta scr3                            ; character CHR base bank
+    jsl FscChrFar                       ; FIGHTER SCALE: reduced CHR set
 .IFDEF KOF_TINY
     lda msuf
     and #$0002.w                        ; bit1 = non-contiguous slice table
@@ -19765,9 +19792,7 @@ TDG_dist:
 +   xba
     and #$00FF.w
     sta scr3
-    lda scr2
-    and #$00FF.w
-    cmp scr3
+    jsl FscTransDistFar
     rts                                   ; C=1: close enough to grab
 .ENDS
 
@@ -20345,7 +20370,7 @@ ProjClash:
     bpl +
     eor #$FFFF.w
     inc a
-+   cmp #24.w
++   cmp.w FSC_CLDX
     bcs PC_out
     lda.w SPARKS+2                      ; |dy|
     sec
@@ -20353,7 +20378,7 @@ ProjClash:
     bpl +
     eor #$FFFF.w
     inc a
-+   cmp #32.w
++   cmp.w FSC_CLDY
     bcs PC_out
     stz.w SPARKS+SPK_ANIM
     stz.w SPARKS+SPK_ANIM+1
@@ -20433,6 +20458,7 @@ PBL_x_off:
     asl a
     asl a
     asl a
+    jsl FscPxXFar
     sta scr5
     lda FP+F_FACING,y
     bmi PBL_x_left
@@ -20467,6 +20493,7 @@ PBL_no_x:
     rep #$20
     .ACCU 16
     and #$00FF.w
+    jsl FscPxYFar
     sta scr6
     lda #GROUND_Y.w
     sec
@@ -20628,11 +20655,11 @@ ProjRadius:
     bcc +
     rep #$20
     .ACCU 16
-    lda #48.w
+    lda.w FSC_R48
     rtl
 +   rep #$20
     .ACCU 16
-    lda #24.w
+    lda.w FSC_R24
     rtl
 
 BallBounceVY:
@@ -20693,7 +20720,7 @@ ProjVyFixFar:
     ; spawn (GROUND_Y-96) flew over a standing opponent at point-blank and
     ; missed even at mid range; 60 px above the floor still reads as the
     ; high hand while staying inside the victim's torso hurtbox.
-    lda #(GROUND_Y-60).w
+    lda.w FSC_HIGHY
     sta.w SPARKS+2,x
 +   ; ProjSpawn stores the guard mask before this call, so the launch tier
     ; (super/MAX) can be ORed in without being wiped.  The main Fight
@@ -21219,7 +21246,7 @@ AKH_first:
     bpl +
     eor #$FFFF.w
     inc a
-+   cmp #(40<<8).w
++   cmp.w FSC_ANDY
     bcs AKH_done
     ldx scr1                            ; close: first hit does not down
     lda #1
@@ -26625,6 +26652,7 @@ ACU_body:
     iny
     lda [lptr],y
     sta FP+F_PYOFF,x
+    jsl FscOffsFar
     iny
     lda [lptr],y
     sta FP+F_PFLAGS,x

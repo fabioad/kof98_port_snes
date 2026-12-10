@@ -53,7 +53,7 @@ CloseNormalEnterFar:
     bpl +
     eor #$FFFF.w
     inc a
-+   cmp #$2801.w                      ; 40 px between fighter origins
++   cmp.w FSC_CLOSE                   ; 40 px between fighter origins
     bcs CNE_done
     lda FP+F_CHAR,x
     ldx #0.w

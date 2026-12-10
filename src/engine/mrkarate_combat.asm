@@ -833,7 +833,9 @@ MkLaunchQueued:
     .ACCU 16
     lda scr2
     beq +
-    lda #(GROUND_Y-40).w
+    lda #GROUND_Y.w
+    sec
+    sbc.w FSC_TORSO
     sec
     sbc scr2
     sta.w SPARKS+2,x                    ; cast height follows the aerial user
@@ -935,11 +937,11 @@ PS_slot:
     bmi +                               ; left-facing: spawn left of caster
     pla
     clc
-    adc #14<<8.w
+    adc.w FSC_PROJX
     bra ++
 +   pla
     sec
-    sbc #14<<8.w
+    sbc.w FSC_PROJX
 ++  xba                                ; sparks are stored in screen pixels
     and #$00FF.w
     sta.w SPARKS,x
@@ -951,7 +953,7 @@ PS_slot:
     sec
     sbc scr2
     sec
-    sbc #40.w                           ; mid torso, ~40px above the floor
+    sbc.w FSC_TORSO                     ; mid torso, ~40px above the floor
     sta.w SPARKS+2,x
     rep #$20
     .ACCU 16
@@ -984,7 +986,7 @@ PS_havemode:
     beq +                               ;   2 = fixed upper torso (air shots)
     cmp #2.w
     bne PS_ground
-    lda #(GROUND_Y-60).w                ; airborne throw: keep the ball at a
+    lda.w FSC_HIGHY                     ; airborne throw: keep the ball at a
     sta.w SPARKS+2,x                    ;   height a standing victim can hit
     bra +
 PS_ground:
@@ -1034,7 +1036,7 @@ PS_kyo_primary:
 PS_kyo_done:
     sep #$20
     .ACCU 8
-    lda #:ProjFxGlobal
+    lda.w FSC_PJBANK                    ; arcade or reduced clips
     sta.w SPARKS+SPK_BANK,x
     rep #$20
     .ACCU 16
@@ -1348,7 +1350,7 @@ CS_have:
     sec
     adc #GROUND_Y.w
     sec
-    sbc #40.w                           ; mid torso, like a projectile
+    sbc.w FSC_TORSO                     ; mid torso, like a projectile
     sta scr1
     phx
     ldx #sptr.w
@@ -1371,7 +1373,7 @@ CS_have:
     sta.w SPARKS+SPK_ANIM,x
     sep #$20
     .ACCU 8
-    lda #:ProjFxGlobal
+    lda.w FSC_PJBANK                    ; arcade or reduced clips
     sta.w SPARKS+SPK_BANK,x
     sta sptr+2
     rep #$20

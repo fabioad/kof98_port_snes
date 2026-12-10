@@ -129,7 +129,8 @@ FIGHT_ENV := KOF_OUT_DIR=$(GEN_DIR) KOF_MSU_NAME=$(MSU_NAME) \
 else
 # Default profile: PRO scale.  Full 1.0 art except the documented per-char
 # caps (see KOF_SCALE_CAPS=pro in tools/build_fight.py).  It is the main
-# artifact and still updates the video manifest.
+# artifact and still updates the video manifest.  It alone carries the
+# reduced fighter set of OPTIONS > FIGHTER SCALE = SNES (KOF_FIGHTER_SCALE).
 export ROMNAME := kof98-snes
 export ROMTITLE := KOF SNESFEST
 GEN_DIR := build/gen_fight
@@ -138,7 +139,7 @@ BUILD_INC := build
 PROFILE_DEFINE :=
 CUSTOM_OBJECT := 0
 FIGHT_ENV := KOF_OUT_DIR=$(GEN_DIR) KOF_MSU_NAME=$(MSU_NAME) \
-	KOF_CHAR_SCALE=1.0 KOF_SCALE_CAPS=pro \
+	KOF_CHAR_SCALE=1.0 KOF_SCALE_CAPS=pro KOF_FIGHTER_SCALE=1 \
 	KOF_OAM_TRUNCATE=1 KOF_SPRITE_BBOX_TRUNCATE=1
 endif
 
@@ -171,6 +172,7 @@ FIGHT_GEN := $(GEN_DIR)/iori.chr $(GEN_DIR)/iori_pal.bin \
 	$(GEN_DIR)/stage_anim.inc \
 	$(GEN_DIR)/stages.inc $(GEN_DIR)/stages_tab.inc \
 	$(GEN_DIR)/stgmods.inc \
+	$(GEN_DIR)/snes_defs.inc $(GEN_DIR)/snes_scale.inc $(GEN_DIR)/snes_banks.inc \
 	$(GEN_DIR)/voices.inc \
 	$(GEN_DIR)/mrkarate_kind.inc $(GEN_DIR)/mrkarate_sleep.chr $(GEN_DIR)/mrkarate_sleep.map $(GEN_DIR)/mrkarate_sleep.pal \
 	$(GEN_DIR)/survival_msu.inc $(GEN_DIR)/survival_msu_defs.inc \
@@ -334,7 +336,7 @@ $(JL_END_GEN) &: tools/build_jl_ending.py tools/build_endings.py \
 # without this the object is not rebuilt when only those files change.
 # fight_bridge.asm also .INCLUDEs these, so they must be dependencies too:
 # editing one alone used to leave the old code in the ROM.
-src/snes/fight_bridge.obj: src/engine/fight.asm src/engine/team_order.asm src/engine/frame_present.asm src/engine/msu_seek.asm src/engine/close_normals.asm src/engine/mrkarate.asm src/engine/cjending.asm src/engine/jlending.asm src/engine/mrkarate_combat.asm src/engine/super_lock.asm src/engine/thunder.asm src/engine/voice_queue.asm src/engine/menucore.asm src/engine/menus.asm src/engine/options.asm src/engine/select_far.asm src/engine/fast_paths.asm src/engine/sel_nomsu.asm $(FIGHT_GEN) \
+src/snes/fight_bridge.obj: src/engine/fight.asm src/engine/team_order.asm src/engine/frame_present.asm src/engine/msu_seek.asm src/engine/close_normals.asm src/engine/mrkarate.asm src/engine/cjending.asm src/engine/jlending.asm src/engine/mrkarate_combat.asm src/engine/super_lock.asm src/engine/thunder.asm src/engine/voice_queue.asm src/engine/menucore.asm src/engine/menus.asm src/engine/options.asm src/engine/select_far.asm src/engine/fast_paths.asm src/engine/fighter_scale.asm src/engine/sel_nomsu.asm $(FIGHT_GEN) \
 	$(MK_SMOKE_GEN) $(CJ_END_GEN) $(JL_END_GEN) $(wildcard src/gen_menu/*) $(wildcard src/gen_menu/intro/*)
 
 
@@ -351,7 +353,7 @@ CHAR_SFFS := $(filter-out $(wildcard assets/characters/*/*\ *.sff),$(wildcard as
 
 $(FIGHT_GEN) &: $(wildcard tools/calibration/*.py tools/calibration/*.json assets/calibration/*.json assets/characters/*/*_SNES.cns assets/characters/*/*_SNES.cmd assets/characters/*/*.air assets/data/quotes/*.json) \
 	$(CHAR_SFFS) \
-	tools/build_fight.py tools/build_select.py tools/walk_speed.py tools/build_mrkarate_scene.py tools/normal_throws.py tools/close_normals.py tools/remaining_specials.py tools/runtime_abi.py assets/runtime_abi.json tools/newroster.py tools/build_spc_neogeo.py \
+	tools/build_fight.py tools/fighter_scale.py tools/build_select.py tools/walk_speed.py tools/build_mrkarate_scene.py tools/normal_throws.py tools/close_normals.py tools/remaining_specials.py tools/runtime_abi.py assets/runtime_abi.json tools/newroster.py tools/build_spc_neogeo.py \
 	$(wildcard assets/characters/cj/cj.cns assets/characters/cj/cj.def assets/characters/cj/pals/pl[123].act) src/engine/menucore.asm \
 	tools/extract_yamibarai_art.py $(wildcard assets/projectiles/*.png) \
 	Makefile.pvsnes $(wildcard Makefile.hi Makefile.old Makefile.mid) \
@@ -402,7 +404,7 @@ PROFILE_OFILES := $(filter-out src/snes/fight_bridge.obj,$(OFILES)) $(PROFILE_FI
 
 $(PROFILE_FIGHT_OBJ): src/snes/fight_bridge.asm $(ORDER_GEN) src/engine/fight.asm \
 	src/engine/voice_queue.asm src/engine/menucore.asm src/engine/menus.asm \
-	src/engine/options.asm src/engine/team_order.asm src/engine/frame_present.asm src/engine/fast_paths.asm src/engine/msu_seek.asm src/engine/close_normals.asm src/engine/mrkarate.asm src/engine/cjending.asm src/engine/jlending.asm src/engine/mrkarate_combat.asm src/engine/super_lock.asm src/engine/thunder.asm src/engine/msu_intro.asm src/engine/cancel_gate.asm src/engine/sel_nomsu.asm \
+	src/engine/options.asm src/engine/team_order.asm src/engine/frame_present.asm src/engine/fast_paths.asm src/engine/fighter_scale.asm src/engine/msu_seek.asm src/engine/close_normals.asm src/engine/mrkarate.asm src/engine/cjending.asm src/engine/jlending.asm src/engine/mrkarate_combat.asm src/engine/super_lock.asm src/engine/thunder.asm src/engine/msu_intro.asm src/engine/cancel_gate.asm src/engine/sel_nomsu.asm \
 	$(wildcard src/gen_menu/*) $(wildcard src/gen_menu/intro/*) \
 	$(FIGHT_GEN) $(MK_SMOKE_GEN) $(CJ_END_GEN) $(JL_END_GEN) $(AUDIO_GEN) $(SOUNDBANK).asm | $(GEN_DIR)
 	@mkdir -p $(dir $@)
@@ -466,7 +468,7 @@ $(SOUNDBANK).asm: $(AUDIOFILES)
 	  grep -o '^SOUNDBANK__[0-9]*:' $@ | tr -d ':' | sed 's/^/	.DL /'; } > build/gen_audio/sbkeep.inc
 
 src/snes/fight_bridge.obj: src/snes/fight_bridge.asm src/engine/fight.asm \
-	src/engine/menucore.asm src/engine/menus.asm src/engine/options.asm src/engine/team_order.asm src/engine/frame_present.asm src/engine/fast_paths.asm src/engine/msu_seek.asm src/engine/close_normals.asm src/engine/mrkarate.asm src/engine/mrkarate_combat.asm src/engine/super_lock.asm src/engine/thunder.asm \
+	src/engine/menucore.asm src/engine/menus.asm src/engine/options.asm src/engine/team_order.asm src/engine/frame_present.asm src/engine/fast_paths.asm src/engine/fighter_scale.asm src/engine/msu_seek.asm src/engine/close_normals.asm src/engine/mrkarate.asm src/engine/mrkarate_combat.asm src/engine/super_lock.asm src/engine/thunder.asm \
 	src/engine/msu_intro.asm src/engine/cancel_gate.asm src/engine/sel_nomsu.asm \
 	$(wildcard src/gen_menu/*) $(wildcard src/gen_menu/intro/*) \
 	$(FIGHT_GEN) $(AUDIO_GEN) $(SOUNDBANK).asm

@@ -71,6 +71,10 @@ MenuItemTab:  .db 0, 1, 2, 3, 4, 5, 6
 OptTitle:      .db 7,15,16,20,9,15,14,19             ; OPTIONS
 OptLevel:      .db 5,12,5,22,5,12                    ; LEVEL
 OptLanguage:   .db 8,12,1,14,7,21,1,7,5              ; LANGUAGE
+OptScale:      .db 13,6,9,7,8,20,5,18,0,19,3,1,12,5  ; FIGHTER SCALE
+OptArcade:     .db 6,1,18,3,1,4,5                    ; ARCADE
+OptSnes:       .db 4,19,14,5,19                      ; SNES
+OptScalePtrTab: .dw OptArcade, OptSnes
 OptSound:      .db 10,19,15,21,14,4,0,20,5,19,20     ; SOUND TEST
 OptExit:       .db 4,5,24,9,20                       ; EXIT
 OptEnglish:    .db 7,5,14,7,12,9,19,8                ; ENGLISH
@@ -80,7 +84,7 @@ OptFrench:     .db 6,6,18,5,14,3,8                   ; FRENCH
 OptJapanese:   .db 8,10,1,16,1,14,5,19,5              ; JAPANESE
 OptLangPtrTab: .dw OptEnglish, OptPortuguese, OptSpanish, OptFrench, OptJapanese
 
-; Length-prefixed charset names, 10 cells wide (x=136..216).  Every length
+; Length-prefixed charset names, 10 cells wide (x=144..224).  Every length
 ; below must match its character count: a wrong byte makes the row print into
 ; the next entry ("LUMARTFIGHTUSAYARD" and friends).
 OptS0:  .db 6,3,9,16,8,5,18                          ; CIPHER

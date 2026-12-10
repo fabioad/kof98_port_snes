@@ -2,6 +2,10 @@
 .BANK 64 SLOT 0
 .ORGA $0000
 .SECTION "OptionsCode" FORCE
+.DEFINE OPT_VALX    144                 ; x of the values
+.DEFINE OPT_R_SOUND 3                   ; SOUND TEST row
+.DEFINE OPT_R_EXIT  4                   ; EXIT row (the last one)
+
 OptionsEnter:
     rep #$10
     .INDEX 16
@@ -66,13 +70,11 @@ OptionsDraw:
     ldy #:OptTitle
     jsr OptDrawString
     .ACCU 8                             ; OptDrawString returns A=8
+    ; Rows are 24 px apart; labels start at x=32 and values at x=144, which
+    ; leaves room for the 13 letters of FIGHTER SCALE.
     ; LEVEL label
-    lda #40
-    sta.b scr0
-    lda #56
-    sta.b scr1
     lda #0
-    jsr OptSetAttr
+    jsr OptLabelPos
     rep #$20
     .ACCU 16
     lda #OptLevel.w
@@ -80,24 +82,16 @@ OptionsDraw:
     jsr OptDrawString
     .ACCU 8
     ; level digit
-    lda #136
+    lda #OPT_VALX.b
     sta.b scr0
-    lda #56
-    sta.b scr1
     lda #27
     clc
     adc.w DIFFICULTY
     sta.b scr3
-    lda #0
-    jsr OptSetAttr
     jsl OptCall_MtCell
     ; LANGUAGE label
-    lda #40
-    sta.b scr0
-    lda #80
-    sta.b scr1
     lda #1
-    jsr OptSetAttr
+    jsr OptLabelPos
     rep #$20
     .ACCU 16
     lda #OptLanguage.w
@@ -105,12 +99,8 @@ OptionsDraw:
     jsr OptDrawString
     .ACCU 8
     ; language value
-    lda #136
+    lda #OPT_VALX.b
     sta.b scr0
-    lda #80
-    sta.b scr1
-    lda #1
-    jsr OptSetAttr
     rep #$20
     .ACCU 16
     lda.w Q_LANG
@@ -121,13 +111,31 @@ OptionsDraw:
     ldy #:OptEnglish
     jsr OptDrawString
     .ACCU 8
-    ; SOUND TEST label
-    lda #40
-    sta.b scr0
-    lda #104
-    sta.b scr1
+    ; FIGHTER SCALE label
     lda #2
-    jsr OptSetAttr
+    jsr OptLabelPos
+    rep #$20
+    .ACCU 16
+    lda #OptScale.w
+    ldy #:OptScale
+    jsr OptDrawString
+    .ACCU 8
+    ; scale value: what is in effect, so ARCADE without the .msu
+    lda #OPT_VALX.b
+    sta.b scr0
+    rep #$20
+    .ACCU 16
+    lda.w FSC_ON
+    and #$00FF.w
+    asl a
+    tax
+    lda.l OptScalePtrTab,x
+    ldy #:OptArcade
+    jsr OptDrawString
+    .ACCU 8
+    ; SOUND TEST label
+    lda #3
+    jsr OptLabelPos
     rep #$20
     .ACCU 16
     lda #OptSound.w
@@ -135,12 +143,8 @@ OptionsDraw:
     jsr OptDrawString
     .ACCU 8
     ; song value
-    lda #136
+    lda #OPT_VALX.b
     sta.b scr0
-    lda #104
-    sta.b scr1
-    lda #2
-    jsr OptSetAttr
     rep #$20
     .ACCU 16
     lda.w OPT_SONG
@@ -152,42 +156,19 @@ OptionsDraw:
     jsr OptDrawString
     .ACCU 8
     ; EXIT label
-    lda #40
-    sta.b scr0
-    lda #128
-    sta.b scr1
-    lda #3
-    jsr OptSetAttr
+    lda #4
+    jsr OptLabelPos
     rep #$20
     .ACCU 16
     lda #OptExit.w
     ldy #:OptExit
     jsr OptDrawString
     .ACCU 8
-    ; cursor brackets.  Keep the row Y as an immediate ladder: the old
-    ; `lda.l OptRows,x` produced y=0 in the linked ROM, so both brackets
-    ; were drawn at the top edge instead of on the selected row.
+    ; cursor brackets
     lda.w OPT_ITEM
-    and #$03
-    cmp #0
-    bne OC_cursor_row1
-    lda #56
-    bra OC_cursor_y
-OC_cursor_row1:
-    cmp #1
-    bne OC_cursor_row2
-    lda #80
-    bra OC_cursor_y
-OC_cursor_row2:
-    cmp #2
-    bne OC_cursor_row3
-    lda #104
-    bra OC_cursor_y
-OC_cursor_row3:
-    lda #128
-OC_cursor_y:
+    jsr OptRowY
     sta.b scr1
-    lda #24
+    lda #16
     sta.b scr0
     lda #CUR_TILE.b
     sta.b scr3
@@ -196,7 +177,7 @@ OC_cursor_y:
     jsl OptCall_MtCell
     sep #$20
     .ACCU 8
-    lda #216
+    lda #224
     sta.b scr0
     lda #(CUR_TILE+1).b
     sta.b scr3
@@ -208,6 +189,32 @@ OC_cursor_y:
     lda #$81.b
     sta.l $4200
     plp
+    rts
+
+; A(8) = row -> A = its screen Y.  Arithmetic on purpose: the old
+; `lda.l OptRows,x` table read y=0 in the linked ROM.
+OptRowY:
+    .ACCU 8
+    asl a
+    asl a
+    asl a
+    sta.b scr1
+    asl a
+    clc
+    adc.b scr1                          ; row * 24
+    adc #56.b
+    rts
+
+; A(8) = row: scr0/scr1 = its label position, scr4 = its palette.
+OptLabelPos:
+    .ACCU 8
+    pha
+    jsr OptSetAttr
+    pla
+    jsr OptRowY
+    sta.b scr1
+    lda #32.b
+    sta.b scr0
     rts
 
 ; A16 = string low address, Y = bank; scr0/1/4 set by caller. Returns A=8.
@@ -227,17 +234,17 @@ OptDrawString:
 OptSetItem:
     pha                                 ; music loading reuses DP scratch
     lda.w OPT_ITEM
-    cmp #2
+    cmp #OPT_R_SOUND.b
     bne OPS_not_on_sound
     lda 1,s
-    cmp #2
+    cmp #OPT_R_SOUND.b
     beq OPS_store
     lda #SONG_CIPHERB.b
     jsl OptCall_MusPlaySong
     bra OPS_store
 OPS_not_on_sound:
     lda 1,s
-    cmp #2
+    cmp #OPT_R_SOUND.b
     bne OPS_store
     stz.w OPT_SONG
     stz.w MUSIC_VALID
@@ -268,6 +275,8 @@ OptAdjust:
     cmp #1
     beq OAD_lang
     cmp #2
+    beq OAD_scale
+    cmp #OPT_R_SOUND.b
     beq OAD_song
     rts
 OAD_level:
@@ -282,6 +291,7 @@ OAD_level:
     lda #1
 +   sta.w DIFFICULTY
     jsl ApplyDifficulty
+    jsl SettingsSaveFar
     rts
 OAD_lang:
     lda.w Q_LANG
@@ -295,7 +305,17 @@ OAD_lang:
     bra +
 ++  lda #0
 +   sta.w Q_LANG
+    jsl SettingsSaveFar
     rts
+OAD_scale:
+    lda.b msuok                         ; the reduced fighters live in the
+    beq +                               ;   .msu: without it, ARCADE only
+    lda.w FSC_OPT
+    eor #$01.b
+    sta.w FSC_OPT
+    jsl FighterScaleApplyFar
+    jsl SettingsSaveFar
++   rts
 OAD_song:
     lda.w OPT_SONG
     clc
@@ -344,7 +364,7 @@ OptionsTick:
     lda.w OPT_ITEM
     dec a
     bpl +
-    lda #3
+    lda #OPT_R_EXIT.b
 +   jsr OptSetItem
     jmp OT_redraw
 OT_noup:
@@ -357,7 +377,7 @@ OT_noup:
     .ACCU 8
     lda.w OPT_ITEM
     inc a
-    cmp #4
+    cmp #(OPT_R_EXIT+1).b
     bcc +
     lda #0
 +   jsr OptSetItem
@@ -387,11 +407,11 @@ OT_nolr:
     sep #$20
     .ACCU 8
     lda.w OPT_ITEM
-    cmp #3
+    cmp #OPT_R_EXIT.b
     bne +
     jmp OptionsExit
 +
-    cmp #2
+    cmp #OPT_R_SOUND.b
     beq OT_firstsong
     jsr OptAdjustRight
     bra OT_redraw

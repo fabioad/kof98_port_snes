@@ -49,6 +49,14 @@ FightStreamingRam dsb $0700
 TinySelRam dsb $00C8
 .ENDS
 .ENDIF
+; FIGHTER SCALE state (engine/fighter_scale.asm).
+.RAMSECTION ".fighter_scale" BANK $7E SLOT 2 ORGA $58C8 FORCE
+FighterScaleRam dsb $38
+.ENDS
+; Expanded SNES-scale metasprites: 2 sides x 2 tile pages.
+.RAMSECTION ".fighter_metas" BANK $7F SLOT 3 ORGA $4A00 FORCE
+FighterMetaRam dsb $0500
+.ENDS
 ; CJ ending (gs 18): scene clock, subtitle buffer and the run latches.
 ; Sits in the free page after the streaming queue ($5800-$5FFF).
 .RAMSECTION ".cj_ending" BANK $7E SLOT 2 ORGA $5900 FORCE
@@ -191,6 +199,7 @@ MsuVideoStage dsb $1900
 .INCLUDE "engine/team_order.asm"
 .INCLUDE "engine/frame_present.asm"
 .INCLUDE "engine/fast_paths.asm"
+.INCLUDE "engine/fighter_scale.asm"     ; OPTIONS: FIGHTER SCALE + battery save
 .IFNDEF KOF_TINY
 .INCLUDE "engine/sel_nomsu.asm"        ; select screen without the .msu
 .ENDIF

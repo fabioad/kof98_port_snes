@@ -31,8 +31,8 @@ def main() -> None:
         fail(f"unexpected title {title!r}")
     if header[21] != 0x35:
         fail(f"map mode is ${header[21]:02X}, expected $35 (Fast ExHiROM)")
-    if header[22] != 0x00 or header[24] != 0x00:
-        fail("expected ROM-only cartridge without SRAM")
+    if header[22] != 0x02 or header[24] != 0x01:
+        fail("expected ROM + RAM + battery with 2 KiB of SRAM")
     if header[23] != ROM_SIZES[len(data)]:
         fail(f"ROM size byte is ${header[23]:02X}, "
              f"expected ${ROM_SIZES[len(data)]:02X} for {len(data)} bytes")
@@ -62,7 +62,7 @@ def main() -> None:
 
     print(f"verify pvsnes: OK  {path}")
     print(f"  title     {title!r}")
-    print("  map       Fast HiROM NTSC/U, ROM only, 4 MiB")
+    print("  map       Fast ExHiROM NTSC/U, ROM + battery RAM (2 KiB)")
     print(f"  reset     ${reset:04X}")
     print(f"  nmi       native ${native_nmi:04X}  emu ${emu_nmi:04X}")
     print(f"  checksum  ${checksum:04X}")
