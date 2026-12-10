@@ -599,6 +599,15 @@ FscPrepFar:
     lda FP+F_DMAPOS,x                   ; later chunk of the same pose
     and #$00FF.w
     bne +
+    ldx scr6                            ; the pose waits here a frame or more
+    lda lptr                            ;   for the .msu: expand it only once
+    cmp.l $7F0005,x
+    bne FPR_expand
+    lda lptr+2
+    and #$00FF.w
+    cmp.l $7F0007,x
+    beq +
+FPR_expand:
     jsr FscExpand
 +   lda scr6
     sta lptr
@@ -641,8 +650,10 @@ FscExpand:
     asl a
     asl a
     sta.l $7F0003,x                     ; CHR bytes
-    lda #0
-    sta.l $7F0005,x                     ; (bounding box: unused at run time)
+    lda lptr                            ; (bounding box: unused at run time)
+    sta.l $7F0005,x                     ; which record this is, for FscPrepFar
+    lda lptr+2
+    and #$00FF.w
     sta.l $7F0007,x
     iny
     lda [lptr],y

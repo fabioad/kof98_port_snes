@@ -296,7 +296,9 @@ def test_expand():
                     continue
                 buf = 0x10000 + meta
                 n = core.ram[buf]
-                got = bytes(core.ram[buf:buf + 9 + 4 * n])
+                got = bytearray(core.ram[buf:buf + 9 + 4 * n])
+                got[5:9] = bytes(4)         # run-time key, see FscPrepFar
+                got = bytes(got)
                 assert got in recs[name], (
                     f"{name}: metasprite ${meta:04X} is not a generated pose")
                 seen.add(got)

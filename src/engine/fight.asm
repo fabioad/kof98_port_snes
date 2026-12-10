@@ -16635,6 +16635,10 @@ SP_gen_done:
     lda.w FSC_ON
     and #$00FF.w
     beq +
+    lda.w SP_MSUSTAGED                  ; the other side has the .msu port:
+    beq SP_snes                         ;   don't spend the end of the frame
+    rts                                 ;   on a pose that cannot load yet
+SP_snes:
     jsr DataFighterX
     jsl FscPrepFar                      ; reduced pose -> WRAM metasprite
     bcs SP_meta_ready
