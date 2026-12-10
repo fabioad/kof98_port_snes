@@ -2,8 +2,8 @@
 ; fighter_scale.asm -- OPTIONS: FIGHTER SCALE (ARCADE / SNES) and the battery
 ; save of LEVEL, LANGUAGE and FIGHTER SCALE.
 ;
-; SNES draws every fighter at Street Fighter II's arcade -> Super Nintendo
-; ratio: X 61.0%, Y 87.8%.  The hardware cannot scale OBJ, so the reduced
+; SNES draws every fighter at 87.8%, the height ratio of Street Fighter II's
+; Ryu, arcade -> Super Nintendo.  The hardware cannot scale OBJ, so the reduced
 ; tiles are a second CHR set in the .msu (tools/fighter_scale.py).  Nothing
 ; else is duplicated: collision boxes, throw binds, frame offsets, push boxes
 ; and projectile origins are scaled here, on the fly, from the arcade tables.
@@ -257,11 +257,11 @@ FighterScaleApplyFar:
 FscVarTab:
     .dw BODY_SEP, 20, 48, 160, $2801, 40<<8, 23, 14<<8, 40, GROUND_Y-60
     .dw 24, 40, 48, 34, 32, 36, 24, 32, (:ProjFxGlobal & $FF)
-    .dw $0EA4, 12, 29, 140, $1867, $1866, 14, 9<<8, 35, GROUND_Y-53
+    .dw $1512, 18, 42, 140, $2320, $231F, 20, 12<<8, 35, GROUND_Y-53
 .IF FSC_HAVE == 1
-    .dw 15, 24, 29, 30, 28, 32, 15, 28, (:ProjFxSnes & $FF)
+    .dw 21, 35, 42, 30, 28, 32, 21, 28, (:ProjFxSnes & $FF)
 .ELSE
-    .dw 15, 24, 29, 30, 28, 32, 15, 28, (:ProjFxGlobal & $FF)
+    .dw 21, 35, 42, 30, 28, 32, 21, 28, (:ProjFxGlobal & $FF)
 .ENDIF
 
 ; --------------------------------------------------------------------------
@@ -418,7 +418,7 @@ FscBindYFar:
     and #$FF00.w
     rtl
 
-; A16 = signed 8.8 push velocity -> x 0.609 (1/2 + 1/8 - 1/64), so a hit or
+; A16 = signed 8.8 push velocity -> x 0.875 (1 - 1/8), so a hit or
 ; a block opens the same number of reaches as in ARCADE.  Keeps X and Y.
 FscVelXFar:
     .ACCU 16
@@ -442,26 +442,15 @@ FVX_pos:
 FVX_mag:
     sta.w FSC_T0
     lsr a
-    sta.w FSC_T1
-    lsr a
-    lsr a
-    clc
-    adc.w FSC_T1
-    sta.w FSC_T1
-    lda.w FSC_T0
-    lsr a
-    lsr a
-    lsr a
-    lsr a
     lsr a
     lsr a
     eor #$FFFF.w
     sec
-    adc.w FSC_T1
+    adc.w FSC_T0
     rts
 
 ; A16 = distance in px as the CPU should judge it: its ranges are authored
-; for arcade reach.  x 1.625, at most 255.  Keeps X and Y.
+; for arcade reach.  x 1.14, at most 255.  Keeps X and Y.
 FscAiDistFar:
     .ACCU 16
     pha
@@ -477,11 +466,14 @@ FscAiDistFar:
     lda #255.w
 +   rtl
 
-; A16 unsigned x 1.625.
+; A16 unsigned x 1.14 (1 + 1/8 + 1/64).
 FscInv:
     sta.w FSC_T0
     lsr a
+    lsr a
+    lsr a
     sta.w FSC_T1
+    lsr a
     lsr a
     lsr a
     clc

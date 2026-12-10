@@ -12,20 +12,27 @@ Everything else -- Clsn boxes, throw binds, frame offsets, push boxes,
 projectile origins -- is scaled at run time by engine/fighter_scale.asm from
 the arcade tables, so gameplay data exists once.
 
-The ratio is Street Fighter II's: Ryu's standing sprite is 59x90 px in the
-arcade and 36x79 px on the Super Nintendo.
+The ratio is the height of Street Fighter II's Ryu: 90 px in the arcade, 79 px
+on the Super Nintendo.  Capcom squeezed the width much further (59 -> 36 px);
+3.5.5 did the same, but KOF's fighters are slim already, so since 3.5.6 the
+width follows the height and they keep their proportions.
 """
 import math
 import struct
 
 import numpy as np
 
-SCALE_X = 0.61
+SCALE_X = 0.878
 SCALE_Y = 0.878
 
 # A reduced pixel is opaque from this coverage up.  Below 0.5 so that
-# one-pixel lines (headbands, belts, fingers) survive the 0.61 reduction.
+# one-pixel lines (headbands, belts, fingers) survive the reduction.
 OPAQUE = 0.40
+
+# The widest super poses do not fit one 96-tile page at full size.  Rather
+# than dropping pieces of them, draw those few a little smaller still.
+FIT = (1, 0.97, 0.94, 0.91, 0.88, 0.85)
+FIT_LOSS = 0.004                        # share of a pose's pixels
 
 
 def _round(v):
@@ -252,12 +259,23 @@ class Reducer:
         self.tiles = bytearray()
         self.records = []
         self.lost = 0
+        self.fitted = 0                 # poses drawn below SCALE_X/SCALE_Y
 
     def add(self, sprite, remap, pal, old_shift):
-        pix, w, h, ax, ay = scale_indexed(
-            bytes(remap[b] for b in sprite.pix), sprite.w, sprite.h,
-            sprite.ax, sprite.ay, pal)
-        data, (head, tail), lost = pack_sprite(pix, w, h, ax, ay, old_shift)
+        src = bytes(remap[b] for b in sprite.pix)
+        best = None
+        for f in FIT:
+            pix, w, h, ax, ay = scale_indexed(
+                src, sprite.w, sprite.h, sprite.ax, sprite.ay, pal,
+                SCALE_X * f, SCALE_Y * f)
+            data, rec, lost = pack_sprite(pix, w, h, ax, ay, old_shift)
+            share = lost / max(1, sum(map(bool, pix)))
+            if best is None or share < best[0]:
+                best = share, data, rec, lost
+            if share <= FIT_LOSS:
+                break
+        _share, data, (head, tail), lost = best
+        self.fitted += f < 1
         # A pose's tiles must not straddle a 32 KiB .msu slice.
         used = len(self.tiles) % 32768
         if used + len(data) > 32768:
@@ -321,7 +339,37 @@ def _effect_grid(img, max_cells):
                 best = (key, ox, oy, cells)
     _key, ox, oy, cells = best
     cells.sort(key=lambda c: -np.count_nonzero(c[2]))
-    return ox, oy, sorted(cells[:max_cells], key=lambda c: (c[1], c[0]))
+    lost = sum(int(np.count_nonzero(c[2])) for c in cells[max_cells:])
+    return ox, oy, sorted(cells[:max_cells], key=lambda c: (c[1], c[0])), lost
+
+
+def _fit_effect(sub, ax, ay, pal, f, max_cells, n_slots):
+    """One projectile frame at SCALE * f, cut into 16x16 cells.
+
+    The page holds ``n_slots`` distinct cells: beyond that, fold the most
+    alike together.  First item returned: pixels that came out wrong.
+    """
+    pix, w, h, ax, ay = scale_indexed(
+        sub.tobytes(), sub.shape[1], sub.shape[0], ax, ay, pal,
+        SCALE_X * f, SCALE_Y * f, trim_only=True)
+    img = np.frombuffer(pix, np.uint8).reshape(h, w)
+    ox, oy, parts, bad = _effect_grid(img, max_cells)
+    blocks = []
+    for _cx, _cy, b in parts:
+        if not any((b == k).all() for k in blocks):
+            blocks.append(b)
+    alias = {b.tobytes(): b.tobytes() for b in blocks}
+    while len(blocks) > n_slots:
+        d, i, j = min((int(np.count_nonzero(blocks[i] != blocks[j])), i, j)
+                      for i in range(len(blocks))
+                      for j in range(i + 1, len(blocks)))
+        bad += d
+        gone = blocks.pop(j).tobytes()
+        keep = blocks[i].tobytes()
+        for k, v in alias.items():
+            if v == gone:
+                alias[k] = keep
+    return bad, ax, ay, ox, oy, parts, blocks, alias
 
 
 def reduce_effect(frames, chr_data, pal, slots):
@@ -347,26 +395,15 @@ def reduce_effect(frames, chr_data, pal, slots):
         ys, xs = np.nonzero(canvas)
         y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
         sub = canvas[y0:y1, x0:x1]
-        pix, w, h, ax, ay = scale_indexed(
-            sub.tobytes(), sub.shape[1], sub.shape[0],
-            256 - int(x0), 256 - int(y0), pal, trim_only=True)
-        img = np.frombuffer(pix, np.uint8).reshape(h, w)
-        ox, oy, parts = _effect_grid(img, len(cells))
-        # The page holds 16 distinct cells: fold the most alike together.
-        blocks = []
-        for _cx, _cy, b in parts:
-            if not any((b == k).all() for k in blocks):
-                blocks.append(b)
-        alias = {b.tobytes(): b.tobytes() for b in blocks}
-        while len(blocks) > len(slots):
-            _d, i, j = min((int(np.count_nonzero(blocks[i] != blocks[j])), i, j)
-                           for i in range(len(blocks))
-                           for j in range(i + 1, len(blocks)))
-            gone = blocks.pop(j).tobytes()
-            keep = blocks[i].tobytes()
-            for k, v in alias.items():
-                if v == gone:
-                    alias[k] = keep
+        best = None
+        for f in FIT:
+            fit = _fit_effect(sub, 256 - int(x0), 256 - int(y0), pal, f,
+                              len(cells), len(slots))
+            if best is None or fit[0] < best[0]:
+                best = fit
+            if not fit[0]:
+                break
+        _bad, ax, ay, ox, oy, parts, blocks, alias = best
         index = {b.tobytes(): i for i, b in enumerate(blocks)}
         page = bytearray(2048)
         for i, b in enumerate(blocks):

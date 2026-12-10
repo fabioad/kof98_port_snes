@@ -4,7 +4,7 @@
 * LEVEL, LANGUAGE and FIGHTER SCALE survive a power cycle (the battery RAM is
   carried to a second, freshly booted core), and damaged battery RAM falls
   back to the defaults.
-* Under SNES both fighters draw from the reduced set, stand 61.0% x 87.8% of
+* Under SNES both fighters draw from the reduced set, stand at 87.8% of
   the arcade size with their feet on the same line, and their collision,
   push boxes and projectiles shrink with them.  ARCADE stays untouched.
 
@@ -234,7 +234,7 @@ def test_fight(shots):
             print(f"PASS fight SNES: {p1} {extents(core, 0)} "
                   f"vs {p2} {extents(core, 1)}")
 
-        # push boxes: holding forward stops 14-15 px from the opponent
+        # push boxes: holding forward stops 21 px from the opponent
         enter_fight(core, select, "kyo", "iori")
         core.ram[0x1090] = core.ram[0x1091] = 0
         core.put(FP1, 100 << 8)
@@ -243,12 +243,12 @@ def test_fight(shots):
         core.step(60)
         core.buttons[0] = set()
         gap = (core.word(FP2) - core.word(FP1)) / 256
-        assert 13 <= gap <= 17, f"SNES push gap {gap:.1f}"
+        assert 20 <= gap <= 23, f"SNES push gap {gap:.1f}"
         print(f"PASS push box: {gap:.1f} px between axes")
 
         # reach: a standing strong punch must whiff where only the arcade
         # box would connect, and connect up close
-        for dist, hit in ((24, True), (60, False)):
+        for dist, hit in ((24, True), (90, False)):
             core.load(select)
             enter_fight(core, select, "kyo", "iori")
             core.ram[0x1090] = core.ram[0x1091] = 0
@@ -262,7 +262,7 @@ def test_fight(shots):
             core.step(50)
             landed = core.word(FP2 + F_HP) < 200
             assert landed == hit, f"strong punch at {dist}px: hit={landed}"
-        print("PASS hitbox: strong punch lands at 24 px, whiffs at 60 px")
+        print("PASS hitbox: strong punch lands at 24 px, whiffs at 90 px")
     finally:
         core.close()
 
