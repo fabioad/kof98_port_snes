@@ -556,6 +556,8 @@ MRA_more:
     jsl MsuChrPageClamp
     sep #$20
     .ACCU 8
+    lda.l MSU_STAT                      ; never seek over a running seek
+    bmi MRA_busy                        ;   (see msu_seek.asm): retry later
     lda scr0
     sta.l MSU_STAT
     lda scr0+1
@@ -570,6 +572,7 @@ MRA_poll:
     bpl MRA_ready
     dex
     bne MRA_poll
+MRA_busy:
     rep #$30
     .ACCU 16
     .INDEX 16

@@ -997,7 +997,12 @@ MI_Seek:
     .INDEX 16
     sep #$20
     .ACCU 8
-    lda.b scr0
+    ldx #MSU_VIDEO_POLL.w               ; let a running seek finish first: the
+-   lda.l $2000                         ;   SD2SNES loses one written over it
+    bpl +
+    dex
+    bne -
++   lda.b scr0
     sta.l $2000
     lda.b scr0+1
     sta.l $2001

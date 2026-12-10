@@ -92,7 +92,8 @@ def main(core_path, rom):
             raise AssertionError(f"P1 record not cancelled: ${rec1:04X}")
         if rec2 & 0xFF != 0x02:
             raise AssertionError(f"P2 record was touched: ${rec2:04X}")
-        if core.ram[DIGI_ACTIVE]:
+        # the other side's queued voice may already be playing
+        if core.ram[DIGI_ACTIVE] and core.ram[VQ_CUR_SIDE] == 0:
             raise AssertionError("P1 in-flight stream was not stopped")
         print("PASS P1 pad cancelled its previous voice", flush=True)
 
@@ -113,7 +114,8 @@ def main(core_path, rom):
             raise AssertionError(f"P2 record not cancelled: ${rec2:04X}")
         if rec1 & 0xFF != 0x01:
             raise AssertionError(f"P1 record was touched: ${rec1:04X}")
-        if core.ram[DIGI_ACTIVE]:
+        # the other side's queued voice may already be playing
+        if core.ram[DIGI_ACTIVE] and core.ram[VQ_CUR_SIDE] == 1:
             raise AssertionError("P2 in-flight stream was not stopped")
         print("PASS P2 pad cancelled its previous voice", flush=True)
 

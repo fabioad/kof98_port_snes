@@ -1,5 +1,15 @@
-; Keep a cold SD seek alive across frame boundaries. Reissuing $2003 before
-; the previous seek is ready can repeatedly restart the cartridge cache.
+; Keep a cold SD seek alive across frame boundaries.
+;
+; A seek must never be issued while the port is busy.  The SD2SNES services
+; one at a time and, when it finishes, clears the busy flag *and* the pending
+; request: a seek written meanwhile is lost, yet the port reads as ready and
+; serves the previous offset -- the fighter's page fills with the wrong tiles.
+; Battery RAM makes that likely: the firmware checksums it before every seek
+; (sd2snes src/msu1.c, prepare_data -> msu_savecheck).
+;
+; MSS_LINE: the wait for the seek ends here, so it only spends the idle tail
+; of the frame and never makes the game miss the vblank.
+.DEFINE MSS_LINE 220
 .BASE $00
 .BANK 64 SLOT 0
 .ORGA $4800
@@ -69,6 +79,8 @@ MSS_seek:
     stz.w MS_PORT_VALID
     sep #$20
     .ACCU 8
+    lda.l MSU_STAT
+    bmi MSS_busy                        ; an abandoned seek is still running
     lda scr0
     sta.l MSU_STAT
     lda scr0+1
@@ -78,9 +90,35 @@ MSS_seek:
     lda scr4+1
     sta.l $2003
 MSS_poll:
+    ldx #1.w                            ; past MSS_LINE: look once
     sep #$20
     .ACCU 8
-    ldx #MSU_POLL_LIMIT.w
+    lda.l $213F                         ; reset the OPVCT read flip-flop
+    lda.l $2137                         ; latch H/V
+    lda.l $213D                         ; V bits 0-7
+    xba
+    lda.l $213D                         ; V bit 8
+    and #1.b
+    bne MSS_wait
+    xba
+    cmp #MSS_LINE.b
+    bcs MSS_wait
+    eor #$FF.b
+    sec
+    adc #MSS_LINE.b                     ; lines left; a poll is ~1/14 line
+    rep #$20
+    .ACCU 16
+    and #$00FF.w
+    asl a
+    sta scr5
+    asl a
+    asl a
+    asl a
+    sec
+    sbc scr5
+    tax
+    sep #$20
+    .ACCU 8
 MSS_wait:
     lda.l MSU_STAT
     bpl MSS_ready
@@ -99,6 +137,12 @@ MSS_wait:
     stz.w MS_SEEK_STATE                  ; bounded recovery for an absent device
 MSS_later:
     clc
+    rtl
+MSS_busy:
+    rep #$20
+    .ACCU 16
+    stz.w MS_SEEK_STATE                  ; nothing of ours in flight: ask again
+    clc                                  ;   next frame
     rtl
 MSS_ready:
     rep #$30
