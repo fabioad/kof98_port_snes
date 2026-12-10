@@ -939,6 +939,7 @@
 .DEFINE MS_PORT_VALID $5252
 .DEFINE MS_PORT_NEXT $5254             ; next unread byte in the physical MSU port
 .DEFINE MS_SEEK_GOAL $5258             ; requested payload's 32-bit start
+.DEFINE MV_SEEK     $525C              ; voice seek in flight, 32-bit; +2 = $FFFF none
 .DEFINE CN_PROFILE $5260               ; close-normal profile pointer per side
 .DEFINE CN_LEFT    $5264               ; extra contacts left (words, side 0/2)
 .DEFINE CN_WAIT    $5268               ; unpaused ticks before next contact
@@ -973,6 +974,7 @@
 .DEFINE VQ_SLACK    $5196               ; 1 = fight voice tick ran in the idle tail
 .DEFINE VQ_MISS     $5198               ; fight frames without an idle-tail tick
 .DEFINE VQ_SLACK_LINE 168               ; idle tick only when V is below this
+.DEFINE VQ_WAIT_LINE 150                ; and it waits for the .msu until here
 .DEFINE VQ_MISS_MAX 2                   ; then fall back to the frame-start slot
 .DEFINE VQ_TABLE    $51A0               ; mutable 8-byte SNESMOD sample record
 .DEFINE INTRO_DUCK  $51A8               ; stage music ducked under the intro SFX

@@ -333,6 +333,8 @@ VoiceQueueDropFar:
     .INDEX 16
     stz.w MS_SEEK_STATE
     stz.w MS_PORT_VALID
+    lda #$FFFF.w
+    sta.w MV_SEEK+2
     stz.w VQ_HEAD
     stz.w VQ_TAIL
     stz.w VQ_BUSY
@@ -361,6 +363,8 @@ VoiceQueueClearFar:
     .INDEX 16
     stz.w MS_SEEK_STATE
     stz.w MS_PORT_VALID
+    lda #$FFFF.w
+    sta.w MV_SEEK+2
     stz.w VQ_HEAD
     stz.w VQ_TAIL
     stz.w VQ_BUSY

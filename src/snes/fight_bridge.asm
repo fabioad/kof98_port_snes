@@ -563,7 +563,13 @@ MRA_more:
     ; boundary and could leave the CPU spinning on MSU_DATA.  The loop below
     ; advances MRD_POS by the clamped count, so the rest is read next.
     jsl MsuChrPageClamp
-    sep #$20
+    lda scr0                            ; this very seek was left running by an
+    cmp.w MV_SEEK                       ;   earlier frame: don't restart it
+    bne +
+    lda scr2
+    cmp.w MV_SEEK+2
+    beq MRA_wait
++   sep #$20
     .ACCU 8
     lda.l MSU_STAT                      ; never seek over a running seek
     bmi MRA_busy                        ;   (see msu_seek.asm): retry later
@@ -575,6 +581,15 @@ MRA_more:
     sta.l $2002
     lda scr2+1
     sta.l $2003
+    rep #$20
+    .ACCU 16
+    lda scr0
+    sta.w MV_SEEK
+    lda scr2
+    sta.w MV_SEEK+2
+MRA_wait:
+    sep #$20
+    .ACCU 8
     ldx #MSU_POLL_LIMIT.w               ; bounded: caller retries next frame
 MRA_poll:
     lda.l MSU_STAT
@@ -593,6 +608,8 @@ MRA_ready:
     ; The byte loop itself runs from FastROM (MsuCopyFar, fast_paths.asm).
     rep #$20
     .ACCU 16
+    lda #$FFFF.w
+    sta.w MV_SEEK+2                     ; consumed
     lda.l MRD_DST
     clc
     adc.l MRD_POS

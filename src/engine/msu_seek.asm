@@ -7,9 +7,9 @@
 ; Battery RAM makes that likely: the firmware checksums it before every seek
 ; (sd2snes src/msu1.c, prepare_data -> msu_savecheck).
 ;
-; MSS_LINE: the wait for the seek ends here, so it only spends the idle tail
-; of the frame and never makes the game miss the vblank.
-.DEFINE MSS_LINE 220
+; MSS_LINE: the wait for the seek ends at this scanline, so MainLoop reaches
+; WaitFightPresent before the vblank at 225; waiting longer loses that frame.
+.DEFINE MSS_LINE 212
 .BASE $00
 .BANK 64 SLOT 0
 .ORGA $4800
@@ -37,7 +37,8 @@ MsuSeekPrepareFar:
     bne MSS_start
     lda.w MSU_PREFIX
     cmp.w MS_SEEK_PREFIX
-    beq MSS_poll
+    bne MSS_start
+    jmp MSS_poll
 MSS_start:
     lda.w SP_SIDE
     sta.w MS_SEEK_SIDE
@@ -79,8 +80,8 @@ MSS_seek:
     stz.w MS_PORT_VALID
     sep #$20
     .ACCU 8
-    lda.l MSU_STAT
-    bmi MSS_busy                        ; an abandoned seek is still running
+    jsr MsuWaitLine                     ; never over a running seek
+    bcc MSS_busy
     lda scr0
     sta.l MSU_STAT
     lda scr0+1
@@ -89,41 +90,15 @@ MSS_seek:
     sta.l $2002
     lda scr4+1
     sta.l $2003
-MSS_poll:
-    ldx #1.w                            ; past MSS_LINE: look once
-    sep #$20
-    .ACCU 8
-    lda.l $213F                         ; reset the OPVCT read flip-flop
-    lda.l $2137                         ; latch H/V
-    lda.l $213D                         ; V bits 0-7
-    xba
-    lda.l $213D                         ; V bit 8
-    and #1.b
-    bne MSS_wait
-    xba
-    cmp #MSS_LINE.b
-    bcs MSS_wait
-    eor #$FF.b
-    sec
-    adc #MSS_LINE.b                     ; lines left; a poll is ~1/14 line
     rep #$20
     .ACCU 16
-    and #$00FF.w
-    asl a
-    sta scr5
-    asl a
-    asl a
-    asl a
-    sec
-    sbc scr5
-    tax
+    lda #$FFFF.w
+    sta.w MV_SEEK+2                     ; the port is no longer at a voice
+MSS_poll:
     sep #$20
     .ACCU 8
-MSS_wait:
-    lda.l MSU_STAT
-    bpl MSS_ready
-    dex
-    bne MSS_wait
+    jsr MsuWaitLine
+    bcs MSS_ready
     rep #$20
     .ACCU 16
     inc.w RT_MSUFAIL
@@ -153,6 +128,37 @@ MSS_ready:
     lda.w MS_SEEK_READ_PREFIX
     sta.w MSU_PREFIX
     sec
+    rtl
+
+; Wait until the port is ready (C=1) or the scanline reaches the limit (C=0):
+; MSS_LINE, or A in the far entry.  Always looks at least once.  A8; A and
+; scr5 clobbered.
+MsuWaitLine:
+    .ACCU 8
+    lda #MSS_LINE.b
+MWL_any:
+    sta scr5
+MWL_look:
+    lda.l MSU_STAT
+    bpl MWL_ready
+    lda.l $213F                         ; reset the OPVCT read flip-flop
+    lda.l $2137                         ; latch H/V
+    lda.l $213D                         ; V bits 0-7
+    xba
+    lda.l $213D                         ; V bit 8
+    and #1.b
+    bne MWL_no
+    xba
+    cmp scr5
+    bcc MWL_look
+MWL_no:
+    clc
+    rts
+MWL_ready:
+    sec
+    rts
+MsuWaitLineFar:
+    jsr MWL_any
     rtl
 
 MsuSeekConsumedFar:
