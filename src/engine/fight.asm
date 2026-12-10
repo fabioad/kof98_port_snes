@@ -324,8 +324,6 @@
 .DEFINE LOCK_MAXT   240                 ; fail-safe hold without a new contact
 .DEFINE LOCK_PAUSE  4                   ; hitstop cap of a held (non-final) contact
 .DEFINE F_AIRPROJ   181                 ; projectile already juggled this fall
-.DEFINE F_PATKBOX   182                 ; collision geometry queued with tiles
-.DEFINE F_PHURTBOX  184
                                         ; F_TFLAGS bit2 = afterimage trail on
                                         ; F_TFLAGS bit3 = PosFreeze latch
 
@@ -5956,11 +5954,8 @@ ASF_off_done:
     lda [boxp],y
     ldx fofs
     sta FP+F_ATKBOX,x                   ; collision follows the logical frame,
-    ldy scr6                            ;   not the tile upload: a late sprite
-    cpy #1.w                            ;   must not delay or drop a hit
-    bne ASF_hurt_read
-    sta FP+F_PATKBOX,x
-ASF_hurt_read:
+                                        ;   not the tile upload: a late sprite
+                                        ;   must not delay or drop a hit
     lda scr3
     and #$00FF.w
     asl a
@@ -5968,11 +5963,6 @@ ASF_hurt_read:
     lda [boxp],y
     ldx fofs
     sta FP+F_HURTBOX,x
-    ldy scr6
-    cpy #1.w
-    bne ASF_collision_done
-    sta FP+F_PHURTBOX,x
-ASF_collision_done:
     ; PosAdd timeline: PosTab[state] rows {elem.b, dx.b} ended by $FF; on the
     ; tick an elem becomes current, add dx*facing pixels to F_X.
     ldy #CH_POSTAB.w
@@ -26638,14 +26628,6 @@ ACU_body:
     iny
     lda [lptr],y
     sta FP+F_PFLAGS,x
-    rep #$20
-    .ACCU 16
-    lda FP+F_ATKBOX,x                   ; collision already follows the
-    sta FP+F_PATKBOX,x                  ;   logical elem; keep the queued
-    lda FP+F_HURTBOX,x                  ;   copy identical
-    sta FP+F_PHURTBOX,x
-    sep #$20
-    .ACCU 8
     stz FP+F_DMAPOS,x
     lda #1.b
     sta FP+F_DMAREQ,x                   ; F_META committed when upload completes

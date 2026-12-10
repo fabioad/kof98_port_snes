@@ -481,10 +481,9 @@ SDF_flip:
     .ACCU 16
     lda.w SP_META,y
     sta FP+F_META,x
-    lda FP+F_PATKBOX,x
-    sta FP+F_ATKBOX,x
-    lda FP+F_PHURTBOX,x
-    sta FP+F_HURTBOX,x
+    ; The collision boxes are not touched here.  They follow the logical
+    ; frame; this pose may be older than that (a later one was coalesced
+    ; while it streamed), and committing its boxes erased a live Clsn1.
 SDF_ret:
     sep #$20                            ; callers continue in 8-bit A
     .ACCU 8
