@@ -63,8 +63,8 @@ Causa (reproduzida em simulacao; correcao confirmada no SNES real em 2026-12-10)
 
 Correcao: nenhuma busca comeca com o bit 7 de `$2000` ligado; ela fica para o
 quadro seguinte (`msu_seek.asm`, `fight_bridge.asm`, `msu_intro.asm`). A espera
-da busca dos graficos agora vai ate a linha 220 do quadro (`MSS_LINE`), sem
-passar do vblank. Ao sair de OPTIONS, a ROM faz uma busca vazia para que o
+da busca dos graficos termina na linha `MSS_LINE` (ver
+`PERF_FRAMERATE_2026-12-10.md`). Ao sair de OPTIONS, a ROM faz uma busca vazia para que o
 firmware grave a SRAM no cartao.
 
 Simulacao (Snes9x com o modelo de busca do SD2SNES; paginas visiveis x `.msu`):
