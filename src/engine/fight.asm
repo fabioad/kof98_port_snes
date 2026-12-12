@@ -23878,15 +23878,31 @@ TitleVersionFar:
 .SECTION "HudArcadeData" FORCE
 .INCLUDE "gen_fight/hud2.inc"
 
-; FIGHTER SCALE = SNES letterbox: 8-line top bar, 197-line picture, 19-line
-; bottom bar.  HDMA channel 4 forces blank (INIDISP $80) on the two bars.
-; The picture keeps the HUD where it already sits (timer at line 8, POW box
-; ending at line 199), so ARCADE is untouched and no HUD tables move.
+; FIGHTER SCALE = SNES letterbox: 15-line top bar, 197-line picture, 12-line
+; bottom bar (197 = 224 * 0.878, the fighter scale).  HDMA channel 4 forces
+; blank (INIDISP $80) on the two bars.  ARCADE never enables the channel.
 LboxHdma:
-    .db 8,$80
+    .db 15,$80
     .db 128,$0F
     .db 69,$0F
-    .db 19,$80
+    .db 12,$80
+    .db 0
+
+; Channel 5: BG3VOFS.  The top HUD (timer/names/life bars at BG lines 8+) is
+; moved down 7 px to start at picture line 15; the bottom HUD (POW box at
+; 184..199) keeps its rows, so the scroll returns to 0 at a blank line
+; between the two (176).  Mode 2 writes the 16-bit value low/high.
+Lbox3Hdma:
+    .db 176,$F9,$FF
+    .db 48,$00,$00
+    .db 0
+
+; Channel 6: BG2VOFS.  The portrait faces are a BG2 overlay: shifting only
+; BG3 would move the face frames off the faces, so both move by 7 px for the
+; top HUD.  Below the portraits the scroll is 0.
+Lbox2Hdma:
+    .db 56,$F9,$FF
+    .db 168,$00,$00
     .db 0
 .ENDS
 
@@ -25298,6 +25314,10 @@ HHT_out:
     plp
     rtl
 HHT_on:
+    lda.w FSC_ON
+    beq +
+    jmp HHT_snes
++
     ; HDMA latches its tables at line 0, and the uploads above sometimes run
     ; past it.  Re-arming then from the top of the tables pushed the whole
     ; gradient 1-4 lines down for that frame: the flicker on the P2 name and
@@ -25365,7 +25385,7 @@ HHT_enable:                              ;   lands before its HBlank
     sta.l HDMAEN                         ;   frame (resting colours)
     lda.w FSC_ON
     beq +
-    lda #$10.b                          ; keep the SNES letterbox bars
+    lda #$70.b                          ; keep the SNES bars + HUD shift
     sta.l HDMAEN
 +   plp
     rtl
@@ -25419,8 +25439,28 @@ HHT_armed:
     plp
     rtl
 
-; Channel 4: one byte to INIDISP per line.  Primed here; the bit is enabled
-; only while FSC_ON (SNES) is set, so ARCADE keeps the full 224-line picture.
+; FIGHTER SCALE = SNES HUD.  The CGRAM gradient (channels 1-3) is off: the
+; top HUD is seven lines lower than the table was authored for, and a
+; one-line misalignment is worse than the flat resting colours.  Channels
+; 4-6 move the bars and the HUD scroll; they are harmless when enabled in
+; vblank and only needed from the next line on, so a late call waits for
+; the next line start instead of re-arming CGRAM tables.
+HHT_snes:
+    jsr HHT_vpos
+    cmp #225.b
+    bcs HHT_snes_en                      ; vblank: enable for the new frame
+    jsr HHT_nextline                     ; picture: enable at the next line
+HHT_snes_en:
+    lda #$70.b                           ; ch4 bars | ch5 BG3VOFS | ch6 BG2VOFS
+    sta.l HDMAEN
+    lda #1
+    sta.w HUD_HDMA
+    plp
+    rtl
+
+; Channels 4-6: INIDISP (letterbox), BG3VOFS and BG2VOFS (top HUD shift).
+; Primed here; the bits are enabled only while FSC_ON (SNES) is set, so
+; ARCADE keeps the full 224-line picture and its own BG scroll.
 LboxSetup:
     sep #$20
     .ACCU 8
@@ -25436,6 +25476,32 @@ LboxSetup:
     lda #0
     sta.l $004345
     sta.l $004346
+    lda #$02.b                          ; ch5: BG3VOFS, two bytes (write twice)
+    sta.l $004350
+    lda #$12.b
+    sta.l $004351
+    lda #<Lbox3Hdma
+    sta.l $004352
+    lda #>Lbox3Hdma
+    sta.l $004353
+    lda #:Lbox3Hdma
+    sta.l $004354
+    lda #0
+    sta.l $004355
+    sta.l $004356
+    lda #$02.b                          ; ch6: BG2VOFS, two bytes (write twice)
+    sta.l $004360
+    lda #$10.b
+    sta.l $004361
+    lda #<Lbox2Hdma
+    sta.l $004362
+    lda #>Lbox2Hdma
+    sta.l $004363
+    lda #:Lbox2Hdma
+    sta.l $004364
+    lda #0
+    sta.l $004365
+    sta.l $004366
     rts
 
 ; A = current V counter (8-bit; 256-261 read as 255).
