@@ -15682,10 +15682,11 @@ DF_done:
 FightPresent:
     sep #$20
     .ACCU 8
-    lda #0.b                            ; HUD gradient HDMA rewrites CGADD on
-    sta.l HDMAEN                        ;   every line; uploads below may run
-                                        ;   past vblank -> keep it off until
-                                        ;   HudHdmaTick at the end
+    ; HDMAEN was already cleared for ARCADE by HudHdmaNmiGate.  SNES
+    ; channels 4-6 only touch INIDISP/BG2/BG3 scroll, so they stay armed
+    ; across frames: clearing them here skipped the per-frame table reload
+    ; and left the letterbox INIDISP at $80 now and then, blanking whole
+    ; fight frames (the excessive flicker).
     jsl TelPresent
     lda #$8F.b
     sta.l INIDISP
@@ -23899,9 +23900,9 @@ TitleVersionFar:
 ; blank (INIDISP $80) on the two bars.  ARCADE never enables the channel.
 LboxHdma:
     .db 15,$80
-    .db 128,$0F
-    .db 69,$0F
-    .db 12,$80
+    .db 127,$0F                          ; line counts are 1..127 only: $80
+    .db 70,$0F                           ;   (128) sets the repeat flag and
+    .db 12,$80                           ;   would leave INIDISP blank
     .db 0
 
 ; Channel 5: BG3VOFS.  The top HUD (timer/names/life bars at BG lines 8+) is
@@ -24475,6 +24476,9 @@ SS_arcade_cam:
     sta scr5                            ; bg scroll = camx + shake
 SS_shake:
     ; Fight states only: the title/select/menus keep the ARCADE camera.
+    ; SNES_LAYOUT is recomputed every frame: leaving it set after a bout
+    ; kept the extra -15 line BG1 shift on the title/select/menu screens.
+    stz.w SNES_LAYOUT
     lda gamestate
     and #$00FF.w
     cmp #1.w
@@ -24559,6 +24563,81 @@ SS_wr:
     lda scr4+1
     sta.l BG1VOFS
     rtl
+
+; Channels 4-6: INIDISP (letterbox), BG3VOFS and BG2VOFS (top HUD shift).
+; Primed here; the bits are enabled only while FSC_ON (SNES) is set, so
+; ARCADE keeps the full 224-line picture and its own BG scroll.  Moved out
+; of the full Fight bank; HudHdmaTick reaches it with jsl.
+LboxSetupFar:
+    sep #$20
+    .ACCU 8
+    lda #0
+    sta.l $004340
+    sta.l $004341
+    lda #<LboxHdma
+    sta.l $004342
+    lda #>LboxHdma
+    sta.l $004343
+    lda #:LboxHdma
+    sta.l $004344
+    lda #0
+    sta.l $004345
+    sta.l $004346
+    lda #$02.b                          ; ch5: BG3VOFS, two bytes (write twice)
+    sta.l $004350
+    lda #$12.b
+    sta.l $004351
+    lda #<Lbox3Hdma
+    sta.l $004352
+    lda #>Lbox3Hdma
+    sta.l $004353
+    lda #:Lbox3Hdma
+    sta.l $004354
+    lda #0
+    sta.l $004355
+    sta.l $004356
+    lda #$02.b                          ; ch6: BG2VOFS, two bytes (write twice)
+    sta.l $004360
+    lda #$10.b
+    sta.l $004361
+    lda #<Lbox2Hdma
+    sta.l $004362
+    lda #>Lbox2Hdma
+    sta.l $004363
+    lda #:Lbox2Hdma
+    sta.l $004364
+    lda #0
+    sta.l $004365
+    sta.l $004366
+    rtl
+
+; V counter helpers (moved out of the full Fight bank).
+; A = current V counter (8-bit; 256-261 read as 255).
+HHT_vposFar:
+    lda.l $00213F                        ; reset the OPVCT read flip-flop
+    lda.l $002137                        ; latch H/V
+    lda.l $00213D                        ; V bits 0-7
+    xba
+    lda.l $00213D                        ; V bit 8
+    and #1.b
+    bne HHT_vpos_hi_f
+    xba
+    rtl
+HHT_vpos_hi_f:
+    lda #$FF.b
+    rtl
+
+; Return at the start of the line after the current one.
+HHT_nextlineFar:
+    lda.l $004212
+    and #$40.b
+    beq HHT_nextlineFar                     ; wait for this line's HBlank
+HHT_nl_end:
+    lda.l $004212
+    and #$40.b
+    bne HHT_nl_end                       ; HBlank over: next line starts
+    rtl
+
 
 .ENDS
 
@@ -25449,11 +25528,17 @@ HHNG_title_done:
     lda gamestate
 HHNG_nog:
     cmp #1.b
-    beq HHNG_out
+    beq HHNG_fight
     cmp #2.b
-    beq HHNG_out
+    beq HHNG_fight
     cmp #4.b
-    beq HHNG_out
+    beq HHNG_fight
+    lda #0.b
+    sta.l HDMAEN
+    rtl
+HHNG_fight:
+    lda.w FSC_ON                         ; SNES letterbox/scrollers stay
+    bne HHNG_out                         ;   armed across frames (reload)
     lda #0.b
     sta.l HDMAEN
 HHNG_out:
@@ -25538,8 +25623,10 @@ HudHdmaTick:
     .INDEX 16
     sep #$20
     .ACCU 8
-    jsr LboxSetup
-    lda gamestate
+    lda.w HUD_HDMA                       ; program the SNES/HUD HDMA regs once
+    bne +                                ;   per bout: rewriting them while the
+    jsl LboxSetupFar                     ;   channel is armed can race the
++   lda gamestate                        ;   per-frame table reload
     cmp #5.b
     beq HHT_scroll
     cmp #GS_MSUCHK.b
@@ -25647,17 +25734,17 @@ HHT_on:
     sta.l $00431A
     sta.l $00432A
     sta.l $00433A
-    jsr HHT_vpos
+    jsl HHT_vposFar
     cmp #225.b
     bcc HHT_sync                         ; already inside the picture
     cmp #250.b
     bcc HHT_enable                       ; deep in vblank: line-0 init re-arms
 HHT_sync:
-    jsr HHT_nextline                     ; start of a fresh line: the enable
+    jsl HHT_nextlineFar                  ; start of a fresh line: the enable
 HHT_enable:                              ;   lands before its HBlank
     lda #$0E.b                           ; channels 1, 2 and 3
     sta.l HDMAEN
-    jsr HHT_vpos
+    jsl HHT_vposFar
     cmp #225.b
     bcs HHT_armed                        ; vblank (incl. 261): init re-arms
     cmp #7.b
@@ -25688,7 +25775,7 @@ HHT_late:
     adc.l HudHdma1
     pha                                  ; n1
 HHT_wait:
-    jsr HHT_vpos                         ; wait for line V+1
+    jsl HHT_vposFar                      ; wait for line V+1
     cmp 5,s
     beq HHT_wait
     pla
@@ -25727,90 +25814,21 @@ HHT_armed:
 ; vblank and only needed from the next line on, so a late call waits for
 ; the next line start instead of re-arming CGRAM tables.
 HHT_snes:
-    jsr HHT_vpos
+    jsl HHT_vposFar
     cmp #225.b
     bcs HHT_snes_en                      ; vblank: enable for the new frame
-    jsr HHT_nextline                     ; picture: enable at the next line
+    jsl HHT_nextlineFar                     ; picture: enable at the next line
 HHT_snes_en:
-    lda #$70.b                           ; ch4 bars | ch5 BG3VOFS | ch6 BG2VOFS
-    sta.l HDMAEN
-    lda #1
+    lda.w HUD_HDMA                       ; arm once per bout: HDMAEN must stay
+    bne +                                ;   set through the frame boundary or
+    lda #$70.b                           ;   the table reload is skipped
+    sta.l HDMAEN                         ; ch4 bars | ch5 BG3VOFS | ch6 BG2VOFS
++   lda #1
     sta.w HUD_HDMA
     sta.w BARS_ON
     plp
     rtl
 
-; Channels 4-6: INIDISP (letterbox), BG3VOFS and BG2VOFS (top HUD shift).
-; Primed here; the bits are enabled only while FSC_ON (SNES) is set, so
-; ARCADE keeps the full 224-line picture and its own BG scroll.
-LboxSetup:
-    sep #$20
-    .ACCU 8
-    lda #0
-    sta.l $004340
-    sta.l $004341
-    lda #<LboxHdma
-    sta.l $004342
-    lda #>LboxHdma
-    sta.l $004343
-    lda #:LboxHdma
-    sta.l $004344
-    lda #0
-    sta.l $004345
-    sta.l $004346
-    lda #$02.b                          ; ch5: BG3VOFS, two bytes (write twice)
-    sta.l $004350
-    lda #$12.b
-    sta.l $004351
-    lda #<Lbox3Hdma
-    sta.l $004352
-    lda #>Lbox3Hdma
-    sta.l $004353
-    lda #:Lbox3Hdma
-    sta.l $004354
-    lda #0
-    sta.l $004355
-    sta.l $004356
-    lda #$02.b                          ; ch6: BG2VOFS, two bytes (write twice)
-    sta.l $004360
-    lda #$10.b
-    sta.l $004361
-    lda #<Lbox2Hdma
-    sta.l $004362
-    lda #>Lbox2Hdma
-    sta.l $004363
-    lda #:Lbox2Hdma
-    sta.l $004364
-    lda #0
-    sta.l $004365
-    sta.l $004366
-    rts
-
-; A = current V counter (8-bit; 256-261 read as 255).
-HHT_vpos:
-    lda.l $00213F                        ; reset the OPVCT read flip-flop
-    lda.l $002137                        ; latch H/V
-    lda.l $00213D                        ; V bits 0-7
-    xba
-    lda.l $00213D                        ; V bit 8
-    and #1.b
-    bne HHT_vpos_hi
-    xba
-    rts
-HHT_vpos_hi:
-    lda #$FF.b
-    rts
-
-; Return at the start of the line after the current one.
-HHT_nextline:
-    lda.l $004212
-    and #$40.b
-    beq HHT_nextline                     ; wait for this line's HBlank
-HHT_nl_end:
-    lda.l $004212
-    and #$40.b
-    bne HHT_nl_end                       ; HBlank over: next line starts
-    rts
 .ENDS
 
 ; ---------------------------------------------------------------------------
