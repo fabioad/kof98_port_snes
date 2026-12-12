@@ -964,6 +964,7 @@
 .DEFINE HUD_FULL    $80                 ; all 2048 bytes (overlays/setup)
 ; Arcade HUD (hud2) scratch: verified untouched in fights with the marker test.
 .DEFINE HUD_HDMA    $52F0               ; 1 = gradient HDMA already enabled
+.DEFINE BARS_ON     $52F6               ; 1 = SNES bars/HUD HDMA were on
 .DEFINE HUD_CB      $52F1               ; combo hit count
 .DEFINE HUD_CB2     $52F2               ; word: RUSH cell offset (row 8)
 .DEFINE HUD_CB4     $52F4               ; word: digit cell offset (row 7)
@@ -23889,20 +23890,26 @@ LboxHdma:
     .db 0
 
 ; Channel 5: BG3VOFS.  The top HUD (timer/names/life bars at BG lines 8+) is
-; moved down 7 px to start at picture line 15; the bottom HUD (POW box at
-; 184..199) keeps its rows, so the scroll returns to 0 at a blank line
-; between the two (176).  Mode 2 writes the 16-bit value low/high.
+; moved down 7 px so it starts at picture line 15.  The bottom HUD (POW boxes
+; 184..199, power bars 200..215, LEVEL 216..223) has to fit above the
+; 12-line bottom bar, so it moves up 12 px: POW 172..187, bars 188..203 and
+; LEVEL 204..211.  The switch happens on a blank BG row between them (164).
+; A line count above $80 is the repeat-mode flag, so each long hold is split
+; at 127.  Mode 2 writes the 16-bit value low/high.
 Lbox3Hdma:
-    .db 176,$F9,$FF
-    .db 48,$00,$00
+    .db 127,$F9,$FF
+    .db 37,$F9,$FF
+    .db 60,$0C,$00
     .db 0
 
 ; Channel 6: BG2VOFS.  The portrait faces are a BG2 overlay: shifting only
 ; BG3 would move the face frames off the faces, so both move by 7 px for the
 ; top HUD.  Below the portraits the scroll is 0.
+; The top holds are split at 127 for the same reason as Lbox3Hdma.
 Lbox2Hdma:
     .db 56,$F9,$FF
-    .db 168,$00,$00
+    .db 127,$00,$00
+    .db 41,$00,$00
     .db 0
 .ENDS
 
@@ -25311,7 +25318,15 @@ HHT_nograd:
     lda #0
     sta.l HDMAEN                         ; no gradients outside the fight
 HHT_out:
-    plp
+    lda.w BARS_ON
+    beq +
+    lda #0
+    sta.l $002112                        ; BG3VOFS back to 0 for menus/title
+    sta.l $002112
+    sta.l $002110                        ; BG2VOFS back to 0 (portraits)
+    sta.l $002110
+    stz.w BARS_ON
++   plp
     rtl
 HHT_on:
     lda.w FSC_ON
@@ -25455,6 +25470,7 @@ HHT_snes_en:
     sta.l HDMAEN
     lda #1
     sta.w HUD_HDMA
+    sta.w BARS_ON
     plp
     rtl
 
