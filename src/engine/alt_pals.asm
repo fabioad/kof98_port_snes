@@ -33,9 +33,16 @@ AltPalUpFar:
     sep #$20
     .ACCU 8
     pha
-    lda #0.b                            ; no HUD gradient HDMA during uploads
+    ; No HUD gradient HDMA during uploads: it rewrites CGADD/CGDATA every
+    ; scanline and would scatter these 32 bytes.  In FIGHTER SCALE = SNES
+    ; the gradient is off and channels 1-3 carry the letterbox and the HUD
+    ; shift instead; dropping HDMAEN there stopped those tables mid-frame
+    ; (the picture went black from that scanline down).
+    lda.w FSC_ON
+    bne +
+    lda #0.b
     sta.l $00420C
-    pla
++   pla
     sta.l CGADD
     rep #$20
     .ACCU 16

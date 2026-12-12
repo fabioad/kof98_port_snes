@@ -15682,11 +15682,9 @@ DF_done:
 FightPresent:
     sep #$20
     .ACCU 8
-    ; HDMAEN was already cleared for ARCADE by HudHdmaNmiGate.  SNES
-    ; channels 4-6 only touch INIDISP/BG2/BG3 scroll, so they stay armed
-    ; across frames: clearing them here skipped the per-frame table reload
-    ; and left the letterbox INIDISP at $80 now and then, blanking whole
-    ; fight frames (the excessive flicker).
+    ; The SNES letterbox/HUD tables sit on channels 1-3, which this DMA
+    ; never touches (0 and 5-7 do), so HDMAEN stays armed across the
+    ; present and the PPU reloads the tables at line 0 every frame.
     jsl TelPresent
     lda #$8F.b
     sta.l INIDISP
@@ -21154,7 +21152,21 @@ SuperFxPresent:
     .ACCU 8
     jsr SuperFxAdvance
     jsr SuperFxApply
-    lda #$0F
+    ; FIGHTER SCALE = SNES: the letterbox HDMA owns INIDISP.  A heavy upload
+    ; can push this write past line 0, and $0F there cut the top bar for the
+    ; rest of the frame (the bar flickered off while the bottom one, written
+    ; by HDMA at 212, stayed).  Inside the top bar keep the bar colour; the
+    ; HDMA restores the picture at line 15 either way.
+    lda.w SNES_LAYOUT
+    beq SFP_bright
+    jsl HHT_vposFar
+    cmp #15.b
+    bcs SFP_bright
+    lda #$80.b
+    bra SFP_set
+SFP_bright:
+    lda #$0F.b
+SFP_set:
     sta.l INIDISP
     inc framecnt
     plp
@@ -24564,51 +24576,79 @@ SS_wr:
     sta.l BG1VOFS
     rtl
 
-; Channels 4-6: INIDISP (letterbox), BG3VOFS and BG2VOFS (top HUD shift).
-; Primed here; the bits are enabled only while FSC_ON (SNES) is set, so
-; ARCADE keeps the full 224-line picture and its own BG scroll.  Moved out
-; of the full Fight bank; HudHdmaTick reaches it with jsl.
+; Channels 1-3: INIDISP (letterbox), BG3VOFS and BG2VOFS (HUD shift).
+; They are the same channels as the arcade CGRAM gradient, which is off
+; while FSC_ON is set, so the two never run together.  These channels are
+; never used for DMA during a fight (the sprite/HUD/MSU/OAM transfers use
+; 0 and 5-7), so the tables survive untouched and the PPU reloads them at
+; line 0 of every frame.  Programming them per frame from vblank is what
+; broke the HUD before: ch5/ch6 DMA overwrote the table pointers, and a
+; late re-arm started the tables at whatever scanline the present ended.
 LboxSetupFar:
     sep #$20
     .ACCU 8
     lda #0
-    sta.l $004340
-    sta.l $004341
+    sta.l $004310
+    lda #$00.b                          ; ch1 -> $2100 INIDISP (brightness)
+    sta.l $004311
     lda #<LboxHdma
-    sta.l $004342
+    sta.l $004312
     lda #>LboxHdma
-    sta.l $004343
+    sta.l $004313
     lda #:LboxHdma
-    sta.l $004344
+    sta.l $004314
     lda #0
-    sta.l $004345
-    sta.l $004346
-    lda #$02.b                          ; ch5: BG3VOFS, two bytes (write twice)
-    sta.l $004350
+    sta.l $004315
+    sta.l $004316
+    lda #$02.b                          ; ch2 -> $2112 BG3VOFS, two bytes
+    sta.l $004320
     lda #$12.b
-    sta.l $004351
+    sta.l $004321
     lda #<Lbox3Hdma
-    sta.l $004352
+    sta.l $004322
     lda #>Lbox3Hdma
-    sta.l $004353
+    sta.l $004323
     lda #:Lbox3Hdma
-    sta.l $004354
+    sta.l $004324
     lda #0
-    sta.l $004355
-    sta.l $004356
-    lda #$02.b                          ; ch6: BG2VOFS, two bytes (write twice)
-    sta.l $004360
+    sta.l $004325
+    sta.l $004326
+    lda #$02.b                          ; ch3 -> $2110 BG2VOFS, two bytes
+    sta.l $004330
     lda #$10.b
-    sta.l $004361
+    sta.l $004331
     lda #<Lbox2Hdma
-    sta.l $004362
+    sta.l $004332
     lda #>Lbox2Hdma
-    sta.l $004363
+    sta.l $004333
     lda #:Lbox2Hdma
-    sta.l $004364
+    sta.l $004334
     lda #0
-    sta.l $004365
-    sta.l $004366
+    sta.l $004335
+    sta.l $004336
+    rtl
+
+; Once per bout: the arcade HUD's per-scanline CGRAM gradient also owns
+; 9/10/11 and is off in SNES mode, so the P1/P2 name plates and the WIN
+; strips showed stale colours (red/blue static).  Sample the arcade name
+; row instead: black edge, gold letters, red plate.
+LboxCgramFar:
+    sep #$20
+    .ACCU 8
+    lda #9
+    sta.l $002121                        ; CGADD 9
+    rep #$20
+    .ACCU 16
+    lda #$0000.w
+    sta.l $002122
+    lda #$2B3F.w
+    sta.l $002122
+    lda #$089B.w
+    sta.l $002122
+    sep #$20
+    .ACCU 8
+    lda #0                               ; leave CGADD at 0 like the loaders
+    sta.l $002121
     rtl
 
 ; V counter helpers (moved out of the full Fight bank).
@@ -25533,13 +25573,39 @@ HHNG_nog:
     beq HHNG_fight
     cmp #4.b
     beq HHNG_fight
-    lda #0.b
+    stz.w SNES_LAYOUT                    ; outside the fight: never inherit
+    lda #0.b                             ;   the SNES stage/INIDISP layout
     sta.l HDMAEN
     rtl
 HHNG_fight:
-    lda.w FSC_ON                         ; SNES letterbox/scrollers stay
-    bne HHNG_out                         ;   armed across frames (reload)
-    lda #0.b
+    lda.w FSC_ON
+    bne HHNG_snes
+    lda #0.b                             ; ARCADE: HudHdmaTick arms the
+    sta.l HDMAEN                         ;   gradient later in this vblank
+    rtl
+HHNG_snes:
+    ; FIGHTER SCALE = SNES: ch1-3 (letterbox + HUD shift) are installed here,
+    ; at the top of the NMI (line ~225), not at the end of the present.  At
+    ; line 261 the enable landed on/after line 0 on some frames: the channel
+    ; skipped its table reload and resumed from the previous frame's end,
+    ; where the last entry forced blank ($80) -> the picture went black from
+    ; a random scanline down.  Reinstall only when the bits are gone
+    ; (StagePick clears HDMAEN every round); they survive otherwise because
+    ; no fight DMA uses channels 1-3.
+    lda.l HDMAEN
+    and #$0E.b
+    cmp #$0E.b
+    beq HHNG_out
+    lda #0
+    sta.l HDMAEN
+    jsl LboxSetupFar
+    lda.w HUD_HDMA
+    bne +
+    jsl LboxCgramFar                     ; name plates: gradient colours, once
++   lda #1
+    sta.w HUD_HDMA
+    sta.w BARS_ON
+    lda #$0E.b                           ; ch1 bars | ch2 BG3VOFS | ch3 BG2VOFS
     sta.l HDMAEN
 HHNG_out:
     rtl
@@ -25623,10 +25689,7 @@ HudHdmaTick:
     .INDEX 16
     sep #$20
     .ACCU 8
-    lda.w HUD_HDMA                       ; program the SNES/HUD HDMA regs once
-    bne +                                ;   per bout: rewriting them while the
-    jsl LboxSetupFar                     ;   channel is armed can race the
-+   lda gamestate                        ;   per-frame table reload
+    lda gamestate
     cmp #5.b
     beq HHT_scroll
     cmp #GS_MSUCHK.b
@@ -25807,25 +25870,34 @@ HHT_armed:
     plp
     rtl
 
-; FIGHTER SCALE = SNES HUD.  The CGRAM gradient (channels 1-3) is off: the
-; top HUD is seven lines lower than the table was authored for, and a
-; one-line misalignment is worse than the flat resting colours.  Channels
-; 4-6 move the bars and the HUD scroll; they are harmless when enabled in
-; vblank and only needed from the next line on, so a late call waits for
-; the next line start instead of re-arming CGRAM tables.
+; FIGHTER SCALE = SNES HUD.  Channels 1-3 carry the letterbox and the HUD
+; shift (the arcade CGRAM gradient that normally uses them is off).  They
+; are reinstalled on every vblank: the fight's DMA never touches these
+; channels, so the writes cannot race a running table, and the line-0
+; reload then always sees the right pointers.  If the present overran into
+; the picture, keep whatever is armed and skip this frame; arming mid-frame
+; is what squashed the HUD (a per-line table applied from line 0).
 HHT_snes:
+    lda #1
+    sta.w BARS_ON
+    lda.l HDMAEN
+    and #$0E.b
+    cmp #$0E.b
+    beq HHT_snes_out                     ; already armed at the top of the NMI
     jsl HHT_vposFar
-    cmp #225.b
-    bcs HHT_snes_en                      ; vblank: enable for the new frame
-    jsl HHT_nextlineFar                     ; picture: enable at the next line
-HHT_snes_en:
-    lda.w HUD_HDMA                       ; arm once per bout: HDMAEN must stay
-    bne +                                ;   set through the frame boundary or
-    lda #$70.b                           ;   the table reload is skipped
-    sta.l HDMAEN                         ; ch4 bars | ch5 BG3VOFS | ch6 BG2VOFS
+    cmp #240.b                           ; too close to line 0: try next frame
+    bcs HHT_snes_out
+    lda #0
+    sta.l HDMAEN
+    jsl LboxSetupFar
+    lda.w HUD_HDMA
+    bne +
+    jsl LboxCgramFar
 +   lda #1
     sta.w HUD_HDMA
-    sta.w BARS_ON
+    lda #$0E.b                           ; ch1 bars | ch2 BG3VOFS | ch3 BG2VOFS
+    sta.l HDMAEN
+HHT_snes_out:
     plp
     rtl
 
