@@ -23936,8 +23936,14 @@ LboxHdma:
 ; repeat-mode flag, so each long hold is split at 127.  Mode 2 writes the
 ; 16-bit value low/high.
 Lbox3Hdma:
-    .db 127,$F6,$FF
-    .db 37,$F6,$FF
+    ; Rows 0..51 hold the shifted top block: timer 8-15, life bars 15-48 and
+    ; the name row 32-47.  Line 52 is a blank row between the names and the
+    ; combo counter.  RUSH/HITS (56-79), COUNTER (80-95) and GO!/K.O.
+    ; (96-135) are left at their arcade rows: the CGRAM gradient bands are
+    ; authored for those lines, and shifting them made the bottom of the
+    ; combo counter fall into the COUNTER band's white outline.
+    .db 52,$F6,$FF
+    .db 112,$00,$00
     .db 60,$0C,$00
     .db 0
 
