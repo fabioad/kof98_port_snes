@@ -1476,14 +1476,17 @@ PpuInit:
     ; the two 4bpp faces and their palettes.
     rep #$20
     .ACCU 16
-    jsl PortraitMapPtrFar               ; SNES map puts faces one row lower
+    ; Faces and their BG3 frames share the same map row.  SNES shifts both
+    ; with the -10 portrait scroll, so one map serves both modes.
+    lda #HudPortraitMap.w
+    sta scr0
     lda #2048.w
     sta scr1
     lda #BG2MAP.w
     sta scr2
     sep #$20
     .ACCU 8
-    lda #:HudPortraitMap                 ; both maps share the same ROM bank
+    lda #:HudPortraitMap
     jsl VrDmaFar
     ; Tile 0 of the overlay stays zero: every map cell outside the two
     ; face windows points at it and must be transparent.
@@ -23958,29 +23961,6 @@ Lbox2Hdma:
 OrderPortraitPal: .INCBIN "gen_fight/order_portrait_pal.bin"
 OrderPortraitPal_End:
 .INCLUDE "gen_fight/portrait_maps.inc"
-.ENDS
-
-; PpuInit calls this with A16.  Keep ARCADE's portrait tilemap unchanged;
-; only the SNES fight needs the 3x3 faces one BG2 tile row lower.
-.BANK 46 SLOT 0
-.ORGA $E530
-.SECTION "PortraitMapPtr" FORCE
-PortraitMapPtrFar:
-    lda #HudPortraitMap.w
-    sta scr0
-    sep #$20
-    .ACCU 8
-    lda.w FSC_ON
-    beq +
-    rep #$20
-    .ACCU 16
-    lda #HudPortraitMapSnes.w
-    sta scr0
-    sep #$20
-    .ACCU 8
-+   rep #$20
-    .ACCU 16
-    rtl
 .ENDS
 
 ; 4bpp 32x32 ORDER SELECT faces: 57 x 512 B no longer fit bank 64's 18 KiB
