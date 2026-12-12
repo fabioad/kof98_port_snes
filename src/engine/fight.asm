@@ -2165,7 +2165,7 @@ StagePick:
     lda #0.b
     sta.l MDMAEN                        ; a fighter/effect DMA may still be in
     sta.l HDMAEN                        ;   flight from the previous screen
-    lda #0.b                          ; uploads take several vblanks; an NMI
+    lda #0.b                            ; uploads take several vblanks; an NMI
     sta.l NMITIMEN                        ;   landing mid-VrDma steals VMADD/CGADD
     lda.l $4210                         ;   landing mid-VrDma steals VMADD/CGADD
                                         ;   and scatters the map/pal writes
@@ -23917,25 +23917,26 @@ LboxHdma:
     .db 12,$80                           ;   would leave INIDISP blank
     .db 0
 
-; Channel 5: BG3VOFS.  The top HUD (timer/names/life bars at BG lines 8+) is
-; moved down 7 px so it starts at picture line 15.  The bottom HUD (POW boxes
-; 184..199, power bars 200..215, LEVEL 216..223) has to fit above the
-; 12-line bottom bar, so it moves up 12 px: POW 172..187, bars 188..203 and
-; LEVEL 204..211.  The switch happens on a blank BG row between them (164).
-; A line count above $80 is the repeat-mode flag, so each long hold is split
-; at 127.  Mode 2 writes the 16-bit value low/high.
+; Channel 2: BG3VOFS.  The top HUD (timer/names/life bars at BG lines 8+) is
+; moved down 10 px so it starts at picture line 18, three lines below the
+; bar.  The bottom HUD (POW boxes 184..199, power bars 200..215, LEVEL
+; 216..223) has to fit above the 12-line bottom bar, so it moves up 12 px:
+; POW 172..187, bars 188..203 and LEVEL 204..211.  The switch happens on a
+; blank BG row between them (164).  A line count above $80 is the
+; repeat-mode flag, so each long hold is split at 127.  Mode 2 writes the
+; 16-bit value low/high.
 Lbox3Hdma:
-    .db 127,$F9,$FF
-    .db 37,$F9,$FF
+    .db 127,$F6,$FF
+    .db 37,$F6,$FF
     .db 60,$0C,$00
     .db 0
 
-; Channel 6: BG2VOFS.  The portrait faces are a BG2 overlay: shifting only
-; BG3 would move the face frames off the faces, so both move by 7 px for the
-; top HUD.  Below the portraits the scroll is 0.
+; Channel 3: BG2VOFS.  The portrait faces are a BG2 overlay: shifting only
+; BG3 would move the face frames off the faces, so both move by 10 px for
+; the top HUD.  Below the portraits the scroll is 0.
 ; The top holds are split at 127 for the same reason as Lbox3Hdma.
 Lbox2Hdma:
-    .db 56,$F9,$FF
+    .db 56,$F6,$FF
     .db 127,$00,$00
     .db 41,$00,$00
     .db 0
@@ -24628,10 +24629,11 @@ LboxSetupFar:
     sta.l $004336
     rtl
 
-; Once per bout: the arcade HUD's per-scanline CGRAM gradient also owns
-; 9/10/11 and is off in SNES mode, so the P1/P2 name plates and the WIN
-; strips showed stale colours (red/blue static).  Sample the arcade name
-; row instead: black edge, gold letters, red plate.
+; Every frame (the round start reloads HudPal2Rest, which would put the
+; blue/red rest colours back): the HUD's per-scanline CGRAM gradient also
+; owns 9/10/11 and is off in SNES mode, so without this the timer, the
+; name plates and the WIN strips show those rest colours.  Values sampled
+; from the arcade name row: black edge, gold letters, red plate.
 LboxCgramFar:
     sep #$20
     .ACCU 8
@@ -25549,9 +25551,12 @@ DrawPowerCounters:
 ; must not run over the next screen's CGRAM loads.
 HudHdmaOffVqClear:
     sep #$20
-    lda #0.b
-    sta.l HDMAEN
-    jml VoiceQueueClearFar
+    .ACCU 8
+    lda.w FSC_ON                         ; SNES: ch1-4 are the letterbox and
+    bne +                                ;   the HUD shift; dropping HDMAEN
+    lda #0.b                             ;   mid-frame snapped the HUD and the
+    sta.l HDMAEN                         ;   portraits for that frame (the
++   jml VoiceQueueClearFar               ;   voice clear runs during a round)
 
 ; NMI hook (IntroNmiHandler, A 8-bit, DB = engine): a demo or fight that hands
 ; off to another screen must not leave the gradient HDMA rewriting CGADD over
@@ -25599,15 +25604,17 @@ HHNG_snes:
     lda #0
     sta.l HDMAEN
     jsl LboxSetupFar
-    lda.w HUD_HDMA
-    bne +
-    jsl LboxCgramFar                     ; name plates: gradient colours, once
-+   lda #1
+    jsl LboxCgramFar                     ; HUD 9-11: the gradient's colours
+    lda #1
     sta.w HUD_HDMA
     sta.w BARS_ON
     lda #$0E.b                           ; ch1 bars | ch2 BG3VOFS | ch3 BG2VOFS
     sta.l HDMAEN
+    rtl
 HHNG_out:
+    ; Bits already armed: keep the flat HUD colours alive anyway, they are
+    ; only four CGRAM writes and the round start reloads HudPal2Rest.
+    jsl LboxCgramFar
     rtl
 
 ; Gradient palette for BG3 palette 2: three HDMA channels rewrite CGRAM
