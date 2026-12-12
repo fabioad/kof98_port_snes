@@ -23877,6 +23877,17 @@ TitleVersionFar:
 .ORGA $E000
 .SECTION "HudArcadeData" FORCE
 .INCLUDE "gen_fight/hud2.inc"
+
+; FIGHTER SCALE = SNES letterbox: 8-line top bar, 197-line picture, 19-line
+; bottom bar.  HDMA channel 4 forces blank (INIDISP $80) on the two bars.
+; The picture keeps the HUD where it already sits (timer at line 8, POW box
+; ending at line 199), so ARCADE is untouched and no HUD tables move.
+LboxHdma:
+    .db 8,$80
+    .db 128,$0F
+    .db 69,$0F
+    .db 19,$80
+    .db 0
 .ENDS
 
 ; standalone build has no ORDER SELECT, so it does not emit this section.
@@ -25238,6 +25249,7 @@ HudHdmaTick:
     .INDEX 16
     sep #$20
     .ACCU 8
+    jsr LboxSetup
     lda gamestate
     cmp #5.b
     beq HHT_scroll
@@ -25351,7 +25363,11 @@ HHT_enable:                              ;   lands before its HBlank
     bcc HHT_late
     lda #0                               ; far too late: gradient off this
     sta.l HDMAEN                         ;   frame (resting colours)
-    plp
+    lda.w FSC_ON
+    beq +
+    lda #$10.b                          ; keep the SNES letterbox bars
+    sta.l HDMAEN
++   plp
     rtl
 HHT_late:
     ; Line V (0-6).  Entry 2 must transfer on line C (entry 1's count): it
@@ -25392,10 +25408,35 @@ HHT_wait:
     sep #$20
     .ACCU 8
 HHT_armed:
+    lda.w FSC_ON
+    beq +
+    lda.l HDMAEN
+    ora #$10.b                          ; channel 4: SNES letterbox bars
+    sta.l HDMAEN
++
     lda #1
     sta.w HUD_HDMA
     plp
     rtl
+
+; Channel 4: one byte to INIDISP per line.  Primed here; the bit is enabled
+; only while FSC_ON (SNES) is set, so ARCADE keeps the full 224-line picture.
+LboxSetup:
+    sep #$20
+    .ACCU 8
+    lda #0
+    sta.l $004340
+    sta.l $004341
+    lda #<LboxHdma
+    sta.l $004342
+    lda #>LboxHdma
+    sta.l $004343
+    lda #:LboxHdma
+    sta.l $004344
+    lda #0
+    sta.l $004345
+    sta.l $004346
+    rts
 
 ; A = current V counter (8-bit; 256-261 read as 255).
 HHT_vpos:
