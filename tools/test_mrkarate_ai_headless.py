@@ -23,10 +23,10 @@ ROM = ROOT / "kof98-snes.sfc"
 GS, SEL1, SEL2 = 0x1020, 0x1085, 0x1086
 LOCK1, LOCK2, CPU1, CPU2 = 0x108E, 0x108F, 0x1090, 0x1091
 AI_LEVEL, AI_FLAGS = 0x10EB, 0x1105
-AI_DBG_THREAT, AI_DBG_COUNTER = 0x4678, 0x4687
+AI_DBG_THREAT, AI_DBG_COUNTER = 0x4688, 0x468F
 HUDMAP = 0x4700
 MK, KYO = 53, 0
-WEAK_PUNCH = 1
+STRONG_PUNCH = 9
 
 
 def enter_boss_fight(core):
@@ -60,24 +60,42 @@ def main():
         digit = core.ram[HUDMAP + (27 * 32 + 18) * 2]
         assert digit == 8 + 27, f"HUD level digit {digit}, want LEVEL 8"
 
-        for i in range(2400):
-            if i % 30 == 0:
-                core.put(0x4000, 110 << 8)
-                core.put(0x4040, 140 << 8)
-                core.buttons[0] = {WEAK_PUNCH}
-                core.step(3)
-                core.buttons[0] = set()
+        # Independent trials: the boss stands at mid range while P1 commits a
+        # strong punch.  In one long bout he is either comboing P1 or stuck in
+        # hitstun and almost never gets to read anything; the old 1/77 here
+        # was clip commit counters sharing the AI counters' bytes.
+        core.ram[CPU2] = 0                      # let both settle to neutral
+        for _ in range(900):
             core.step()
-            if i % 120 == 0:                # keep the bout alive and stocked
-                core.put(0x4010, 200)
-                core.put(0x4050, 200)
-                core.put(0x4030, 3000)
-                core.put(0x4070, 3000)
-
-        threat = core.ram[AI_DBG_THREAT]
-        counter = core.ram[AI_DBG_COUNTER]
+            if core.ram[0x4008] == 0 and core.ram[0x4048] == 0 \
+                    and not core.word(0x4002):
+                break
+        else:
+            raise AssertionError("the bout never settled to neutral")
+        base = core.save()
+        threat = counter = 0
+        for trial in range(60):
+            core.load(base)
+            core.step(trial * 7 % 53)
+            core.put(0x4000, 90 << 8)
+            core.put(0x4040, 160 << 8)
+            for address, value in ((0x4010, 200), (0x4050, 200),
+                                   (0x4030, 0), (0x4070, 0)):
+                core.put(address, value)
+            core.ram[0x10EE] = core.ram[0x10EF] = 0
+            t0, c0 = core.ram[AI_DBG_THREAT], core.ram[AI_DBG_COUNTER]
+            core.buttons[0] = {STRONG_PUNCH}
+            core.step(4)                        # P1 is swinging...
+            core.buttons[0] = set()
+            assert core.ram[0x4008] == 6, core.ram[0x4008]
+            core.ram[CPU2] = 1                  # ...when the boss looks up
+            core.step(6)
+            threat += (core.ram[AI_DBG_THREAT] - t0) & 255
+            counter += (core.ram[AI_DBG_COUNTER] - c0) & 255
+        print(f"{counter}/{threat} reads")
         assert threat > 0, "Mr. Karate never reacted to the attack"
-        assert counter > 0, "Mr. Karate never counter-attacked"
+        assert counter * 4 >= threat, \
+            f"Mr. Karate counters too little ({counter}/{threat})"
         print(f"PASS Mr. Karate CPU: own table, HUD LEVEL 8, "
               f"{counter}/{threat} threat reads countered")
     finally:

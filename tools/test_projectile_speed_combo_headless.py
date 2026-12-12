@@ -47,10 +47,12 @@ def press(core, buttons, ticks=1):
 
 
 def qcf_p(core, button):
+    # Snes9x's pad callback samples a write up to two frames late; two-three
+    # tick holds can drop a stroke, leaving the motion incomplete.
     for direction in ({DOWN}, {DOWN, RIGHT}, {RIGHT}):
         core.buttons[0] = set(direction)
-        core.step(3)
-    press(core, {button}, 2)
+        core.step(4)
+    press(core, {button}, 4)
 
 
 def connect_strong_punch(core, crouch):

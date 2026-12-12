@@ -56,11 +56,11 @@ CASES = (
     ("Handou Sandan strong", QCB, {B_BTN}, 59, 10),
     ("Raikouken super weak", QQCF, {X}, 85, 20),
     ("Raikouken super strong", QQCF, {Y}, 86, 20),
-    ("Raikouken MAX", HCB2, {X, Y}, 87, 30),
+    ("Raikouken MAX", QQCF, {X, Y}, 87, 30),
     ("Electro Trigger", QCBHCF, {X}, 89, 10),
     ("Benimaru Collider", HCBF, {X}, 62, 10),
     ("Raiko Katategoma", QQCF, {A}, 66, 10),
-    ("Electro Trigger MAX", HCB2, {X}, 88, 20),
+    ("Electro Trigger MAX", QQCF, {X, Y}, 87, 20),
 )
 
 

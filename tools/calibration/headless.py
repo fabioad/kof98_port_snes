@@ -6,6 +6,7 @@ This is a native normal-attack regression, not an Arcade comparison.
 import argparse
 import ctypes as C
 import json
+import os
 from pathlib import Path
 import struct
 import sys
@@ -21,13 +22,17 @@ class Core:
         self.buttons = [set(), set()]
         self.video_frames = 0
         self.capture_video = False
+        self.fast = False                # skip rendering when nothing is captured
         self.last_frame = None
         self.pixel_format = None
         self.capture_audio = False
         self.audio_samples = 0
         self.audio_nonzero_batches = 0
         self.audio_pcm = None          # a list: every captured batch is kept
-        self.directory = b'/tmp'
+        save = os.environ.get("KOF_SAVE_DIR",
+                               str(Path.home() / ".cache/kof98_lab/tmp/saves"))
+        Path(save).mkdir(parents=True, exist_ok=True)
+        self.directory = save.encode()
         def env(command, data):
             if command in (9, 31, 30):  # system/assets/save directory
                 C.cast(data, C.POINTER(C.c_char_p))[0] = self.directory; return True
@@ -37,6 +42,14 @@ class Core:
             if command == 3: C.cast(data, C.POINTER(C.c_bool))[0] = True; return True
             if command == 17: C.cast(data, C.POINTER(C.c_bool))[0] = False; return True
             if command in (11, 16, 18): return True
+            if command == (47 | 0x10000):  # GET_AUDIO_VIDEO_ENABLE
+                # Skip AV only in fast mode.  Leaving the call unhandled
+                # otherwise keeps snes9x polling the pad every frame.
+                if self.fast and not self.capture_video and not self.capture_audio:
+                    if data:
+                        C.cast(data, C.POINTER(C.c_int))[0] = 0
+                    return True
+                return False
             return False
         def video(data, w, h, pitch):
             self.video_frames += 1

@@ -43,7 +43,9 @@ def boot_select(core):
     return core.save()
 
 
-def press(core, direction, frames=2):
+def press(core, direction, frames=4):
+    # Snes9x's pad callback lands up to two frames after the write; a
+    # 2-tick hold can drop a stroke and break the motion.
     core.buttons[0] = set(direction)
     core.step(frames)
 

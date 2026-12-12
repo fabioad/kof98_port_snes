@@ -99,7 +99,18 @@ def start_team(core):
     core.ram[T_PICK_SIDE] = 0
     core.ram[SCUR1] = SEL_CHR_CELL[2]
     core.ram[CPU1] = 0
-    press(core, 0, 8)
+    # Select reports gs=5 while the screen load still has NMI off, so a
+    # 3-frame tap is eaten.  Hold confirm until the trio locks.
+    core.buttons[0] = {8}
+    for _ in range(90):
+        core.step()
+        if core.ram[GS] != 5 or core.ram[T_STEP] >= 3:
+            break
+    else:
+        raise AssertionError(
+            f"team confirm ignored: gs={core.ram[GS]} step={core.ram[T_STEP]}")
+    core.buttons[0] = set()
+    core.step(2)
     wait_team_fight(core, "team fight", 3600)
     core.buttons = [set(), set()]
     core.step(30)

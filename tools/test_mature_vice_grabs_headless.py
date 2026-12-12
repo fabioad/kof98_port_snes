@@ -40,7 +40,7 @@ B = frozenset({LEFT})
 VHELD = 76
 
 
-def press_motion(core, steps, buttons, hold=2):
+def press_motion(core, steps, buttons, hold=3):
     last = set()
     for token in steps:
         dirs = set(token) if isinstance(
@@ -53,15 +53,18 @@ def press_motion(core, steps, buttons, hold=2):
     core.buttons[0] = set()
 
 
-# character, label, expected attacker sids, motion, buttons, min damage
+# character, label, expected attacker sids, motion, buttons, min damage,
+# [gap].  The gap is the starting P1->P2 distance.  Vice's Deicide Slayer is
+# a lunging strike (its Clsn1 sits 75..137 px in front on AIR frame 7), so it
+# only connects from ~60-100 px; the other grabs are point-blank.
 CASES = (
     ("mature", "Decide", {52, 103}, (B, D, F), {A_BTN}, 20),
     ("mature", "Heaven's Gates a", {85, 105, 106, 107},
      (D, DB, B, DB, D, DF, F), {B_BTN}, 40),
     ("mature", "Heaven's Gates b", {85, 105, 106, 107},
      (D, DB, B, DB, D, DF, F), {A_BTN}, 40),
-    ("vice", "Deicide Slayer a", {48, 108}, (F, D, B), {B_BTN}, 20),
-    ("vice", "Deicide Slayer b", {49, 108}, (F, D, B), {A_BTN}, 20),
+    ("vice", "Deicide Slayer a", {48, 108}, (F, D, B), {B_BTN}, 20, 80),
+    ("vice", "Deicide Slayer b", {49, 108}, (F, D, B), {A_BTN}, 20, 80),
     ("vice", "Black Out x", {52, 109}, (F, D, DF), {Y}, 20),
     ("vice", "Black Out y", {52, 109}, (F, D, DF), {X}, 20),
     ("vice", "Gore Fest x", {54, 110}, (F, D, B, F), {Y}, 25),
@@ -72,7 +75,8 @@ CASES = (
 
 
 def run_case(core_path, rom, case):
-    name, label, want_sids, steps, buttons, min_dmg = case
+    name, label, want_sids, steps, buttons, min_dmg = case[:6]
+    gap = case[6] if len(case) > 6 else 18
     core = Core(core_path, rom)
     try:
         select = boot_select(core)
@@ -80,7 +84,7 @@ def run_case(core_path, rom, case):
         core.ram[0x1090] = 0
         core.ram[0x1091] = 0
         core.put(P1_X, 82 << 8)
-        core.put(P2_X, 100 << 8)
+        core.put(P2_X, (82 + gap) << 8)
         core.put(F_HP2, 200)
         core.put(F_POWER, 3000)
         core.step(30)

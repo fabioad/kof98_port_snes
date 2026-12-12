@@ -64,6 +64,10 @@ def main():
         for sid, spawns in ((108, 2), (87, 4)):
             row = next(r for r in report["joe"]["results"]
                        if r["sid"] == sid)
+            # The command itself is the arcade's now (QCF HCB + punch), so it
+            # comes from the built matcher, not from the recorded report.
+            row = dict(row, rule=next(r for r in info["rules"]
+                                      if r["sid"] == sid))
             result, seen = probe(core, base, info, row)
             assert result["entered"], sid
             assert seen["cosmetic"] >= 16 * spawns, (sid, seen)

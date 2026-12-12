@@ -3,6 +3,7 @@
 Mappings are source Statedefs, in LP/HP/LK/HK order. None means the source
 has no separate close normal for that button; do not invent an extra hit.
 """
+import arcade_combat
 import copy
 import json
 import re
@@ -57,10 +58,16 @@ def profiles(name, cfg, moves, hitdefs, final_rows, limit_pushback,
         count = max(1, min(3, len(hits))) if enabled else 1
         if not enabled:
             row = copy.deepcopy(far)
+        # Arcade hit count and damage (MAME), where they were measured.
+        arcade = arcade_combat.close_hits(name, sid) if enabled else None
+        if arcade:
+            count = max(1, min(2, len(arcade)))
         base = moves.get(cfg['moves'].get(sid), far).get('damage', 0)
         factor = far['damage'] / base if base else 1
         for key in ('damage', 'gdamage'):
             row[key] = max(1, round(row.get(key, 0) * factor)) if row.get(key) else 0
+        if arcade:
+            row['damage'] = max(1, round(sum(arcade) / count))
         if count > 1:
             # Reused far art holds its active pose briefly for the extra hit.
             # The runtime suppresses intermediate pushback; the final contact

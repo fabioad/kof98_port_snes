@@ -324,8 +324,15 @@
 .DEFINE LOCK_MAXT   240                 ; fail-safe hold without a new contact
 .DEFINE LOCK_PAUSE  4                   ; hitstop cap of a held (non-final) contact
 .DEFINE F_AIRPROJ   181                 ; projectile already juggled this fall
+.DEFINE F_PUSHFRIC  182                 ; normal hit: damp ground push after physics
+.DEFINE F_CHAINP    183                 ; light press buffered during hitstop
+.DEFINE F_CHAINAT   184                 ; live state tick at the light press
+.DEFINE F_NORMHIT   185                 ; first normal contact survives its ActTab
                                         ; F_TFLAGS bit2 = afterimage trail on
                                         ; F_TFLAGS bit3 = PosFreeze latch
+.DEFINE F_SFRZ      173                 ; super flash: ticks this side stays frozen
+.DEFINE F_JUGOPEN   172                 ; victim: this fall may be juggled by
+                                        ;   anything (CD counter) until it lands
 
 ; Character descriptor offsets (all pointers are 16-bit in F_TBANK)
 .DEFINE CH_SPROFS   0
@@ -629,6 +636,7 @@
 .DEFINE ct_ts0      $67                 ; tick of the newest matched element
 .DEFINE ct_win      $68                 ; motion window
 .DEFINE ct_cancel   $52                 ; 1 = CmdTry is a hit-cancel scan
+.DEFINE ct_super    $690F               ; 1 = only 85-89 targets may match
 .DEFINE ct_rel      $6F                 ; released-dir mask; bit7+slot marks
                                         ;   the charged direction to consume
 .DEFINE ct_tmp      $69
@@ -797,22 +805,23 @@
                                         ;   commits to an attack (boss AI)
 .DEFINE AI_PF_BOSS  $20                 ; secret boss: faster offense cadence,
                                         ;   projectile-heavy and air casts
-.DEFINE AI_DBG_THREAT DBGREG+120        ; headless AI coverage counters
-.DEFINE AI_DBG_BLOCK  DBGREG+121
-.DEFINE AI_DBG_SPEC   DBGREG+122
-.DEFINE AI_DBG_THROW  DBGREG+123
-.DEFINE AI_DBG_PROJ   DBGREG+124
-.DEFINE AI_DBG_MAX    DBGREG+125
-.DEFINE AI_DBG_PUNISH DBGREG+126
-.DEFINE AI_DBG_SUPER  DBGREG+127
-.DEFINE AI_DBG_AIR    DBGREG+128        ; jump-in air attack pressed
-.DEFINE AI_DBG_BLOW   DBGREG+129        ; CD blowback started
-.DEFINE AI_DBG_AA     DBGREG+130        ; anti-air answer fired
-.DEFINE AI_DBG_AAF    DBGREG+131        ; anti-air fired on a falling jump-in
-.DEFINE AI_DBG_JUMP   DBGREG+132        ; jump-in actually launched
-.DEFINE AI_DBG_PBLOCK DBGREG+133        ; projectile blocked instead of dodged
-.DEFINE AI_DBG_COMBO  DBGREG+134        ; connected normal canceled into special/super
-.DEFINE AI_DBG_COUNTER DBGREG+135      ; boss counter-read turned into offense
+.DEFINE AI_DBG_THREAT DBGREG+128        ; headless AI coverage counters (+112..127
+                                        ;   are the clip-slot commit counters)
+.DEFINE AI_DBG_BLOCK  DBGREG+129
+.DEFINE AI_DBG_SPEC   DBGREG+130
+.DEFINE AI_DBG_THROW  DBGREG+131
+.DEFINE AI_DBG_PROJ   DBGREG+132
+.DEFINE AI_DBG_MAX    DBGREG+133
+.DEFINE AI_DBG_PUNISH DBGREG+134
+.DEFINE AI_DBG_SUPER  DBGREG+135
+.DEFINE AI_DBG_AIR    DBGREG+136        ; jump-in air attack pressed
+.DEFINE AI_DBG_BLOW   DBGREG+137        ; CD blowback started
+.DEFINE AI_DBG_AA     DBGREG+138        ; anti-air answer fired
+.DEFINE AI_DBG_AAF    DBGREG+139        ; anti-air fired on a falling jump-in
+.DEFINE AI_DBG_JUMP   DBGREG+140        ; jump-in actually launched
+.DEFINE AI_DBG_PBLOCK DBGREG+141        ; projectile blocked instead of dodged
+.DEFINE AI_DBG_COMBO  DBGREG+142        ; connected normal canceled into special/super
+.DEFINE AI_DBG_COUNTER DBGREG+143      ; boss counter-read turned into offense
 .DEFINE sintro      $8C                 ; 1 = skip intro (later round / solo)
 .DEFINE fadelevel   $8D                 ; 15..0 final-boss fade-out brightness
 .DEFINE msuok       $7A                 ; 1 = MSU-1 data port is present
@@ -1273,7 +1282,10 @@ ML_prep_done:
 .ENDIF
     sep #$20
     .ACCU 8
-    inc rng                             ; entropy for the stage picker
+    lda rng                             ; entropy for the stage picker
+    clc
+    adc #$4D
+    sta rng
     jsr ReadPads
     phd                                 ; pump the snesmod message fifo every
     rep #$20                            ;   frame in every gamestate (its
@@ -4676,6 +4688,14 @@ SF_full:
     dex
     dex
     bpl -
+    sep #$20
+    .ACCU 8
+    stz FP+F_JUGOPEN                     ; no CD-counter juggle window yet
+    stz FP+F_JUGOPEN+FP2OFS
+    stz FP+F_SFRZ
+    stz FP+F_SFRZ+FP2OFS
+    rep #$20
+    .ACCU 16
     lda #1                              ; P1 faces right (mugen facing is +/-1;
     sta FP+F_FACING                     ;   a 0 would draw right but break
     lda #$FFFF.w                        ;   the facing-relative helpers)
@@ -5687,6 +5707,7 @@ ES_valid:
 .ENDIF
     jsr VoiceDropHuman                   ; pad side: stop previous move voice
     stz FP+F_LASTSCAN,x
+    stz FP+F_SFRZ,x                      ; (word: the spare byte 174 follows)
     jsr CmdTrack                          ; practice command-list usage log
     stz FP+F_FRAME,x
     stz FP+F_STIME,x
@@ -5700,6 +5721,19 @@ ES_valid:
     stz FP+F_PFX,x                        ;   invuln or palette flash
     stz FP+F_VMUL,x                       ;   or VelMul damping
     stz FP+F_NOGRAV,x                     ;   or physics=N
+    stz FP+F_PUSHFRIC,x                   ; a new state ends normal-hit friction
+    stz FP+F_CHAINP,x                     ; consume a buffered normal-chain press
+    stz FP+F_CHAINAT,x
+    stz FP+F_NORMHIT,x
+    ; A CD-counter juggle window survives hitstun/knockdown only: once the
+    ; victim regains any other state (getup, stand, attack) it closes.
+    lda FP+F_STATE,x
+    cmp #S_HIT.b
+    beq CDJ_keep
+    cmp #S_DOWN.b
+    beq CDJ_keep
+    stz FP+F_JUGOPEN,x
+CDJ_keep:
     lda FP+F_STATE,x                      ; a super lock only lives in
     cmp #S_HIT.b                          ;   hitstun: any other state
     beq +                                 ;   (knockdown, recovery, a
@@ -5752,7 +5786,7 @@ ES_valid:
     lda FP+F_STATE,x
     cmp #96.b
     bne +
-    lda #240.b
+    lda #255.b
     sta FP+F_MAX,x
 +   rep #$20
     .ACCU 16
@@ -6290,7 +6324,7 @@ ActOp:
     rts
 +   cmp #19
     bne +
-    jmp AO_tlifex
+    jmp AO_tlife
 +   cmp #20
     bne +
     jmp AO_cine
@@ -6328,6 +6362,11 @@ ActOp:
     bne +
     jsl MkCosmeticShotFar
     rts
++   cmp #30
+    bne +
+    jsl SuperFreezeFar                  ; C=1: freeze the whole match instead
+    bcc +
+    jmp AO_pause
 +   rts
 ; ThrowFree (op27): the source victim leaves its held clip on its own
 ; AnimTime (Kyo 815 -> 816) while the thrower is still in the follow-through.
@@ -6499,7 +6538,7 @@ AO_tlife:                               ; TargetLifeAdd: clamp 0..200
     jsr AO_victim
     cmp #$FFFF.w
     beq AO_ret16
-    jsl MkThrowComboFar
+    jsl TargetLifeFar                     ; Mr. Karate's throw; hit counter
     bcs AO_ret16
     lda scr6+1
     and #$00FF.w
@@ -6573,21 +6612,6 @@ AO_tstat_launch:
     eor #FP2OFS.w                         ; back to the attacker
     sta fofs
 AO_out16:
-    sep #$20
-    .ACCU 8
-    rts
-AO_tlifex:                              ; TargetLifeAdd + combo counter
-    jsr AO_victim
-    cmp #$FFFF.w
-    beq AO_out16
-    lda scr5
-    sta vofs
-    lda fofs
-    sta aofs
-    jsr AO_tlife
-    rep #$20
-    .ACCU 16
-    jsr ComboBump
     sep #$20
     .ACCU 8
     rts
@@ -6871,6 +6895,7 @@ JRD_out:
 PushHist:                               ; X=fofs, acc mode free
     sep #$20
     .ACCU 8
+    jsl CmdHoldTickFar
     jsr JoyRelDir
     sta ct_dir
     ldx fofs                            ; JoyRelDir clobbers X
@@ -6940,9 +6965,8 @@ PHS_after:
     lda #$20                            ;   plain YBX MAX burst
     tsb ct_tmp
 +
-    lda FP+F_HIST,x                     ; ring head; 0 = empty
-    beq PHS_empty
-    dec a
+    lda FP+F_HIST,x                     ; ring head (a cleared ring reads as
+    dec a                               ;   one long neutral)
     and #$0F
     sta ct_off
     asl a
@@ -6957,7 +6981,7 @@ PHS_after:
     sep #$20
     .ACCU 8
     lda.l CMDHIST_L,x                   ; newest entry's dir
-    and #$3F                            ; bit7 spent + bit6 fresh are markers
+    and #$0F                            ; the high bits are markers
     ldx fofs
     stz ct_edir                         ; assume held-again: not a fresh press
     cmp ct_dir
@@ -6969,19 +6993,11 @@ PHS_fresh:
     lda #$40                            ; dir transition: bit6 = press edge
     sta ct_edir
     bra PHS_push
-PHS_empty:
-    lda ct_dir
-    ora ct_tmp
-    beq PHS_done                        ; nothing held/pressed yet
-    stz ct_edir
-    lda ct_dir
-    beq PHS_push                        ; button-only entry
-    lda #$40
-    sta ct_edir                         ; first dir seen counts as fresh
 PHS_push:
     sep #$20
     .ACCU 8
     ldx fofs
+    jsl CmdLockMarkFar
     lda FP+F_HIST,x
     sta ct_off
     asl a
@@ -7000,7 +7016,7 @@ PHS_push:
     sta.l CMDHIST_L,x
     lda ct_tmp
     sta.l CMDHIST_L+1,x
-    lda framecnt                        ; low byte (8-bit read of $24)
+    lda.w CB_CLK                        ; input clock: stops during hitstop
     sta.l CMDHIST_L+2,x
     ldx fofs
     lda ct_tmp                          ; press tokens or a live direction can
@@ -7031,12 +7047,32 @@ CmdTry:                                 ; X=fofs
     sep #$20
     .ACCU 8
     stz ct_cancel
+    stz ct_super
     bra CmdTryGo
+CmdTryCancelCN:                         ; same, out of a command normal
+    sep #$20
+    .ACCU 8
+    lda #1
+    bra CTC_set
 CmdTryCancel:                           ; X=fofs, F_HITDONE already checked
+    sep #$20
+    .ACCU 8
+    lda #0
+CTC_set:
+    sta.w CB_CMDN
+    lda #1
+    sta ct_cancel
+    stz ct_super
+    bra CmdTryGo
+; C7: a connected special may cancel into a super (a move that costs power),
+; so the scan cannot fall back into another special or a normal.
+CmdTrySuperCancel:
     sep #$20
     .ACCU 8
     lda #1
     sta ct_cancel
+    sta ct_super
+    bra CmdTryGo
 CmdTryGo:
     ; The AI drives the pad with synthetic holds (guard, spacing, jump-in).
     ; Letting the command scanner see those holds turns a guard release and
@@ -7072,6 +7108,7 @@ CT_human_scan:
     rep #$20
     .ACCU 16
     lda ct_cancel
+    and #$00FF.w                        ; byte: ct_cut lives right after it
     bne +
     ldx fofs
     lda FP+F_HIST,x
@@ -7105,6 +7142,7 @@ CT_human_scan:
     .ACCU 8
     lda #$7E
     sta histp+2
+    jsl CmdMaskFar                    ; which buttons are waiting in the ring
     rep #$20
     .ACCU 16
     stz ct_row
@@ -7145,7 +7183,8 @@ CT_rule:
     bcs +
     jmp CT_next
 +
-    ; row+4 proximity byte (bit7 = victim must be throwable) and row+5
+    ; row+4 proximity byte (bit7 = throwable, bit6 = command throw may
+    ; catch ordinary hitstun) and row+5
     ; forbidden state -- generated from p2bodydist/p2statetype/p2movetype
     ; and stateno != triggers (the throw command)
     rep #$20
@@ -7157,21 +7196,31 @@ CT_rule:
     sep #$20
     .ACCU 8
     lda [boxp],y
-    beq CT_ns                           ; no proximity gate
+    bne +
+    jmp CT_ns                           ; no proximity gate
++
     sta ct_off
     bpl CT_dist                         ; bit7 clear: distance only
     ldx fofs                            ; throwable victim: grounded and
-    txa                                 ;   not in a hit state (hitflag M-)
-    eor #FP2OFS.b
+    rep #$20                            ;   not in a hit state (hitflag M-).
+    .ACCU 16                            ;   16-bit: past the 36th rule B is
+    txa                                 ;   not 0 and an 8-bit tax drags it in
+    eor #FP2OFS.w
     tax
+    sep #$20
+    .ACCU 8
     lda FP+F_GRAB,x
     beq +
     jmp CT_fail
 +   lda FP+F_STATE,x
     cmp #S_HIT.b
     bne +
+    lda ct_off
+    and #$40.b                          ; only command throws, never sid 74
+    bne +
     jmp CT_fail
-+   cmp #S_DOWN.b
++   lda FP+F_STATE,x
+    cmp #S_DOWN.b
     bne +
     jmp CT_fail
 +   cmp #S_GETUP.b
@@ -7194,11 +7243,11 @@ CT_rule:
     .ACCU 8
 CT_dist:
     ldx fofs                            ; |victim.x - attacker.x| in px
-    txa
-    eor #FP2OFS.b
-    tax
     rep #$20
     .ACCU 16
+    txa
+    eor #FP2OFS.w
+    tax
     lda FP+F_X,x
     ldx fofs
     sec
@@ -7209,8 +7258,18 @@ CT_dist:
 +   xba
     and #$00FF.w                        ; whole pixels
     sta scr0
+    ; Distance-only rows can still use 64..127; bit6 is a marker only
+    ; in throwable (bit7) rows.
+    lda ct_off
+    and #$0080.w
+    beq CT_dist_plain
+    lda ct_off
+    and #$003F.w
+    bra CT_dist_scale
+CT_dist_plain:
     lda ct_off
     and #$007F.w
+CT_dist_scale:
     jsl FscPxXFar
     cmp scr0
     bcs +
@@ -7249,169 +7308,11 @@ CT_gatesok:
     ldx fofs
     lda FP+F_TBANK,x
     sta sptr+2                        ; [sptr] reads the char's data bank
-    ldy #0
-    lda [sptr],y                      ; nelem -> byte offset of last elem
-    asl a
-    sta ct_ei
-    sta ct_nelem
-    iny
-    lda [sptr],y                      ; window
-    sta ct_win
-    jsr CmdScanCap
-    ldx fofs
-    lda FP+F_HIST,x
-    bne +                             ; empty ring cannot match
+    jsl CmdMatchFar                   ; does the ring complete the motion?
+    bcs MM_matched                    ;   (bank 44, cmd_match.asm)
     jmp CT_next
-+   dec a
-    and #$0F
-    sta ct_j                          ; scan from the newest entry back
-    stz ct_scan
-    stz ct_rel                        ; no charged-direction slot yet; bit7
-                                      ;   marks the spent charge when set
-MM_scan:
-    lda ct_j
-    sta ct_off
-    asl a
-    clc
-    adc ct_off                          ; j*3: entry offset within the ring
-    rep #$20
-    .ACCU 16
-    and #$00FF.w
-    tay
-    sep #$20
-    .ACCU 8
-    lda [histp],y
-    sta ct_edir
-    iny
-    lda [histp],y
-    sta ct_ebtn
-    iny
-    lda [histp],y
-    sta ct_ets
-    lda framecnt
-    sec
-    sbc ct_ets
-    cmp ct_cut
-    bcc +
-    jmp CT_next
-+   rep #$20
-    .ACCU 16
-    lda ct_ei
-    and #$00FF.w
-    tay                                 ; elem dir @ rec+ct_ei, btn @ +1
-    sep #$20
-    .ACCU 8
-    lda [sptr],y
-    beq +
-    bit #$40.b                        ; bit6 = ~X dir-release element
-    bne MM_rel
-    eor ct_edir                       ; exact direction match: a DF roll
-    and #$0F                          ; compare direction nibble; bit5 marks
-    beq ++                            ;   a charge, bits6/7 are ring metadata
-    jmp MM_next                       ;   spent marker, bit6 the fresh edge
-++  lda ct_edir                       ; motion dirs are press edges: an entry
-    and #$40                          ;   that just re-reports a held dir (a
-    bne +                             ;   button press while walking) cannot
-    jmp MM_next                       ;   complete F,F.  Elem dir = 0 skips.
-+   iny
-    lda [sptr],y
-    beq MM_elem                       ; no button required on this elem
-    sta ct_tmp
-    lda ct_ebtn
-    and ct_tmp                        ; pressed set must include the elem bits
-    cmp ct_tmp
-    beq MM_elem
-    jmp MM_next
-; ~X release element: mugen treats directions as atomic keys, so ~D fires
-; when the pad leaves the D key -- a D->DF roll counts (the engine mirrors this
-; in IsDirToButton: a release step and the next press step complete on the
-; same input event).  Boundary at cursor j: entry j is exactly X and entry
-; j+1 -- possibly the slot the following element already consumed -- is not.
-; The release consumes nothing itself.
-MM_rel:
-    lda [sptr],y
-    and #$3F
-    sta ct_rel
-    lda ct_edir
-    and #$3F
-    cmp ct_rel
-    beq +
-    jmp MM_next
-+   lda ct_j
-    inc a
-    and #$0F
-    sta ct_off
-    asl a
-    clc
-    adc ct_off                        ; (j+1)*3: the boundary entry
-    tay
-    lda [histp],y
-    and #$3F
-    cmp ct_rel
-    bne +
-    jmp MM_next
-+   iny
-    iny
-    lda [histp],y
-    sta ct_ets                        ; release-event tick = the boundary ts
-    jmp MM_elem
-MM_elem:
-    lda ct_ei
-    cmp ct_nelem                      ; newest elem sets the window anchor
-    bne +
-    lda ct_edir                       ; a press entry already spent on a
-    bpl ++                            ;   command carries bit7: it cannot
-    jmp MM_next                       ;   complete another command
-++  lda ct_j
-    sta ct_scan                       ; ring slot to mark if the rule fires
-    lda ct_ets
-    sta ct_ts0
-+   lda ct_ei
-    cmp #2                            ; first element just matched?
-    beq MC_first
-    jmp MM_decelem                    ;   no: keep matching older elements
-MC_first:
-    ldy #2
-    lda [sptr],y
-    and #$20
-    beq MC_window                     ;   bit5 clear: ordinary motion
-    lda ct_edir                       ; the charged direction itself was
-    bpl +                             ;   already spent by a previous move:
-    jmp MM_next                       ;   require a fresh 40-tick charge
-+   lda ct_ts0
-    sec
-    sbc ct_ets                        ; hold duration: newest input minus B
-    cmp #40.b
-    bcs +
-    jmp MM_next                       ; not charged long enough yet
-+   cmp #240.b
-    bcc +
-    jmp MM_next                       ; stale charge prefix
-+   lda ct_j                          ; remember the charged direction entry;
-    ora #$80                          ;   it must be consumed with the finisher
-    sta ct_rel                        ;   so a later button-only press cannot
-                                      ;   reuse the old back/charge prefix
-    lda #240                           ; the hold itself spans 40..239 ticks;
-    sta ct_win                         ;   the short special window would
-    jmp MM_match                       ;   reject every charged move
-MC_window:
-    lda ct_ts0
-    sec
-    sbc ct_ets
-    cmp ct_win                        ; span <= window?
-    beq MM_match
-    bcc +
-    jmp MM_next
-+
-MM_match:
-    lda framecnt                      ; age of the OLDEST matched element:
-    sec                               ;   the whole motion must be within
-    sbc ct_ets                        ;   the window of now -- the 8-bit tick
-    cmp ct_win                        ;   wraps every 256 frames, so the
-    beq +                             ;   span check alone can resurrect a
-    bcc +                             ;   stale prefix (old D,DF,F + fresh
-    jmp MM_next                       ;   press = phantom special)
-+   rep #$20                          ; power gate: a rule whose target state
+MM_matched:
+    rep #$20                          ; power gate: a rule whose target state
     .ACCU 16                          ;   carries a negative poweradd is a
 MM_pow:
     lda ct_row                        ;   spend -- require F_POWER >= cost
@@ -7478,13 +7379,25 @@ MM_pow_cost:
     asl a
     tay
     lda [sptr],y                      ; signed delta
-    bpl MM_powok                      ; grants or free: no cost
+    bmi +
+    lda.w ct_super                    ; super-only scan: a free move is not a
+    and #$00FF.w                      ;   super and cannot take the press
+    beq MM_powok                      ; grants or free: no cost
+    jmp MM_rej
++
     eor #$FFFF.w
     inc a                             ; cost magnitude
     ldx fofs
     cmp FP+F_POWER,x
     beq MM_powok
     bcc MM_powok
+    lda FP+F_MAX,x                    ; MAX mode: an SDM outside 85-89 goes
+    and #$00FF.w                      ;   off on a single stock as well
+    beq +
+    lda FP+F_POWER,x
+    cmp #1000.w
+    bcs MM_powok
++
     ; FUSION: Extra-mode critical-health free DM -- when the meter cannot
     ; cover the cost, ordinary supers (sids 85-87) still fire if the
     ; fighter's HP is under 25%
@@ -7526,13 +7439,22 @@ MM_notchain:
     beq CMC_roll
     cmp #S_SPECIAL.b
     bcc CMC_next                      ; normals/system are not cancels
+    lda.w CB_CMDN                     ; from a command normal, not into
+    beq +                             ;   another one
+    lda.w CB_NEL
+    cmp #2.b
+    bcc CMC_next
++   lda ct_tmp
     cmp #67.b                         ; 48..66 = specials (projectile,
     bcc CMC_take                      ;   anti-air, rekka, command special)
     cmp #S_SUPPER.b                   ; 67..84 = throw/victim/system slots
     bcc CMC_next
     cmp #90.b                         ; 85..89 = supers
-    bcs CMC_next
-    bra CMC_take
+    bcc CMC_take
+    cmp #98.b                         ; 98+ = specials and supers that did
+    bcs CMC_take                      ;   not fit the first slots
+CMC_next:
+    jmp CT_next                       ; not a cancel target: keep scanning
 CMC_roll:
     rep #$20                            ; F_POWER is a 16-bit meter: this
     .ACCU 16                            ;   path arrives in 8-bit mode from
@@ -7550,7 +7472,8 @@ CMC_take:
     cmp #1
     bne +
     jsr ProjComboStun
-    sep #$20
+    jsl SuperHoldFar                  ; a super keeps the victim held until it
+    sep #$20                          ;   connects (arcade super flash)
     .ACCU 8
 +   lda ct_scan                       ; consume: flag the newest matched ring
                                       ;   entry (bit7 of its dir byte).  Entries
@@ -7604,25 +7527,6 @@ CMC_norchg:
     and #$00FF.w
     ply                               ; drop CmdTry's return address: the
     jmp SetState16                    ;   handler must not run its fallback
-CMC_next:
-    jmp CT_next                       ; not a cancel target: keep scanning
-MM_decelem:
-    .ACCU 8                             ; entered from acc8 paths only
-    lda ct_ei
-    sec
-    sbc #2
-    sta ct_ei
-MM_next:
-    .ACCU 8                             ; entered from acc8 paths only
-    lda ct_j
-    dec a
-    and #$0F
-    ldx fofs
-    cmp FP+F_HIST,x                     ; wrapped to the head: only stale slots
-    beq +                             ;   remain -> stop scanning
-    sta ct_j
-    jmp MM_scan
-+
 CT_fail16:
     rep #$20
     .ACCU 16
@@ -7867,7 +7771,8 @@ FightTick:
     rts                                 ; global Pause/SuperPause freeze:
                                         ;   positions, anims and hit checks
                                         ;   all hold (mugen movetime = 0)
-+   lda shaketmr                          ; EnvShake global countdown
++   inc.w CB_CLK                          ; input clock
+    lda shaketmr                          ; EnvShake global countdown
     beq +
     dec a
     sta shaketmr
@@ -8704,6 +8609,12 @@ CB_check:                               ; X = fighter -> clear opponent's count
     and #$00FF.w
     cmp #S_HIT.w
     beq +
+    cmp #S_DOWN.w                       ; still falling: it may be juggled
+    bne CBK_seq
+    lda FP+F_Y,x
+    bne +
+    bra ++
+CBK_seq:
     cmp #S_VSHAKE.w
     bcc ++
     cmp #S_BLAND.w+1
@@ -8730,7 +8641,19 @@ CB_check:                               ; X = fighter -> clear opponent's count
     .ACCU 16
 +   rts
 StAirSpec:                              ; knee-style air phases: gravity via
-    rep #$20                            ; Physics; TransTab supplies the
+    rep #$20
+    .ACCU 16
+    ; C3/C7 (see StSpecial): air command normals and super cancels.
+    jsl SpecialCancelGate
+    cmp #0.w
+    beq +
+    cmp #2.w
+    beq SUPCANA
+    jsr CmdTryCancelCN                  ; command normal -> special or super
+    bra +
+SUPCANA:
+    jsr CmdTrySuperCancel
++   rep #$20                            ; Physics; TransTab supplies the
     .ACCU 16                            ; live (kind 1 land / kind 2 follow-up
     jsr Physics                         ; press) ChangeState rules
     jsr TransAir
@@ -9087,11 +9010,11 @@ StVictimHeld:                           ; 820: bound pose, own anim data
     lda FP+F_STATE,x
     and #$00FF.w
     cmp #S_TSEQ.w
-    beq +
+    beq VH_techable
     cmp #S_CGRAB_HI.w
-    beq +
+    beq VH_ownerok
     cmp #S_CGRAB_LO.w
-    beq +
+    beq VH_ownerok
     cmp #115
     beq VH_ownerok
     ; Clark's Running Three throw chain uses the 60-69 knee-family slots
@@ -9105,11 +9028,17 @@ VH_notknee:
     ; Imported throw follow-ups (Goodnight / Typhoon) are ordinary specials
     ; rather than 75/99/101, but they own the same TargetBind sequence.
     cmp #S_EXT_GRAB.w
-    bcc VH_free
-    cmp #(S_EXT_LAST+1).w
-    bcs VH_free
-VH_ownerok:
-+   ldx fofs
+    bcs +
+    jmp VH_free
++   cmp #(S_EXT_LAST+1).w
+    bcc +
+    jmp VH_free
++
+VH_ownerok:                             ; command and super grabs hold to
+    ldx fofs                            ;   the end: no throw tech (K13)
+    bra VH_no_tech
+VH_techable:
+    ldx fofs
     ; KOF98 throw tech: a fresh strong-button press (Y or B -- the throw
     ;   inputs) inside the opening ticks of the bind breaks the hold.
     ; Counter-grab victim slots are guaranteed: skip the tech window.
@@ -9576,7 +9505,7 @@ ConsumePress:
     sep #$20
     .ACCU 8
     lda.l CMDHIST_L+2,x                 ; only the press pushed THIS tick
-    cmp framecnt
+    cmp.w CB_CLK
     bne +
     lda #0
     sta.l CMDHIST_L+1,x                 ; drop this frame's button token
@@ -9655,7 +9584,7 @@ DH_scan:
     bne DH_no
     bit #$02
     bne DH_yes
-    lda framecnt                        ; first entry without D is its release
+    lda.w CB_CLK                        ; first entry without D is its release
     sec
     sbc.l CMDHIST_L+2,x
     cmp #6                              ; longjump command window = 5 ticks
@@ -9739,9 +9668,20 @@ StCUp:                                  ; rising; anim end -> S_STAND
     .ACCU 16
     ldx fofs
     stz FP+F_VX,x
-    jsr CmdTry                          ; a command pressed while standing up
-    ldx fofs                            ;   must not be swallowed by the
-    lda FP+F_JOY,x                      ;   rise animation
+    jsr CmdTry                          ; a command or a normal pressed while
+    ldx fofs                            ;   standing up must not be swallowed
+    lda FP+F_JOYPR,x                    ;   by the rise animation
+    and #(JOY_B|JOY_Y|JOY_A|JOY_X).w
+    beq +
+    tay
+    lda FP+F_JOY,x
+    and #(JOY_DN).w
+    bne ++
+    tya
+    jmp StTryAttack
+++  tya
+    jmp StTryCrouch
++   lda FP+F_JOY,x
     and #(JOY_UP).w
     beq +
     jmp StJumpGo
@@ -9793,8 +9733,13 @@ JS_none:
     .ACCU 8
     lda FP+F_SLIDE+1,x
     cmp #2
-    bne JS_done
-    lda FP+F_SLIDE,x
+    beq +
+    lda FP+F_JOY+1,x                    ; rolled to straight up (Leona's
+    and #$08.b                          ;   236 9 8 shortcut): neutral jump
+    beq JS_done
+    lda #0
+    bra JS_store
++   lda FP+F_SLIDE,x
     bne JS_done
     lda #1                              ; dash jump keeps forward momentum
     bra JS_store
@@ -10066,7 +10011,12 @@ StAttack:
     jsr CancelGate                       ; first contact -> special or
     beq +                                ;   super (hit-confirm cancel)
     jsr CmdTryCancel                     ;   (gate checks F_HITDONE)
-+   jmp StateRet
++   jsl LightChainTryFar                 ; motion cancel takes precedence
+    cmp #0.w                           ; far helper restores caller flags
+    bne SA_chain
+    jmp StateRet
+SA_chain:
+    jmp SetState16
 SA_koho:
     jmp StateRet
 
@@ -10093,7 +10043,12 @@ StCrouchAtk:                            ; low hits; anim end -> S_CROUCH
 +   jsr CancelGate                      ; connected crouching normal:
     beq +                               ;   special / super cancel
     jsr CmdTryCancel                    ;   (including the 440 sweep)
-+   jmp StateRet
++   jsl LightChainTryFar                ; ↓B → ↓B/↓A/A (or standing light)
+    cmp #0.w
+    bne SC_chain
+    jmp StateRet
+SC_chain:
+    jmp SetState16
 
 StRun:                                  ; run while forward is held (anim 100
     rep #$20                            ;   loops via AT_loop)
@@ -10185,6 +10140,18 @@ StSpecial:                              ; taunt + scripted specials (47-55):
     jsr TryQuickMax                     ; FUSION: cancel a connected special
     bcc +
     jmp StateRet
++   ; C7: a connected special may cancel into a super (arcade 2S routes).
+    ; Only specials that own a HitDef qualify: a reversal stance also sets
+    ; F_HITDONE when it catches an attack, and must run its own counter.
+    jsl SpecialCancelGate
+    cmp #0.w
+    beq +
+    cmp #2.w
+    beq SUPCANB
+    jsr CmdTryCancelCN                  ; command normal -> special or super
+    bra +
+SUPCANB:
+    jsr CmdTrySuperCancel
 +   ldx fofs
     lda FP+F_STATE,x                    ; FUSION: Extra dodge counter-attack
     and #$00FF.w                        ;   -- pressing X (strong punch) while
@@ -10307,16 +10274,24 @@ SH_tmr:
     sta FP+F_HTIMER,x
     bne SH_move
     lda FP+F_Y,x
-    bne ++                                ; recovered mid-air: jump pose
+    bne ++                                ; still airborne: fall to the floor
+    lda #S_STAND                          ;   instead of acting in the air
+    jmp SetState16                        ;   (K10)
+++  bra SH_move                           ; (hittable: spends juggle points)
++   lda FP+F_Y,x                          ; timer ran out in the air: keep
+    ora FP+F_VY,x                         ;   falling, the landing floors it
+    bne SH_move
+    lda FP+F_LOCK,x                       ; held by a super: it lets go
+    and #$0080.w
+    bne SH_move
     lda #S_STAND
     jmp SetState16
-++  jsr PickJumpState
-    jmp SetState16
-+   ; still in hitstun: move this tick, then expire the slide window.  The
+    ; still in hitstun: move this tick, then expire the slide window.  The
 +   ; zero must come after Physics, otherwise the last counted slide tick
 +   ; was killed before it could move the victim.
 SH_move:
     jsr Physics
+    jsl NormalSlideFrictionFar            ; arcade normal ground push slows
     ldx fofs
     lda FP+F_SLIDE,x
     beq SH_anim
@@ -10334,9 +10309,18 @@ StDown:
     .ACCU 16
     ldx fofs
     lda FP+F_Y,x
-    bne SD_air                            ; falling through the air
+    beq +
+    jmp SD_air                            ; falling through the air
++
     lda FP+F_VY,x
-    bmi SD_air                            ; launch queued: Physics lifts off
+    bpl +
+    jmp SD_air                            ; launch queued: Physics lifts off
++
+    sep #$20
+    .ACCU 8
+    stz FP+F_JUGOPEN,x                    ; on the floor: the juggle is over
+    rep #$20
+    .ACCU 16
     lda #30.w                             ; floor contact: reset juggle budget
     sta FUS_JUGGLE,x
     ; on the floor: bleed the slide off with friction instead of
@@ -10454,6 +10438,8 @@ StGuard:                                ; stand guard hold (anim 130 loops)
     ldx fofs
     stz FP+F_VX,x
     jsr GCancelTry
+    ldx fofs
+    jsr CmdTry                          ; specials come out of guard hold too
     ; Guard hold is not a committed state: outside guard-hit (S_GHIT) a
     ; normal button must cut the block pose and come out, as in the arcade.
     ldx fofs
@@ -10481,6 +10467,8 @@ StCGuard:                               ; crouch guard hold (anim 131)
     ldx fofs
     stz FP+F_VX,x
     jsr GCancelTry
+    ldx fofs
+    jsr CmdTry
     ldx fofs
     lda FP+F_JOYPR,x
     and #(JOY_B|JOY_Y|JOY_A|JOY_X).w
@@ -11309,6 +11297,8 @@ IsAttackState:                          ; X = fighter offset -> A=1 attack
     bcc IA_no
     cmp #90.w
     bcc IA_yes
+    cmp #103.w                          ; 103+ = imported specials/supers
+    bcs IA_yes
 IA_no:
     lda #0
     rts
@@ -11344,7 +11334,7 @@ HitOne:                                 ; X=attacker, Y=victim
     sbc #S_KNEE.b
     cmp #10
     bcc HO_atkst                          ; knee family 60-69
-    cmp #S_THROW-S_KNEE
+    cmp #(S_THROW-S_KNEE).b
     beq HO_atkst                          ; 74 = throw attempt
     ; state still in A as state-60: supers and their chained
     ; continuations 85-98 attack (Mature's Nocturnal Rites slash/finisher
@@ -11372,9 +11362,11 @@ HO_atkst:
     ldy vofs
     jsl DownedGateFar
     lda scr5
-    beq HO_invul
+    beq +
     jmp HO_no
++   jmp HO_invul
 HO_invul:
+    ldy vofs
     lda FP+F_INVUL,y                    ; NotHitBy: the attack passes
     beq +                               ;   through entirely
         jmp HO_no
@@ -11436,15 +11428,48 @@ HO_box:
     jmp HO_no
 +   jmp HO_hit
 HO_hit:
-    ; HIT
+    ; Ordinary hits latch at the first overlapping box; throw HitDefs latch
+    ; only after victim eligibility checks so early overlap stays active.
     ldx aofs
     stx fofs
+    ldy #CH_FLAGS
+    ldx #boxp
+    jsr CharPtr
+    ldx aofs
+    lda FP+F_STATE,x
+    and #$00FF.w
+    asl a
+    tay
+    lda [boxp],y
+    bit #$0008.w
+    bne HO_throw_pending
     sep #$20
     .ACCU 8
-    lda #1
+    lda #1.b
     sta FP+F_HITDONE,x
     rep #$20
     .ACCU 16
+HO_throw_pending:
+    ldx aofs
+    stx fofs
+    lda FP+F_STATE,x
+    and #$00FF.w
+    cmp #S_PUNCH.w
+    bcc HO_normal_latch_done
+    cmp #(S_SKICK+1).w
+    bcc HO_normal_latch
+    cmp #S_CPUNCH.w
+    bcc HO_normal_latch_done
+    cmp #(S_CSKICK+1).w
+    bcs HO_normal_latch_done
+HO_normal_latch:
+    sep #$20
+    .ACCU 8
+    lda #1.b
+    sta FP+F_NORMHIT,x
+    rep #$20
+    .ACCU 16
+HO_normal_latch_done:
     ; CJ's crouching strong punch launches the victim into the slow fall
     ; that owns the five-hit air chain.
     lda FP+F_STATE,x
@@ -11507,7 +11532,15 @@ HO_nochain:
     lda FP+F_STATE,x
     and #$00FF.w
     cmp #S_HIT.w
+    bne +
+    ldy aofs
+    lda FP+F_STATE,y
+    and #$00FF.w
+    cmp #S_THROW.w                     ; ordinary throw stays non-comboable
     beq HO_twhiff
++   ldx vofs
+    lda FP+F_STATE,x
+    and #$00FF.w
     cmp #S_GHIT.w
     beq HO_twhiff
     bra HO_apply
@@ -11535,6 +11568,26 @@ HO_apply:
     bcc +
     jmp HO_done
 +   rep #$20
+    .ACCU 16
+    ldx aofs
+    sep #$20
+    .ACCU 8
+    lda #1.b
+    sta FP+F_HITDONE,x
+    ; K3: a counter hit by a special, a super or CD leaves the victim open
+    ; while it falls.  An ordinary knockdown is immune; this flag opens the
+    ; downed gate for that fall only, until the body reaches the floor.
+    lda FUS_CTR
+    beq +
+    ldx aofs
+    lda FP+F_STATE,x
+    cmp #S_SPECIAL.b
+    bcc +
+    ldx vofs
+    lda #1.b
+    sta FP+F_JUGOPEN,x
++
+    rep #$20
     .ACCU 16
     ldx aofs                              ; damage/velocity rows come from
     stx fofs                              ; the attacker's tables
@@ -11601,45 +11654,19 @@ HM_dmg_ctr:
     adc scr0
     sta scr0
 HM_dmg_scale:
-    ; KOF-style combo decay: 2-3 hits -1/8, 4-6 -1/4, 7+ -3/8.
+    ; Arcade-like combo decay: hits 2-6 -1/16, 7+ -1/8.
     ldx aofs
     lda combohit,x
     and #$00FF.w
     cmp #2.w
     bcc HM_dmg_done
-    cmp #4.w
-    bcs HM_dmg_s4
-    lda scr0
-    lsr a
-    lsr a
-    lsr a
-    sta scr1
-    lda scr0
-    sec
-    sbc scr1
-    sta scr0
-    bra HM_dmg_done
-HM_dmg_s4:
     cmp #7.w
-    bcs HM_dmg_s7
     lda scr0
+    bcs +
+    lsr a                               ; hits 2-6: one sixteenth
++   lsr a
     lsr a
     lsr a
-    sta scr1
-    lda scr0
-    sec
-    sbc scr1
-    sta scr0
-    bra HM_dmg_done
-HM_dmg_s7:
-    lda scr0
-    lsr a
-    lsr a
-    lsr a
-    sta scr1
-    asl a
-    clc
-    adc scr1
     sta scr1
     lda scr0
     sec
@@ -11715,35 +11742,26 @@ HO_dmg_done:
     sta scr0
     lda scr3
     sta scr1
-+   ldx aofs
-    lda FP+F_FACING,x
-    bmi +
++   ldx vofs
+    lda FP+F_X,x                        ; push away from the attacker's
+    ldx aofs                            ;   position, not its facing: a
+    cmp FP+F_X,x                        ;   crossup can leave the facing
+    beq HO_push_face                    ;   stale on the contact tick.  X is
+    bcs +                               ;   unsigned 8.8 (up to 232 px)
+    bra HO_push_left
+HO_push_face:
+    lda FP+F_FACING,x                   ; same spot: the facing decides
+    bpl +
+HO_push_left:
     lda scr0
+    eor #$FFFF.w
+    inc a
     bra ++
 +   lda scr0
-    eor #$FFFF.w                          ; push away: -magnitude when the
-    inc a                                 ;   attacker faces left
 ++  jsl FscVelXFar
     ldx vofs
     sta FP+F_VX,x
     lda scr1
-    sta FP+F_VY,x
-    ; FUSION MAX / counter hit: +25% knockback, like arcade MAX pushback.
-    lda FUS_CTR
-    bne +
-    ldx aofs
-    sep #$20
-    .ACCU 8
-    lda FP+F_MAX,x
-    rep #$20
-    .ACCU 16
-    beq ++
-+   ldx vofs
-    lda FP+F_VX,x
-    jsr BumpWord125
-    sta FP+F_VX,x
-    lda FP+F_VY,x
-    jsr BumpWord125
     sta FP+F_VY,x
 ++  ldx vofs
     ; cornerpush: a grounded victim already against the stage bound cannot
@@ -11985,6 +12003,28 @@ HO_slide_store:
     ldx vofs
     lda scr0
     sta FP+F_SLIDE,x
+    ; Only ground normals get the arcade sliding friction.  Projectiles and
+    ; specials retain their own velocities and hitstun windows.
+    ldx aofs
+    lda FP+F_STATE,x
+    and #$00FF.w
+    cmp #S_PUNCH.w
+    bcc HO_slide_plain
+    cmp #(S_SKICK+1).w
+    bcc HO_slide_brake
+    cmp #S_CPUNCH.w
+    bcc HO_slide_plain
+    cmp #(S_CSKICK+1).w
+    bcs HO_slide_plain
+HO_slide_brake:
+    ldx vofs
+    sep #$20
+    .ACCU 8
+    lda #1.b
+    sta FP+F_PUSHFRIC,x
+    rep #$20
+    .ACCU 16
+HO_slide_plain:
     jsr MeleeShoryuBurst
     jmp HO_done
 HO_kdown:
@@ -12028,6 +12068,13 @@ GuardState:
 
 HO_guard:                               ; blocked hit: chip, pushback, stun
     sta scr6                              ; guard-hit anim slot
+    ldx aofs
+    sep #$20
+    .ACCU 8
+    lda #1.b
+    sta FP+F_HITDONE,x                    ; block counts once per attack
+    rep #$20
+    .ACCU 16
     ; guard hitstop: PauseTab holds guard.pausetime on guardable hits
     ldx aofs
     stx fofs
@@ -12186,10 +12233,14 @@ HO_gcp_done:
     sta FP+F_HTIMER,x
     jmp HO_done
 HO_rev:                                 ; parry / counter-grab: spark + block
-    sep #$20                            ;   sound; RevCheck recorded the
-    .ACCU 8                             ;   actor/victim sids in DP bytes.
+    ldx aofs
+    sep #$20
+    .ACCU 8
+    lda #1.b
+    sta FP+F_HITDONE,x                    ; reversal counts once too
     rep #$20
     .ACCU 16
+    ; RevCheck recorded the actor/victim sids in DP bytes.
     lda #1                              ;   The hit still counts as contact
     jsr SparkSpawn                      ;   (F_HITDONE) for cancels/MoveHit.
     sep #$20
@@ -13693,11 +13744,16 @@ AGS_clear:
 AI_Rand:
     sep #$20
     .ACCU 8
-    lda rng
+    lda rng                             ; rng = rng*5 + $35 (full period): a bare
+    asl a                               ;   counter xor framecnt made two rolls of
+    asl a                               ;   one read agree, so Mr. Karate's 69%
+    clc                                 ;   counter came out once in 77
+    adc rng
+    clc
+    adc #$35.b
+    sta rng
     eor framecnt
     eor AI_SIDE
-    eor AI_LVL
-    inc rng
     rts
 
 ; A = profile rate 0..255 -> level-scaled threshold 0..255.
@@ -14376,18 +14432,8 @@ PH_hit:
 PH_dmg_done:
     jsr ProjPushFar                   ; normal 6 px pushback, except for a
                                         ;   stationary tall pillar (geyser)
-    lda FP+F_HP,y                     ; a killing shot must knock the victim
-    beq PH_ko                         ;   down, not leave it on its feet
-    tya                               ; keep the victim offset for the tail
-    sta fofs
-    jsl ProjVictimDownFar             ; brief hitstun, or the sweep-style trip
-                                      ;   for a marked shot (ProjTab bit7)
-    jsl SuperLockProjFar              ; multi-hit super shot: hold in place
-    ldy fofs
-    ; A projectile contact also advances the attacker's combo counter.  The
-    ; normal hit path calls ComboBump from HitOne; this shot path used to
-    ; apply damage directly, so a normal -> projectile link kept showing
-    ; "1 HIT" even when the shot connected during hitstun.
+    ; A projectile contact also advances the attacker's combo counter, the
+    ; killing one included (the normal hit path bumps before HO_ko too).
     rep #$20
     .ACCU 16
     phx
@@ -14399,11 +14445,21 @@ PH_dmg_done:
     bra ++
 +   lda #0
 ++  sta aofs
-    tya                               ; Y still holds the victim offset; scr6
-    sta vofs                          ;   may have been reused by PracBlock
+    tya
+    sta vofs
     jsr ComboBump
     ply
     plx
+    lda FP+F_HP,y                     ; a killing shot must knock the victim
+    beq PH_ko                         ;   down, not leave it on its feet
+    tya                               ; keep the victim offset for the tail
+    sta fofs
+    jsl ProjVictimDownFar             ; brief hitstun, or the sweep-style trip
+                                      ;   for a marked shot (ProjTab bit7)
+    jsl SuperLockProjFar              ; multi-hit super shot: hold in place
+    ldy fofs
+    rep #$20
+    .ACCU 16
     ; Sequential super projectile: one contact per cooldown.  The fifth
     ; contact knocks the victim down and consumes the shot.
     jsr ProjMultiTail
@@ -19388,6 +19444,10 @@ MkCombat_SetAnimSlot:
 MkCombat_CharPtr:
     jsr CharPtr
     rtl
+MkCombat_PushHist:
+    ldx fofs
+    jsr PushHist
+    rtl
 MkCombat_IsSpecialState:
     jsr IsSpecialState
     rtl
@@ -19574,7 +19634,6 @@ CmdSimpleNormal:
     sep #$20
     .ACCU 8
     lda FP+F_HIST,x
-    beq CSN_yes
     sta scr1
     lda #6
     sta scr2
@@ -19600,7 +19659,7 @@ CSN_loop:
     adc scr4
     tay
     lda [histp],y
-    and #$3F
+    and #$0F
     bne CSN_no
     lda scr3
     dec a
@@ -19627,22 +19686,6 @@ CSN_no16:
     sta.l DBGREG_L+170
     clc
     rts
-
-CmdScanCap:
-    sep #$20
-    .ACCU 8
-    lda ct_win
-    cmp #30                            ; long double motions (QCFx2/HCBx2)
-    bcc +                              ;   use 25-30 frame windows; the old
-    lda #30                            ;   18-frame cap silently rejected
-+   sta ct_cut                         ;   their first half
-    ldy #2
-    lda [sptr],y
-    and #$20
-    beq +
-    lda #240
-    sta ct_cut
-+   rts
 
 ; Fighter OAM cache.  The key/hit/translate logic and the store pass live in
 ; FastROM bank 31 (DfcTryFar/DfcStoreFar, fast_paths.asm); only the call to
@@ -19956,6 +19999,11 @@ RRT_human:
     rep #$20
     .ACCU 16
     ldx fofs
+    sep #$20
+    .ACCU 8
+    stz.w ct_super
+    rep #$20
+    .ACCU 16
     jsr CmdTryChain
     bcc RRT_no
     jmp EnterState                    ; A = next part sid
@@ -20129,6 +20177,8 @@ AO_selfdamage:                          ; negative LifeAdd, no victim contact
 .SECTION "HitResetLow" FORCE
 AO_hitreset:                            ; re-arm the current state's HitDef
     ldx fofs                            ;   for the next strike of a
+    jsl NormalResetGateFar
+    bcs AO_reset_skip                   ; single-hit normal: no second contact
     sep #$20                            ;   ranbu-style flurry.  Arg 0 is
     .ACCU 8                             ;   the hard reset: clear the
     lda scr6+1                          ;   per-move counter too (a
@@ -20137,6 +20187,8 @@ AO_hitreset:                            ; re-arm the current state's HitDef
     stz lastsid,x                       ;   is soft: keep counting so
 +   stz FP+F_HITDONE,x                  ;   MoveHitFinisher fires on the
     rts                                 ;   fifth contact.
+AO_reset_skip:
+    rts
 .ENDS
 
 ; StAirSpec tail: keep the air-special ClampX behavior while re-seating
@@ -26829,7 +26881,11 @@ CmdPostureFar:
     beq CPF_c
     cmp #S_CDOWN
     beq CPF_c
-    cmp #S_CUP
+    cmp #S_JSTART                       ; takeoff squat: stand-only specials
+    bne +                               ;   pass; a normal waits for the air
+    lda #8
+    bra CPF_p
++   cmp #S_CUP
     bne +
     lda #10                             ; C + rising
     bra CPF_p
@@ -26874,7 +26930,9 @@ CmdRiseOkFar:
     cmp #S_SUPPER
     bcc CRF_no                          ; 70..84: throw, victim, parry
     cmp #90
-    bcs CRF_no                          ; 90+: poses, intro, counters
+    bcc CRF_yes
+    cmp #98
+    bcc CRF_no                          ; 90..97: poses, intro, counters
 CRF_yes:
     sec
     rtl

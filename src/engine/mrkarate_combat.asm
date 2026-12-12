@@ -307,7 +307,56 @@ MKFT_animate:
     sec
     rtl
 MKFT_normal:
+    ldx fofs
+    lda FP+F_SFRZ,x                     ; the opponent's super flash: hold the
+    and #$00FF.w                        ;   pose and the hitstun
+    bne +
     clc
+    rtl
++   sep #$20
+    .ACCU 8
+    dec FP+F_SFRZ,x
+    rep #$20
+    .ACCU 16
+    jsl MkCombat_PushHist               ; motions keep being read
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    sec
+    rtl
+
+; ActTab op30: SuperPause with movetime.  The opponent holds for `arg` ticks
+; while this fighter's flash plays.  A bound or locked opponent is being posed
+; by the super itself: C=1 asks the caller for the old global pause.
+SuperFreezeFar:
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    lda fofs
+    eor #FP2OFS.w
+    tax
+    sep #$20
+    .ACCU 8
+    lda FP+F_GRAB,x
+    bne SFF_global
+    lda FP+F_LOCK,x
+    bmi SFF_global
+    lda FP+F_STATE,x
+    cmp #S_VSHAKE.b
+    bcc SFF_free
+    cmp #S_BLAND.b
+    bcc SFF_global
+SFF_free:
+    lda scr6+1
+    cmp FP+F_SFRZ,x                     ; a cancel may already hold it longer
+    bcc +
+    sta FP+F_SFRZ,x
++   ldx fofs
+    clc
+    rtl
+SFF_global:
+    ldx fofs
+    sec
     rtl
 
 ; Successful melee contact, after guard/parry checks and before ordinary
@@ -1148,6 +1197,8 @@ PTS_kyo_yes:
     sep #$20
     .ACCU 8
     brl PTS_multi5
+PTS_nm_far:                               ; never fallen into: a long hop for
+    brl PTS_notmulti                      ;   the short branches below
     ; Takuma's Haoh (sid 111) is a single heavy palm blast: its 5 px/tick
     ; shot crosses the victim, so the five-contact tail only landed one hit
     ; and the move stayed at 14 HP.  Leave it on the normal one-hit path.
@@ -1156,16 +1207,16 @@ PTS_iori:
     ; Geese's storm: the arcade flame burns in place for several contacts,
     ; so it needs the same five-contact tail the 85..89 supers get.
     cmp #106.b
-    bcc PTS_notmulti
+    bcc PTS_nm_far
     cmp #109.b
-    bcs PTS_notmulti
+    bcs PTS_nm_far
     rep #$20
     .ACCU 16
     lda FP+F_CHAR,y
     cmp #CharIori.w
     sep #$20
     .ACCU 8
-    bne PTS_notmulti
+    bne PTS_nm_far
 PTS_multi5:
     lda #5
     ldy scr3
@@ -1204,6 +1255,8 @@ PTS_sakura_check:
     lda FP+F_CHAR,y
     cmp #CharSakura
     beq PTS_sak_char
+    cmp #CharChin                         ; Gouran Enjin: a burst of small
+    beq PTS_chin_char                     ;   gourd-breath shots
     cmp #CharSakuraclassic                ; classic outfit, same moves
     bne PTS_notmulti
 PTS_sak_char:
@@ -1217,6 +1270,22 @@ PTS_sak_char:
     cmp #87
     beq PTS_sak_many
     brl PTS_notmulti
+PTS_chin_char:
+    ; Chin's super breath (1900/1910) fires a small shot every other
+    ; element (AnimElem 4..26) after the big one: the arcade counter reads
+    ; ~15 for the super (MAME A21), not the generic five.
+    sep #$20
+    .ACCU 8
+    lda FP+F_STATE,y
+    cmp #85
+    beq PTS_chin_many
+    cmp #86
+    bne PTS_notmulti
+PTS_chin_many:
+    lda #15
+    ldy scr3
+    sta.w RT_PROJHITS,y
+    bra PTS_notmulti
 PTS_sak_many:
     lda #8
     ldy scr3

@@ -80,7 +80,7 @@ def run_case(opponent):
         recovery = None
         for tick in range(1, 220):
             core.step()
-            if 91 <= tick <= 116:
+            if 44 <= tick <= 76:
                 active_cells = max(active_cells, effect_cells(core))
             if word(core, SPARKS + SPK_ANIM):
                 projectile_seen = True
@@ -91,8 +91,10 @@ def run_case(opponent):
 
         hp_after = word(core, HP2)
         assert projectile_seen, f"{opponent}: Kusanagi projectile never spawned"
-        assert recovery is not None and 100 <= recovery <= 180, \
-            f"{opponent}: recovery tick {recovery} (expected ~123)"
+        # The super flash holds only the opponent now (arcade rule), so the
+        # move no longer spends ~47 extra ticks frozen: 123 became 76.
+        assert recovery is not None and 60 <= recovery <= 130, \
+            f"{opponent}: recovery tick {recovery} (expected ~76)"
         assert hp_after < hp_before, \
             f"{opponent}: super did not connect ({hp_before}->{hp_after})"
         # Count the effect's own palette-2 OAM cells.  The old check read the

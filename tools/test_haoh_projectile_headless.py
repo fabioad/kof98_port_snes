@@ -53,7 +53,7 @@ PRETZEL = [[68, 0], [8, 0], [2, 0], [4, 0]]
 CASES = (
     ("yuri", 85, WEAK, QCB2, "Haoh weak"),
     ("yuri", 87, STRONG, QCB2, "Haoh strong"),
-    ("yuri", 107, BOTH_P, QCF2, "MAX Haoh"),
+    ("yuri", 107, BOTH_P, [[4, 0], [8, 0], [10, 0], [2, 0], [6, 0], [4, 0]], "MAX Haoh"),
     ("ryo", 85, WEAK, PRETZEL, "Haoh weak"),
     ("ryo", 86, STRONG, PRETZEL, "Haoh strong"),
     ("ryo", 87, BOTH_P, PRETZEL, "MAX Haoh"),

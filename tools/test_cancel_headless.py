@@ -28,17 +28,23 @@ DOWN, RIGHT = 5, 7
 SPUNCH, CANCEL = 6, (66,)
 
 
-def step_buttons(core, buttons, ticks=2):
+def step_buttons(core, buttons, ticks=4):
+    # Snes9x samples a pad write up to two frames late; short holds drop
+    # strokes (and sometimes the whole press).
     core.buttons[0] = set(buttons)
     core.step(ticks)
     core.buttons[0] = set()
+    core.step(1)
 
 
 def buffer_cancel_motion(core):
-    """QCF+Y: D, DF, F, then Y.  Kept in the input ring until the gate opens."""
+    """QCF+Y: D, DF, F, then Y while forward is still held."""
     for direction in ((DOWN,), (DOWN, RIGHT), (RIGHT,)):
         step_buttons(core, direction)
-    step_buttons(core, {Y})
+    core.buttons[0] = {RIGHT, Y}          # hold F through the press
+    core.step(6)
+    core.buttons[0] = set()
+    core.step(1)
 
 
 def check_connected_cancel(core, select_state):
@@ -49,7 +55,14 @@ def check_connected_cancel(core, select_state):
     core.put(F_HP + FP2, 200)
     core.step(10)
 
-    step_buttons(core, {Y})               # standing strong punch
+    core.buttons[0] = {Y}                 # standing strong punch
+    for _ in range(30):
+        core.step()
+        if core.ram[F_STATE] == SPUNCH:
+            break
+    else:
+        raise AssertionError("strong punch did not start")
+    core.buttons[0] = set()
     for _ in range(30):
         if core.ram[F_HITDONE] or core.word(F_HP + FP2) < 200:
             break
@@ -92,10 +105,15 @@ def check_whiff_no_cancel(core, select_state):
     core.put(F_HP + FP2, 200)
     core.step(10)
 
-    step_buttons(core, {Y})               # standing strong punch, no contact
-    if core.ram[F_STATE] != SPUNCH:
+    core.buttons[0] = {Y}                 # standing strong punch, no contact
+    for _ in range(20):
+        core.step()
+        if core.ram[F_STATE] == SPUNCH:
+            break
+    else:
         raise AssertionError(f"whiff setup did not start the punch: "
                              f"state={core.ram[F_STATE]}")
+    core.buttons[0] = set()
     buffer_cancel_motion(core)
 
     seen = []

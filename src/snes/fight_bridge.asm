@@ -76,6 +76,10 @@ FightAiRam dsb $10
 .ENDS
 ; FUSION juggle/dizzy/MAX/carry state.  The engine addresses it at $5052;
 ; keep the reservation adjacent so the free 0xAE-byte gap is not reused.
+; Command matcher and combo-rule state (cmd_match.asm).
+.RAMSECTION ".fight_combat" BANK $7E SLOT 2 ORGA $5A10 FORCE
+FightCombatRam dsb $F0
+.ENDS
 .RAMSECTION ".fight_fusion" BANK $7E SLOT 2 ORGA $5052 FORCE
 FightFusionRam dsb $80
 .ENDS
@@ -190,6 +194,7 @@ MsuVideoStage dsb $1900
 .DEFINE MRD_POS $7E7F39                 ; bytes already copied
 
 .INCLUDE "engine/fight.asm"
+.INCLUDE "engine/cmd_match.asm"          ; arcade command-motion matcher (bank 44)
 .IF MSU_VIDEO_FRAMES > 0
 .INCLUDE "engine/msu_intro.asm"         ; bank-126 opening-video player
 .ENDIF

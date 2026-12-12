@@ -8,13 +8,32 @@ Usage:
 import io
 import json
 import os
+import re
 import struct
 import sys
 
 
 class Sprite:
+    # SFF v1 cels decode on first access: the roster's sheets hold over
+    # 100,000 cels and a build draws only a fraction of them.
     __slots__ = ("group", "number", "w", "h", "ax", "ay", "palidx",
-                 "pix", "link", "size")
+                 "_pix", "_pcx", "link", "size")
+
+    def __init__(self):
+        self._pix = None
+        self._pcx = None
+
+    @property
+    def pix(self):
+        if self._pcx is not None:
+            self._pix = _pcx_pixels(self._pcx)
+            self._pcx = None
+        return self._pix
+
+    @pix.setter
+    def pix(self, value):
+        self._pix = value
+        self._pcx = None
 
 
 def _rle8_decode(rle, w, h):
@@ -153,9 +172,10 @@ class Sff:
                 s.w = s.h = 0
             else:
                 pcx = d[subofs + 32:subofs + 32 + size]
-                s.w, s.h, s.pix, pal = _pcx_decode(pcx)
+                s.w, s.h = _pcx_size(pcx)
+                s._pcx = pcx
                 if not samepal or len(pals) == 0:
-                    pals.append(pal)
+                    pals.append(_pcx_palette(pcx))
                     s.palidx = len(pals) - 1
                 else:
                     s.palidx = len(pals) - 1
@@ -163,10 +183,11 @@ class Sff:
             subofs = xofs
         self.palettes = pals
         for s in self.sprites:
-            if s.pix is None and s.size == 0 \
+            if s.size == 0 and s._pcx is None and s._pix is None \
                     and s.link < len(self.sprites):
                 src = self.sprites[s.link]
-                s.pix, s.w, s.h = src.pix, src.w, src.h
+                s._pcx, s._pix = src._pcx, src._pix
+                s.w, s.h = src.w, src.h
                 s.palidx = src.palidx
 
     def _parse_v2(self):
@@ -239,32 +260,47 @@ class Sff:
         return None
 
 
+_PCX_TOKENS = re.compile(rb"[\x00-\xbf]+|[\xc0-\xff].?", re.S)
+
+
+def _pcx_body(pcx):
+    return pcx[12:] if pcx[:12] == b"ElecbytePcx\x00" else pcx
+
+
+def _pcx_size(pcx):
+    x0, y0, x1, y1 = struct.unpack_from("<4H", _pcx_body(pcx), 4)
+    return x1 - x0 + 1, y1 - y0 + 1
+
+
+def _pcx_palette(pcx):
+    """The trailing 256-colour palette (0x0C marker + 768 bytes)."""
+    tail = _pcx_body(pcx)[-769:]
+    if len(tail) == 769 and tail[0] == 0x0C:
+        return [tuple(tail[1 + i * 3: 4 + i * 3]) for i in range(256)]
+    return [(0, 0, 0)] * 256
+
+
+def _pcx_pixels(pcx):
+    pcx = _pcx_body(pcx)
+    w, h = _pcx_size(pcx)
+    bpl = struct.unpack_from("<H", pcx, 66)[0]
+    need = bpl * h
+    img = bytearray()
+    for m in _PCX_TOKENS.finditer(pcx, 128):
+        if len(img) >= need:
+            break
+        tok = m.group()
+        if tok[0] >= 0xC0:
+            img += tok[1:] * (tok[0] & 0x3F)
+        else:
+            img += tok
+    return b"".join(img[r * bpl: r * bpl + w] for r in range(h))
+
+
 def _pcx_decode(pcx):
     """Decode Elecbyte PCX blob -> (w, h, indexed pixels, palette)."""
-    if pcx[:12] == b"ElecbytePcx\x00":
-        pcx = pcx[12:]
-    bio = io.BytesIO(pcx)
-    hdr = bio.read(128)
-    w = struct.unpack_from("<H", hdr, 8)[0] - struct.unpack_from("<H", hdr, 4)[0] + 1
-    h = struct.unpack_from("<H", hdr, 10)[0] - struct.unpack_from("<H", hdr, 6)[0] + 1
-    bpl = struct.unpack_from("<H", hdr, 66)[0]
-    img = bytearray()
-    while len(img) < bpl * h:
-        b = bio.read(1)
-        if not b:
-            break
-        b = b[0]
-        if b & 0xC0 == 0xC0:
-            img += bio.read(1) * (b & 0x3F)
-        else:
-            img.append(b)
-    # palette at end, marker 0x0C + 768 bytes
-    tail = pcx[-769:]
-    pal = [(0, 0, 0)] * 256
-    if len(tail) == 769 and tail[0] == 0x0C:
-        pal = [tuple(tail[1 + i * 3: 4 + i * 3]) for i in range(256)]
-    pix = b"".join(img[r * bpl: r * bpl + w] for r in range(h))
-    return w, h, pix, pal
+    w, h = _pcx_size(pcx)
+    return w, h, _pcx_pixels(pcx), _pcx_palette(pcx)
 
 
 def _png_decode(raw, fmt):

@@ -116,12 +116,15 @@ def main(core_path, rom):
               run(core, select_state, 20, qcbhcf(), [PAD_X]), 38, 104)
         check("Final Bringer MAX",
               run(core, select_state, 20, hcbhcb(), [PAD_Y, PAD_X]), 46, 104)
+        # Arcade HE is 32/103 (DM) and 55/103 (SDM): about 62 and 107 on
+        # the port's 200 HP.  The old floors (80/96) were the pre-calibration
+        # port numbers.
         check("Heidern End weak",
-              run(core, select_state, 24, qcbhcf(), [PAD_B]), 80, 115)
+              run(core, select_state, 24, qcbhcf(), [PAD_B]), 58, 115)
         check("Heidern End strong",
-              run(core, select_state, 24, qcbhcf(), [PAD_A]), 80, 115)
+              run(core, select_state, 24, qcbhcf(), [PAD_A]), 58, 115)
         check("Heidern End MAX",
-              run(core, select_state, 24, hcbhcb(), [PAD_Y]), 96, 116)
+              run(core, select_state, 24, hcbhcb(), [PAD_Y]), 90, 116)
     finally:
         core.close()
 

@@ -31,20 +31,20 @@ HP1 = 0x4010
 HP2 = 0x4050
 POW1 = 0x4030
 POW2 = 0x4070
-AI_DBG_THREAT = 0x4678
-AI_DBG_BLOCK = 0x4679
-AI_DBG_SPEC = 0x467A
-AI_DBG_THROW = 0x467B
-AI_DBG_PROJ = 0x467C
-AI_DBG_MAX = 0x467D
-AI_DBG_PUNISH = 0x467E
-AI_DBG_SUPER = 0x467F
-AI_DBG_AIR = 0x4680
-AI_DBG_BLOW = 0x4681
-AI_DBG_AA = 0x4682
-AI_DBG_AAF = 0x4683
-AI_DBG_JUMP = 0x4684
-AI_DBG_COMBO = 0x4686
+AI_DBG_THREAT = 0x4688
+AI_DBG_BLOCK = 0x4689
+AI_DBG_SPEC = 0x468A
+AI_DBG_THROW = 0x468B
+AI_DBG_PROJ = 0x468C
+AI_DBG_MAX = 0x468D
+AI_DBG_PUNISH = 0x468E
+AI_DBG_SUPER = 0x468F
+AI_DBG_AIR = 0x4688
+AI_DBG_BLOW = 0x4689
+AI_DBG_AA = 0x468A
+AI_DBG_AAF = 0x468B
+AI_DBG_JUMP = 0x468C
+AI_DBG_COMBO = 0x468E
 
 
 def tap(core, button, port=0):
@@ -148,6 +148,33 @@ def run_level(level, p2=1, frames=3600, close=False):
         core.close()
 
 
+def run_falling_anti_air():
+    """Make a human jump into a level-9 CPU from a reproducible distance.
+
+    A free-running CPU-vs-CPU bout can end without a descending jump-in at
+    anti-air range after a move-timing change.  That does not exercise the
+    branch at all.  Both counters must rise here, including the falling
+    branch; keep the rest of the personality checks on the full bout.
+    """
+    core = boot()
+    try:
+        start_bout(core, 9)
+        core.ram[CPU1] = 1
+        core.ram[CPU2] = 0
+        core.put(0x4000, 100 << 8)
+        core.put(0x4040, 148 << 8)
+        core.buttons = [set(), set()]
+        core.step(4)
+        for _ in range(3):
+            core.buttons[1] = {4, 6}  # human P2 jumps toward the P1 CPU
+            core.step(7)
+            core.buttons[1] = set()
+            core.step(110)
+        return core.ram[AI_DBG_AA], core.ram[AI_DBG_AAF]
+    finally:
+        core.close()
+
+
 def main():
     high = run_level(9)
     print("level 9 counters:", high)
@@ -160,8 +187,9 @@ def main():
     assert high["jump"] > 0, "CPU never launched a jump-in"
     assert high["air"] > 0, "CPU never pressed a jump-in air attack"
     assert high["blow"] > 0, "CPU never used the CD blowback"
-    assert high["aa"] > 0, "CPU never answered a falling jump-in"
-    assert high["aaf"] > 0, "CPU never answered a jump-in while falling"
+    aa, aaf = run_falling_anti_air()
+    assert aa > 0, "CPU never answered a controlled jump-in"
+    assert aaf > 0, "CPU never answered a controlled falling jump-in"
     assert high["combo"] > 0, "CPU never hit-confirmed into a special/super"
 
     low = run_level(1)

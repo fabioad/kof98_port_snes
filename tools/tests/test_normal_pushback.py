@@ -4,7 +4,8 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 from build_fight import (CHARS, DAMAGE_NORMAL_SIDS,  # noqa: E402
-                         NORMAL_PUSH_LIMIT, ROOT)
+                          NORMAL_LIGHT_PUSH, NORMAL_HEAVY_PUSH,
+                          NORMAL_LIGHT_SIDS, ROOT)
 
 
 def _table(text, name):
@@ -29,8 +30,8 @@ def _signed(value):
 
 
 class NormalPushbackTests(unittest.TestCase):
-    def test_normals_stay_within_a_third_of_the_screen(self):
-        """Imported arcade velocities must not pin the victim to the wall."""
+    def test_normals_match_arcade_light_and_heavy_pushback(self):
+        """MAME: light 29 px, heavy 63 px; ground hit uses friction."""
         checked = 0
         for name in sorted(CHARS):
             path = os.path.join(ROOT, "build/gen_fight",
@@ -53,6 +54,8 @@ class NormalPushbackTests(unittest.TestCase):
                 air = slide[sid][0]
                 if ground <= 0 and air <= 0:
                     continue
+                target = (NORMAL_LIGHT_PUSH if sid in NORMAL_LIGHT_SIDS
+                          else NORMAL_HEAVY_PUSH)
                 # HitVel is (ground vx, ground vy, air vx, air vy);
                 # GVel is (ground vx, air vx, air vy).
                 for label, table, idx, window in (
@@ -63,9 +66,18 @@ class NormalPushbackTests(unittest.TestCase):
                     if sid >= len(table) or window <= 0:
                         continue
                     velocity = _signed(table[sid][idx])
-                    travel = abs(velocity) * window / 256.0
+                    if label == "hit":
+                        # StHit moves once at full speed, then brakes by
+                        # 3/16 each subsequent tick (integer 8.8 math).
+                        current = abs(velocity)
+                        travel = 0
+                        for _ in range(window):
+                            travel += current / 256.0
+                            current -= current // 4 - current // 16
+                    else:
+                        travel = abs(velocity) * window / 256.0
                     self.assertLessEqual(
-                        travel, NORMAL_PUSH_LIMIT + 0.5,
+                        travel, target + 2,
                         f"{name} sid {sid} {label} travels {travel:.1f}px")
                     checked += 1
         self.assertGreater(checked, 100)

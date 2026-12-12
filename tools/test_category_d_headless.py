@@ -50,10 +50,13 @@ def feed(core, steps, buttons, hold=2, charge=None):
     for token in steps:
         core.buttons[0] = set(token)
         last = set(token)
-        core.step(hold)
-    core.buttons[0] = set(buttons)
-    core.step(hold)
+        core.step(max(hold, 4))
+    # The pad pipeline needs ~5 frames before the fighter sees a press; keep
+    # the motion's final direction held through it (the arcade shortcut).
+    core.buttons[0] = last | set(buttons)
+    core.step(6)
     core.buttons[0] = set()
+    core.step(1)
 
 
 # name, steps, buttons, hold, charge, min damage, expected sids
@@ -66,7 +69,7 @@ CASES = (
     ("terry 3000", (BACK, F), {WEAK}, 2, (D, 20), 20, {85}),
     ("terry 3010", (BACK, F), {STRONG}, 2, (D, 20), 25, {86}),
     ("terry 3050", (BACK, F), {WEAK, STRONG}, 2, (D, 20), 15, {87}),
-    ("athena 4000", (F, D, BACK, F, D, BACK), {STRONG}, 3, None, 50, {88}),
+    ("athena 4000", HCB2, {WEAK, STRONG}, 3, None, 50, {88}),
     ("athena 3000", HCB2, {WEAK}, 3, None, 35, {85}),
     ("athena 3050", QCF2, {WEAK}, 3, None, 35, {86}),
     ("athena 3100", QCF2, {PHYS_B}, 3, None, 30, {87}),

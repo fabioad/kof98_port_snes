@@ -876,16 +876,238 @@ CCH_out:
     plp
     rtl
 
+; The normal's source ActTab can issue MoveHitReset.  A connected normal is
+; single-hit: don't re-arm it until EnterState chooses a new normal.
+; Called from AO_hitreset, X=fofs, A8; carry set means keep the latch.
+NormalResetGateFar:
+    php
+    sep #$20
+    .ACCU 8
+    lda FP+F_STATE,x
+    cmp #S_PUNCH.b
+    bcc NRG_allow
+    cmp #(S_SKICK+1).b
+    bcc NRG_normal
+    cmp #S_CPUNCH.b
+    bcc NRG_allow
+    cmp #(S_CSKICK+1).b
+    bcs NRG_allow
+NRG_normal:
+    lda FP+F_NORMHIT,x
+    bne NRG_block
+NRG_allow:
+    plp
+    clc
+    rtl
+NRG_block:
+    plp
+    sec
+    rtl
+
+; Save only fresh A/B presses after a light normal has connected.  Hitstop
+; buffers its inputs in PauseInputBuffer, which doesn't run TickFighter.
+LightChainBufferFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    ldx fofs
+    lda FP+F_HITDONE,x
+    and #$00FF.w
+    beq LCB_out
+    lda FP+F_STATE,x
+    and #$00FF.w
+    cmp #S_PUNCH.w
+    beq LCB_press
+    cmp #S_KICK.w
+    beq LCB_press
+    cmp #S_CPUNCH.w
+    beq LCB_press
+    cmp #S_CKICK.w
+    bne LCB_out
+LCB_press:
+    sep #$20
+    .ACCU 8
+    lda.b pausecnt
+    cmp #4.b
+    bcs LCB_out                         ; too early in hitstop to chain
+    rep #$20
+    .ACCU 16
+    lda FP+F_JOYPR,x
+    and #(JOY_Y|JOY_B).w
+    beq LCB_out
+    xba                                ; Y/B are in the high joy byte
+    sep #$20
+    .ACCU 8
+    and #$C0.b
+    sta.b scr6
+    rep #$20
+    .ACCU 16
+    lda FP+F_JOY,x
+    and #JOY_DN.w
+    beq +
+    lda #$0001.w                        ; pressed while crouching
++   sep #$20
+    .ACCU 8
+    ora.b scr6
+    sta FP+F_CHAINP,x
+    rep #$20
+    .ACCU 16
+    lda FP+F_STIME,x
+    cmp #6.w
+    bcc LCB_early
+    sep #$20
+    .ACCU 8
+    stz FP+F_CHAINAT,x                  ; a fresh live press replaces an early one
+    bra LCB_out
+LCB_early:
+    sep #$20
+    .ACCU 8
+    lda #1.b                            ; early presses buffered only to 6
+    sta FP+F_CHAINAT,x
+LCB_out:
+    plp
+    rtl
+
+; Hit-confirmed light chain: press after the hit (or during its hitstop),
+; never on whiff, and start no earlier than the arcade's ~17/19 frame gap.
+; F_STIME excludes hitstop; 6 is about 2 live frames after contact.
+; A16 = target normal sid, or 0; the caller enters it with SetState16.
+LightChainTryFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    jsl LightChainBufferFar
+    ldx fofs
+    lda FP+F_HITDONE,x
+    and #$00FF.w
+    beq LCT_no
+    lda FP+F_STATE,x
+    and #$00FF.w
+    cmp #S_PUNCH.w
+    beq LCT_time
+    cmp #S_KICK.w
+    beq LCT_time
+    cmp #S_CPUNCH.w
+    beq LCT_time
+    cmp #S_CKICK.w
+    bne LCT_no
+LCT_time:
+    lda FP+F_STIME,x
+    cmp #6.w
+    bcc LCT_no
+    lda FP+F_CHAINAT,x
+    and #$00FF.w
+    beq LCT_ready
+    lda FP+F_STIME,x
+    cmp #9.w                            ; hitstop-buffered press: late end
+    bcs LCT_no
+LCT_ready:
+    lda FP+F_CHAINP,x
+    and #$00FF.w
+    beq LCT_no
+    pha
+    sep #$20
+    .ACCU 8
+    stz FP+F_CHAINP,x
+    rep #$20
+    .ACCU 16
+    pla
+    sta.b scr6
+    and #$0040.w                       ; simultaneous A+B: A wins
+    beq LCT_kick
+    lda #S_PUNCH.w
+    bra LCT_posture
+LCT_kick:
+    lda #S_KICK.w
+LCT_posture:
+    pha
+    lda.b scr6                         ; posture of the press itself
+    and #$0001.w
+    beq LCT_stand
+    pla
+    clc
+    adc #(S_CPUNCH-S_PUNCH).w          ; 5→19 / 7→21
+    bra LCT_done
+LCT_stand:
+    pla
+    bra LCT_done
+LCT_no:
+    lda #0.w
+LCT_done:
+    plp
+    rtl
+
+; Ground normals start with a short push impulse; brake by 3/16 per tick.
+; Called after Physics so the first tick travels at the full velocity.
+NormalSlideFrictionFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    ldx fofs
+    lda FP+F_PUSHFRIC,x
+    and #$00FF.w
+    beq NSF_done
+    lda FP+F_Y,x
+    bne NSF_done                        ; airborne knockback stays ballistic
+    lda FP+F_VX,x
+    bpl NSF_abs
+    eor #$FFFF.w
+    inc a
+NSF_abs:
+    sta scr0
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    sta scr1                            ; speed / 16
+    lda scr0
+    lsr a
+    lsr a
+    sec
+    sbc scr1                            ; speed * 3/16
+    sta scr1
+    lda scr0
+    sec
+    sbc scr1
+    pha
+    lda FP+F_VX,x
+    bpl NSF_positive
+    pla
+    eor #$FFFF.w
+    inc a
+    bra NSF_store
+NSF_positive:
+    pla
+NSF_store:
+    sta FP+F_VX,x
+NSF_done:
+    plp
+    rtl
+
 DownedGateFar:
     php
     rep #$30
     .ACCU 16
     .INDEX 16
-    ldx vofs
+    ldx aofs
+    lda FP+F_SFRZ,x                       ; frozen by a super flash: no hits
+    and #$00FF.w
+    beq +
+    jmp DG_block
++   ldx vofs
     lda FP+F_GRAB,x
     and #$00FF.w
     bne DG_block
-    lda FP+F_STATE,x
+    ; A counter-hit CD leaves the falling victim open until the body lands.
+    lda FP+F_JUGOPEN,x
+    and #$00FF.w
+    beq +
+    lda FP+F_Y,x
+    bne DG_allow
++   lda FP+F_STATE,x
     and #$00FF.w
     cmp #S_DOWN.w
     bne DG_getup
@@ -923,13 +1145,24 @@ DG_iori:
     ; (IoriOtgHitFar), the later ones juggle.  The Saku Tsumakushi pickup
     ; (88) connects the same way.
     cmp #CharIori.w
-    bne DG_block
+    bne DG_super
     lda FP+F_STATE,x
     and #$00FF.w
     cmp #87.w
     beq DG_allow
     cmp #88.w
     beq DG_allow
+    ; falls through
+DG_super:
+    ; A super reaches a victim that is still falling (K2); everything else
+    ; needs the fall to be open (counter hit).
+    lda aofs
+    jsl SuperLockRowFar
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    and #$0080.w
+    bne DG_allow
     bra DG_block
 DG_getup:
     cmp #S_GETUP.w

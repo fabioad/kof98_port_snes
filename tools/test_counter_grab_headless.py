@@ -119,14 +119,15 @@ def main(core_path, rom):
 
             for d in seq:
                 core.buttons[0] = set(d)
-                core.step(2)
+                core.step(4)                # pad latch lands 2 frames late
+            # Press within FINAL_GRACE of letting go of the last direction:
+            # the arcade matcher requires the button no more than ~5 ticks
+            # after the half-circle's final back input.  A crouch-rise state
+            # still accepts specials, so there is no need to wait for idle.
             core.buttons[0] = set()
-            for _ in range(30):            # let crouch->stand finish
-                if core.ram[F_STATE] == 0:
-                    break
-                core.step()
+            core.step(1)
             core.buttons[0] = {button}
-            core.step(3)
+            core.step(4)
             core.buttons[0] = set()
             if core.ram[F_STATE] != stance:
                 failed.append(f"{name}: stance {core.ram[F_STATE]} != {stance}")

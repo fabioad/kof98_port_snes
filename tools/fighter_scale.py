@@ -103,17 +103,29 @@ def best_grid(solid):
     """Padding (x, y) that lets the fewest tiles cover the sprite: a cell
     with one busy quadrant costs a single 8x8 tile, any other four."""
     h, w = solid.shape
+    # Summed-area table: the pixels inside any cell are four lookups.
+    area = np.zeros((h + 1, w + 1), np.int32)
+    np.cumsum(np.cumsum(solid, axis=0, dtype=np.int32), axis=1,
+              out=area[1:, 1:])
+
+    def edges(size, off):
+        cells = -(-(size + off) // 8)
+        cells += cells % 2                  # whole 16x16 cells
+        return np.clip(np.arange(cells + 1) * 8 - off, 0, size)
+
+    rows = [edges(h, oy) for oy in range(16)]
+    cols = [edges(w, ox) for ox in range(16)]
     best = None
     for oy in range(16):
+        strip = area[rows[oy]]
+        strip = strip[1:] - strip[:-1]
         for ox in range(16):
-            q = np.add.reduceat(np.add.reduceat(
-                np.pad(solid, ((oy, 0), (ox, 0))).astype(np.int32),
-                np.arange(0, h + oy, 8), axis=0),
-                np.arange(0, w + ox, 8), axis=1) > 0
-            q = np.pad(q, ((0, q.shape[0] % 2), (0, q.shape[1] % 2)))
-            n = (q[::2, ::2].astype(int) + q[1::2, ::2] + q[::2, 1::2]
+            cell = strip[:, cols[ox]]
+            q = (cell[:, 1:] - cell[:, :-1]) > 0
+            n = (q[::2, ::2].astype(np.int8) + q[1::2, ::2] + q[::2, 1::2]
                  + q[1::2, 1::2])
-            cost = (int((n == 1).sum() + 4 * (n > 1).sum()), ox + oy)
+            ones = np.count_nonzero(n == 1)
+            cost = (ones + 4 * (np.count_nonzero(n) - ones), ox + oy)
             if best is None or cost < best[0]:
                 best = (cost, ox, oy)
     return best[1], best[2]

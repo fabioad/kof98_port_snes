@@ -38,10 +38,13 @@ SPECIALS = set(range(48, 67))
 SUPERS = set(range(85, 90))
 
 
-def tap(core, buttons, ticks=2):
+def tap(core, buttons, ticks=3):
     core.buttons[0] = set(buttons)
     core.step(ticks)
     core.buttons[0] = set()
+    # Snes9x latches the pad one frame after the harness writes it; the
+    # extra tick lets the release be sampled so the next press is an edge.
+    core.step(1)
 
 
 def start_close(core, select_state, power=None):
@@ -75,10 +78,14 @@ def connect_normal(core, button, expected_state):
 
 
 def buffer_qcf(core, count=1):
+    # Four ticks per direction: Snes9x's pad callback lands two frames
+    # after the write, so a 2-tick hold can drop the down stroke entirely
+    # and turn QCFx2 into a single QCF (which fires the special, not the
+    # super).
     for _ in range(count):
         for direction in ((DOWN,), (DOWN, RIGHT), (RIGHT,)):
             core.buttons[0] = set(direction)
-            core.step(2)
+            core.step(4)
             core.buttons[0] = set()
 
 

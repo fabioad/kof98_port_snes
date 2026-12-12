@@ -67,9 +67,11 @@ def effect_cells(core):
 
 
 def special(core, motion, button):
-    for direction in motion:
+    for direction in motion[:-1]:
         step_buttons(core, direction)
-    step_buttons(core, {button})
+    # Arcade J1: keep the final direction through the button press. Releasing
+    # it before the punch intentionally breaks the special into a normal.
+    step_buttons(core, set(motion[-1]) | {button})
 
 
 def check_psychic_ball(core, label):

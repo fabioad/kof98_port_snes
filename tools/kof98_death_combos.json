@@ -1,0 +1,4340 @@
+{
+ "source": "docs/MELHORIAS_JOGABILIDADE_ARCADE_2026-12-10.md §6 + melhorias_jogabilidade/kof98-death-combos.mp4",
+ "note": "inputs are filled by the arcade capture pass; status tracks the port validation",
+ "combos": [
+  {
+   "id": "D01",
+   "time": "0:00",
+   "match": "Kyo × Mature",
+   "sequence_pt": "Super em counter; C; golpes de comando; MAX; Orochinagi SDM",
+   "hits": "9",
+   "mechanics": "CT GC 2S EX",
+   "inputs": {
+    "attacker": "kyo",
+    "victim": "mature",
+    "finder": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    },
+    "frames": [
+     [
+      [
+       4,
+       7
+      ],
+      6
+     ],
+     [
+      [],
+      29
+     ],
+     [
+      [
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      5
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       6
+      ],
+      3
+     ],
+     [
+      [],
+      125
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       7
+      ],
+      3
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       7,
+       11
+      ],
+      3
+     ]
+    ],
+    "ko": true,
+    "relaxed": 2,
+    "steps": [
+     "j9D",
+     "214214B:S",
+     "236236R:S"
+    ],
+    "hits": 10
+   },
+   "status": "scripted_relaxed"
+  },
+  {
+   "id": "D02",
+   "time": "0:10",
+   "match": "Daimon × Billy",
+   "sequence_pt": "Voadora cruzada; →+B?; ↓C; Jigoku Gokuraku Otoshi SDM",
+   "hits": "–",
+   "mechanics": "CT XU AG",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 130,
+    "steps": [
+     "j9D",
+     "2C",
+     "4123641236BD:S"
+    ],
+    "setup": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D03",
+   "time": "0:21",
+   "match": "Benimaru × Billy",
+   "sequence_pt": "Voadora cruzada; Raijinken no ar; ↓B em cadeia; Raikouken SDM",
+   "hits": "13+",
+   "mechanics": "CT XU CF",
+   "inputs": {
+    "attacker": "benimaru",
+    "victim": "billy",
+    "finder": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    },
+    "frames": [
+     [
+      [
+       4,
+       7
+      ],
+      6
+     ],
+     [
+      [],
+      33
+     ],
+     [
+      [
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      1
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       7
+      ],
+      3
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       7,
+       9
+      ],
+      3
+     ],
+     [
+      [],
+      30
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       7,
+       9
+      ],
+      3
+     ],
+     [
+      [],
+      24
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       7,
+       9
+      ],
+      3
+     ]
+    ],
+    "ko": true,
+    "relaxed": 1,
+    "steps": [
+     "j9D",
+     "236236AC:S",
+     "236236AC:S",
+     "236236AC:S"
+    ],
+    "hits": 12
+   },
+   "status": "scripted_relaxed"
+  },
+  {
+   "id": "D04",
+   "time": "0:29",
+   "match": "Andy × Billy",
+   "sequence_pt": "Voadora; C; golpe de comando; Hishou Ryuusei Ken SDM",
+   "hits": "9",
+   "mechanics": "CT GC",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 200,
+    "steps": [
+     "j9D",
+     "236236BD:S",
+     "236236A:S"
+    ],
+    "setup": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D05",
+   "time": "0:38",
+   "match": "Terry × Chizuru",
+   "sequence_pt": "Power Geyser em counter; golpes em pé; Power Geyser SDM",
+   "hits": "5",
+   "mechanics": "CT 2S EX",
+   "inputs": {
+    "attacker": "terry",
+    "victim": "chizuru",
+    "finder": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    },
+    "frames": [
+     [
+      [
+       4,
+       7
+      ],
+      6
+     ],
+     [
+      [],
+      33
+     ],
+     [
+      [
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       6,
+       9
+      ],
+      3
+     ],
+     [
+      [],
+      55
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      3
+     ],
+     [
+      [
+       6
+      ],
+      3
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      3
+     ],
+     [
+      [
+       6
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       6,
+       9
+      ],
+      3
+     ]
+    ],
+    "ko": true,
+    "relaxed": 2,
+    "steps": [
+     "j9D",
+     "214214AC:S",
+     "214214AC:S"
+    ],
+    "hits": 10
+   },
+   "status": "scripted_relaxed"
+  },
+  {
+   "id": "D06",
+   "time": "0:44",
+   "match": "Joe × Yamazaki",
+   "sequence_pt": "Screw Upper SDM em counter; corrida, C, →+B, chutes; Bakuretsu Hurricane",
+   "hits": "28",
+   "mechanics": "CT GC 2S JG",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 160,
+    "steps": [
+     "j9D",
+     "236236B:S"
+    ],
+    "setup": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D07",
+   "time": "0:54",
+   "match": "Ryo × Chris",
+   "sequence_pt": "Haou Shoukou Ken; voadora cruzada com o projétil; C; Ryuuko Ranbu SDM",
+   "hits": "26",
+   "mechanics": "CT XU PJ 2S EX",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 174,
+    "steps": [
+     "j9D",
+     "641236A:S",
+     "2363214AC:S"
+    ],
+    "setup": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D08",
+   "time": "1:06",
+   "match": "Robert × Chris",
+   "sequence_pt": "Como D07, com golpe de comando",
+   "hits": "29",
+   "mechanics": "CT XU PJ GC 2S EX",
+   "inputs": {
+    "attacker": "robert",
+    "victim": "chris",
+    "finder": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    },
+    "frames": [
+     [
+      [
+       4,
+       7
+      ],
+      6
+     ],
+     [
+      [],
+      27
+     ],
+     [
+      [
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      6
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       7,
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      159
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       7,
+       8
+      ],
+      3
+     ]
+    ],
+    "ko": true,
+    "relaxed": 1,
+    "steps": [
+     "j9D",
+     "2141236BD:S",
+     "2141236BD:S"
+    ],
+    "hits": 9
+   },
+   "status": "scripted_relaxed"
+  },
+  {
+   "id": "D09",
+   "time": "1:19",
+   "match": "Yuri × Chris",
+   "sequence_pt": "Como D07; Hien Hou'ou Kyaku SDM",
+   "hits": "28",
+   "mechanics": "CT XU PJ 2S EX",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 125,
+    "steps": [
+     "j9D",
+     "C",
+     "2363214D:S"
+    ],
+    "setup": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D10",
+   "time": "1:28",
+   "match": "Leona × Chin",
+   "sequence_pt": "Brinco-bomba; voadora cruzada com a explosão; C; →+B; Rebel Spark SDM",
+   "hits": "5+",
+   "mechanics": "CT XU PJ GC",
+   "inputs": {
+    "attacker": "leona",
+    "victim": "chin",
+    "finder": {
+     "gap": 40,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": "C",
+     "lead": 4,
+     "x1": 110
+    },
+    "frames": [
+     [
+      [],
+      6
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       7
+      ],
+      3
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       7
+      ],
+      3
+     ],
+     [
+      [],
+      142
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       7
+      ],
+      3
+     ],
+     [
+      [],
+      37
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      3
+     ],
+     [
+      [
+       6
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      3
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       7
+      ],
+      3
+     ],
+     [
+      [],
+      20
+     ]
+    ],
+    "ko": true,
+    "relaxed": 2,
+    "steps": [
+     "236236A:S",
+     "2141236B:S",
+     "2141236B:S"
+    ],
+    "hits": 3
+   },
+   "status": "scripted_relaxed"
+  },
+  {
+   "id": "D11",
+   "time": "1:37",
+   "match": "Ralf × Billy",
+   "sequence_pt": "Pulo curto com ataque; C; Umanori Vulcan Punch SDM",
+   "hits": "23",
+   "mechanics": "CT",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 171,
+    "steps": [
+     "j9C",
+     "C",
+     "236236A:S"
+    ],
+    "setup": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D12",
+   "time": "1:47",
+   "match": "Clark × Ralf",
+   "sequence_pt": "Voadora; C; →+B; Running Three SDM",
+   "hits": "–",
+   "mechanics": "GC AG",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 145,
+    "steps": [
+     "j9D",
+     "C",
+     "4123641236BD:S"
+    ],
+    "setup": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D13",
+   "time": "2:00",
+   "match": "Athena × Billy",
+   "sequence_pt": "Reflete o super do Billy; Psycho Ball; voadora; C; →+B; finalização",
+   "hits": "9+",
+   "mechanics": "RF GC",
+   "inputs": {
+    "attacker": "athena",
+    "victim": "billy",
+    "finder": {
+     "gap": 96,
+     "power": 3000,
+     "max": false,
+     "hp1": null,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    },
+    "frames": [
+     [
+      [
+       4,
+       7
+      ],
+      6
+     ],
+     [
+      [],
+      28
+     ],
+     [
+      [
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      14
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       7
+      ],
+      3
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       7
+      ],
+      3
+     ],
+     [
+      [],
+      16
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       7
+      ],
+      3
+     ],
+     [
+      [],
+      14
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       7
+      ],
+      3
+     ]
+    ],
+    "ko": true,
+    "relaxed": 0,
+    "steps": [
+     "j9D",
+     "236236A:S",
+     "236236A:S",
+     "236236A:S"
+    ],
+    "hits": 14
+   },
+   "status": "scripted"
+  },
+  {
+   "id": "D14",
+   "time": "2:11",
+   "match": "Kensou × Billy",
+   "sequence_pt": "Choukyuudan; voadora; C; golpe de comando; super do dragão SDM",
+   "hits": "14",
+   "mechanics": "CT PJ GC",
+   "inputs": {
+    "attacker": "kensou",
+    "victim": "billy",
+    "finder": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    },
+    "frames": [
+     [
+      [
+       4,
+       7
+      ],
+      6
+     ],
+     [
+      [],
+      22
+     ],
+     [
+      [
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      4
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       7
+      ],
+      3
+     ],
+     [
+      [],
+      42
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       7
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      3
+     ],
+     [
+      [
+       6
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       6,
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      16
+     ]
+    ],
+    "ko": true,
+    "relaxed": 1,
+    "steps": [
+     "j9D",
+     "2141236A:S",
+     "2363214BD:S"
+    ],
+    "hits": 5
+   },
+   "status": "scripted_relaxed"
+  },
+  {
+   "id": "D15",
+   "time": "2:21",
+   "match": "Chin × Billy",
+   "sequence_pt": "Voadora cruzada; C; Gouen Shourai? SDM",
+   "hits": "4+",
+   "mechanics": "XU",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 191,
+    "steps": [
+     "j9D",
+     "236236B:S"
+    ],
+    "setup": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D16",
+   "time": "2:28",
+   "match": "Chizuru × Billy",
+   "sequence_pt": "Voadora; C; ↓ fraco; C; Tenjin no Kotowari; super; Reigi no Ishizue?",
+   "hits": "6+",
+   "mechanics": "CT CF 2S",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 141,
+    "steps": [
+     "j9D",
+     "2A",
+     "2141236AC:S"
+    ],
+    "setup": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D17",
+   "time": "2:37",
+   "match": "King × Billy",
+   "sequence_pt": "Super em troca de golpes; voadora; Silent Flash? SDM",
+   "hits": "12",
+   "mechanics": "CT 2S EX",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 170,
+    "steps": [
+     "j9D",
+     "2B",
+     "2363214BD:S"
+    ],
+    "setup": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D18",
+   "time": "2:46",
+   "match": "Mai × Choi",
+   "sequence_pt": "Super em troca; MAX rápido; voadora; leques; SDM",
+   "hits": "7",
+   "mechanics": "CT PJ 2S",
+   "inputs": {
+    "attacker": "mai",
+    "victim": "choi",
+    "finder": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    },
+    "frames": [
+     [
+      [
+       4,
+       7
+      ],
+      6
+     ],
+     [
+      [],
+      27
+     ],
+     [
+      [
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      23
+     ],
+     [
+      [
+       9
+      ],
+      3
+     ],
+     [
+      [],
+      4
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       7
+      ],
+      3
+     ],
+     [
+      [],
+      42
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       7,
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      3
+     ]
+    ],
+    "ko": true,
+    "relaxed": 2,
+    "steps": [
+     "j9D",
+     "C",
+     "236236A:S",
+     "236236BD:S"
+    ],
+    "hits": 5
+   },
+   "status": "scripted_relaxed"
+  },
+  {
+   "id": "D19",
+   "time": "2:55",
+   "match": "Kim × Terry",
+   "sequence_pt": "Hishou Kyaku; chute; pisões; Hou'ou Kyaku SDM",
+   "hits": "26",
+   "mechanics": "JG",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 151,
+    "steps": [
+     "j9D",
+     "2C",
+     "214214BD:S"
+    ],
+    "setup": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D20",
+   "time": "3:05",
+   "match": "Chang × Saisyu",
+   "sequence_pt": "Entrada cruzada; Tekkyuu Dai Bousou SDM; segundo super",
+   "hits": "19+",
+   "mechanics": "XU 2S",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 193,
+    "steps": [
+     "j9D",
+     "C",
+     "2363214AC:S"
+    ],
+    "setup": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D21",
+   "time": "3:15",
+   "match": "Choi × Chin",
+   "sequence_pt": "Tornado SDM em counter; golpes fracos; Hou'ou Kyaku",
+   "hits": "17",
+   "mechanics": "CT CF 2S",
+   "inputs": {
+    "attacker": "choi",
+    "victim": "chin",
+    "finder": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    },
+    "frames": [
+     [
+      [
+       4,
+       7
+      ],
+      6
+     ],
+     [
+      [],
+      32
+     ],
+     [
+      [
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      1
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      1
+     ],
+     [
+      [
+       6,
+       10
+      ],
+      3
+     ],
+     [
+      [],
+      11
+     ]
+    ],
+    "ko": true,
+    "relaxed": 2,
+    "steps": [
+     "j9D",
+     "214214L:S"
+    ],
+    "hits": 7
+   },
+   "status": "scripted_relaxed"
+  },
+  {
+   "id": "D22",
+   "time": "3:26",
+   "match": "Yashiro × Athena",
+   "sequence_pt": "Final Impact carregado SDM em troca; segundo Final Impact na queda",
+   "hits": "–",
+   "mechanics": "CT JG CO 2S",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 116,
+    "steps": [
+     "j9D",
+     "236236B:S"
+    ],
+    "setup": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D23",
+   "time": "3:32",
+   "match": "Shermie × Chin",
+   "sequence_pt": "Voadora cruzada; C; →+B; Shermie Carnival SDM",
+   "hits": "–",
+   "mechanics": "CT XU GC AG",
+   "inputs": {
+    "attacker": "shermie",
+    "victim": "chin",
+    "finder": {
+     "gap": 96,
+     "power": 3000,
+     "max": false,
+     "hp1": null,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    },
+    "frames": [
+     [
+      [
+       4,
+       7
+      ],
+      6
+     ],
+     [
+      [],
+      23
+     ],
+     [
+      [
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      6
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       6,
+       9
+      ],
+      3
+     ],
+     [
+      [],
+      59
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       6,
+       9
+      ],
+      3
+     ]
+    ],
+    "ko": true,
+    "relaxed": 0,
+    "steps": [
+     "j9D",
+     "214AC:S",
+     "214AC:S"
+    ],
+    "hits": 4
+   },
+   "status": "scripted"
+  },
+  {
+   "id": "D24",
+   "time": "3:43",
+   "match": "Chris × Billy",
+   "sequence_pt": "Voadora cruzada; ↓B em cadeia; A; golpe de comando; super",
+   "hits": "12",
+   "mechanics": "XU CF GC",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 187,
+    "steps": [
+     "j9D",
+     "C",
+     "2141236C:S"
+    ],
+    "setup": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D25",
+   "time": "3:53",
+   "match": "Yamazaki × Brian",
+   "sequence_pt": "4 repetições de corrida + golpe + Suna-kake; Drill",
+   "hits": "10+",
+   "mechanics": "LP AG",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 179,
+    "steps": [
+     "236236A:S",
+     "6321463214AC:S"
+    ],
+    "setup": {
+     "gap": 40,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D26",
+   "time": "4:03",
+   "match": "Mary × Terry",
+   "sequence_pt": "Rolamento; voadora cruzada; A em cadeia até 21; SDM pegando no ar",
+   "hits": "21+",
+   "mechanics": "CT XU CF JG",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 179,
+    "steps": [
+     "j9D",
+     "D",
+     "214214A:S"
+    ],
+    "setup": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D27",
+   "time": "4:24",
+   "match": "Billy × Robert",
+   "sequence_pt": "Chou Kaen Senpuu Kon SDM; pulo; C; golpe de bastão; segundo super",
+   "hits": "18+",
+   "mechanics": "CT JG 2S",
+   "inputs": {
+    "attacker": "billy",
+    "victim": "robert",
+    "finder": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    },
+    "frames": [
+     [
+      [
+       4,
+       7
+      ],
+      6
+     ],
+     [
+      [],
+      24
+     ],
+     [
+      [
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      8
+     ],
+     [
+      [
+       7
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       6
+      ],
+      3
+     ],
+     [
+      [],
+      60
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       7
+      ],
+      3
+     ]
+    ],
+    "ko": true,
+    "relaxed": 2,
+    "steps": [
+     "j9D",
+     "63214B:S",
+     "236236B:S"
+    ],
+    "hits": 4
+   },
+   "status": "scripted_relaxed"
+  },
+  {
+   "id": "D28",
+   "time": "4:34",
+   "match": "Iori × Billy",
+   "sequence_pt": "**Yuri Ori repetido** em pulo curto cruzado; C; →+A; Ya Otome SDM",
+   "hits": "9+",
+   "mechanics": "CT XU LP GC EX",
+   "inputs": {
+    "attacker": "iori",
+    "victim": "billy",
+    "finder": {
+     "gap": 84,
+     "power": 3000,
+     "max": false,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    },
+    "frames": [
+     [
+      [
+       4,
+       7
+      ],
+      6
+     ],
+     [
+      [],
+      26
+     ],
+     [
+      [
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      13
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      1
+     ],
+     [
+      [
+       6,
+       9
+      ],
+      3
+     ],
+     [
+      [],
+      16
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      3
+     ],
+     [
+      [
+       6
+      ],
+      3
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      3
+     ],
+     [
+      [
+       6
+      ],
+      1
+     ],
+     [
+      [
+       6,
+       9
+      ],
+      3
+     ],
+     [
+      [],
+      14
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      3
+     ],
+     [
+      [
+       6
+      ],
+      3
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      3
+     ],
+     [
+      [
+       6
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       6,
+       9
+      ],
+      3
+     ]
+    ],
+    "ko": true,
+    "relaxed": 0,
+    "steps": [
+     "j9D",
+     "236236C:S",
+     "236236C:S",
+     "236236AC:S"
+    ],
+    "hits": 19
+   },
+   "status": "scripted"
+  },
+  {
+   "id": "D29",
+   "time": "4:48",
+   "match": "Mature × Terry",
+   "sequence_pt": "Rolamento; voadora cruzada; C; golpes fracos; Nocturnal Lights SDM",
+   "hits": "14",
+   "mechanics": "CT XU CF",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 181,
+    "steps": [
+     "j9D",
+     "623C:s",
+     "236236C:S",
+     "236236A:S"
+    ],
+    "setup": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D30",
+   "time": "4:58",
+   "match": "Vice × Daimon",
+   "sequence_pt": "CD no ar em counter; especial aéreo repetido no canto",
+   "hits": "37",
+   "mechanics": "CT JG LP CO EX",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 108,
+    "steps": [
+     "2A",
+     "6321463214AC:S"
+    ],
+    "setup": {
+     "gap": 40,
+     "power": 3000,
+     "max": false,
+     "hp1": 40,
+     "counter": "C",
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D31",
+   "time": "5:10",
+   "match": "Heidern × Athena",
+   "sequence_pt": "Cross Cutter e corrida junto; golpes; Final Bringer? SDM",
+   "hits": "6",
+   "mechanics": "CT PJ",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 147,
+    "steps": [
+     "j9D",
+     "2A",
+     "2141236BD:S"
+    ],
+    "setup": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D32",
+   "time": "5:22",
+   "match": "Takuma × Brian",
+   "sequence_pt": "MAX rápido; pulo; C; golpes fracos; Ryuuko Ranbu SDM",
+   "hits": "20+",
+   "mechanics": "CT CF",
+   "inputs": {
+    "attacker": "takuma",
+    "victim": "brian",
+    "finder": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": null,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    },
+    "frames": [
+     [
+      [
+       4,
+       7
+      ],
+      6
+     ],
+     [
+      [],
+      28
+     ],
+     [
+      [
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      6
+     ],
+     [
+      [
+       7
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       7,
+       9
+      ],
+      3
+     ],
+     [
+      [],
+      49
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       6
+      ],
+      3
+     ]
+    ],
+    "ko": true,
+    "relaxed": 0,
+    "steps": [
+     "j9D",
+     "641236AC:S",
+     "214214A:S"
+    ],
+    "hits": 7
+   },
+   "status": "scripted"
+  },
+  {
+   "id": "D33",
+   "time": "5:35",
+   "match": "Saisyu × Billy",
+   "sequence_pt": "Super no ar? em troca; voadora; C; golpe de comando; Orochinagi SDM",
+   "hits": "7",
+   "mechanics": "CT XU GC 2S EX",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 160,
+    "steps": [
+     "j9D",
+     "D",
+     "6321463214AC:S"
+    ],
+    "setup": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D34",
+   "time": "5:42",
+   "match": "Heavy D! × Terry",
+   "sequence_pt": "Rolamento; ↓B, ↓A e A em cadeia; forte; super SDM",
+   "hits": "28",
+   "mechanics": "CF",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 172,
+    "steps": [
+     "j9D",
+     "D",
+     "2141236AC:S"
+    ],
+    "setup": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D35",
+   "time": "5:57",
+   "match": "Lucky × Mature",
+   "sequence_pt": "Hell Bound em troca; chute; Lucky Driver SDM",
+   "hits": "11+",
+   "mechanics": "CT JG 2S EX",
+   "inputs": {
+    "attacker": "lucky",
+    "victim": "mature",
+    "finder": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    },
+    "frames": [
+     [
+      [
+       4,
+       7
+      ],
+      6
+     ],
+     [
+      [],
+      27
+     ],
+     [
+      [
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      5
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       7,
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      33
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      1
+     ],
+     [
+      [
+       6,
+       8
+      ],
+      3
+     ]
+    ],
+    "ko": true,
+    "relaxed": 2,
+    "steps": [
+     "j9D",
+     "236236BD:S",
+     "214214D:S"
+    ],
+    "hits": 7
+   },
+   "status": "scripted_relaxed"
+  },
+  {
+   "id": "D36",
+   "time": "6:05",
+   "match": "Brian × Chang",
+   "sequence_pt": "Big Bang Tackle em counter; especiais em sequência; agarrão",
+   "hits": "16+",
+   "mechanics": "CT JG AG EX",
+   "inputs": {
+    "attacker": "brian",
+    "victim": "chang",
+    "finder": {
+     "gap": 60,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": "C",
+     "lead": 4,
+     "x1": 110
+    },
+    "frames": [
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       7
+      ],
+      3
+     ],
+     [
+      [],
+      24
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       7
+      ],
+      3
+     ],
+     [
+      [],
+      32
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       7,
+       9
+      ],
+      3
+     ],
+     [
+      [],
+      25
+     ]
+    ],
+    "ko": true,
+    "relaxed": 1,
+    "steps": [
+     "236236B:S",
+     "236236B:S",
+     "236236AC:S"
+    ],
+    "hits": 3
+   },
+   "status": "scripted_relaxed"
+  },
+  {
+   "id": "D37",
+   "time": "6:18",
+   "match": "Kyo × Athena",
+   "sequence_pt": "Yami Barai; pulos; C; golpes de comando; Orochinagi SDM no canto",
+   "hits": "8",
+   "mechanics": "PJ GC JG CO",
+   "inputs": {
+    "attacker": "kyo",
+    "victim": "athena",
+    "finder": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    },
+    "frames": [
+     [
+      [
+       4,
+       7
+      ],
+      6
+     ],
+     [
+      [],
+      29
+     ],
+     [
+      [
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      5
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       6
+      ],
+      3
+     ],
+     [
+      [],
+      125
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       7
+      ],
+      3
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       7,
+       11
+      ],
+      3
+     ]
+    ],
+    "ko": true,
+    "relaxed": 1,
+    "steps": [
+     "j9D",
+     "214214B:S",
+     "236236R:S"
+    ],
+    "hits": 10
+   },
+   "status": "scripted_relaxed"
+  },
+  {
+   "id": "D38",
+   "time": "6:28",
+   "match": "Shingo × Billy",
+   "sequence_pt": "Super em troca (CRITICAL); ↓ forte; C; segundo super",
+   "hits": "4",
+   "mechanics": "CT 2S",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 184,
+    "steps": [
+     "j9D",
+     "2C",
+     "236236AC:S"
+    ],
+    "setup": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D39",
+   "time": "6:37",
+   "match": "Rugal × Billy",
+   "sequence_pt": "Kaiser Wave e corrida empurrando; voadora cruzada; ↓ fracos; chute; Gigantic Pressure SDM",
+   "hits": "6+",
+   "mechanics": "CT XU PJ CF",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 181,
+    "steps": [
+     "j9D",
+     "6321D:s",
+     "236236AC:S",
+     "623B:s",
+     "41236C:s",
+     "6D:cn",
+     "2A"
+    ],
+    "setup": {
+     "gap": 96,
+     "power": 3000,
+     "max": false,
+     "hp1": null,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D40",
+   "time": "6:48",
+   "match": "Terry × Choi",
+   "sequence_pt": "Power Wave e corrida junto; voadora com a onda; golpes; Power Geyser SDM",
+   "hits": "7+",
+   "mechanics": "CT PJ GC",
+   "inputs": {
+    "attacker": "terry",
+    "victim": "choi",
+    "finder": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    },
+    "frames": [
+     [
+      [
+       4,
+       7
+      ],
+      6
+     ],
+     [
+      [],
+      26
+     ],
+     [
+      [
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      1
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       6,
+       9
+      ],
+      3
+     ],
+     [
+      [],
+      55
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      3
+     ],
+     [
+      [
+       6
+      ],
+      3
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      3
+     ],
+     [
+      [
+       6
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       6,
+       9
+      ],
+      3
+     ]
+    ],
+    "ko": true,
+    "relaxed": 1,
+    "steps": [
+     "j9D",
+     "214214AC:S",
+     "214214AC:S"
+    ],
+    "hits": 10
+   },
+   "status": "scripted_relaxed"
+  },
+  {
+   "id": "D41",
+   "time": "6:57",
+   "match": "Andy × Choi",
+   "sequence_pt": "Hishouken e corrida junto; super com o projétil; voadora; golpes; segundo super",
+   "hits": "11",
+   "mechanics": "CT PJ GC 2S",
+   "inputs": {
+    "attacker": "andy",
+    "victim": "choi",
+    "finder": {
+     "gap": 40,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": "C",
+     "lead": 4,
+     "x1": 110
+    },
+    "frames": [
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       7
+      ],
+      3
+     ],
+     [
+      [],
+      25
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       7
+      ],
+      3
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       7,
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      131
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       7,
+       9
+      ],
+      3
+     ]
+    ],
+    "ko": true,
+    "relaxed": 1,
+    "steps": [
+     "6B:cn",
+     "236236BD:S",
+     "236236AC:S"
+    ],
+    "hits": 18
+   },
+   "status": "scripted_relaxed"
+  },
+  {
+   "id": "D42",
+   "time": "7:08",
+   "match": "Joe × Billy",
+   "sequence_pt": "Hurricane Upper e corrida empurrando; voadora; C; chute; Screw Upper SDM",
+   "hits": "12+",
+   "mechanics": "XU PJ GC",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 160,
+    "steps": [
+     "j9D",
+     "236236B:S"
+    ],
+    "setup": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D43",
+   "time": "7:16",
+   "match": "Robert × Choi",
+   "sequence_pt": "Haou Shoukou Ken e corrida junto; voadora; C; golpe de comando; Ryuuko Ranbu",
+   "hits": "19",
+   "mechanics": "CT XU PJ GC 2S",
+   "inputs": {
+    "attacker": "robert",
+    "victim": "choi",
+    "finder": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    },
+    "frames": [
+     [
+      [
+       4,
+       7
+      ],
+      6
+     ],
+     [
+      [],
+      28
+     ],
+     [
+      [
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      6
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       7,
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      147
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      3
+     ],
+     [
+      [
+       6
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      3
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       7,
+       8
+      ],
+      3
+     ]
+    ],
+    "ko": true,
+    "relaxed": 1,
+    "steps": [
+     "j9D",
+     "2141236BD:S",
+     "2141236BD:S"
+    ],
+    "hits": 9
+   },
+   "status": "scripted_relaxed"
+  },
+  {
+   "id": "D44",
+   "time": "7:27",
+   "match": "Yuri × Choi",
+   "sequence_pt": "Haou Shoukou Ken e corrida junto; voadora; C; super SDM",
+   "hits": "5+",
+   "mechanics": "CT XU PJ 2S",
+   "inputs": {
+    "attacker": "yuri",
+    "victim": "choi",
+    "finder": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": "C",
+     "lead": 4,
+     "x1": 110
+    },
+    "frames": [
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       7
+      ],
+      3
+     ],
+     [
+      [],
+      18
+     ],
+     [
+      [
+       7
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       7,
+       9
+      ],
+      3
+     ],
+     [
+      [],
+      58
+     ],
+     [
+      [
+       9
+      ],
+      3
+     ],
+     [
+      [],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       7,
+       9
+      ],
+      3
+     ],
+     [
+      [],
+      40
+     ]
+    ],
+    "ko": true,
+    "relaxed": 2,
+    "steps": [
+     "6B:cn",
+     "641236AC:S",
+     "C",
+     "641236AC:S"
+    ],
+    "hits": 4
+   },
+   "status": "scripted_relaxed",
+   "port_best": {
+    "damage": 125,
+    "steps": [
+     "j9D",
+     "C",
+     "2363214D:S"
+    ],
+    "setup": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D45",
+   "time": "7:35",
+   "match": "Mai × Andy",
+   "sequence_pt": "CD em counter; **Shinobi Bachi repetido** no canto; SDM final",
+   "hits": "18",
+   "mechanics": "CT JG LP CO 2S EX",
+   "inputs": {
+    "attacker": "mai",
+    "victim": "andy",
+    "finder": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    },
+    "frames": [
+     [
+      [
+       4,
+       7
+      ],
+      6
+     ],
+     [
+      [],
+      27
+     ],
+     [
+      [
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      23
+     ],
+     [
+      [
+       9
+      ],
+      3
+     ],
+     [
+      [],
+      4
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       7
+      ],
+      3
+     ],
+     [
+      [],
+      42
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       7,
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      3
+     ]
+    ],
+    "ko": true,
+    "relaxed": 2,
+    "steps": [
+     "j9D",
+     "C",
+     "236236A:S",
+     "236236BD:S"
+    ],
+    "hits": 5
+   },
+   "status": "scripted_relaxed"
+  },
+  {
+   "id": "D46",
+   "time": "7:47",
+   "match": "Billy × Mary",
+   "sequence_pt": "Chou Kaen Senpuu Kon SDM colado; chute; segundo super",
+   "hits": "13",
+   "mechanics": "2S",
+   "inputs": {
+    "attacker": "billy",
+    "victim": "mary",
+    "finder": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    },
+    "frames": [
+     [
+      [
+       4,
+       7
+      ],
+      6
+     ],
+     [
+      [],
+      20
+     ],
+     [
+      [
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      8
+     ],
+     [
+      [
+       7
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      3
+     ],
+     [
+      [
+       6
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       6
+      ],
+      3
+     ],
+     [
+      [],
+      59
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       7
+      ],
+      3
+     ]
+    ],
+    "ko": true,
+    "relaxed": 2,
+    "steps": [
+     "j9D",
+     "63214B:S",
+     "236236B:S"
+    ],
+    "hits": 4
+   },
+   "status": "scripted_relaxed"
+  },
+  {
+   "id": "D47",
+   "time": "7:55",
+   "match": "Yashiro (Orochi) × Mature",
+   "sequence_pt": "Super carregado em troca; chute; agarrão SDM",
+   "hits": "–",
+   "mechanics": "CT AG 2S EX",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 116,
+    "steps": [
+     "j9D",
+     "236236B:S"
+    ],
+    "setup": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D48",
+   "time": "8:06",
+   "match": "Shermie (Orochi) × Billy",
+   "sequence_pt": "Voadora; C; Ankoku Raikou Ken SDM",
+   "hits": "6+",
+   "mechanics": "CT",
+   "inputs": {
+    "attacker": "shermie",
+    "victim": "billy",
+    "finder": {
+     "gap": 96,
+     "power": 3000,
+     "max": false,
+     "hp1": null,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    },
+    "frames": [
+     [
+      [
+       4,
+       7
+      ],
+      6
+     ],
+     [
+      [],
+      23
+     ],
+     [
+      [
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      6
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       6,
+       9
+      ],
+      3
+     ],
+     [
+      [],
+      59
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       6,
+       9
+      ],
+      3
+     ]
+    ],
+    "ko": true,
+    "relaxed": 0,
+    "steps": [
+     "j9D",
+     "214AC:S",
+     "214AC:S"
+    ],
+    "hits": 4
+   },
+   "status": "scripted"
+  },
+  {
+   "id": "D49",
+   "time": "8:13",
+   "match": "Chris (Orochi) × Yashiro",
+   "sequence_pt": "Chama em counter; voadora; ↓ fraco; super da esfera",
+   "hits": "8",
+   "mechanics": "CT JG",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 187,
+    "steps": [
+     "j9D",
+     "C",
+     "2141236C:S"
+    ],
+    "setup": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  },
+  {
+   "id": "D50",
+   "time": "8:22",
+   "match": "Omega Rugal × Brian",
+   "sequence_pt": "Voadora cruzada; ↓B em cadeia; chute; Rugal Execution? SDM",
+   "hits": "14",
+   "mechanics": "XU CF",
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 200,
+    "steps": [
+     "j9D",
+     "2A",
+     "2624R:S",
+     "214R:s",
+     "214R:s"
+    ],
+    "setup": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    }
+   }
+  }
+ ]
+}

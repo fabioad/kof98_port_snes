@@ -27,7 +27,10 @@ PUNCH_Y, PUNCH_X = 1, 9
 KICK_W = 0
 
 
-def motion(core, steps, buttons, hold=3):
+def motion(core, steps, buttons, hold=4):
+    # Snes9x latches the pad one frame after the harness writes it; a 3-tick
+    # hold can lose the final diagonal of the DP and turn it into a crouch
+    # normal.  Four ticks guarantee every direction is sampled.
     for step in steps:
         core.buttons[0] = set(step)
         core.step(hold)
@@ -79,14 +82,21 @@ def main():
         # Orochinagi command; keep the classic double-HCB path covered.
         for label, steps in (("classic HCBx2", classic),):
             fresh_fight(core, select, 3000)
-            motion(core, steps, {PUNCH_Y, PUNCH_X}, hold=2)
+            # MAX Saishuu is a command grab in the port: its row is
+            # throw-gated (distance bit7/bit6), so the opponent must stand
+            # inside the grab range for that row to win over the shorter
+            # QCBx2 suffix (Koto Tsuki You).
+            core.put(0x4040, 110 << 8)
+            core.step(4)
+            motion(core, steps, {PUNCH_Y, PUNCH_X})
             st = core.ram[F_STATE]
             assert st == 87, (label, st)
             assert core.word(F_POWER) == 0, (label, core.word(F_POWER))
             print(f"PASS {label}: Kyo 87 Quick SDM")
 
-        # Composed super: Iori's Ya Otome (QCBHCF+P).  The QCB portion
-        # keeps its diagonal; only the HCF half loses the diagonals.
+        # Composed super: Iori's Ya Sakazaki (QCB~HCF+P, sid 106).  The QCB
+        # portion keeps its diagonal; only the HCF half loses the diagonals.
+        # (Ya Otome itself is QCFx2+P = sid 87.)
         qcbhcf_classic = [(DOWN,), (DOWN, LEFT), (LEFT,),
                           (DOWN, LEFT), (DOWN,), (DOWN, RIGHT), (RIGHT,)]
         qcbhcf_short = [(DOWN,), (DOWN, LEFT), (LEFT,),
@@ -102,9 +112,9 @@ def main():
             fresh_fight(core, select, 1000, p1="iori")
             motion(core, steps, {PUNCH_Y})
             st = core.ram[F_STATE]
-            assert st == 85, (label, st)
+            assert st == 106, (label, st)
             assert core.word(F_POWER) == 0, (label, core.word(F_POWER))
-            print(f"PASS {label}: Iori Ya Otome 85")
+            print(f"PASS {label}: Iori Ya Sakazaki 106")
 
         print("PASS input shortcuts: classic and shortcut paths")
     finally:

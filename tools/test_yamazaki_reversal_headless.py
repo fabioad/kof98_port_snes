@@ -110,13 +110,20 @@ def main(core_path, rom):
             press(core, port, {X}, 3)        # MUGEN y
 
         def jump_in(core, port):
-            # An 8-frame hold gives the jump enough height for the air normal
-            # to reach the counter inside its 43-frame stance window.  The old
-            # 2-frame tap fell short and never tested the airborne posture.
+            # Full jump, then the air normal on the way down so it reaches the
+            # counter inside its 43-frame stance window.  Driven by height:
+            # the takeoff is the arcade's shorter one now and the apex higher.
             core.buttons[port] = {UP}
-            core.step(8)
+            core.step(4)
             core.buttons[port] = set()
-            core.step(16)
+            y = F_X + 2 + port * FP2
+            top = 0
+            for _ in range(40):
+                core.step()
+                h = core.word(y) >> 8
+                top = max(top, h)
+                if top > 20 and h < top and h < 56:
+                    break
             press(core, port, {Y}, 3)
 
         # Yamazaki as P2 (CPU/opponent side), strong Sadomazo vs a punch.

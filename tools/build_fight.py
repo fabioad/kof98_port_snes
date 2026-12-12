@@ -8,6 +8,9 @@ Generates into build/gen_fight/:
   stage.chr      BG 4bpp tiles, stage.map 32x28 tilemap, stage_pal.bin
 """
 import os
+# One BLAS thread per process: the roster build already uses every CPU.
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
 import copy
 import collections
 import glob
@@ -24,6 +27,7 @@ import zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from asset_paths import resolve as resolve_asset
 from sff import Sff, Sprite, snes_pal, tiles4bpp
+import arcade_combat
 import close_normals
 import fighter_scale
 from kana_charset import KANA
@@ -246,6 +250,7 @@ ART_LOSS = []
 # bank, so tight per-character table banks do not grow.  Every normal opens
 # after the first third of its animation, on contact.
 CANCEL_OPENS = {}
+CANCEL_EXTRA = {}     # char -> (command normal sids, super-cancelable sids)
 
 # Generated per-character CPU AI move tables (see ai_move_table below).
 AI_COUNTS = {}
@@ -2067,7 +2072,7 @@ POST_CAL_VEL = {
     "athena":   {54: (3, 5), 53: (4, 5)},                # Psycho Reflect
     "brian":    {88: (4, 5), 108: (4, 6)},               # 3210 / 3400
     "chizuru":  {87: (3, 5)},                            # super 2200
-    "choi":     {109: (5, 6), 110: (4, 6), 111: (6, 8),
+    "choi":     {118: (7, 14), 109: (5, 6), 110: (4, 6), 111: (6, 8),
                  115: (5, 6), 116: (6, 8)},       # 1100 / 1200 / 1600 / 1210 / 1610
     # chunli 57 (Hyakuretsu): no step-in, op23 latches the air-blow knockdown flag
     "daimon":   {113: (3, 5), 112: (3, 5), 110: (3, 5)},
@@ -2097,6 +2102,8 @@ POST_CAL_VEL = {
                  110: (2, 4)},                           # 2200 / Million Bash / 3100
     "yuki":     {52: (4, 5), 53: (4, 6)},                # 1400 / 1500
     "chris":    {60: (2, 4), 61: (2, 4)},                # 7100 / 7150
+    # Gigantic Pressure runs across the screen before the grab.
+    "omegarugal": {59: (6, 20), 60: (6, 20)},
 }
 # Existing low special slots that are intentionally retargeted from a held
 # follow-up to the close-range grab attempt (the source CMD's "strong"
@@ -2823,18 +2830,15 @@ if "iori" in CHARS:
     ])
     _iori["hit_soft_resets"] = dict(_iori.get("hit_soft_resets", {}))
     _iori["hit_soft_resets"][3020] = [10, 17, 26, 32, 37, 44]
-    # slice_no_fall for 85/86/87 removed: the arcade Ya Otome opening hit
-    # floors the victim, the rush whiffs over the body and the anti-air
-    # pickup (sid 88) launches him off the ground (IoriOtgHitFar).
-    # 85-89 belong to two different supers here.  The Ya Otome opening hit
-    # must floor the victim (arcade DM), which a locked chain can never do:
-    # the lock pins every contact until the terminal one.  Drop the whole
-    # Ya Otome chain from the super lock (85/86/87) plus the pickup (88)
-    # and the standalone Saku Tsumakushi (89).  Hitstun between the floored
-    # victim and the OTG pickup is now governed by the victim's own downed
-    # frames, exactly like the arcade sequence.
+    # Ya Otome holds a standing victim from the opening hit to the final
+    # grab, one combo of 11 hits (arcade footage: kof98-input-shortcuts.mp4,
+    # 6:55).  An earlier build floored him and slashed at the body, which
+    # restarted the counter on every slash.  The Saku Tsumakushi (89) and
+    # its pickup (88) keep their own floor-and-launch sequence.
+    _iori["slice_no_fall"] = sorted(
+        set(_iori.get("slice_no_fall", ())) | {85, 86, 87})
     _iori["super_lock_off"] = sorted(
-        set(_iori.get("super_lock_off", ())) | {85, 86, 87, 88, 89})
+        set(_iori.get("super_lock_off", ())) | {88, 89})
     _iori["hitdef_override"] = dict(_iori.get("hitdef_override", {}))
     _iori["hitdef_override"][85] = {
         "damage": 2, "gdamage": 1, "gvx": 0, "gvy": 0,
@@ -3444,6 +3448,30 @@ for _k in ("kyo", "kyonests", "kyoash"):
     for _a in (3200, 3210):
         _kc["air_elem_patch"][_a] = {10: (3200, 5, 32, 0, 26, "B")}
 
+    # Mushiki contacts.  The arcade lands five (MAME A01: 21, 5, 5, 5, 5 of
+    # 103): the fire pillar (helper 3205, AnimElem 7 at +64 px, Clsn1
+    # -32..31 growing to -48..47), the three dash clones (Player helpers
+    # 3220 spawned on AnimElem 11 at +0/+10/+20, Clsn1 -16,-80,95,-49 from
+    # their 9th tick) and the body strike (AnimElem 21-23).  The port has
+    # no helpers, so the body carries all five: the helpers' boxes are
+    # patched onto its own elements, the clones re-arm by state time inside
+    # the 26-tick AnimElem 11, and the strike re-arms on AnimElem 21 so the
+    # super lock knows it is the final contact.  Every contact shares the
+    # sid's HitDef: the arcade's uneven split (one heavy pillar) becomes
+    # five equal contacts with the same total.
+    _kc.setdefault("air_box_patch_frames", {})
+    _kc.setdefault("act_extra", {})
+    _kc.setdefault("hit_soft_resets", {})
+    for _a in (3200, 3210):
+        _kc["air_box_patch_frames"][_a] = {
+            6: [(16, -104, 111, -1)], 7: [(16, -104, 111, -1)],
+            8: [(16, -104, 111, -1)], 10: [(-8, -80, 103, -49)]}
+        _kc["act_extra"][_a] = [(0x80 | _t, 18, 1, 0) for _t in (48, 58, 66)]
+        _kc["hit_soft_resets"][_a] = [21]
+    for _s in (85, 86):
+        _kc["hitdef_override"].setdefault(_s, {})["active"] = 7
+    _kc["super_lock_time_rearm"] = {85, 86}
+
     # 182 Shiki '99 (3305): the slot played the 7-element grab clip 3500,
     # so the second punch (AnimElem 15) and its re-arm never ran -- one weak
     # hit, no finish.  Play the real 17-element rush and paint the source's
@@ -3675,7 +3703,13 @@ if "terry" in CHARS:
         "slices": {103: (3205, 0, 6), 107: (3205, 7, 22),
                    104: (3205, 0, 6), 108: (3205, 7, 22)},
         "slice_hits": {103: (0, 107), 107: (0, 0),
-                       104: (0, 108), 108: (0, 0)},
+                        104: (0, 108), 108: (0, 0)},
+        # These finisher clips are deliberately two slices: one contact in
+        # each.  The generic multi-trigger HitDef importer now sees the
+        # source's alternative AnimElem triggers and inserts extra re-arms
+        # into 3255, turning the MAX finisher into four contacts.  Explicit
+        # empty reset lists opt these two states out of that heuristic.
+        "hit_soft_resets": {3205: [], 3255: []},
         "slice_no_fall": [88, 89, 103, 104],
         "extra_trans": [
             (88, 103, 3, 0),
@@ -4524,11 +4558,13 @@ if "mai" in CHARS:
         {"name": "BACHI_S", "label": "BACHI S",
          "state": 1038, "posture": 3, "time": 26,
          "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0), (0, 8)]},
+        # Toki Tsubute is an air throw: keep it off the ground so the arcade
+        # QCBx2+A/C super is not stolen by the port-side convenience input.
         {"name": "TOKI_W", "label": "TOKI TSUBUTE",
-         "state": 1050, "posture": 3, "time": 26,
+         "state": 1050, "posture": 4, "time": 26,
          "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0), (0, 1)]},
         {"name": "TOKI_S", "label": "TOKI TSUBUTE S",
-         "state": 1050, "posture": 3, "time": 26,
+         "state": 1050, "posture": 4, "time": 26,
          "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0), (0, 2)]},
         {"name": "HISHOU_W", "label": "HISHOU RYUU'EN JIN",
          "state": 1080, "posture": 3, "time": 30,
@@ -4628,10 +4664,21 @@ if "king" in CHARS:
         (112, 3700, 3400),     # Surprise Rose strong
         (113, 3800, 3400),     # Dragooner
     ])
+    # Silent Flash weak is three kicks in the source: 3300 -> 3310 (on
+    # "AnimElem = 6 && MoveHit") -> 3320 (rising kick, Vel Y > 0 -> 3330
+    # fall -> 3340 landing).  The MoveHit+AnimElem trigger does not fit the
+    # TransTab, so the port stopped after the first kick (arcade A26: 11,
+    # 14, 15 of 103; port one 76).  Wire the follow-ups: kind 3 (on hit),
+    # anim end, and the landing rule straight to the recovery.
+    POST_CAL_REACTIVATED["king"].extend([
+        (114, 3310, 3310), (115, 3320, 3320), (116, 3340, 3340)])
     _king = POST_CAL_TWEAKS.setdefault("king", {})
+    _king.setdefault("extra_trans", []).extend([
+        (109, 114, 3, 0), (114, 115, 0, 0), (115, 116, 1, 0),
+        (116, 0, 0, 0)])
     _king.setdefault("slice_damage", {}).update({
-        107: 24, 108: 40, 109: 30, 110: 40,
-        111: 25, 112: 35, 113: 45})
+        107: 24, 108: 40, 109: 22, 110: 40,
+        111: 25, 112: 35, 113: 45, 114: 27, 115: 29})
     _king.setdefault("hitdef_override", {}).update({
         108: {"active": 5, "damage": 40, "gdamage": 2, "p2state": 0xFF,
               "fall": 1, "gvx": 0, "gvy": 0},
@@ -4688,6 +4735,21 @@ if "yuri" in CHARS:
               "gvx": 0, "gvy": 0},
     })
     _yuri.setdefault("extra_trans", []).append((108, 109, 0, 0))
+    # Hien Hou'ou Kyaku rush (513, sid 64).  The source loops the clip and
+    # leaves on `time > 70 && AnimTime = 0`; the TransTab has no time guard,
+    # so the port left on the first loop end after two kicks (arcade lesson
+    # A11: RUSH 18 HITS; port 7).  Unroll to the source length (first pass
+    # + five loops = 12 kicks) and re-arm on every kick element: the Clsn1
+    # boxes sit on 1-based elements 5 and 7 of each pass (the source's
+    # second HitDef trigger, element 8, has no box); the loop body is 6
+    # elements.  Kept here, after
+    # the calibration profile, whose hash covers the base config.
+    _yuri["air_unroll"] = {513: 6}
+    _yuri.setdefault("hit_soft_resets", {})[513] = [
+        e + 6 * k for k in range(6) for e in (5, 7)]
+    _yuri["hitdef_override"][64] = {
+        "damage": 2, "gdamage": 1,
+        "gvx": 0, "gvy": 0, "avx": 0, "avy": 0}
     # Yuri's synthetic dissolve cels (landing/get-up/backdash/special
     # slices) render as blue tile noise in-game.  Keep the source animation
     # frames for every slot that would get one.
@@ -4860,8 +4922,34 @@ if "kensou" in CHARS:
         (109, 2000, 2000),     # Niku Man o Kuu (power-up)
         (110, 2100, 2100),     # Sen Ki Hakkei
         (111, 2200, 2200),     # Chouryuu Renken
+        # Shinryuu Seiou Rekkyaku (2400) is only the startup: the kicks
+        # live in 2405 -> 2410 -> 2415 -> 2420 -> 2425 -> 2430, which had no
+        # slots, so the super stopped after the startup (arcade A19: ~11
+        # drops / counter 18; port 2).
+        (112, 2405, 2405), (113, 2410, 2410), (114, 2415, 2415),
+        (115, 2420, 2420), (116, 2425, 2425), (117, 2430, 2430),
     ])
     _ken = POST_CAL_TWEAKS.setdefault("kensou", {})
+    # Source transitions: AnimTime = 0, or "Pos Y >= 0 && Vel Y > 0"
+    # (landing, kind 1).
+    _ken.setdefault("extra_trans", []).extend([
+        (85, 112, 0, 0), (86, 112, 0, 0), (112, 113, 1, 0),
+        (113, 114, 0, 0), (114, 115, 1, 0), (115, 116, 0, 0),
+        (116, 117, 1, 0), (117, 0, 0, 0)])
+    _ken.setdefault("slice_damage", {}).update({
+        112: 5, 113: 5, 114: 5, 115: 5, 116: 4, 117: 0})
+    # No shot in the source: the HitDef/dash heuristic had compiled the
+    # 2400 startup and the 2405 rising kick as invisible projectiles (two
+    # stray 13 HP contacts before the chain, and 19 HP ones in 2405).
+    _ken["projs_drop"] = sorted(set(_ken.get("projs_drop", ())) |
+                                {85, 86, 112, 113, 114, 115, 116, 117})
+    # The chain's 2405/2410/2420 sprites pushed Kensou's meta to 33.8 KB,
+    # past the 32 KB line: 47 metas then competed for 46 windows that can
+    # hold one and the PVS packing became impossible.  The time-over lose
+    # pose (AIR 170, 13 sprites nothing else uses) gives way to the
+    # already-loaded dizzy clip, as for Kyo/Joe/Yamazaki.
+    _ken.setdefault("anims", {})[91] = 5300
+    POSE_UNIQUE_ANIM_SIDS["kensou"] = (91,)
     # Niku Man o Kuu does not attack: LifeAdd +10/1000 fires eight times in
     # 2000, sixteen times in 2050, followed by -140/1000 in the SDM.
     # The compiled SDM has 56 elements, but AA_row scans only the first 16
@@ -4938,8 +5026,10 @@ if "chin" in CHARS:
         # Zake FireBall X/Y and the MAX double barrage: the engine's
         # 85-89 super path gives five sequential contacts, so keep the
         # per-contact damage low enough for a ~45-60 HP super.
-        85: (0x0300, 9, 2),
-        86: (0x0200, 9, 2),
+        # 85/86 (Gouran Enjin) land 15 contacts (PTS_chin_char, arcade
+        # counter in MAME A21), so each one is small.
+        85: (0x0300, 2, 2),
+        86: (0x0200, 2, 2),
         87: (0x0300, 12, 2),
         107: (0x0500, 20, 0x0A),
         108: (0x0500, 20, 0x0A),
@@ -6784,6 +6874,14 @@ for _c, _rows in _CATEGORY_A_FOLLOWUPS.items():
 
 if "mai" in CHARS:
     _mai = CHARS["mai"]
+    # Chou Hissatsu Shinobibachi (2000, sid 50): the source exits to 2001
+    # only after Time > 50 *and* landing.  The generic kind-1 TransTab row
+    # loses that time guard and exits at AnimElem 15, before the last two
+    # re-armed HitDefs (A25: five super contacts instead of six).  Keep the
+    # attack running to its finite animation end; the usual return then
+    # handles recovery.  No other Mai air moves change their landing rules.
+    POST_CAL_TWEAKS.setdefault("mai", {}).setdefault(
+        "trans_drop", []).append((50, 1))
     # The air grab's attr is A,HA; mark the HitDef as a throw so the victim
     # enters the held slot and the p1 redirect runs.
     _mai.setdefault("hitdef_override", {})[87] = {
@@ -7171,6 +7269,11 @@ def _tweak(name, key, value):
     if name not in CHARS:
         return
     POST_CAL_TWEAKS.setdefault(name, {}).setdefault(key, {}).update(value)
+
+
+# Rugal's Double Tomahawk (f+B) cancelled from a light: the overhead windup
+# is much longer than the light's hitstun.
+_tweak("rugal", "tick_cap", {52: 10})
 
 
 def _late_life(name, values):
@@ -8265,6 +8368,23 @@ def scale_sprite_f(s, f):
     return ns
 
 
+def apply_air_unroll(cfg, air):
+    """Unroll a looping AIR clip into `passes` copies of its loop and drop
+    the loop: {anum: passes}.  For loops whose exit the TransTab cannot
+    express (`time > N && AnimTime = 0`): the port would leave on the first
+    loop end, so the clip is cut to the source length and the anim-end
+    transition fires there.  Element indices after the first pass are new;
+    re-arm rows for them must be given explicitly (hit_soft_resets)."""
+    for anum, passes in (cfg.get("air_unroll") or {}).items():
+        if anum not in air:
+            continue
+        frames, loopstart = air[anum]
+        if not 0 < loopstart < len(frames):
+            continue
+        body = list(frames[loopstart:])
+        air[anum] = (list(frames) + body * (int(passes) - 1), 0)
+
+
 def apply_air_elem_patch(cfg, air):
     """Rewrite single AIR elements in place: {anum: {index: (g, n, x, y,
     ticks, flip)}}.  The element count never changes, so every element-
@@ -9200,11 +9320,25 @@ def parse_cns(path, coord_scale=1, damage_scale=1, char=None, char_scale=1.0):
                 # default time = 30); the poweradd rides PowTab instead
                 tparam = ctrl.get("time", "30").split(",")[0]
                 ticks = int(float(tparam)) or 30
+                # `movetime`: the attacker animates through the flash while
+                # the opponent alone is held (op30).  Whatever is left of
+                # `time` freezes both (op6).
+                try:
+                    move = int(float(ctrl.get("movetime", "0")
+                                     .split(",")[0]))
+                except ValueError:
+                    move = 0
+                move = max(0, min(move, ticks))
                 for x in trig:
                     for em in re.finditer(r"\banimelem\s*=\s*(\d+)",
                                           x, re.I):
-                        acts.setdefault(state, []).append(
-                            (int(em.group(1)) - 1, 6, ticks & 0xFF, 0))
+                        elem = int(em.group(1)) - 1
+                        if ticks > move:
+                            acts.setdefault(state, []).append(
+                                (elem, 6, (ticks - move) & 0xFF, 0))
+                        if move:
+                            acts.setdefault(state, []).append(
+                                (elem, 30, move & 0xFF, 0))
                 continue
             if ctype == "targetbind":
                 pos = ctrl.get("pos", "0,0")
@@ -9998,6 +10132,181 @@ def motion_rank(rule, cmddefs):
     # over their y/b halves or the shorter move consumes the press (Chin/Mai
     # double-QCF+z landed on the y super instead of the z super).
     return (len(rec[1]), bin(bits).count("1") + (1 if bits & 0x20 else 0))
+
+
+# Slots whose commands keep the source's own timing (dash, dodge, rolls,
+# taunt, MAX, charge): a longer window would fire them by accident.
+_SYSTEM_SIDS = set(range(0, 48)) | {67, 69} | set(range(78, 85)) | set(
+    range(90, 98))
+
+
+def motion_window(elems, win, sids):
+    """Input-clock ticks a motion may take, up to the button press.
+
+    The clock stops during hitstop, and a direction counts until it is let
+    go.  Super motions get enough time for the arcade shortcuts, where a
+    normal is struck between the two halves of the command.
+    """
+    win = min(win + 3, 31)
+    if not sids or sids <= _SYSTEM_SIDS:
+        return win
+    dirs = [d & 0x0F for d, _b in elems if d & 0x0F]
+    if len(dirs) >= 4:
+        return max(win, 48)
+    if len(dirs) < 2:
+        return win
+    if dirs in ([4, 2, 8], [8, 2, 4], [2, 8, 4], [4, 8, 4], [8, 4, 8]):
+        return max(win, 32)             # half circles, stored as cardinals
+    return max(win, 24)
+
+
+# --- Arcade super commands -------------------------------------------------
+# The imported packages moved many supers to other motions.  These are the
+# KOF '98 (Neo Geo) commands; see docs/MELHORIAS_JOGABILIDADE_ARCADE.
+#   (numpad motion, {button token string: runtime sid}[, posture])
+# Motions are written the way the arcade reads them: diagonals that its
+# input shortcuts allow a player to skip are left out.
+_QCF2, _QCB2 = "236236", "214214"
+_QCBHCF, _QCFHCB = "21426", "23624"     # qcb,hcf / qcf,hcb
+_HCB2, _HCF2 = "624624", "426426"
+_FHCF, _PG = "6426", "246"              # f,hcf / qcb,db,f
+
+
+def _p(a, c=None, ac=None):
+    d = {"x": a, "y": a if c is None else c}
+    if ac is not None:
+        d["xy"] = ac
+    return d
+
+
+def _k(b, d=None, bd=None):
+    m = {"a": b, "b": b if d is None else d}
+    if bd is not None:
+        m["ab"] = bd
+    return m
+
+
+ARCADE_COMMANDS = {
+    "kyo": [(_QCBHCF, _p(98, 104, 101))],
+    "kyonests": [(_QCBHCF, _p(98, 104, 101))],
+    "kyoash": [(_QCBHCF, _p(98, 104, 101))],
+    "iori": [(_QCFHCB, _p(85)), (_QCBHCF, _p(106, 107, 108))],
+    "benimaru": [(_HCB2, _p(89, 89, 88)), (_QCF2, _p(85, 86, 87))],
+    "daimon": [(_HCB2, _p(85, 85, 87)), (_HCF2, _k(89, 89, 88))],
+    "terry": [(_QCF2, _k(105))],
+    "andy": [(_PG, _k(64, 65, 66))],
+    "joe": [(_QCFHCB, _p(108, 108, 87)), (_QCF2, _p(107, 107, 112)),
+            (_QCF2, _k(110))],
+    "ryo": [(_QCFHCB, _p(88, 88, 111)), (_QCF2, _p(103))],
+    "robert": [(_FHCF, _p(109, 110, 111))],
+    "yuri": [(_QCFHCB, _k(86, 66)), (_FHCF, _p(85, 87, 107)),
+             (_QCF2, _p(108))],
+    "leona": [(_QCFHCB, _p(85, 86), 4), (_QCF2, _p(59)),
+              (_QCBHCF, _k(87, 88))],
+    "ralf": [(_QCFHCB, _p(85, 86, 59)), (_QCF2, _p(89, 58, 60))],
+    "clark": [(_HCF2, _k(88, 62, 86))],
+    "athena": [(_HCB2, _p(85, 85, 88)),
+               (_QCF2, _k(87), 4)],     # air Phoenix Fang Arrow (B/D)
+    "kensou": [(_QCF2, _p(110, 110, 50)), (_QCB2, _p(109, 109, 48))],
+    "chin": [(_QCFHCB, _p(48))],
+    "chizuru": [(_QCBHCF, _p(86, 86, 87)), (_QCF2, _k(85))],
+    "king": [(_QCFHCB, _k(85, 86, 108)), (_QCB2, _k(109, 109, 110))],
+    "mai": [(_QCBHCF, _k(50)),
+            (_QCB2, _p(50, 50))],     # Hou'ou no Mai (214214+A/C)
+    "kim": [(_PG, _k(107, 107, 108)), (_QCF2, _k(85, 86, 87), 4)],
+    "chang": [(_QCFHCB, _p(85, 85, 108)), (_QCF2, _p(86))],
+    # Hou'ou Kyaku: either kick is the DM (3201 dash -> 3210, 13 HitAdds);
+    # both kicks the MAX (3250 -> 3260, 27).  Both kicks used to enter the
+    # MAX, so the non-MAX shortcuts A29/A57 landed ~28 hits (MAME: ~14).
+    "choi": [(_QCFHCB, _k(114, 114, 118)), (_HCB2, _p(87))],
+    "yashiro": [("6246", _p(85, 86, 109)), (_QCBHCF, _p(85, 86, 109)),
+                (_QCF2, _p(110)), (_QCF2, _k(111)), (_HCB2, _p(112))],
+    "shermie": [(_HCB2, _p(48, 48, 49)), (_HCF2, _p(110)),
+                (_QCF2, _k(85))],
+    "chris": [(_QCF2, _p(48, 48, 49)), (_QCB2, _k(110, 110, 55))],
+    "yamazaki": [(_HCB2, _p(85, 85, 87)), (_QCF2, _p(88, 89))],
+    "mary": [(_QCF2, _k(88))],
+    "billy": [(_QCFHCB, _p(64, 66, 108)), (_QCF2, _p(108))],
+    "vice": [(_HCB2, _p(88, 88, 89))],
+    "heidern": [(_QCF2, _p(85, 86, 87)), (_QCBHCF, _k(88, 89, 66))],
+    "takuma": [(_QCFHCB, _p(88, 89, 58))],
+    "heavyd": [(_QCBHCF, _p(85, 85, 86)), (_QCF2, _p(87))],
+    "brian": [(_QCF2, _p(85, 86, 87))],
+    "shingo": [(_QCF2, _p(85, 86, 87)), (_QCBHCF, _p(88, 89, 52))],
+    "rugal": [(_QCFHCB, _p(85, 86, 87)), (_QCF2, _k(88, 89))],
+    "omegarugal": [(_QCFHCB, _p(60)), (_QCF2, _p(64)), (_QCF2, _k(62))],
+}
+
+# Package commands that take the place of an arcade one: name -> the
+# (motion without its diagonals, sids) whose rules go.
+ARCADE_COMMANDS_DROP = {
+    "iori": {85: ("21426", "21426214")},
+    "rugal": {85: ("21426",), 86: ("21426",)},
+    "shingo": {85: ("21426",), 86: ("21426",), 88: ("236236",),
+               89: ("236236",)},
+    "joe": {107: ("214",)},             # the super on a bare QCB
+    "leona": {85: ("236",), 86: ("236",)},
+    "daimon": {88: ("624624",)},
+    "benimaru": {88: ("624624",)},
+    "kensou": {50: ("236236",), 109: ("236236",), 110: ("214214",),
+               48: ("214214",)},
+    "yashiro": {85: ("236236",), 86: ("236236",)},
+    "king": {109: ("236236",), 110: ("236236",)},
+    "brian": {87: ("236236",)},
+    "athena": {88: ("624624",)},
+    "takuma": {113: ("236236",)},
+}
+# How the command list spells them.
+_FULL_MOTION = {"21426": "2141236", "23624": "2363214",
+                "624624": "6321463214", "426426": "4123641236",
+                "6426": "641236", "246": "21416", "6246": "632146"}
+# Desperation moves cost one stock in the arcade.
+# Chris 55, Kensou 110, Lucky 86 and Mary 66 are one-button DMs in the
+# arcade (MAME: 29/35/31/32 of 103) but cost 2-3 stocks here, so the damage
+# calibration also aimed them at the SDM figure.
+ARCADE_COSTS = {"kensou": {85: -1000, 86: -1000, 110: -1000},
+                "chris": {48: -1000, 49: -1000, 55: -1000},
+                "lucky": {86: -1000}, "mary": {66: -1000},
+                "shermie": {48: -1000, 49: -1000}, "choi": {114: -1000},
+                "ryo": {103: -1000}, "billy": {108: -1000}}
+_NUMPAD_DIRS = {"1": 10, "2": 2, "3": 6, "4": 8, "6": 4, "7": 9, "8": 1,
+                "9": 5}
+
+
+def _motion_numpad(elems):
+    back = {v: k for k, v in _NUMPAD_DIRS.items()}
+    return "".join(back.get(d & 0x0F, "") for d, _b in elems or ())
+
+
+def apply_arcade_commands(name, rules, cmddefs, display_defs, move_ids):
+    """Put the arcade's super commands in front of the package's own."""
+    drop = ARCADE_COMMANDS_DROP.get(name, {})
+    rules[:] = [r for r in rules
+                if _motion_numpad((cmddefs.get(r["motion"]) or (0, ()))[1])
+                not in drop.get(r["state"], ())]
+    for spec in ARCADE_COMMANDS.get(name, ()):
+        motion, targets = spec[0], spec[1]
+        posture = spec[2] if len(spec) > 2 else 3
+        for buttons, sid in targets.items():
+            if sid not in move_ids:
+                print(f"{name}: arcade command {motion}+{buttons} skipped, "
+                      f"sid {sid} is not wired")
+                continue
+            bits = 0
+            for b in buttons:
+                bits |= btn_token(b)
+            key = f"ARC{motion}{buttons}{posture}"
+            elems = [(_NUMPAD_DIRS[c], 0) for c in motion] + [(0, bits)]
+            cmddefs[key] = (0, elems, 30)
+            shown = _FULL_MOTION.get(motion, motion)
+            display_defs[key] = (0, [(_NUMPAD_DIRS[c], 0) for c in shown]
+                                 + [(0, bits)], 30)
+            label = next((q["label"] for q in rules
+                          if q["state"] == sid and q.get("label")), "")
+            rules.append({"motion": key, "held": 0, "nheld": 0,
+                          "posture": posture, "dist": 0, "nstate": 0,
+                          "state": sid, "mstate": move_ids[sid],
+                          "label": label})
 
 
 # KOF's documented motion shortcuts (KOF'98/99/2002):
@@ -10804,7 +11113,13 @@ def build_command_list(name, cfg, button_rows, rules, cmddefs, max_sids=()):
     out = [r for r in rows.values() if r["name"] and r["cmd"]]
     out.sort(key=lambda r: (cat_rank.get(r["cat"], 9), r["sid"]))
     # The WRAM "seen" arrays and the on-screen pager are sized for 48 rows.
-    out = out[:48]
+    # The list may exceed the 48-row WRAM budget after adding arcade command
+    # normals. Reserve the system controls even then: silently truncating the
+    # tail hid DODGE/ROLL from Practice while the moves still existed.
+    if len(out) > 48:
+        system = [r for r in out if r["cat"] == CMD_CAT_SYSTEM]
+        other = [r for r in out if r["cat"] != CMD_CAT_SYSTEM]
+        out = other[:48 - len(system)] + system
     for r in out:
         r["name"] = _sanitize_hud_text(r["name"], 16)
         r["cmd"] = _fit_command(r["cmd"], 11)
@@ -11083,8 +11398,10 @@ def normal_open_elem(frames):
     runtime gate a cheap ``F_FRAME >= open`` comparison.  A clip shorter
     than three ticks opens on element 0, the only element it has.
     """
-    if not frames:
-        return 0
+    return 0                            # arcade: from the contact itself
+
+
+def _normal_third_elem(frames):
     ticks = [max(1, int(frame[4])) for frame in frames]
     third = sum(ticks) // 3
     start = 0
@@ -11565,48 +11882,50 @@ DAMAGE_NORMAL_SIDS = (5, 6, 7, 8,
 # specials, supers, projectiles and air normals can.  FlagsTab bit13 carries
 # that distinction to GuardCheck.
 AIR_GUARD_DENY_SIDS = frozenset((5, 6, 7, 8, 19, 20, 21, 22, 67))
-# The imported HitDefs use the 320 px arcade/Neo-Geo stage.  On the 208 px
-# SNES playfield (fight.asm STAGE_L/STAGE_R) their heavy normals slide the
-# victim 178-230 px in one hit -- from mid-screen straight into the wall.
-# Keep every normal's ground/air hit and guard pushback at one third of
-# the screen.
+# MAME Kyo 2P lab, 2026-12-10: grounded A/B/2A/2B travel 28-29 px,
+# C/D/2C travel 62-63 px.  Velocity starts near 6 / 12 px per tick and
+# decays.  The SNES hit reaction applies 13/16 friction per tick; unlike the
+# imported MUGEN fixed velocity this lets a light chain stay in range.
 STAGE_L = 24
 STAGE_R = 232
-NORMAL_PUSH_LIMIT = (STAGE_R - STAGE_L) // 3        # 69 px
+NORMAL_LIGHT_PUSH = 29
+NORMAL_HEAVY_PUSH = 63
+NORMAL_LIGHT_SIDS = frozenset((5, 7, 19, 21, 23, 25))
+NORMAL_HEAVY_SIDS = frozenset((6, 8, 20, 22, 24, 26))
 _KYO_DAMAGE_PROFILE = None
 
 
 def limit_normal_pushback(rows):
-    """Clamp normal-attack pushback to one third of the SNES playfield.
+    """Arcade light/heavy push impulse and reaction windows for normals.
 
-    Velocities are 8.8 fixed-point px/tick.  A grounded victim keeps
-    ``gvx``/``grvx`` for ``min(hittime, slidetime)`` ticks; an airborne one
-    keeps ``avx``/``agvx`` for the whole ``slidetime``.  The cap is therefore
-    per state and per window: a longer slide gets a lower per-tick velocity,
-    keeping the total travel below NORMAL_PUSH_LIMIT.  Specials and supers
-    are left untouched.
+    MAME Kyo after contact (including ~11 ticks of hitstop): lights allow
+    action after ~26 ticks, heavies after ~34.  Air normals use the same
+    reaction class.  The hitstop runs separately from the generated hittime.
+    The motor damps ground velocity by 13/16 after each movement tick.
     """
     for sid in DAMAGE_NORMAL_SIDS:
         if sid >= len(rows):
             continue
-        row = rows[sid]
-        hit = row.get("hittime", 0)
-        slide = row.get("slidetime", 0)
-        if slide <= 0:
+        row = dict(rows[sid])
+        if not row.get("active") or not row.get("damage"):
             continue
-        windows = {"gvx": min(hit, slide), "grvx": min(hit, slide),
-                   "avx": slide, "agvx": slide}
-        changes = {}
-        for key, window in windows.items():
-            if window <= 0:
-                continue
-            cap = (NORMAL_PUSH_LIMIT * 256) // window
-            if row.get(key, 0) > cap:
-                changes[key] = cap
-        if changes:
-            row = dict(row)
-            row.update(changes)
-            rows[sid] = row
+        light = sid in NORMAL_LIGHT_SIDS
+        row["hittime"] = 15 if light else 23
+        row["slidetime"] = 18 if light else 24
+        # 8.8 impulse: braking lands at ~29 / 62 px, while the first visible
+        # pixel delta still rounds to the arcade's ~6 / ~12 px.
+        impulse = 1472 if light else 3008
+        if row.get("gvx", 0) > 0:
+            row["gvx"] = impulse
+        # Guard and air hit/guard don't use StHit's ground friction.  Bound
+        # their fixed-speed push by the measured total travel instead.
+        target = NORMAL_LIGHT_PUSH if light else NORMAL_HEAVY_PUSH
+        for key, window in (("grvx", min(row["hittime"], row["slidetime"])),
+                            ("avx", row["slidetime"]),
+                            ("agvx", row["slidetime"])):
+            if row.get(key, 0) > 0 and window:
+                row[key] = min(row[key], target * 256 // window)
+        rows[sid] = row
 
 
 def damage_profile(rows):
@@ -12407,6 +12726,23 @@ def super_floor_scale(name, sid, dmg, cap):
     if not factor or factor <= 1 or not dmg:
         return dmg
     return min(cap, max(dmg, math.ceil(dmg * factor - 1e-6)))
+
+
+# Arcade super damage {char: {sid: factor}} from
+# tools/calibrate_arcade_super_damage.py, on top of the two tables above.
+_ASD_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                         "calibration", "arcade_super_damage.json")
+ARCADE_SUPER_DAMAGE = (json.load(open(_ASD_PATH))
+                       if os.path.exists(_ASD_PATH) else {})
+
+
+def arcade_super_scale(name, sid, dmg, cap):
+    factor = ARCADE_SUPER_DAMAGE.get(name, {}).get(str(sid))
+    if not factor or not dmg:
+        return dmg
+    return min(cap, max(1, int(round(dmg * factor))))
+
+
 # Never part of a super chain: guard-cancel blowback/dodge, victim and
 # system states, win/lose/intro/MAX burst/evades and held victims.
 SUPER_LOCK_EXCLUDE = {67, 69} | set(range(70, 78)) | set(range(90, 98)) \
@@ -12474,6 +12810,23 @@ def super_lock_rows(name, cfg, nsid, rules, pow_costs, max_sids, move_rows,
             # charges for ~120 ticks): keep holding until the state ends.
             last_attack = 255
         rearm = [f for f, op, _a, _c in acts[:SUPER_LOCK_MAX_ROWS] if op == 18]
+        if sid in cfg.get("super_lock_time_rearm", ()):
+            # Opt-in: a time re-arm (frame byte bit7 = state tick) inside a
+            # finite clip becomes the element it falls in, so an
+            # element re-arm after it can still mark the final contact
+            # (Kyo's Mushiki clones re-arm by time inside one long element).
+            def _elem_at(tick):
+                acc = 0
+                for i, fr in enumerate(frames):
+                    if not 0 < fr[4] < 255:
+                        return None
+                    if tick < acc + fr[4]:
+                        return i
+                    acc += fr[4]
+                return None
+            mapped = [(_elem_at(f & 0x7F) if f & 0x80 else f) for f in rearm]
+            if None not in mapped:
+                rearm = mapped
         if (sid in projs or any(f & 0x80 for f in rearm)
                 or any(op == 24 for _f, op, _a, _c in acts)):
             last_rearm = 255
@@ -12630,6 +12983,7 @@ def build_char(name, cfg, global_pal=None):
     for anum, src in (cfg.get("air_synth") or {}).items():
         if anum not in air and src in air:
             air[anum] = air[src]
+    apply_air_unroll(cfg, air)
     apply_air_elem_patch(cfg, air)
     anims = resolve_import_anims(cfg, air) if name in NEW_CHARS else cfg["anims"]
     anims = dict(anims)
@@ -12785,6 +13139,19 @@ def build_char(name, cfg, global_pal=None):
         cfg["moves"][_sid] = _state
         cfg["anims"][_sid] = _anim
         anims[_sid] = _anim
+    # The counter follow-ups take their slots (103-106) before the command
+    # normals do: a ReversalDef without one only parries (Yamazaki's Sadomazo,
+    # Kyo's 910 Shiki).
+    wire_reversal_followups(cfg, anims, air, cns_headers, cns_statedefs,
+                            cns_reversals)
+    _cmdn = arcade_combat.command_sids(name, set(cfg["moves"]), cfg["moves"])
+    _cmdn = [_r for _r in _cmdn if _r[1] in (cns_statedefs or {})]
+    cfg["_command_normals"] = _cmdn
+    for _sid, _state, _anim in [_r[:3] for _r in _cmdn
+                                if _r[0] not in cfg["moves"]]:
+        cfg["moves"][_sid] = _state
+        cfg["anims"][_sid] = _anim
+        anims[_sid] = _anim
     # Retargeted follow-ups: drop the old normal-special sid so the new
     # grab-window sid wins the state_to_sid first-wins lookup.
     for _sid in POST_CAL_MOVES_DROP.get(name, ()):
@@ -12896,11 +13263,13 @@ def build_char(name, cfg, global_pal=None):
         for _ctrl in (cns_statedefs or {}).get(_state, ()):
             if _ctrl.get("type", "").lower() != "hitdef":
                 continue
+            # Every trigger line counts: a HitDef re-issued with
+            # trigger1..triggerN = AnimElem = 9/11/13/... (Mai's Chou
+            # Hissatsu Shinobibachi) strikes once per element.  Reading
+            # only the first line left those rushes at two contacts.
             for _trig in _ctrl.get("triggers", ()):
-                _m = re.search(r"\banimelem\s*=\s*(\d+)", _trig, re.I)
-                if _m:
-                    _starts.append(int(_m.group(1)))
-                    break
+                _starts += [int(x) for x in re.findall(
+                    r"\banimelem\s*=\s*(\d+)", _trig, re.I)]
         _starts = sorted(set(_starts))
         if len(_starts) < 2:
             continue
@@ -12943,6 +13312,7 @@ def build_char(name, cfg, global_pal=None):
 
     # Second air-box pass: POST_CAL_TWEAKS can add patches after the first
     # pass above (Omega's RE finisher box, for example).
+    apply_air_unroll(cfg, air)
     for anum, frame_patch in (cfg.get("air_box_patch_frames") or {}).items():
         if anum not in air:
             continue
@@ -14350,6 +14720,13 @@ def build_char(name, cfg, global_pal=None):
             _frames, _loop = anim_tables[_sid]
             anim_tables[_sid] = (_frames[:max(1, int(_cap))], _loop)
 
+    # Optional per-sid ceiling on one frame's ticks (long held windups).
+    for _sid, _cap in (cfg.get("tick_cap") or {}).items():
+        if _sid in anim_tables:
+            _frames, _loop = anim_tables[_sid]
+            anim_tables[_sid] = ([(*_f[:4], min(_f[4], int(_cap)), *_f[5:])
+                                  for _f in _frames], _loop)
+
     # Give every cel enough time for its upload slice.  Both the ROM and the
     # MSU-1 paths stream at most DMACHUNK bytes per vblank, and SprDmaP holds
     # the displayed frame until the queued sprite finishes.  Real AIR frames
@@ -14741,6 +15118,45 @@ def build_char(name, cfg, global_pal=None):
             row = dict(move_rows[sid])
             row["damage"] = int(dmg)
             move_rows[sid] = row
+    # Only the sweep and the blowback knock down.
+    if name in arcade_combat.NORMALS:
+        for sid in (5, 6, 7, 8, 19, 20, 21):
+            if move_rows[sid].get("fall") or move_rows[sid].get("gvy"):
+                print(f"{name}: normal {sid} no longer knocks down")
+                move_rows[sid] = dict(move_rows[sid], fall=0, gvy=0)
+    # Normals hit as hard as the arcade's (MAME, tools/arcade_normals.json).
+    for sid in (5, 6, 7, 8, 19, 20, 21, 22, 67):
+        _dmg = arcade_combat.normal_damage(name, sid)
+        if _dmg and move_rows[sid].get("damage", 0):
+            row = dict(move_rows[sid])
+            row["damage"] = _dmg
+            move_rows[sid] = row
+    for _sid, _state, _anim, _dir, _btn, _air, _lab in \
+            cfg.get("_command_normals", ()):
+        if _sid >= len(move_rows):
+            continue
+        row = dict(move_rows[_sid])
+        _src = arcade_combat.BORROW_HITDEF.get((name, _state))
+        if _src and not row.get("damage"):
+            row = dict(cns_moves.get(_src, row))
+            row["active"] = 1
+        _hit = arcade_combat.command_damage(name, _dir, _btn)
+        if row.get("damage", 0):
+            row["damage"] = _hit[0] if _hit else min(
+                24, max(8, row["damage"]))
+            # Same impulse as a heavy normal; friction comes from the engine.
+            row["gvx"] = min(row.get("gvx", 0), 3 * 256)
+            row["hittime"] = max(row.get("hittime", 0), 23)
+            row["slidetime"] = min(row.get("slidetime", 8) or 8, 10)
+            if not _air:                # the arcade leaves the victim standing
+                row["fall"] = 0
+                row["gvy"] = 0
+        move_rows[_sid] = row
+    for _sid in arcade_combat.STANDING_SPECIALS.get(name, ()):
+        row = dict(move_rows[_sid])
+        row.update(fall=0, gvy=0, gvx=min(row.get("gvx", 0), 2 * 256),
+                   hittime=max(row.get("hittime", 0), 23))
+        move_rows[_sid] = row
     # Super lock damage budget (tools/calibrate_super_lock_damage.py): with
     # every contact of a super landing, scale the per-hit damage of the
     # states that dealt it so the whole super stays within its budget.
@@ -14755,6 +15171,12 @@ def build_char(name, cfg, global_pal=None):
         if 0 <= sid < len(move_rows) and move_rows[sid].get("damage", 0):
             row = dict(move_rows[sid])
             row["damage"] = super_floor_scale(name, sid, row["damage"], 200)
+            move_rows[sid] = row
+    for sid in ARCADE_SUPER_DAMAGE.get(name, {}):
+        sid = int(sid)
+        if 0 <= sid < len(move_rows) and move_rows[sid].get("damage", 0):
+            row = dict(move_rows[sid])
+            row["damage"] = arcade_super_scale(name, sid, row["damage"], 200)
             move_rows[sid] = row
     # Guard-cancel blowback: the engine enters sid 67 for the X+A cancel.
     # Some source states mapped there are launchers with a very high vertical
@@ -14935,6 +15357,43 @@ def build_char(name, cfg, global_pal=None):
                       "mstate": _spec["state"],
                       "hidden": bool(_spec.get("hidden", False)),
                       "label": _spec.get("label", "")})
+    apply_arcade_commands(name, rules, cmddefs, display_defs, move_ids)
+    # Arcade command normals (arcade_combat.COMMAND_NORMALS): a held
+    # direction plus one button.
+    _cmdn_sids = {_r[0] for _r in cfg.get("_command_normals", ())}
+    _drops = arcade_combat.DROP_RULES.get(name, {})
+    _kept = []
+    for _rule in rules:
+        if _rule["state"] in _cmdn_sids:
+            continue                    # rewired below
+        _elems = (cmddefs.get(_rule["motion"]) or (0, (), 0))
+        _dirs = re.sub(r"[^0-9]", "", _motion_numpad(_elems[1]) or "")
+        _alt = _drops.get(_rule["state"], {}).get(_dirs, "")
+        if _alt is None:
+            continue
+        if _alt:
+            _btn = next((b for _d, b in _elems[1] if b), 0)
+            _key = f"ALT{_alt}{_btn}"
+            _seq = [(_NUMPAD_DIRS[c], 0) for c in _alt] + [(0, _btn)]
+            cmddefs[_key] = (0, _seq, 30)
+            display_defs[_key] = (0, _seq, 30)
+            _rule = dict(_rule, motion=_key)
+        _kept.append(_rule)
+    rules[:] = _kept
+    for _sid, _state, _anim, _dir, _btn, _air, _lab in \
+            cfg.get("_command_normals", ()):
+        _key = f"CMDN{_dir}{_btn}{_air}"
+        cmddefs[_key] = (0, [(0, _btn)], 8)
+        display_defs[_key] = (0, [({"f": 4, "b": 8, "df": 6, "d": 2}[_dir],
+                                   _btn)], 8)
+        rules.append({"motion": _key, "held": arcade_combat.HELD[_dir],
+                      "nheld": 0, "posture": 4 if _air else 3, "dist": 0,
+                      "nstate": 0, "state": _sid, "mstate": _state,
+                      "label": _lab, "cmdnormal": True})
+    # A throw wants plain forward or back: df+C is a command normal.
+    for _rule in rules:
+        if _rule["state"] == 74 and _rule["held"]:
+            _rule["nheld"] |= 3 & ~_rule["held"]
     # A few source packages have a throw state but no [State -1, Throw]
     # command (Billy) or point it at a non-throw state (Chin 900).  Give
     # every fighter a standard close-range x+y throw when sid 74 exists.
@@ -15040,6 +15499,9 @@ def build_char(name, cfg, global_pal=None):
     # Stable sort keeps the per-length order among the remaining rules.
     for _motion in reversed(cfg.get("cmd_priority", ())):
         rules.sort(key=lambda r: r["motion"].split("#", 1)[0] != _motion)
+    # The arcade super motions end in special motions, so they go first.
+    rules.sort(key=lambda r: not (r["motion"].startswith("ARC") and
+                                  len(cmddefs[r["motion"]][1]) >= 5))
     # System slots are wired explicitly per character.  When a source state
     # is shared with a normal/air move (e.g. Billy's CD state 240 is also
     # his stand strong kick), state->sid first-wins maps the command to the
@@ -15080,14 +15542,30 @@ def build_char(name, cfg, global_pal=None):
     def _throw_order(rule):
         rec = cmddefs.get(rule["motion"])
         elems = len(rec[1]) if rec and rec[1] is not None else 1
-        if rule.get("std_throw"):
-            return 2
         if rule["state"] == 74:
-            return 0
+            # A command special always beats the throw, as in the arcade;
+            # only a throw that is itself a motion keeps the first slot.
+            return 0 if elems > 2 else 2
         if elems > 1:
             return 1
+        if rule["held"] and rule["state"] >= 48:
+            return 2.5                  # command normal, before plain normals
         return 3
     rules.sort(key=_throw_order)
+    # CmdTab distance bit6 marks a command/super throw that may catch a
+    # grounded victim in ordinary hitstun.  The bit only exists inside a
+    # throwable row (bit7); a lone 0x40 would be read as a 64 px range.
+    # Rows that already carried a source proximity gate keep it (now with
+    # bit6), while ungated command grabs such as Mary's Goodnight stay
+    # ungated so their own lunge/HitDef decides the range (the state steps
+    # in from ~70 px even though the source CMD omits p2bodydist).
+    for r in rules:
+        sid = r["state"]
+        if (sid != 74 and sid < len(move_rows)
+                and move_rows[sid].get("throw")
+                and r["posture"] & 1):
+            if r["dist"]:
+                r["dist"] = 0xC0 | min(63, r["dist"] & 0x7F)
     mot_ids = {}
     for r in rules:
         if r["motion"] not in mot_ids:
@@ -15097,7 +15575,12 @@ def build_char(name, cfg, global_pal=None):
         inc.append(f"    .dw {name}Mot{i}\n")
     for cname, i in mot_ids.items():
         _held, elems, win = cmddefs[cname]
-        inc.append(f"{name}Mot{i}: .db {len(elems)},{min(win + 3, 31)}\n")
+        win = motion_window(elems, win, {r["state"] for r in rules
+                                         if r["motion"] == cname})
+        if win >= 48 and all(r["posture"] == 4 for r in rules
+                             if r["motion"] == cname):
+            win = max(win, 76)          # air super: the jump is inside it
+        inc.append(f"{name}Mot{i}: .db {len(elems)},{win}\n")
         for d, b in elems:
             inc.append(f"    .db {d},{b}\n")
     inc.append(f"{name}CmdTab:\n")
@@ -15130,14 +15613,22 @@ def build_char(name, cfg, global_pal=None):
     # character's 22 normal opens (sids 5..26).  CancelGate additionally
     # requires F_HITDONE, so the window opens on contact after the first
     # third of whichever normal connected.
-    CANCEL_OPENS[name] = cancel_windows(frames_by_sid)
+    CANCEL_OPENS[name] = [
+        (_s, 0xFF if _s in arcade_combat.NO_SPECIAL_CANCEL.get(name, ())
+         else _o) for _s, _o in cancel_windows(frames_by_sid)]
+    CANCEL_EXTRA[name] = (
+        tuple(r[0] for r in cfg.get("_command_normals", ()))
+        + arcade_combat.WIRED_COMMAND_NORMALS.get(name, ()),
+        arcade_combat.SUPER_CANCEL.get(name, ()),
+        tuple(sorted((int(_s), _t) for _s, _t in
+                     arcade_combat.SUPER_HOLD.get(name, {}).items())))
 
     # PowTab[sid] = signed word power delta applied on state entry
     # (statedef-header poweradd plus PowerAdd controllers, summed).
     # Negative deltas are spends and double as the `power >=` cmd gate.
     # Only the first slice of a split state pays the cost.
     inc.append(f"{name}PowTab:\n")
-    pow_ovr = cfg.get("pow_override", {})
+    pow_ovr = {**cfg.get("pow_override", {}), **ARCADE_COSTS.get(name, {})}
     max_sids = cfg.get("_max_sids", set())
     pow_costs = {}
     cmd_sids = {r["state"] for r in rules}
@@ -15187,6 +15678,7 @@ def build_char(name, cfg, global_pal=None):
         if _lock_f is not None and dmg:
             dmg = max(1, int(round(dmg * _lock_f)))
         dmg = super_floor_scale(name, sid, dmg, 127)   # bit7 = trip marker
+        dmg = arcade_super_scale(name, sid, dmg, 127)
         # Tripping shots mark the damage byte with bit7 (damage is never
         # >= 128).  ProjHit reads it to apply the sweep/trip knockdown.
         if sid in PROJECTILE_KNOCKDOWN.get(name, ()):
@@ -15628,6 +16120,7 @@ def build_char(name, cfg, global_pal=None):
                 # TargetLifeAdd damage of a floored super sid (op19 is the
                 # multi-hit variant with spark and combo count)
                 arg = -super_floor_scale(name, sid, -arg, 128)
+                arg = -arcade_super_scale(name, sid, -arg, 127)
             if op == 4:
                 arg = VICTIM_STATE_IDS.get(arg, state_to_sid.get(arg, 0xFF))
                 if arg == 0xFF:
@@ -18890,6 +19383,11 @@ def emit_newchars_inc(new_keys, msu_slices):
             continue
         opens = dict(rows)
         vals = tuple(opens[sid] for sid in CANCEL_NORMAL_SIDS)
+        _cn, _sc, _sh = CANCEL_EXTRA.get(k, ((), (), ()))
+        vals += tuple(_cn) + (0xFF,) + tuple(_sc) + (0xFF,)
+        for _sid, _hold in _sh:
+            vals += (_sid, _hold)
+        vals += (0xFF,)
         if vals not in groups:
             groups[vals] = []
             order.append(vals)
@@ -19082,9 +19580,7 @@ def emit_newchars_inc(new_keys, msu_slices):
     # Daimon's CHR now streams from MSU, leaving the low halves of banks
     # 27-42 free (Kyo's CHR uses only their high halves).
     PVS_SLOTS += [(bank, 0, 0x8000) for bank in range(27, 43)]
-    # Bank 56's low half is empty in the hybrid map; its full 32 KiB window
-    # keeps 12 KiB projectile atlases from fragmenting the upper banks.
-    PVS_SLOTS += [(56, 0x0000, 0x8000)]
+    # Bank 56's low half carries SOUNDBANK__5: never pack there.
     # Daimon's tables occupy the low part of bank 63; the tail is still ROM
     # and gives the 12 KiB projectile atlases a window that does not depend
     # on the per-character table packing above.
@@ -19225,6 +19721,22 @@ def emit_newchars_inc(new_keys, msu_slices):
     meta_sz.update({k: _inc_size(k + "_meta.inc") for k in old_split})
     tab_sz = {k: _inc_size(k + "_spr.inc") for k in new_keys}
     free = [[s[0], s[1], s[2]] for s in PVS_SLOTS]
+    # The FIGHTER SCALE = SNES tables own the tails listed in SNES_WINDOWS,
+    # and these are fixed sections of src/ that sit inside a packer window.
+    _fixed_rom = [(56, 0, 0x8000), (84, 0x8000, 0x10000), (85, 0, 0x500),
+                  (85, 0x8000, 0x10000), (86, 0x8000, 0x10000),
+                  (87, 0x8000, 0x10000), (117, 0, 0x10000)]
+    for _pass in (0,):
+        for _b, _lo, _hi in (snes_windows() if SNES_SETS else []) + _fixed_rom:
+            for _s in list(free):
+                if _s[0] != _b or _s[1] >= _hi or _s[1] + _s[2] <= _lo:
+                    continue
+                _end = _s[1] + _s[2]
+                free.remove(_s)
+                if _s[1] < _lo:
+                    free.append([_b, _s[1], _lo - _s[1]])
+                if _end > _hi:
+                    free.append([_b, _hi, _end - _hi])
     # Raw data sections need no alignment; leave a small readable map gap.
     pvs_guard = 0
     cancel_size = len(CANCEL_NORMAL_SIDS) * len(CANCEL_OPENS)
@@ -19466,6 +19978,14 @@ def emit_newchars_inc(new_keys, msu_slices):
     all_sizes.update({("proj", k): size + 16
                       for k, size in proj_lengths.items()})
     all_sizes[("ai",)] = ai_sz
+    _need, _have = sum(all_sizes.values()), sum(s[2] for s in free)
+    print(f"PVS pool: need {_need}, free {_have}, slack {_have - _need}",
+          flush=True)
+    for _k, _v in all_sizes.items():
+        if _v > 65536:
+            raise ValueError(f"{_k}: {_v} bytes do not fit one 64 KiB bank")
+    if _need > _have:
+        raise ValueError(f"ROM is full: {_need - _have} bytes over")
     combined_alloc = grab(all_sizes, tries=int(
         os.environ.get("KOF_PACK_TRIES", "2000000")))
     pvs_meta = {k: combined_alloc[("meta", k)] for k in meta_sz}
@@ -19510,9 +20030,13 @@ def emit_newchars_inc(new_keys, msu_slices):
             "daimon_spr.inc": 0x10000,
             "omegarugal_spr.inc": 0x10000 - 0x1000,
         }
+        _over = []
         for fname, limit in fixed.items():
             size = _inc_size(fname)
-            assert size <= limit, (fname, size, limit)
+            print(f"fixed bank {fname}: {size} of {limit}", flush=True)
+            if size > limit:
+                _over.append((fname, size, limit))
+        assert not _over, _over
         en_off = (_inc_size("rugal_spr.inc") + 0xFF) & ~0xFF
         assert en_off + qstr_sz["en"] <= 0x8000
         pt_off = max(0x9000,
@@ -19672,10 +20196,24 @@ SNES_WINDOWS = [
     (112, 0, 0x8000), (113, 0, 0x8000), (114, 0, 0x8000), (115, 0, 0x8000),
     (116, 0, 0x10000),
     (22, 0xAC00, 0x10000), (25, 0x4100, 0x8000), (43, 0x7000, 0x10000),
-    (45, 0xB800, 0x10000), (49, 0xCA00, 0x10000), (57, 0xC200, 0x10000),
+    (45, 0xB800, 0x10000), (49, 0xCA00, 0x10000), (57, 0xC400, 0x10000),
     (58, 0x4300, 0x9000), (60, 0x5400, 0x9000), (87, 0, 0x8000),
     (117, 0x2000, 0x8000), (119, 0x1800, 0x8000), (123, 0xCC00, 0x10000),
 ]
+# Windows that start right after a fighter's tables: bank -> (file, base).
+SNES_WINDOW_AFTER = {57: ("leona_spr.inc", 0x8000), 58: ("iori_spr.inc", 0),
+                     60: ("kyo_spr.inc", 0)}
+
+
+def snes_windows():
+    out = []
+    for bank, lo, hi in SNES_WINDOWS:
+        if bank in SNES_WINDOW_AFTER:
+            fname, base = SNES_WINDOW_AFTER[bank]
+            # 0x200 of slack: FORCE sections may carry small asm helpers.
+            lo = max(lo, base + ((_inc_size(fname) + 0x2FF) & ~0xFF))
+        out.append((bank, lo, hi))
+    return out
 
 
 def emit_fighter_scale(proj_order, proj_org, proj_size, pvs_bank):
@@ -19767,7 +20305,7 @@ def emit_fighter_scale(proj_order, proj_org, proj_size, pvs_bank):
     open(os.path.join(OUT, "snes_projectiles.bin"), "wb").write(gfx_blob)
 
     # Pack: ProjFxSnes first (its address is fixed), then best fit.
-    free = [list(w) for w in SNES_WINDOWS]
+    free = [list(w) for w in snes_windows()]
     slot = next(w for w in reversed(free)
                 if w[1] <= proj_org and proj_org + proj_size <= w[2]
                 and proj_org - w[1] < 64)
@@ -19783,7 +20321,7 @@ def emit_fighter_scale(proj_order, proj_org, proj_size, pvs_bank):
         fit = [w for w in free if w[2] - w[1] >= size]
         if not fit:
             raise SystemExit(f"FIGHTER SCALE: no ROM window for {label} "
-                             f"({size} bytes); extend SNES_WINDOWS")
+                             f"({size} bytes); extend snes_windows()")
         w = min(fit, key=lambda w: (w[2] - w[1], w[0]))
         out += [pvs_bank(w[0]), f".ORGA ${w[1]:04X}\n"]
         if kind == "meta":
@@ -20005,6 +20543,143 @@ def emit_survival_ending(msu):
     return msu, len(offsets)
 
 
+def _module_state():
+    """Every mutable table build_char may write to."""
+    import remaining_specials
+    tables = {k: v for k, v in globals().items()
+              if type(v) in (dict, list, set) and not k.startswith("_")
+              and k != "POSE_ACTIONS_CACHE"}
+    tables["close_normals.ROWS"] = close_normals.ROWS
+    tables["remaining_specials.BALL_ELEMS"] = remaining_specials.BALL_ELEMS
+    return tables
+
+
+def _state_delta(base):
+    """What changed in the module tables since ``base`` (name -> pickle)."""
+    import pickle
+    delta = {}
+    for key, value in _module_state().items():
+        if key not in base:
+            continue
+        try:
+            now = pickle.dumps(value)
+        except Exception:
+            continue                        # tables of functions/modules
+        if now == base[key]:
+            continue
+        old = pickle.loads(base[key])
+        if isinstance(value, dict):
+            gone = [k for k in old if k not in value]
+            if gone:
+                raise RuntimeError(f"{key}: build_char removed {gone[:3]}")
+            part = {}
+            for k, v in value.items():
+                was = old.get(k)
+                if k in old and pickle.dumps(v) == pickle.dumps(was):
+                    continue
+                if isinstance(was, list):   # a shared list: only its tail
+                    if pickle.dumps(v[:len(was)]) != pickle.dumps(was):
+                        raise RuntimeError(f"{key}[{k}]: list rewritten")
+                    part[k] = v[len(was):]
+                else:
+                    part[k] = v
+        elif isinstance(value, list):
+            if pickle.dumps(value[:len(old)]) != pickle.dumps(old):
+                raise RuntimeError(f"{key}: build_char rewrote the list")
+            part = value[len(old):]
+        else:
+            part = value - old
+        if part:
+            delta[key] = part
+    return delta
+
+
+def _merge_state(delta):
+    tables = _module_state()
+    for key, part in delta.items():
+        target = tables[key]
+        if isinstance(target, list):
+            target.extend(part)
+        elif isinstance(target, set):
+            target |= part
+        else:
+            for k, v in part.items():
+                if isinstance(target.get(k), list):
+                    target[k].extend(v)
+                elif isinstance(target.get(k), dict) and isinstance(v, dict):
+                    target[k].clear()       # keep the object's identity
+                    target[k].update(v)
+                else:
+                    target[k] = v
+
+
+def _build_char_job(name):
+    """One fighter, in a forked worker: (log, error, table changes)."""
+    import contextlib
+    import io
+    log, error = io.StringIO(), None
+    with contextlib.redirect_stdout(log):
+        try:
+            build_char(name, CHARS[name])
+        except Exception as e:
+            if os.environ.get("KOF_TRACE"):
+                import traceback
+                traceback.print_exc(file=log)
+            error = f"{type(e).__name__}: {e}"
+    return log.getvalue(), error, _state_delta(_BASE_STATE)
+
+
+def build_chars():
+    """Build the whole roster, one worker per CPU; returns the skipped names.
+
+    Every fighter starts from the same parent state and its table changes are
+    merged back in roster order, so the output does not depend on the number
+    of workers.  KOF_JOBS=1 builds in this process.
+    """
+    import multiprocessing
+    import pickle
+    global _BASE_STATE
+    jobs = int(os.environ.get("KOF_JOBS", 0)) or os.cpu_count() or 1
+    skipped = []
+    if jobs > 1:
+        _BASE_STATE = {}
+        for key, value in _module_state().items():
+            try:
+                _BASE_STATE[key] = pickle.dumps(value)
+            except Exception:
+                pass
+        pool = multiprocessing.get_context("fork").Pool(
+            jobs, maxtasksperchild=1)
+        # Collect everything before merging: a replacement worker is forked
+        # from this process and must still see the starting tables.
+        results = []
+        for log, error, delta in pool.imap(_build_char_job, list(CHARS),
+                                           chunksize=1):
+            print(log, end="", flush=True)
+            results.append((log, error, delta))
+        pool.close()
+        pool.join()
+    for name, cfg in CHARS.items():
+        error = None
+        if jobs > 1:
+            _log, error, delta = results.pop(0)
+            _merge_state(delta)
+        else:
+            try:
+                build_char(name, cfg)
+            except Exception as e:
+                if os.environ.get("KOF_TRACE"):
+                    import traceback
+                    traceback.print_exc()
+                error = f"{type(e).__name__}: {e}"
+        if error:
+            # roster WIP: chars still missing wired assets are skipped so
+            # the fight ROM can keep building off the playable cast
+            print(f"{name}: SKIPPED ({error})")
+            skipped.append(name)
+    return skipped
+
+
 if __name__ == "__main__":
     if CHAR_SCALE_OVERRIDE is not None:
         # HI: 1.0 metas need ~1 MiB more ROM than the 0.81 layout.  Stream the
@@ -20050,18 +20725,7 @@ if __name__ == "__main__":
     from build_mrkarate_scene import build as build_karate_scene
     build_karate_scene(OUT)
     build_spark()
-    skipped = []
-    for name, cfg in CHARS.items():
-        try:
-            build_char(name, cfg)
-        except Exception as e:
-            # roster WIP: chars still missing wired assets are skipped so
-            # the fight ROM can keep building off the playable cast
-            if os.environ.get("KOF_TRACE"):
-                import traceback
-                traceback.print_exc()
-            print(f"{name}: SKIPPED ({type(e).__name__}: {e})")
-            skipped.append(name)
+    skipped = build_chars()
     emit_super_lock_tabs(CHARS)
     build_intro_girls()
     # A skipped character can still have a good CHR blob from the previous

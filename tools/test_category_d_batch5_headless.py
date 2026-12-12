@@ -35,6 +35,7 @@ DP = (F, D, DF)
 QCF2 = (D, DF, F, D, DF, F)
 QCB2 = (D, DB, BACK, D, DB, BACK)
 HCB = (F, DF, D, DB, BACK)
+QCFHCB = (D, DF, F, DF, D, DB, BACK)
 HCB2 = (F, DF, D, DB, BACK, F, DF, D, DB, BACK)
 
 # (character, label, directions, buttons, expected sids)
@@ -45,7 +46,7 @@ CASES = (
     ("mary", "1600 Straight Slicer", QCF, {X}, {112}),
     ("mary", "3000 Super Dunk", DP, {X}, {114}),
     ("mary", "3100 Dynamite Swing", QCB2, {X}, {62}),
-    ("mary", "3300 Splash Rose", HCB, {X}, {64}),
+    ("mary", "3300 Splash Rose", QCFHCB, {X}, {64}),
     ("mary", "3800 Typhoon", QCB, {X}, {68}),
     ("mary", "50000 Infinity Rose", QCB, {Y}, {68}),
     ("geese", "1500 Raimei Gouha Nage", QCB, {A}, {107}),

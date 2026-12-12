@@ -14,12 +14,18 @@ CancelGate:
     sep #$20
     .ACCU 8
     lda FP+F_HITDONE,x
+    bne CG_contact
+    ; A close normal's second-contact re-arm clears F_HITDONE 4 ticks
+    ; after the hit; the F_NORMHIT latch still records that the move
+    ; connected, so the cancel window must survive the clear.
+    lda FP+F_NORMHIT,x
     beq CG_no8
+CG_contact:
     lda FP+F_STATE,x
     sec
     sbc #S_PUNCH.b                    ; normal sids are 5..26
     cmp #(S_ASKICK-S_PUNCH+1).b
-    bcs CG_no8
+    bcs CG_no8                        ; specials go through SpecialCancelGate
     sta ct_off                        ; row index = sid - 5
     rep #$20
     .ACCU 16
@@ -411,11 +417,13 @@ PauseInputBuffer:
     ldx #0
     stx fofs
     jsr PushHist
+    jsl LightChainBufferFar
 +   lda cpu2
     bne +
     ldx #FP2OFS
     stx fofs
     jsr PushHist
+    jsl LightChainBufferFar
 +   rep #$20
     .ACCU 16
     rts
@@ -762,8 +770,10 @@ TryQuickMax:
     lda FP+F_MAX,x
     bne TQM_no8
     lda FP+F_HITDONE,x
-    beq TQM_no8
-    rep #$20
+    bne +
+    lda FP+F_NORMHIT,x                  ; close-normal latch survives its
+    beq TQM_no8                         ;   F_HITDONE re-arm
++   rep #$20
     .ACCU 16
     lda FP+F_JOYPR,x
     and #(JOY_Y|JOY_B|JOY_X).w
@@ -852,7 +862,11 @@ HM_whiff:
     rep #$20
     .ACCU 16
     ldx aofs
+    sep #$20
+    .ACCU 8
     stz FP+F_HITDONE,x                  ; a rejected juggle is not contact
+    rep #$20
+    .ACCU 16
     sec
     rts
 

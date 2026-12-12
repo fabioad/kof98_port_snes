@@ -345,7 +345,9 @@ def main():
         assert VHELD in p2, f"victim was not held during the SGS: {p2}"
         assert hp0 - hp_min >= 45, (
             f"SGS dealt only {hp0 - hp_min} damage")
-        assert combo == 15, f"SGS combo peaked at {combo}, expected 15"
+        # The finishing grab contact counts, same rule as the other supers
+        # (a killing hit used to be dropped).  16 is the continuous counter.
+        assert combo == 16, f"SGS combo peaked at {combo}, expected 16"
         assert during < 2.0, f"cinematic screen was not black ({during:.1f})"
         assert before > 10.0 and after > 10.0, (
             f"screen did not return after the cinematic "
