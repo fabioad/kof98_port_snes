@@ -527,6 +527,7 @@
 .DEFINE GS_THUNDER 17                  ; occasional MSU-only demo -> intro card
 .DEFINE GS_TEAM_ORDER 15               ; TEAM PLAY pre-stage fighter order
 .DEFINE GS_INTRO_MSU 14                ; MSU-1 full-screen opening video
+.DEFINE GS_SELINTRO 19                 ; MSU-1 logo intro -> character select
 .DEFINE GS_CJEND   18                  ; CJ campaign ending (bank 85)
 .DEFINE nmiflag     $22
 .DEFINE framecnt    $24
@@ -1386,6 +1387,10 @@ ML_sp_next:
 .IFDEF PVSNESLIB
 .IF MSU_VIDEO_FRAMES > 0
     cmp #GS_INTRO_MSU.b
+    beq ML_intromsu
+.ENDIF
+.IF MSU_LOGO_FRAMES > 0
+    cmp #GS_SELINTRO.b
     beq ML_intromsu
 .ENDIF
 .ENDIF

@@ -1,0 +1,31 @@
+{
+  "source": "work/kof98_title_1m28s_clean",
+  "file": "assets/video/select_title/kof98_title.m1vid",
+  "resolution": [
+    256,
+    224
+  ],
+  "format": "M1VID1",
+  "fps": 15,
+  "source_span_seconds": 1.0,
+  "frame_count": 14,
+  "ticks": 60,
+  "duration_ms": 1000,
+  "tick_schedule": [
+    3,
+    4,
+    3,
+    3,
+    4,
+    5,
+    6,
+    6,
+    6,
+    5,
+    5,
+    4,
+    4,
+    2
+  ],
+  "bytes": 257800
+}

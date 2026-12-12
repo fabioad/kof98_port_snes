@@ -2389,7 +2389,20 @@ MTS_cpu_legal:
     .INDEX 16
     stz.b nextflag
     lda #SONG_KOF.b
-    jsr MusPlaySong
+    jsr MusPlaySong                     ; select theme: starts with the logo
+.IFDEF PVSNESLIB
+.IF MSU_LOGO_FRAMES > 0
+    sep #$20
+    .ACCU 8
+    lda.b msuok
+    beq +
+    lda #1
+    sta.b sfxtoken                      ; "THE KING OF FIGHTERS" with the logo
+    jml MsuSelIntroEnterFar             ; never returns: gs 19 plays the logo
++   rep #$20
+    .ACCU 16
+.ENDIF
+.ENDIF
     jsr PpuInit
     jsr LoadStaticGfx                   ; HUD font + sparks (menu art used
     jsr StagePick                       ;   the same VRAM); reload a stage
@@ -3341,6 +3354,24 @@ MsuTitleEnterBridge:
     jsr TitleEnter
     jmp MainLoop
 
-
+.IF MSU_LOGO_FRAMES > 0
+; Same idea for the character-select logo animation: the player stops after
+; the last frame, so this bridge finishes what MenuSelect would have done
+; right after the music and enters the select screen (gs 5).
+MsuSelIntroBridge:
+    jsr PpuInit
+    jsr LoadStaticGfx
+    jsr StagePick
+    jsr ShowSelect
+    sep #$20
+    .ACCU 8
+    stz.b sfxtoken                      ; the callout already played with
+                                        ;   the logo; do not fire it twice
+    rep #$20
+    .ACCU 16
+    lda #5
+    sta.b gamestate
+    jmp MainLoop
+.ENDIF
 
 .ENDIF

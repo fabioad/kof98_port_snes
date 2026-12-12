@@ -53,6 +53,16 @@
 .DEFINE MV_CHRPART  $862C                 ; .w CHR bytes inside the staged chunk
 .DEFINE MV_LOCK     $862E                 ; .w 1 = visible tick is staging
 .DEFINE NMI_SAVE    $7E8630               ; 6-byte NMI scratch stash
+; Video descriptor, set once at entry so the same player serves the opening
+; (665 frames) and the character-select logo (14 frames).
+.DEFINE MV_TBL0     $8636                 ; .w frame table low word
+.DEFINE MV_TBL1     $8638                 ; .w frame table high word
+.DEFINE MV_BASE0    $863A                 ; .w payload base low word
+.DEFINE MV_BASE1    $863C                 ; .w payload base high word
+.DEFINE MV_NFRAMES  $863E                 ; .w frame count
+.DEFINE MV_DEST     $8640                 ; .w 0 = title, 1 = select screen
+.DEFINE MV_TMP      $8642                 ; .w scratch
+.DEFINE MV_TLEN     $8644                 ; .w table bytes (frames * 8)
 .DEFINE MV_PALBUF   $8700                 ; 128-byte palette buffer
 .DEFINE MV_CHUNK    4864                 ; bytes staged during active display
 .DEFINE MSU_VIDEO_POLL 65535             ; cold-start seek budget for the video
@@ -64,32 +74,26 @@
 
 ; A16/X16 on entry and exit (MainLoop leaves D=ENGINE_DP, DBR=$7E).
 MsuIntroEnterFar:
-    rep #$20
+    rep #$30
     .ACCU 16
+    .INDEX 16
     sep #$20
     .ACCU 8
     lda #0
     sta.l $4200                            ; NMI off during the setup
-    ; Read the frame table (665 * 8 = 5320 bytes) into WRAM once.  A direct
-    ; byte copy is enough here: it runs once and avoids the shared
-    ; MsuReadAlignedFar path, whose 24-bit destination bank byte aliases the
-    ; scr3 chunk counter in this DP layout.
-    jsr MI_LoadTable
-    jsr MI_SetRegs
-    jsr MI_ResetVideo                      ; wipe the check screen's palette/maps
     rep #$20
     .ACCU 16
-    stz.w IN_MFRAME
-    stz.w IN_MTICK
-    jsr MsuIntroLoad                       ; frame 0 -> buffer A
-    rep #$20
-    .ACCU 16
-    stz.w MV_ACTIVE                        ; A is on screen
-    stz.w MV_FINISH
-    stz.w MV_STAGED                        ; no chunk is pending yet
-    stz.w MV_LOCK
-    lda #1.w
-    jsr MI_BeginStream                     ; stream frame 1 into buffer B
+    stz.w MV_DEST                          ; finish -> title screen
+    lda #MSU_VIDEO_TABLE_LO
+    sta.b scr4
+    lda #MSU_VIDEO_TABLE_HI
+    sta.b scr5
+    lda.w MV_BASE0
+    sta.b scr6
+    lda.w MV_BASE1
+    sta.b scr7
+    lda #MSU_VIDEO_FRAMES.w
+    jsr MI_BeginVideo
     ; Arcade voice layer: MSU-1 audio track 1 (kof98-snes-1.pcm) plays over
     ; the Cipher SPC theme.  We only get here when msuok was set, and a
     ; missing .pcm just leaves the track silent ($2000 bit 3), so the intro
@@ -125,6 +129,90 @@ MIV_noplay:
     rep #$20
     .ACCU 16
     jml OpnMsuReady
+
+; ---------------------------------------------------------------------------
+; Character-select logo animation (M1VID1 MSU_LOGO_*, 14 frames, 1.00 s).
+; Entered from the mode-menu confirm path right after the select theme is
+; queued, so the music and the "THE KING OF FIGHTERS" callout land with the
+; animation.  Never returns: gamestate 19 owns the player, and MI_Handoff
+; jumps to MsuSelIntroBridge when the last frame elapses.
+; ---------------------------------------------------------------------------
+.IF MSU_LOGO_FRAMES > 0
+MsuSelIntroEnterFar:
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    lda #ENGINE_DP.w
+    tcd                                   ; callers may arrive with any D
+    sep #$20
+    .ACCU 8
+    lda #ENGINE_DB.b
+    pha
+    plb                                   ; .w vars below are WRAM ($7E)
+    lda #0
+    sta.l $4200                            ; NMI off during the setup
+    rep #$20
+    .ACCU 16
+    lda #1.w
+    sta.w MV_DEST                          ; finish -> character select
+    lda #MSU_LOGO_TABLE_LO
+    sta.b scr4
+    lda #MSU_LOGO_TABLE_HI
+    sta.b scr5
+    lda #MSU_LOGO_BASE_LO
+    sta.b scr6
+    lda #MSU_LOGO_BASE_HI
+    sta.b scr7
+    lda #MSU_LOGO_FRAMES.w
+    jsr MI_BeginVideo
+    sep #$20
+    .ACCU 8
+    lda #GS_SELINTRO.b
+    sta.b gamestate                        ; before NMI can look at it
+    lda #$81.b
+    sta.l $4200                            ; NMI + autojoy back on
+    rep #$20
+    .ACCU 16
+    jml MainLoop
+.ENDIF
+
+; ---------------------------------------------------------------------------
+; Shared setup.  In: scr4/5 = frame-table address, scr6/7 = payload base,
+; A16 = frame count.  NMI must be off; the display is left blanked.
+; ---------------------------------------------------------------------------
+MI_BeginVideo:
+    sta.w MV_NFRAMES
+    lda scr4
+    sta.w MV_TBL0
+    lda scr5
+    sta.w MV_TBL1
+    lda scr6
+    sta.w MV_BASE0
+    lda scr7
+    sta.w MV_BASE1
+    ; Read the frame table into WRAM once.  A direct byte copy is enough
+    ; here: it runs once and avoids the shared MsuReadAlignedFar path, whose
+    ; 24-bit destination bank byte aliases the scr3 chunk counter in this DP
+    ; layout.
+    jsr MI_LoadTable
+    jsr MI_SetRegs
+    jsr MI_ResetVideo                      ; wipe the check screen's palette/maps
+    rep #$20
+    .ACCU 16
+    stz.w IN_MFRAME
+    stz.w IN_MTICK
+    jsr MsuIntroLoad                       ; frame 0 -> buffer A
+    rep #$20
+    .ACCU 16
+    stz.w MV_ACTIVE                        ; A is on screen
+    stz.w MV_FINISH
+    stz.w MV_STAGED                        ; no chunk is pending yet
+    stz.w MV_LOCK
+    lda #1.w
+    jsr MI_BeginStream                     ; stream frame 1 into buffer B
+    rep #$20
+    .ACCU 16
+    rts
 
 ; One MainLoop tick.  The vblank hook (MsuVideoVblank) performs the buffer
 ; swap and streams the next frame; this routine only counts ticks, honours
@@ -171,7 +259,10 @@ MI_Handoff:
     stz.w MV_FINISH
     stz.w MV_READY
     stz.w MV_TOTAL
-    jml MsuTitleEnterBridge
+    lda.w MV_DEST
+    bne +
+    jml MsuTitleEnterBridge                ; opening -> title screen
++   jml MsuSelIntroBridge                  ; logo -> character select
 
 ; ---------------------------------------------------------------------------
 ; Load IN_MFRAME from the MSU into BG2.  Keeps the display blanked and NMI
@@ -277,11 +368,11 @@ MI_GetEntry:
     sta.w IN_MCHR
     lda.w MsuVideoTable+6,x                ; ticks
     sta.w IN_MTICKS
-    lda #MSU_VIDEO_BASE_LO
+    lda.w MV_BASE0
     clc
     adc.w IN_MOFF0
     sta.b scr0
-    lda #MSU_VIDEO_BASE_HI
+    lda.w MV_BASE1
     adc.w IN_MOFF1
     sta.b scr2
     rts
@@ -483,11 +574,11 @@ MI_BeginStream:
     sta.b scr0
     lda.w MsuVideoTable+2,x                ; offset high word
     sta.b scr2
-    lda #MSU_VIDEO_BASE_LO
+    lda.w MV_BASE0
     clc
     adc.b scr0
     sta.w MV_SRC0
-    lda #MSU_VIDEO_BASE_HI
+    lda.w MV_BASE1
     adc.b scr2
     sta.w MV_SRC1
     lda.w MsuVideoTable+4,x                ; chr_len
@@ -652,7 +743,7 @@ MI_SwapBuffers:
     sta.w MV_ACTIVE
     lda.w IN_MFRAME
     inc a
-    cmp #MSU_VIDEO_FRAMES.w
+    cmp.w MV_NFRAMES
     bcs MISB_no_next
     jsr MI_BeginStream
     bra MISB_done
@@ -711,8 +802,11 @@ MVV_check_swap:
     lda.w IN_MTICK
     cmp.w IN_MTICKS
     bcc MVV_out
+    lda.w MV_NFRAMES
+    dec a
+    sta.w MV_TMP
     lda.w IN_MFRAME
-    cmp #(MSU_VIDEO_FRAMES - 1).w
+    cmp.w MV_TMP
     bcs MVV_finish
     lda.w MV_READY
     beq MVV_out
@@ -939,18 +1033,22 @@ MI_LoadTable:
     rep #$30
     .ACCU 16
     .INDEX 16
-    lda #MSU_VIDEO_TABLE_LO
+    lda.w MV_TBL0
     and #$01FF.w
     sta.w MSU_PREFIX
-    lda #MSU_VIDEO_TABLE_LO
+    lda.w MV_TBL0
     and #$FE00.w
     sta.b scr0
-    lda #MSU_VIDEO_TABLE_HI
+    lda.w MV_TBL1
     sta.b scr2
     jsr MI_Seek
-    lda.w MSU_PREFIX
+    lda.w MV_NFRAMES
+    asl a
+    asl a
+    asl a                                  ; frames * 8
+    sta.w MV_TLEN
     clc
-    adc #(MSU_VIDEO_FRAMES * 8).w
+    adc.w MSU_PREFIX
     sta.w MV_LEN
     lda #(MsuStageBuf & $FFFF).w
     sta.l $2181
@@ -982,7 +1080,7 @@ MI_LoadTable:
 -   lda [scr0],y
     sta.w MsuVideoTable,y
     iny
-    cpy #(MSU_VIDEO_FRAMES * 8).w
+    cpy.w MV_TLEN
     bcc -
     rep #$20
     .ACCU 16
@@ -1062,6 +1160,8 @@ IntroNmiHandler:
     jsl HudHdmaNmiGate                     ; HUD gradient HDMA: fight states only
     lda gamestate
     cmp #GS_INTRO_MSU.b
+    beq IntroNmi_video
+    cmp #GS_SELINTRO.b
     beq IntroNmi_video
     ; Present before the library waits for autojoy and scans controllers.
     ; Only an armed MainLoop wait may enter: its DP scratch is idle, unlike
