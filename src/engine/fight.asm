@@ -965,6 +965,10 @@
 ; Arcade HUD (hud2) scratch: verified untouched in fights with the marker test.
 .DEFINE HUD_HDMA    $52F0               ; 1 = gradient HDMA already enabled
 .DEFINE BARS_ON     $52F6               ; 1 = SNES bars/HUD HDMA were on
+.DEFINE STGTAB      $52F8               ; word: StageTab or StageTabSnes
+.DEFINE STGTAB_BK   $52FA               ; its ROM bank
+.DEFINE STGBANK     $52FC               ; corrected bank for this stage
+.DEFINE SNES_LAYOUT $52FE               ; 1 = SNES stage layout is active
 .DEFINE HUD_CB      $52F1               ; combo hit count
 .DEFINE HUD_CB2     $52F2               ; word: RUSH cell offset (row 8)
 .DEFINE HUD_CB4     $52F4               ; word: digit cell offset (row 7)
@@ -2180,6 +2184,7 @@ SP_skipboss:
     inc a
 SP_set:
     sta stageidx
+    jsl StageTabPtrFar                  ; returns A = stageidx
     rep #$20
     .ACCU 16
     and #$00FF.w
@@ -2201,13 +2206,13 @@ SP_set:
     ; VrDma clobbers lptr, so rebuild the StageTab pointer before each read
     rep #$20
     .ACCU 16
-    lda #StageTab
+    lda.w STGTAB
     clc
     adc scr6
     sta lptr
     sep #$20
     .ACCU 8
-    lda #:StageTab
+    lda.w STGTAB_BK
     sta lptr+2
     rep #$20
     .ACCU 16
@@ -2224,16 +2229,18 @@ SP_set:
     sep #$20
     .ACCU 8
     lda [lptr],y                        ; chr bank
+    jsl StageBankFar                    ; lower-half sections use the $40 mirror
+    sta.w STGBANK
     jsl VrDmaFar
     rep #$20
     .ACCU 16
-    lda #StageTab
+    lda.w STGTAB
     clc
     adc scr6
     sta lptr
     sep #$20
     .ACCU 8
-    lda #:StageTab
+    lda.w STGTAB_BK
     sta lptr+2
     rep #$20
     .ACCU 16
@@ -2244,23 +2251,22 @@ SP_set:
     sta scr1
     lda #BG1MAP
     sta scr2
-    ldy #9
     sep #$20
     .ACCU 8
-    lda [lptr],y                        ; map bank
+    lda.w STGBANK                       ; chr/map/pal share the stage bank
     jsl VrDmaFar
     jsl UploadIntroGirls                ; round-1 Mr. Big girlfriend cels
     lda #32                             ; BG palettes 2-4; HUD owns 12-31
     sta.l CGADD
     rep #$20
     .ACCU 16
-    lda #StageTab
+    lda.w STGTAB
     clc
     adc scr6
     sta lptr
     sep #$20
     .ACCU 8
-    lda #:StageTab
+    lda.w STGTAB_BK
     sta lptr+2
     rep #$20
     .ACCU 16
@@ -2269,12 +2275,12 @@ SP_set:
     sta scr0
     lda #96.w                           ; 3 pals x 16 colors x 2 bytes
     sta scr1
-    ldy #10
-    sep #$20
-    .ACCU 8
-    lda [lptr],y                        ; pal bank
+    lda.w STGBANK
     sta scr3
     jsr CgDma
+    ; SNES stages are static: skip the arcade animation pool and clip clocks.
+    lda.w FSC_ON
+    bne SP_no_anim
     ; v2 stage animation pool: every stage has its own <=160-tile pool.
     ; Upload it to the dynamic BG1 window while the display is still blank.
     rep #$20
@@ -2315,6 +2321,7 @@ SP_anim_done:
     rep #$20
     .ACCU 16
     jsr StageAnimInit                     ; reset clip clocks for this stage
+SP_no_anim:
     jsl PushOamShadowFar                  ; hardware OAM <- cleared shadow
     lda.b stagehold                       ; StartFight rebuilt the HUD map, so
     beq SP_show                           ;   upload it now while the display is
@@ -15606,7 +15613,14 @@ DrawFighter:
     sec
     sbc scr2
     sta scr2                            ; fy int (feet screen y)
-    sep #$20
+    lda.w FSC_ON                        ; SNES: floor is at screen 182, not
+    and #$00FF.w                        ;   190 (T=15 + art row 167), so lift
+    beq +                               ;   only the fighter sprites by 8 px
+    lda scr2
+    sec
+    sbc #8.w
+    sta scr2
++   sep #$20
     .ACCU 8
     ldx fofs
     lda FP+F_XOFF,x
@@ -23566,6 +23580,7 @@ WoodPal:    .INCBIN "gen_fight/wood_pal.bin"
 .INCLUDE "gen_fight/hud.inc"
 .INCLUDE "gen_fight/spark.inc"
 .INCLUDE "gen_fight/stages_tab.inc"
+.INCLUDE "gen_fight/stages_snes_tab.inc"
 .INCLUDE "gen_fight/stgmods.inc"
 SongModTab: .db 11, 12, 13, 14, 15, 16, 17, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
             .db 18, 19, 20
@@ -24031,6 +24046,7 @@ OrderPortraits_End:
 ; Random stage blobs: all SNES stages converted by tools/build_stages.py
 ; (banks 51-63 are free in both the standalone ExHiROM and PVSnesLib maps).
 .INCLUDE "gen_fight/stages.inc"
+.INCLUDE "gen_fight/stages_snes.inc"
 
 ; ---------------------------------------------------------------------------
 
@@ -24299,6 +24315,253 @@ GCHoldsBack:
 
 .ENDS
 
+; Pick StageTab or the static 450x197 StageTabSnes for FIGHTER SCALE = SNES.
+; Returns A = stageidx (the caller needs it after the table setup).
+.BANK 46 SLOT 0
+.ORGA $DC00
+.SECTION "StageTabPtr" FORCE
+StageTabPtrFar:
+    rep #$20
+    .ACCU 16
+    lda #StageTab
+    sta.w STGTAB
+    sep #$20
+    .ACCU 8
+    lda #:StageTab
+    sta.w STGTAB_BK
+    lda.w FSC_ON
+    beq +
+    rep #$20
+    .ACCU 16
+    lda #StageTabSnes
+    sta.w STGTAB
+    sep #$20
+    .ACCU 8
+    lda #:StageTabSnes
+    sta.w STGTAB_BK
++   lda.b stageidx
+    rtl
+
+; A SEMISUPERFREE stage blob can land in the lower $0000-$7FFF half of its
+; file bank, where the CPU mirror is $40-$7D, not $00-$3F.  `:label` returns
+; the upper-half CPU bank, so add $40 when the blob offset is below $8000.
+; In: A8 = bank from StageTabSnes, scr0 = blob offset.  Out: A8 = fixed bank.
+StageBankFar:
+    pha
+    rep #$20
+    .ACCU 16
+    lda scr0
+    cmp #$8000.w
+    bcc +
+    sep #$20
+    .ACCU 8
+    pla
+    rtl
++   sep #$20
+    .ACCU 8
+    pla
+    clc
+    adc #$40.b
+    rtl
+.ENDS
+
+; Stage camera + shake scroll.  Kept in the free gap after the HudArcade code
+; (bank 46, $DD00-$DFFF); the Fight bank has no room for the SNES path.
+.BANK 46 SLOT 0
+.ORGA $DD00
+.SECTION "ShakeScroll" FORCE
+; Stage camera + shake scroll.  Moved out of the full Fight bank; all call
+; sites use the long form.
+ShakeScrollFar:
+    rep #$20
+    .ACCU 16
+    lda.w T_ENTERFLAG
+    beq SS_calc
+    lda camx
+    sta scr5
+    jmp SS_shake
+SS_calc:
+    lda FP+F_X                          ; 8.8 px -> integer midpoint
+    xba
+    and #$00FF.w
+    sta scr5
+    lda FP+F_X+FP2OFS
+    xba
+    and #$00FF.w
+    clc
+    adc scr5                            ; x1+x2 (px)
+    lsr                                 ; mid
+    sec
+    sbc #STAGE_L.w
+    bpl +
+    lda #0
++   sta scr3                            ; v = mid-24 (0..208)
+    lda.w FSC_ON
+    and #$00FF.w
+    beq SS_arcade_cam
+    ; SNES: camx = v*194/208 (450 px art, 194 px camera span), using the
+    ; 8-bit multiply/divide ports.  Clamp v first: the title/demo can leave
+    ; stale fighter coordinates and v*194 would not fit the 208 range.
+    lda scr3
+    cmp #208.w
+    bcc +
+    lda #208.w
++   sta scr3
+    sep #$20
+    .ACCU 8
+    lda scr3
+    sta.l $004202                       ; WRMPYA = v
+    lda #194
+    sta.l $004203                       ; product in $4216/$4217
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    lda.l $004216
+    sta scr5
+    lda.l $004217
+    sta scr5+1
+    lda scr5
+    sta.l $004204                       ; dividend low
+    lda scr5+1
+    sta.l $004205                       ; dividend high
+    lda #208
+    sta.l $004206                       ; start divide
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    nop
+    rep #$20
+    .ACCU 16
+    lda.l $004214                       ; quotient = v*194/208
+    sta camx
+    sta scr5
+    jmp SS_shake
+SS_arcade_cam:
+    lda scr3
+    lsr
+    lsr
+    adc scr3                            ; v + v/4
+    sta scr5
+    lda scr3
+    lsr
+    lsr
+    lsr
+    lsr
+    lsr
+    lsr                                 ; v/64
+    sta scr3
+    lda scr5
+    sec
+    sbc scr3                            ; v*79/64 ~= v*256/208
+    cmp #256.w
+    bcc +
+    lda #256.w
++   sta camx
+    sta scr5                            ; bg scroll = camx + shake
+SS_shake:
+    ; Fight states only: the title/select/menus keep the ARCADE camera.
+    lda gamestate
+    and #$00FF.w
+    cmp #1.w
+    beq +
+    cmp #2.w
+    beq +
+    cmp #4.w
+    beq +
+    cmp #0.w
+    bne SS_nolayout
+    lda nextflag
+    and #$00FF.w
+    cmp #1.w
+    bne SS_nolayout
++   lda.w FSC_ON
+    and #$00FF.w
+    beq SS_nolayout
+    lda #1
+    sta.w SNES_LAYOUT
+SS_nolayout:
+    lda.w SNES_LAYOUT
+    and #$00FF.w
+    beq +
+    lda camx
+    cmp #195.w
+    bcc SS_shake_ok
+    lda #194.w
+    sta camx
+    jmp SS_shake_ok
++   lda camx
+    cmp #257.w
+    bcc SS_shake_ok
+    jmp SS_calc
+SS_shake_ok:
+    sep #$20
+    .ACCU 8
+    stz scr3
+    stz scr3+1                            ; signed hi byte of the offset
+    ; EnvShake amplitude is 0..7 by construction.  Clamp impossible values
+    ; so a stray byte can never shift the whole background by hundreds of
+    ; pixels (which looks like the stage tiles vanished).
+    lda shakeamp
+    cmp #8.b
+    bcs SS_wr
+    lda shaketmr
+    beq SS_wr                             ; inactive: keep shake at 0
+    lda framecnt
+    and #$01.b
+    beq +
+    lda shakeamp
+    sta scr3
+    bra SS_wr
++   lda #0
+    sec
+    sbc shakeamp                          ; -amp (8-bit wrap = negative)
+    sta scr3
+    lda #$FF.b
+    sta scr3+1
+SS_wr:
+    rep #$20
+    .ACCU 16
+    lda scr3                            ; shake (signed word)
+    sta scr4
+    clc
+    adc scr5                            ; hofs = scaled camx + shake
+    sta scr3
+    lda.w SNES_LAYOUT                   ; SNES: the 450x197 art starts at
+    and #$00FF.w                        ;   screen line 15 (T=15), so scroll
+    beq +                               ;   BG1 up by 15 px
+    lda scr4
+    sec
+    sbc #15.w
+    sta scr4
++   sep #$20
+    .ACCU 8
+    lda scr3
+    sta.l BG1HOFS
+    lda scr3+1
+    sta.l BG1HOFS
+    lda scr4
+    sta.l BG1VOFS
+    lda scr4+1
+    sta.l BG1VOFS
+    rtl
+
+.ENDS
+
 ; Per-stage BG1 animations, moved out of the full Fight bank into the free
 ; bank-$3E window.  The entry is reached with jsl; StageAnimOne stays local.
 .BANK 126 SLOT 0
@@ -24337,7 +24600,10 @@ StageAnimTickFar:
     bne SAI_ok
     jmp SAI_skip
 SAI_ok:
-    rep #$10
+    lda.w FSC_ON                          ; SNES stages are static
+    beq +
+    jmp SAI_skip
++   rep #$10
     .INDEX 16
     jsr StageAnimBudget                   ; how many cells still fit
     rep #$20
@@ -25797,106 +26063,6 @@ FE_done:
     jsl FaceCloseAttack
     rep #$20
     .ACCU 16
-    rtl
-
-; Stage camera + shake scroll.  Moved out of the full Fight bank; all call
-; sites use the long form.
-ShakeScrollFar:
-    rep #$20
-    .ACCU 16
-    lda.w T_ENTERFLAG
-    beq SS_calc
-    lda camx
-    sta scr5
-    bra SS_shake
-SS_calc:
-    lda FP+F_X                          ; 8.8 px -> integer midpoint
-    xba
-    and #$00FF.w
-    sta scr5
-    lda FP+F_X+FP2OFS
-    xba
-    and #$00FF.w
-    clc
-    adc scr5                            ; x1+x2 (px)
-    lsr                                 ; mid
-    sec
-    sbc #STAGE_L.w
-    bpl +
-    lda #0
-+   sta scr3                            ; v = mid-24 (0..208)
-    lsr
-    lsr
-    adc scr3                            ; v + v/4
-    sta scr5
-    lda scr3
-    lsr
-    lsr
-    lsr
-    lsr
-    lsr
-    lsr                                 ; v/64
-    sta scr3
-    lda scr5
-    sec
-    sbc scr3                            ; v*79/64 ~= v*256/208
-    cmp #256.w
-    bcc +
-    lda #256.w
-+   sta camx
-    sta scr5                            ; bg scroll = camx + shake
-SS_shake:
-    ; Defensive: camx is the only source of the BG scroll.  If a transition
-    ; or malformed state ever leaves it outside the 0..256 stage window,
-    ; using it would show unrelated tilemap columns (missing stage tiles).
-    ; Recompute from the live fighter positions instead.
-    lda camx
-    cmp #257.w
-    bcc SS_shake_ok
-    bra SS_calc
-SS_shake_ok:
-    sep #$20
-    .ACCU 8
-    stz scr3
-    stz scr3+1                            ; signed hi byte of the offset
-    ; EnvShake amplitude is 0..7 by construction.  Clamp impossible values
-    ; so a stray byte can never shift the whole background by hundreds of
-    ; pixels (which looks like the stage tiles vanished).
-    lda shakeamp
-    cmp #8.b
-    bcs SS_wr
-    lda shaketmr
-    beq SS_wr                             ; inactive: keep shake at 0
-    lda framecnt
-    and #$01.b
-    beq +
-    lda shakeamp
-    sta scr3
-    bra SS_wr
-+   lda #0
-    sec
-    sbc shakeamp                          ; -amp (8-bit wrap = negative)
-    sta scr3
-    lda #$FF.b
-    sta scr3+1
-SS_wr:
-    rep #$20
-    .ACCU 16
-    lda scr3                            ; shake (signed word)
-    sta scr4
-    clc
-    adc scr5                            ; hofs = scaled camx + shake
-    sta scr3
-    sep #$20
-    .ACCU 8
-    lda scr3
-    sta.l BG1HOFS
-    lda scr3+1
-    sta.l BG1HOFS
-    lda scr4
-    sta.l BG1VOFS
-    lda scr4+1
-    sta.l BG1VOFS
     rtl
 
 ; VRAM copy helper.  Moved out of the 32 KiB Fight section together with
