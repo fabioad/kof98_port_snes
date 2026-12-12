@@ -23911,9 +23911,9 @@ TitleVersionFar:
 ; bottom bar (197 = 224 * 0.878, the fighter scale).  HDMA channel 4 forces
 ; blank (INIDISP $80) on the two bars.  ARCADE never enables the channel.
 LboxHdma:
-    .db 15,$80
+    .db 10,$80
     .db 127,$0F                          ; line counts are 1..127 only: $80
-    .db 70,$0F                           ;   (128) sets the repeat flag and
+    .db 75,$0F                           ;   (128) sets the repeat flag and
     .db 12,$80                           ;   would leave INIDISP blank
     .db 0
 
@@ -24578,7 +24578,7 @@ SS_wr:
     ; SNES: the portrait overlay (BG2) is a flat top strip, so it follows the
     ; HUD with a constant scroll instead of its own HDMA channel (ch4/ch7 are
     ; the bars and the BG3 shift; the CGRAM gradient keeps 1-3).
-    lda.w SNES_LAYOUT
+    lda.w BARS_ON
     and #$00FF.w
     beq SS_nobg2
     rep #$20
@@ -25567,9 +25567,15 @@ HHNG_nog:
     beq HHNG_fight
     cmp #4.b
     beq HHNG_fight
-    stz.w SNES_LAYOUT                    ; outside the fight: never inherit
+    cmp #0.b                             ; ROUND intermission (gs0, nextflag=1)
+    bne +
+    lda nextflag                         ;   keeps the HUD and the CHALLENGER
+    cmp #1.b                             ;   banner: do not drop the layout
+    beq HHNG_keep
++   stz.w SNES_LAYOUT                    ; outside the fight: never inherit
     lda #0.b                             ;   the SNES stage/INIDISP layout
     sta.l HDMAEN
+HHNG_keep:
     rtl
 HHNG_fight:
     lda.w FSC_ON
