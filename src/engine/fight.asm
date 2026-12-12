@@ -24575,6 +24575,20 @@ SS_wr:
     sta.l BG1VOFS
     lda scr4+1
     sta.l BG1VOFS
+    ; SNES: the portrait overlay (BG2) is a flat top strip, so it follows the
+    ; HUD with a constant scroll instead of its own HDMA channel (ch4/ch7 are
+    ; the bars and the BG3 shift; the CGRAM gradient keeps 1-3).
+    lda.w SNES_LAYOUT
+    and #$00FF.w
+    beq SS_nobg2
+    rep #$20
+    .ACCU 16
+    lda #$FFF6.w                         ; -10
+    sta.l $002110
+    sta.l $002110
+    sep #$20
+    .ACCU 8
+SS_nobg2:
     rtl
 
 ; Channels 1-3: INIDISP (letterbox), BG3VOFS and BG2VOFS (HUD shift).
@@ -24589,69 +24603,44 @@ LboxSetupFar:
     sep #$20
     .ACCU 8
     lda #0
-    sta.l $004310
-    lda #$00.b                          ; ch1 -> $2100 INIDISP (brightness)
-    sta.l $004311
+    sta.l $004340                        ; ch4 -> $2100 INIDISP
+    lda #$00.b
+    sta.l $004341
     lda #<LboxHdma
-    sta.l $004312
+    sta.l $004342
     lda #>LboxHdma
-    sta.l $004313
+    sta.l $004343
     lda #:LboxHdma
-    sta.l $004314
+    sta.l $004344
     lda #0
-    sta.l $004315
-    sta.l $004316
-    lda #$02.b                          ; ch2 -> $2112 BG3VOFS, two bytes
-    sta.l $004320
+    sta.l $004345
+    sta.l $004346
+    lda #$02.b                           ; ch7 -> $2112 BG3VOFS, two bytes
+    sta.l $004370
     lda #$12.b
-    sta.l $004321
+    sta.l $004371
     lda #<Lbox3Hdma
-    sta.l $004322
+    sta.l $004372
     lda #>Lbox3Hdma
-    sta.l $004323
+    sta.l $004373
     lda #:Lbox3Hdma
-    sta.l $004324
+    sta.l $004374
     lda #0
-    sta.l $004325
-    sta.l $004326
-    lda #$02.b                          ; ch3 -> $2110 BG2VOFS, two bytes
-    sta.l $004330
-    lda #$10.b
-    sta.l $004331
-    lda #<Lbox2Hdma
-    sta.l $004332
-    lda #>Lbox2Hdma
-    sta.l $004333
-    lda #:Lbox2Hdma
-    sta.l $004334
-    lda #0
-    sta.l $004335
-    sta.l $004336
+    sta.l $004375
+    sta.l $004376
     rtl
 
-; Every frame (the round start reloads HudPal2Rest, which would put the
-; blue/red rest colours back): the HUD's per-scanline CGRAM gradient also
-; owns 9/10/11 and is off in SNES mode, so without this the timer, the
-; name plates and the WIN strips show those rest colours.  Values sampled
-; from the arcade name row: black edge, gold letters, red plate.
-LboxCgramFar:
-    sep #$20
-    .ACCU 8
-    lda #9
-    sta.l $002121                        ; CGADD 9
-    rep #$20
-    .ACCU 16
-    lda #$0000.w
-    sta.l $002122
-    lda #$2B3F.w
-    sta.l $002122
-    lda #$089B.w
-    sta.l $002122
-    sep #$20
-    .ACCU 8
-    lda #0                               ; leave CGADD at 0 like the loaders
-    sta.l $002121
-    rtl
+; Arm the channels this build needs: CGRAM gradient 1-3 plus the SNES
+; letterbox (ch4) and HUD shift (ch7).  Used by the gradient's own arming
+; paths so they do not drop the SNES pair.
+HHT_arm_en:
+    lda.w FSC_ON
+    beq +
+    lda #$9E.b                           ; ch1-3 gradient | ch4 bars | ch7 BG3
+    bra ++
++   lda #$0E.b
+++  sta.l HDMAEN
+    rts
 
 ; V counter helpers (moved out of the full Fight bank).
 ; A = current V counter (8-bit; 256-261 read as 255).
@@ -25598,23 +25587,18 @@ HHNG_snes:
     ; (StagePick clears HDMAEN every round); they survive otherwise because
     ; no fight DMA uses channels 1-3.
     lda.l HDMAEN
-    and #$0E.b
-    cmp #$0E.b
+    and #$9E.b
+    cmp #$9E.b
     beq HHNG_out
     lda #0
     sta.l HDMAEN
     jsl LboxSetupFar
-    jsl LboxCgramFar                     ; HUD 9-11: the gradient's colours
     lda #1
     sta.w HUD_HDMA
     sta.w BARS_ON
-    lda #$0E.b                           ; ch1 bars | ch2 BG3VOFS | ch3 BG2VOFS
+    lda #$9E.b                           ; ch1-3 gradient | ch4 bars | ch7 BG3
     sta.l HDMAEN
-    rtl
 HHNG_out:
-    ; Bits already armed: keep the flat HUD colours alive anyway, they are
-    ; only four CGRAM writes and the round start reloads HudPal2Rest.
-    jsl LboxCgramFar
     rtl
 
 ; Gradient palette for BG3 palette 2: three HDMA channels rewrite CGRAM
@@ -25752,10 +25736,6 @@ HHT_out:
 +   plp
     rtl
 HHT_on:
-    lda.w FSC_ON
-    beq +
-    jmp HHT_snes
-+
     ; HDMA latches its tables at line 0, and the uploads above sometimes run
     ; past it.  Re-arming then from the top of the tables pushed the whole
     ; gradient 1-4 lines down for that frame: the flicker on the P2 name and
@@ -25812,8 +25792,7 @@ HHT_on:
 HHT_sync:
     jsl HHT_nextlineFar                  ; start of a fresh line: the enable
 HHT_enable:                              ;   lands before its HBlank
-    lda #$0E.b                           ; channels 1, 2 and 3
-    sta.l HDMAEN
+    jsr HHT_arm_en                       ; channels 1-3 (+ SNES bars/shift)
     jsl HHT_vposFar
     cmp #225.b
     bcs HHT_armed                        ; vblank (incl. 261): init re-arms
@@ -25823,7 +25802,7 @@ HHT_enable:                              ;   lands before its HBlank
     sta.l HDMAEN                         ;   frame (resting colours)
     lda.w FSC_ON
     beq +
-    lda #$70.b                          ; keep the SNES bars + HUD shift
+    lda #$90.b                          ; keep the SNES bars + HUD shift
     sta.l HDMAEN
 +   plp
     rtl
@@ -25866,45 +25845,9 @@ HHT_wait:
     sep #$20
     .ACCU 8
 HHT_armed:
-    lda.w FSC_ON
-    beq +
-    lda.l HDMAEN
-    ora #$10.b                          ; channel 4: SNES letterbox bars
-    sta.l HDMAEN
-+
+    jsr HHT_arm_en
     lda #1
     sta.w HUD_HDMA
-    plp
-    rtl
-
-; FIGHTER SCALE = SNES HUD.  Channels 1-3 carry the letterbox and the HUD
-; shift (the arcade CGRAM gradient that normally uses them is off).  They
-; are reinstalled on every vblank: the fight's DMA never touches these
-; channels, so the writes cannot race a running table, and the line-0
-; reload then always sees the right pointers.  If the present overran into
-; the picture, keep whatever is armed and skip this frame; arming mid-frame
-; is what squashed the HUD (a per-line table applied from line 0).
-HHT_snes:
-    lda #1
-    sta.w BARS_ON
-    lda.l HDMAEN
-    and #$0E.b
-    cmp #$0E.b
-    beq HHT_snes_out                     ; already armed at the top of the NMI
-    jsl HHT_vposFar
-    cmp #240.b                           ; too close to line 0: try next frame
-    bcs HHT_snes_out
-    lda #0
-    sta.l HDMAEN
-    jsl LboxSetupFar
-    lda.w HUD_HDMA
-    bne +
-    jsl LboxCgramFar
-+   lda #1
-    sta.w HUD_HDMA
-    lda #$0E.b                           ; ch1 bars | ch2 BG3VOFS | ch3 BG2VOFS
-    sta.l HDMAEN
-HHT_snes_out:
     plp
     rtl
 
