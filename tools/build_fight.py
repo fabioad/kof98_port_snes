@@ -18586,14 +18586,14 @@ ORDER_PALS = (0, 3, 4, 5, 6, 7)
 ORDER_TILE = 1                      # BG2 tiles 1+slot*16 (tile 0 = blank)
 
 
-def _hud_portrait_map():
-    """32x32 BG2 map: P1 3x3 window at col 0, P2 mirrored at col 29."""
+def _hud_portrait_map(first_row=1):
+    """32x32 BG2 map: mirrored 3x3 faces, with a selectable top row."""
     words = [0] * 1024
     for r in range(3):
         for c in range(3):
-            words[(1 + r) * 32 + c] = (
+            words[(first_row + r) * 32 + c] = (
                 (HUD_TILE_P1 + r * 3 + c) | (HUD_PAL_P1 << 10) | 0x2000)
-            words[(1 + r) * 32 + 29 + c] = (
+            words[(first_row + r) * 32 + 29 + c] = (
                 (HUD_TILE_P2 + r * 3 + (2 - c)) | (HUD_PAL_P2 << 10)
                 | 0x2000 | 0x4000)
     return words
@@ -18719,6 +18719,7 @@ def build_portraits():
     # own window (bank 64's tail) instead of the portrait data bank.
     maps = []
     for label, words in (("HudPortraitMap", _hud_portrait_map()),
+                         ("HudPortraitMapSnes", _hud_portrait_map(2)),
                          ("OrderBg2Map", _order_portrait_map())):
         maps.append(f"{label}:\n")
         for i in range(0, len(words), 8):

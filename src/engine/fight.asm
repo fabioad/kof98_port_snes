@@ -1476,15 +1476,14 @@ PpuInit:
     ; the two 4bpp faces and their palettes.
     rep #$20
     .ACCU 16
-    lda #HudPortraitMap.w
-    sta scr0
+    jsl PortraitMapPtrFar               ; SNES map puts faces one row lower
     lda #2048.w
     sta scr1
     lda #BG2MAP.w
     sta scr2
     sep #$20
     .ACCU 8
-    lda #:HudPortraitMap
+    lda #:HudPortraitMap                 ; both maps share the same ROM bank
     jsl VrDmaFar
     ; Tile 0 of the overlay stays zero: every map cell outside the two
     ; face windows points at it and must be transparent.
@@ -21083,6 +21082,14 @@ SFX_bg2_zero:
     lda #0
     sta.l $00210F
     sta.l $00210F
+    lda.w BARS_ON
+    beq +
+    lda #$F6.b                          ; BG2 portrait scroll -10
+    sta.l $002110
+    lda #$FF.b
+    sta.l $002110
+    bra SFX_bg2_done
++   lda #0
     sta.l $002110
     sta.l $002110
 SFX_bg2_done:
@@ -23911,9 +23918,9 @@ TitleVersionFar:
 ; bottom bar (197 = 224 * 0.878, the fighter scale).  HDMA channel 4 forces
 ; blank (INIDISP $80) on the two bars.  ARCADE never enables the channel.
 LboxHdma:
-    .db 10,$80
+    .db 12,$80
     .db 127,$0F                          ; line counts are 1..127 only: $80
-    .db 75,$0F                           ;   (128) sets the repeat flag and
+    .db 73,$0F                           ;   (128) sets the repeat flag and
     .db 12,$80                           ;   would leave INIDISP blank
     .db 0
 
@@ -23951,6 +23958,29 @@ Lbox2Hdma:
 OrderPortraitPal: .INCBIN "gen_fight/order_portrait_pal.bin"
 OrderPortraitPal_End:
 .INCLUDE "gen_fight/portrait_maps.inc"
+.ENDS
+
+; PpuInit calls this with A16.  Keep ARCADE's portrait tilemap unchanged;
+; only the SNES fight needs the 3x3 faces one BG2 tile row lower.
+.BANK 46 SLOT 0
+.ORGA $E530
+.SECTION "PortraitMapPtr" FORCE
+PortraitMapPtrFar:
+    lda #HudPortraitMap.w
+    sta scr0
+    sep #$20
+    .ACCU 8
+    lda.w FSC_ON
+    beq +
+    rep #$20
+    .ACCU 16
+    lda #HudPortraitMapSnes.w
+    sta scr0
+    sep #$20
+    .ACCU 8
++   rep #$20
+    .ACCU 16
+    rtl
 .ENDS
 
 ; 4bpp 32x32 ORDER SELECT faces: 57 x 512 B no longer fit bank 64's 18 KiB
