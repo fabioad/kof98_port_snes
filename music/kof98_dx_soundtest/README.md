@@ -151,6 +151,14 @@ were the first choice, but with only 8 harmonics they sound thin next to the
 Capcom bank: that is why the bank now uses the long instrument loops from
 the per-song sample slots (22–63).
 
+Brightness is calibrated against `music/esaka.mp3`, the reference the port
+asked for: the raw cycles carried 16.1% of their energy above 4 kHz
+(centroid 2.6 kHz) against 1.7% in the reference, which sits in the
+midrange.  `build_bank.shelf()` applies a two-pole shelf at
+`SHELF_HZ = 2200` (configurable with `DX_SHELF_HZ` / `DX_SHELF_POLES`), which
+brings the 4–16 kHz share to 3.8% and the centroid to 1.2 kHz.  Drums and the
+noise FX loop are not filtered.
+
 Because `mid2it_ffg` sets the S-DSP rate to `c5 = 261.626 × period`, a
 one-cycle sample is always in tune at note 60, whatever its length; the
 period only decides how many harmonics fit below the loop's Nyquist.

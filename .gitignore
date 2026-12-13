@@ -150,3 +150,7 @@ music/kof98_dx_soundtest/samples/brr/
 # smconv).  O ROM final fica na raiz, fora do versionamento (*.sfc).
 music/kof98_dx_soundtest/soundtest/it/
 music/kof98_dx_soundtest/soundtest/res/soundbank.*
+# Gerados pelo make/snes_rules e pelo build_jukebox.py (nao versionar)
+music/kof98_dx_soundtest/soundtest/hdr.asm
+music/kof98_dx_soundtest/soundtest/romsize.mk
+music/kof98_dx_soundtest/soundtest/songs.h

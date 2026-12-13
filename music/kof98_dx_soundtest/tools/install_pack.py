@@ -80,6 +80,9 @@ por `music/ffg_hq/tools/mid2it_ffg.py`, mas com o banco de instrumentos do
 
 - banco: `music/kof98_dx_soundtest/dx_bank/` (ondas de 46-72 amostras
   extraídas dos SPC do jogo, percussão do próprio Dracula X);
+- brilho: os ciclos melódicos passam por um shelf de 2 polos em 2,2 kHz,
+  calibrado contra `music/esaka.mp3` (o agudo de 4-16 kHz cai de 16% para
+  3,8%); a percussão e o loop de ruído não são filtrados;
 - arranjo: idêntico ao pack FFG (8 canais, prioridade por família, estéreo
   por canal MIDI, envelopes com release curto);
 - volume global de cada módulo normalizado para a mesma sonoridade do pack

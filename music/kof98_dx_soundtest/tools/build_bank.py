@@ -33,9 +33,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import struct
 import wave
 from pathlib import Path
+
+import numpy as np
 
 HERE = Path(__file__).resolve().parents[1]
 SRC = HERE / "samples"
@@ -69,6 +72,14 @@ PALETTE = {
     17: ("oneshot", 221, 0, "ride"),
     19: ("oneshot", 338, 0, "crash"),
 }
+
+# Brightness shelf for the melodic cycles.  Measured against music/esaka.mp3
+# (the reference the port asked for): its energy sits in the midrange, while
+# the raw Dracula X cycles carry far too much 4-16 kHz (centroid ~2.7 kHz vs
+# ~0.5 kHz).  A two-pole shelf at SHELF_HZ rolls the top off without touching
+# the drums or the noise loop.
+SHELF_HZ = float(os.environ.get("DX_SHELF_HZ", 2200))
+SHELF_POLES = float(os.environ.get("DX_SHELF_POLES", 2))  # 0 = off
 
 MAX_C5 = 127000
 TARGET_PEAK = 26000       # the Capcom bank peaks at 28602; keep a little headroom
@@ -118,6 +129,18 @@ def dc_free(pcm: list[float]) -> list[float]:
     return [x - m for x in pcm]
 
 
+def shelf(pcm: list[float]) -> list[float]:
+    """Attenuate the harmonics above SHELF_HZ (f = k * 261.6 Hz at note 60)."""
+    n = len(pcm)
+    if n < 8:
+        return pcm
+    spec = np.fft.rfft(pcm)
+    k = np.arange(len(spec))
+    f = k * 261.626
+    gain = 1.0 / (1.0 + (f / SHELF_HZ) ** 2) ** (SHELF_POLES / 2)
+    return np.fft.irfft(spec * gain, n).tolist()
+
+
 def normalise(pcm: list[float], peak: float) -> list[int]:
     """Scale the cycle so its largest excursion is `peak`."""
     top = max(abs(x) for x in pcm)
@@ -128,7 +151,7 @@ def normalise(pcm: list[float], peak: float) -> list[int]:
 
 
 def one_cycle(pcm: list[int], period: int, loop_start: int,
-              peak: float, cycles: int = 2) -> list[int]:
+              peak: float, cycles: int = 2, sid: int = -1) -> list[int]:
     """Cut `cycles` periods from the middle of the loop and average them.
 
     Averaging two cycles cancels the noise the BRR decoder leaves on top of
@@ -148,7 +171,10 @@ def one_cycle(pcm: list[int], period: int, loop_start: int,
             acc[i] += pcm[base + i]
     seg = [v / take for v in acc]
     n = max(16, min(480, int(round(period / 16)) * 16))
-    return normalise(dc_free(resample(seg, n)), peak)
+    cyc = dc_free(resample(seg, n))
+    if SHELF_POLES and sid != 8:      # keep the noise FX loop bright
+        cyc = shelf(cyc)
+    return normalise(cyc, peak)
 
 
 def one_shot(pcm: list[int], cap: int = ONE_SHOT_CAP,
@@ -175,7 +201,7 @@ def main() -> None:
         src = read_wav(SRC / "wav" / f"s{sid:02d}.wav")
         if kind == "cycle":
             loop_start = e["loopSample"] or 0
-            pcm = one_cycle(src, period, loop_start, TARGET_PEAK)
+            pcm = one_cycle(src, period, loop_start, TARGET_PEAK, sid=sid)
             c5 = int(round(261.626 * len(pcm)))
             if c5 > MAX_C5:                   # keep the S-DSP in range
                 raise SystemExit(f"id {cid}: c5 {c5} above the DSP limit")

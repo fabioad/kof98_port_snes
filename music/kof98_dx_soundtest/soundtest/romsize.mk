@@ -1,2 +1,0 @@
-ROMBANKS := 16
-ROMSIZE := 09
