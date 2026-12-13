@@ -3349,6 +3349,19 @@ for _key, _ov in _KYO_VARIANTS.items():
     POST_CAL_CATEGORIES.setdefault(_key, {}).update({98: 3})
     POST_CAL_POW_OVERRIDE.setdefault(_key, {}).update({98: -1000})
 
+# Oniyaki strong (DP + strong, state 1110) reaches 8 px less than the weak
+# version: the first ground window is 12,-84,51,-45 against DP+weak's
+# 12,-64,59,-33, so a strong punch cancelled into DP+strong whiffs exactly
+# where DP+weak still connects.  Pad the front edge of the attack boxes of
+# every strong-Oniyaki clip (the ChangeAnim variants included) by those 8 px
+# for the three Kyos -- they share the CNS, and each variant's AIR carries
+# the same rectangles.  Set here, not in POST_CAL_TWEAKS: build_char reads
+# atk_reach_pad before that merge runs.
+for _k in ("kyo", "kyonests", "kyoash"):
+    if _k in CHARS:
+        CHARS[_k].setdefault("atk_reach_pad", {}).update(
+            {1110: 8, 1111: 8, 1112: 8, 1113: 8})
+
 # Category D: Mushiki '96 (3100/3101 and MAX 3150/3151) and the original
 # MAX Mushiki (3250/3251) for Kyo, Nests and Ash.  The three share the CNS
 # and command table; only the AIR/SFF differ.
