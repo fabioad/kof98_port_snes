@@ -161,6 +161,16 @@ MsuSelIntroEnterFar:
     sta.w MV_DEST                          ; finish -> character select
     stz.w MV_STARTED                       ; pre-roll: wait for the SPC queue
     stz.w MV_VOICE                         ;   and for the callout effect
+    ; A previous logo run leaves MV_FINISH set on purpose (the vblank hook
+    ; must not re-assert BG2 over the new select art); the tick reads that as
+    ; "video over" and would skip straight to the hand-off, so the animation
+    ; only ever played once.  Clear the whole player state on every entry.
+    stz.w MV_FINISH
+    stz.w MV_ACTIVE
+    stz.w MV_STAGED
+    stz.w MV_LOCK
+    stz.w MV_READY
+    stz.w MV_TOTAL
     lda #$FFFF.w                           ;   to settle before frame 0 ticks.
     sta.w IN_MTICKS                        ;   Not MV_FINISH: the tick treats
                                            ;   that as "video over".  A swap
