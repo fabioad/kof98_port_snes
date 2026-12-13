@@ -15729,11 +15729,29 @@ FightPresent:
     ; never touches (0 and 5-7 do), so HDMAEN stays armed across the
     ; present and the PPU reloads the tables at line 0 every frame.
     jsl TelPresent
+    ; No forced blank while the fight runs: inside vblank VRAM/CGRAM are
+    ; already reachable, and the uploads below are DMAs that the PPU only
+    ; accepts there anyway.  Blanking across them left the screen dark for
+    ; the first lines of the next picture whenever a heavy frame pushed the
+    ; present past line 0 (the flicker on top of the ARCADE life bars).  A
+    ; cine transition still writes CGRAM itself, so it keeps its blank.
+    sep #$20
+    .ACCU 8
+    lda.l CINE_TIMER
+    beq +
     lda #$8F.b
     sta.l INIDISP
++
     jsr FxPrepareBoth
+    ; Two short CPU CGRAM writes stay under a blank of their own: they must
+    ; land even if the present reached the picture, and a dozen cycles of
+    ; blank is invisible (unlike a blank that spans the sprite CHR DMAs).
+    lda #$8F.b
+    sta.l INIDISP
     jsl MkSmokePalPresent               ; pending OBJ pal 7 swap (intro smoke)
     jsl CjEndPresentFar                   ; pending CJ subtitle band
+    lda #$0F.b
+    sta.l INIDISP
     ; The library already sent our stable OAM copy at the start of NMI.
     ; Upload as many complete chunks as fit, preserving deferred cursors.
     jsl PresentFightersFar
@@ -15750,8 +15768,11 @@ FightPresent:
 +   lda gamestate
     cmp #GS_CJEND.b                       ; no HUD/palette upload over the CJ still
     beq FP_present_vis_done
+    lda.l CINE_TIMER
+    beq +
     lda #$8F.b
     sta.l INIDISP
++
     lda.w PZ_ON
     ora.w CL_OPEN
     ora.w RT_HUDFULL
@@ -15772,6 +15793,19 @@ FP_hud_room:
 FP_present_top:
     jsr FlushHudTop
 FP_present_vis_done:
+    ; Every CGRAM/VRAM upload of this present is done.  Only a cine
+    ; transition still needs forced blank (it rewrites CGRAM below); the
+    ; stage-anim commit, the scroll math and the super colour math only touch
+    ; registers.  Leaving the screen blank through them pushed the last write
+    ; 1..9 lines into the picture on heavy frames, which is the dark flicker
+    ; on top of the ARCADE life bars.  Turn the screen back on here.
+    sep #$20
+    .ACCU 8
+    lda.l CINE_TIMER
+    bne +
+    lda #$0F.b
+    sta.l INIDISP
++
     ; FlushHud/FlushHudTop return with A16.  The 8-bit immediates below must
     ; not run in that mode: `cmp #GS_CJEND.b` would swallow the next opcode
     ; and the NMI would execute garbage (a stray `jsr $8FA9` into SelLockN
@@ -15841,8 +15875,11 @@ FP_present_on:
     ; as its high byte and runs into unrelated code after the ending loads.
     sep #$20
     .ACCU 8
+    lda.l CINE_TIMER                    ; only the transition rewrites CGRAM
+    beq +
     lda #$8F.b                          ; CGRAM/TM writes need forced blank
     sta.l INIDISP
++
     jsl CineAdvance
     jsl CineApply
     jsl SuperFxPresent                   ; super flash/dim, INIDISP, framecnt
