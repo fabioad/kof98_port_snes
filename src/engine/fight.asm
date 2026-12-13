@@ -978,6 +978,7 @@
 .DEFINE SNES_PEND_X  $52DA               ; BG1HOFS to apply at the next NMI
 .DEFINE SNES_PEND_Y  $52DC               ; BG1VOFS to apply at the next NMI
 .DEFINE SNES_PEND_BG2 $52DE              ; BG2VOFS to apply at the next NMI
+.DEFINE SNES_HOLD     $52E0               ; presents left before a SNES round shows its layers
 .DEFINE SA_BANK    $52D4                ; bank of the active StgAnimTab set
 .DEFINE SA_CPBANK  $52D5                ; bank of the active clip descriptors
 .DEFINE HUD_CB      $52F1               ; combo hit count
@@ -1094,6 +1095,7 @@ FightMain:
     stz.w JOIN_ACTIVE                     ; no mid-fight join pending
     stz.w JOIN_SIDE
     stz.w DM_ON                           ; attract demo off at power-on
+    stz.w SNES_HOLD                       ; no pending SNES round hold either
     stz.w SP_KIND                         ; no staged CHR chunk survives a
     stz.w SP_KIND+2                       ;   power-on/cold reset (WRAM can
     stz.w SP_COUNT                        ;   hold random bytes on hardware)
@@ -1605,8 +1607,15 @@ ClearCgram96:                           ; zero 48 colours at current CGADD
 CgDma:                                  ; scr0 src, scr3 src bank, scr1 len
     php                                 ; callers enter with A in either size
     sep #$20
+    lda.w FSC_ON                        ; SNES: inside vblank no HDMA channel is
+    beq CGD_clear                       ;   transferring, so the upload cannot
+    jsl HHT_vposFar                     ;   be scattered; dropping HDMAEN there
+    cmp #225.b                          ;   only cost the next frame its bars
+    bcs CGD_keep                        ;   and HUD shift (the lit top rows)
+CGD_clear:
     lda #0.b                            ; no HUD gradient HDMA during uploads
     sta.l HDMAEN
+CGD_keep:
     plp
     lda scr0
     sta lptr
@@ -2346,8 +2355,8 @@ SP_show:
     ; lands at an arbitrary point of the frame, and on accurate emulators a
     ; mode-3 channel that starts mid-frame streams one byte out of phase, so
     ; colour bytes land in CGADD and the round starts with a scrambled palette
-    ; (green stage, gold HUD bars).  The cost of waiting is one intro frame
-    ; without the top bar.
+    ; (green stage, gold HUD bars).  The SNES round keeps its layers off (TM)
+    ; until a few presents have run behind the armed gate; see StartFight.
     lda #$0F.b
     sta.l INIDISP
     lda #$81.b                            ; WaitForVBlank sleeps in a WAI loop
@@ -4957,8 +4966,23 @@ SF_p2_state:
     jsr EnterState
     sep #$20
     .ACCU 8
+    ; SNES: the first frames of a round showed the stage unshifted (BG1 scroll
+    ; and the bars/HUD shift only land once the NMI gate and the first
+    ; presents have run), the top rows lit, and sprites whose CHR was not up
+    ; yet.  Leave every layer off here; SuperFxPresent switches them on after
+    ; SNES_HOLD presents, once the scroll, the bars and the HUD shift are in
+    ; force.
+    lda.w FSC_ON
+    beq SF_tm_now
+    lda #2.b
+    sta.w SNES_HOLD
+    lda #0.b
+    sta.l TM
+    bra SF_tm_done
+SF_tm_now:
     lda #$17.b                          ; BG1 stage + BG2 faces + BG3 HUD + OBJ
     sta.l TM
+SF_tm_done:
     sep #$20
     .ACCU 8
     lda.w G_MODE
@@ -21058,6 +21082,36 @@ SuperFxApply:
     cmp #4.b
     bne SFX_bg2_done
 SFX_bg2_zero:
+    lda.w FSC_ON
+    beq SFX_bg2_now
+    ; SNES: the HUD shift's HDMA writes BG3VOFS on a visible line, and all the
+    ; BG scroll registers share one write-twice latch.  A BG2 pair issued from
+    ; a late present straddles that write and the second byte takes the
+    ; HDMA's: BG2VOFS $FFFF / BG2HOFS 248 for a frame, the portraits shake.
+    ; Inside the picture just queue the values; HudHdmaNmiGate writes them
+    ; from the top of the next vblank.
+    jsl HHT_vposFar
+    cmp #225.b
+    bcc SFX_bg2_q
+    cmp #244.b                          ; too close to the line-0 HDMA reload
+    bcs SFX_bg2_q
+    bra SFX_bg2_now
+SFX_bg2_q:
+    lda #0
+    sta.w SNES_PEND_BG2
+    sta.w SNES_PEND_BG2+1
+    lda.w BARS_ON
+    beq SFX_pend_set
+    lda #$F6.b
+    sta.w SNES_PEND_BG2
+    lda #$FF.b
+    sta.w SNES_PEND_BG2+1
+SFX_pend_set:
+    lda.w SNES_PEND
+    ora #2.b
+    sta.w SNES_PEND
+    bra SFX_bg2_done
+SFX_bg2_now:
     lda #0
     sta.l $00210F
     sta.l $00210F
@@ -21143,11 +21197,53 @@ SuperFxPresent:
     ; rest of the frame (the bar flickered off while the bottom one, written
     ; by HDMA at 212, stayed).  Inside the top bar keep the bar colour; the
     ; HDMA restores the picture at line 15 either way.
-    lda.w SNES_LAYOUT
+    lda.w SNES_HOLD
+    beq SFP_nohold
+    dec a
+    sta.w SNES_HOLD
+    bne SFP_nohold
+    lda #$17.b                           ; hold over: BG1 + BG2 + BG3 + OBJ
+    sta.l TM
+SFP_nohold:
+    ; Key this on BARS_ON, not SNES_LAYOUT: the latter is only recomputed by
+    ; ShakeScrollFar, which runs *before* this on some frames and *after* it on
+    ; the standalone path, so the present used to read 0 and take the ARCADE
+    ; branch ($0F) while the SNES letterbox was up.  BARS_ON is set by the NMI
+    ; gate exactly while ch4 owns INIDISP.
+    lda.w BARS_ON
+    bne +
+    ; The gate has not armed the letterbox yet (the stage upload finished
+    ; inside this frame, after the NMI).  Turning the screen on here showed
+    ; the last loading frame - stage at scroll 0, HUD with no bars - for one
+    ; frame right before the round; keep it black until ch4 owns INIDISP.
+    lda.w FSC_ON
     beq SFP_bright
+    lda gamestate
+    cmp #1.b
+    beq SFP_blank
+    cmp #2.b
+    beq SFP_blank
+    cmp #4.b
+    beq SFP_blank
+    bra SFP_bright
++
+    lda.w SNES_HOLD                       ; round entry: stay black until the
+    bne SFP_blank                         ;   scroll and the bars are in place
     jsl HHT_vposFar
-    cmp #15.b                            ; top bar is 12 lines + 3 of margin
-    bcs SFP_bright
+    cmp #15.b                             ; top bar is 12 lines + 2 of margin
+    bcc SFP_blank
+    ; The present often ends at the tail of vblank (V 245..255) or even a few
+    ; lines into the picture.  Switching the screen on there left the top bar
+    ; lit unless the letterbox channel happened to reload on line 0; keeping
+    ; the bar colour costs nothing, because ch4 restores the picture at line
+    ; 15 of the next frame anyway.  Only a present that lands in the middle of
+    ; the visible picture must leave INIDISP alone (blanking there would kill
+    ; the bottom HUD for the rest of that frame).
+    cmp #225.b
+    bcs SFP_blank
+    lda #$0F.b
+    bra SFP_set
+SFP_blank:
     lda #$80.b
     bra SFP_set
 SFP_bright:
@@ -24574,7 +24670,17 @@ SS_wr:
     ; keep the values and let HudHdmaNmiGate apply them at the next NMI.
     jsl HHT_vposFar
     cmp #225.b
-    bcs SS_write_regs
+    bcc SS_pend_q
+    ; Past line 243 the pair can still be running when the frame wraps to
+    ; line 0, where the HDMA loads its first entry and drives BG3VOFS through
+    ; the same write-twice latch: the last byte of our pair then landed as the
+    ; low half of the HDMA's value (BG1V/BG2V $FFFF..$FF01 for one frame).
+    ; Deferring costs nothing: the flush at the top of the next NMI lands at
+    ; the same point of the frame as a write at line 245 would have.
+    cmp #244.b
+    bcs SS_pend_q
+    bra SS_write_regs
+SS_pend_q:
     lda scr3
     sta.w SNES_PEND_X
     lda scr3+1
@@ -24636,6 +24742,9 @@ SNPF_bg2:
     lda.w SNES_PEND
     and #$02.b
     beq SNPF_done
+    lda #0
+    sta.l $00210F                        ; BG2HOFS 0
+    sta.l $00210F
     lda.w SNES_PEND_BG2
     sta.l $002110                        ; BG2VOFS (byte pair)
     lda.w SNES_PEND_BG2+1
