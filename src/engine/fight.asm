@@ -527,7 +527,6 @@
 .DEFINE GS_THUNDER 17                  ; occasional MSU-only demo -> intro card
 .DEFINE GS_TEAM_ORDER 15               ; TEAM PLAY pre-stage fighter order
 .DEFINE GS_INTRO_MSU 14                ; MSU-1 full-screen opening video
-.DEFINE GS_SELINTRO 19                 ; MSU-1 logo intro -> character select
 .DEFINE GS_CJEND   18                  ; CJ campaign ending (bank 85)
 .DEFINE nmiflag     $22
 .DEFINE framecnt    $24
@@ -970,6 +969,8 @@
 .DEFINE STGTAB_BK   $52FA               ; its ROM bank
 .DEFINE STGBANK     $52FC               ; corrected bank for this stage
 .DEFINE SNES_LAYOUT $52FE               ; 1 = SNES stage layout is active
+.DEFINE SA_BANK    $52D4                ; bank of the active StgAnimTab set
+.DEFINE SA_CPBANK  $52D5                ; bank of the active clip descriptors
 .DEFINE HUD_CB      $52F1               ; combo hit count
 .DEFINE HUD_CB2     $52F2               ; word: RUSH cell offset (row 8)
 .DEFINE HUD_CB4     $52F4               ; word: digit cell offset (row 7)
@@ -1387,10 +1388,6 @@ ML_sp_next:
 .IFDEF PVSNESLIB
 .IF MSU_VIDEO_FRAMES > 0
     cmp #GS_INTRO_MSU.b
-    beq ML_intromsu
-.ENDIF
-.IF MSU_LOGO_FRAMES > 0
-    cmp #GS_SELINTRO.b
     beq ML_intromsu
 .ENDIF
 .ENDIF
@@ -2285,10 +2282,8 @@ SP_set:
     lda.w STGBANK
     sta scr3
     jsr CgDma
-    ; SNES stages are static: skip the arcade animation pool and clip clocks.
-    lda.w FSC_ON
-    bne SP_no_anim
     ; v2 stage animation pool: every stage has its own <=160-tile pool.
+    ; AnimPoolTabFar picks the arcade or the FIGHTER SCALE = SNES table.
     ; Upload it to the dynamic BG1 window while the display is still blank.
     rep #$20
     .ACCU 16
@@ -2300,13 +2295,13 @@ SP_set:
     clc
     adc scr6                            ; idx*6 (6-byte StgAnimPoolTab rows)
     sta scr6
-    lda #StgAnimPoolTab
+    jsl AnimPoolTabFar
     clc
     adc scr6
     sta lptr
     sep #$20
     .ACCU 8
-    lda #:StgAnimPoolTab
+    lda.w SA_BANK
     sta lptr+2
     rep #$20
     .ACCU 16
@@ -15709,8 +15704,9 @@ FightPresent:
     ; A vblank flag alone cannot tell whether a HUD upload will finish in
     ; time. Check the remaining scanlines; keep declined bands dirty.
     jsl HudRoomFar
-    bcc FP_present_on
-    lda gamestate
+    bcs +
+    jmp FP_present_on                    ; (long: the tick prologue grew)
++   lda gamestate
     cmp #GS_CJEND.b                       ; no HUD/palette upload over the CJ still
     beq FP_present_vis_done
     lda #$8F.b
@@ -15755,7 +15751,30 @@ FP_stageanim_gs0:
     lda nextflag
     beq FP_no_stageanim
 FP_stageanim:
-    jsl StageAnimPresentFar               ; crowd patches only with time left
+    ; Stage-anim pose commits.  StageAnimLines only sees a usable V counter
+    ; on this path (inside the NMI it reads 0), so the crowd must tick here.
+    ; Save the DP scratch window the tick walks over: the fighter sprite CHR
+    ; and palette work below still uses it.
+    rep #$20
+    .ACCU 16
+    ldx #$62.w                          ; DP $10..$73 (scr*, lptr, boxp)
+-   lda $10.b,x
+    pha
+    dex
+    dex
+    bpl -
+    sep #$20
+    .ACCU 8
+    jsl StageAnimPresentFar
+    rep #$20
+    .ACCU 16
+    ldx #0
+-   pla
+    sta $10.b,x
+    inx
+    inx
+    cpx #$64.w
+    bne -
 FP_no_stageanim:
     sep #$20                              ; StageAnimTickFar returns A16 (see
     .ACCU 8                               ;   FP_present_vis_done)
@@ -15938,75 +15957,10 @@ FightVblank_skip:
 
 
 ; Reset the anim clocks for the stage just picked: every clip starts at
-; pose 0 with its timer preloaded by the clip's phase byte.
+; pose 0 with its timer preloaded by the clip's phase byte.  The routine
+; lives with the tick outside bank 50, which is full.
 StageAnimInit:
-    rep #$20
-    .ACCU 16
-    lda #0
-    ldx #0
--   sta animT,x                         ; word-clear animT timers (8 words)
-    inx
-    inx
-    cpx #16.w
-    bne -
-    ldx #0                              ; animQ/animC/animR/animP: drop any
--   sta.l animQ,x                       ;   pending commit or pose from the
-    inx                                 ;   previous stage
-    inx
-    cpx #64.w                           ;   4 word-arrays x 8 slots
-    bne -
-    sta.l animS                         ; round-robin restarts at clip 0
-    sep #$20
-    .ACCU 8
-    lda stageidx
-    rep #$20
-    .ACCU 16
-    and #$00FF.w
-    asl
-    tax
-    lda.l StgAnimTab,x
-    beq SAI_out
-    sta lptr
-    sep #$20
-    .ACCU 8
-    lda #:StgAnimTab
-    sta lptr+2
-    ldy #0
-    rep #$20
-    .ACCU 16
-    lda [lptr],y                        ; nclips
-    and #$00FF.w
-    sta scr4
-    lda #1
-    sta scr5                            ; clip-ptr list offset
-    ldx #0
-SAI_clip:
-    rep #$20
-    .ACCU 16
-    ldy scr5
-    lda [lptr],y
-    sta boxp
-    sep #$20
-    .ACCU 8
-    lda #:StgAnimTab
-    sta boxp+2
-    ldy #2
-    lda [boxp],y                        ; clip+2 = phase
-    sta scr6
-    rep #$20
-    .ACCU 16
-    lda scr6
-    and #$00FF.w
-    sta animT,x                         ; preload timer with the phase
-    inc scr5
-    inc scr5
-    inx
-    inx
-    dec scr4
-    bne SAI_clip
-SAI_out:
-    sep #$20                            ; callers write 8-bit regs after us
-    .ACCU 8
+    jsl StageAnimInitFar
     rts
 
 ; Load + queue the module that matches stageidx (StageModTab, module 0 =
@@ -23708,6 +23662,8 @@ HudKana_End:
 .INCLUDE "gen_fight/stage_anim.inc"
 .ENDS
 
+.INCLUDE "gen_fight/stage_anim_snes.inc"
+
 ; ORDER SELECT 32x32 portraits live in the free lower half of bank 126 so
 ; the StageData half-bank (bank 127, $8000-$FFFF) does not overflow.
 
@@ -24651,6 +24607,54 @@ LboxSetupFar:
     sta.l $004376
     rtl
 
+AnimPoolTabFar:
+    sep #$20
+    .ACCU 8
+    lda.w FSC_ON
+    beq +
+    lda #:StgAnimPoolTabSnes.b
+    sta.w SA_BANK
+    rep #$20
+    .ACCU 16
+    lda #StgAnimPoolTabSnes.w
+    rtl
++   lda #:StgAnimPoolTab.b
+    sta.w SA_BANK
+    rep #$20
+    .ACCU 16
+    lda #StgAnimPoolTab.w
+    rtl
+
+; Resolve the clip-descriptor bank for the current stage into SA_CPBANK.
+; Arcade clips all share the single StageAnimClipData bank; the SNES set is
+; scattered across the fixed windows, so it reads StgAnimBankSnes[stageidx].
+AnimClipBankFar:
+    php
+    rep #$30                            ; 16-bit A + index, preserved by plp
+    .ACCU 16
+    .INDEX 16
+    phx
+    sep #$20
+    .ACCU 8
+    lda.w FSC_ON
+    bne +
+    lda #:StgAnimTab.b
+    sta.w SA_CPBANK
+    bra ACB_out
++   rep #$20
+    .ACCU 16
+    lda.b stageidx                        ; direct-page var, not absolute $0087
+    and #$00FF.w
+    tax
+    sep #$20
+    .ACCU 8
+    lda.l StgAnimBankSnes,x
+    sta.w SA_CPBANK
+ACB_out:
+    plx
+    plp
+    rtl
+
 ; Arm the channels this build needs: CGRAM gradient 1-3 plus the SNES
 ; letterbox (ch4) and HUD shift (ch7).  Used by the gradient's own arming
 ; paths so they do not drop the SNES pair.
@@ -24731,10 +24735,7 @@ StageAnimTickFar:
     bne SAI_ok
     jmp SAI_skip
 SAI_ok:
-    lda.w FSC_ON                          ; SNES stages are static
-    beq +
-    jmp SAI_skip
-+   rep #$10
+    rep #$10
     .INDEX 16
     jsr StageAnimBudget                   ; how many cells still fit
     rep #$20
@@ -24746,13 +24747,29 @@ SAI_ok:
     and #$00FF.w
     asl
     tax
-    lda.l StgAnimTab,x                  ; -> clip list (0 = no anims)
+    sep #$20
+    .ACCU 8
+    lda.w FSC_ON
+    beq SAT_arc
+    lda #:StgAnimTabSnes.b
+    sta.w SA_BANK
+    rep #$20
+    .ACCU 16
+    lda.l StgAnimTabSnes,x              ; -> clip list (0 = no anims)
+    bra SAT_tab
+SAT_arc:
+    lda #:StgAnimTab.b
+    sta.w SA_BANK
+    rep #$20
+    .ACCU 16
+    lda.l StgAnimTab,x
+SAT_tab:
     bne +
     jmp SA_exit
 +   sta lptr
     sep #$20
     .ACCU 8
-    lda #:StgAnimTab
+    lda.w SA_CPBANK
     sta lptr+2
     ldy #0
     rep #$20
@@ -24787,7 +24804,7 @@ SA_clip:
     sta boxp
     sep #$20
     .ACCU 8
-    lda #:StgAnimTab
+    lda.w SA_CPBANK
     sta boxp+2
     rep #$20
     .ACCU 16
@@ -25042,6 +25059,101 @@ SAO_pause:
     lda scr5
     sta.l animC,x
     rts
+.ENDS
+
+; Clip-clock reset, shares the tick's tables.  Pinned to bank 126's empty
+; tail ($FD19..$FFFF is zero-filled): bank 20's window is now anim data.
+.BANK 126 SLOT 0
+.ORGA $FD19
+.SECTION "StageAnimInitFarSec" FORCE
+; Reset the anim clocks for the stage just picked: every clip starts at
+; pose 0 with its timer preloaded by the clip's phase byte.
+StageAnimInitFar:
+    jsl AnimClipBankFar                   ; SA_CPBANK = this stage's clip bank
+    rep #$20
+    .ACCU 16
+    lda #0
+    ldx #0
+-   sta animT,x                         ; word-clear animT timers (8 words)
+    inx
+    inx
+    cpx #16.w
+    bne -
+    ldx #0                              ; animQ/animC/animR/animP: drop any
+-   sta.l animQ,x                       ;   pending commit or pose from the
+    inx                                 ;   previous stage
+    inx
+    cpx #64.w                           ;   4 word-arrays x 8 slots
+    bne -
+    sta.l animS                         ; round-robin restarts at clip 0
+    sep #$20
+    .ACCU 8
+    lda stageidx
+    rep #$20
+    .ACCU 16
+    and #$00FF.w
+    asl
+    tax
+    sep #$20
+    .ACCU 8
+    lda.w FSC_ON
+    beq SAI2_arc
+    lda #:StgAnimTabSnes.b
+    sta.w SA_BANK
+    rep #$20
+    .ACCU 16
+    lda.l StgAnimTabSnes,x
+    bra SAI2_tab
+SAI2_arc:
+    lda #:StgAnimTab.b
+    sta.w SA_BANK
+    rep #$20
+    .ACCU 16
+    lda.l StgAnimTab,x
+SAI2_tab:
+    beq SAI_out
+    sta lptr
+    sep #$20
+    .ACCU 8
+    lda.w SA_CPBANK
+    sta lptr+2
+    ldy #0
+    rep #$20
+    .ACCU 16
+    lda [lptr],y                        ; nclips
+    and #$00FF.w
+    sta scr4
+    lda #1
+    sta scr5                            ; clip-ptr list offset
+    ldx #0
+SAI_clip:
+    rep #$20
+    .ACCU 16
+    ldy scr5
+    lda [lptr],y
+    sta boxp
+    sep #$20
+    .ACCU 8
+    lda.w SA_CPBANK
+    sta boxp+2
+    ldy #2
+    lda [boxp],y                        ; clip+2 = phase
+    sta scr6
+    rep #$20
+    .ACCU 16
+    lda scr6
+    and #$00FF.w
+    sta animT,x                         ; preload timer with the phase
+    inc scr5
+    inc scr5
+    inx
+    inx
+    dec scr4
+    bne SAI_clip
+SAI_out:
+    sep #$20                            ; callers write 8-bit regs after us
+    .ACCU 8
+    rtl
 .ENDS
 
 ; ---------------------------------------------------------------------------

@@ -20720,6 +20720,11 @@ if __name__ == "__main__":
     # HI build never writes stage tables over the 0.81 data.
     build_stages.OUT = OUT
     build_stages.build()
+    # FIGHTER SCALE = SNES clip pools/descriptors, rebuilt on the SNES grid
+    # from the arcade anim JSON (writes gen_fight/stage_anim_snes.inc).
+    import build_stage_anim_snes
+    build_stage_anim_snes.OUT = OUT
+    build_stage_anim_snes.emit()
     build_hud()
     build_portraits()
     from build_mrkarate_scene import build as build_karate_scene

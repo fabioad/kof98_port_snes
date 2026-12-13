@@ -169,7 +169,7 @@ FIGHT_GEN := $(GEN_DIR)/iori.chr $(GEN_DIR)/iori_pal.bin \
 	$(GEN_DIR)/portrait_pal.bin \
 	$(GEN_DIR)/spark.chr $(GEN_DIR)/spark_b.chr $(GEN_DIR)/spark_pal.bin \
 	$(GEN_DIR)/spark.inc \
-	$(GEN_DIR)/stage_anim.inc \
+	$(GEN_DIR)/stage_anim.inc $(GEN_DIR)/stage_anim_snes.inc \
 	$(GEN_DIR)/stages.inc $(GEN_DIR)/stages_tab.inc \
 	$(GEN_DIR)/stages_snes.inc $(GEN_DIR)/stages_snes_tab.inc \
 	$(GEN_DIR)/stgmods.inc \
@@ -365,7 +365,7 @@ $(FIGHT_GEN) &: $(SNES450_PNGS) $(wildcard tools/*.json tools/arcade_combat.py t
 	$(wildcard assets/characters/cj/cj.cns assets/characters/cj/cj.def assets/characters/cj/pals/pl[123].act) src/engine/menucore.asm \
 	tools/extract_yamibarai_art.py $(wildcard assets/projectiles/*.png) \
 	Makefile.pvsnes $(wildcard Makefile.hi Makefile.old Makefile.mid) \
-	tools/build_stages.py tools/build_hud_arcade.py tools/sff.py tools/build_endings.py \
+	tools/build_stages.py tools/build_stage_anim_snes.py tools/build_hud_arcade.py tools/sff.py tools/build_endings.py \
 	tools/kana_charset.py tools/build_kana_font.py assets/fonts/kana8.chr \
 	$(wildcard assets/survival_ending/*.png) \
 	$(wildcard assets/characters/*/*.snd) \
