@@ -2359,9 +2359,20 @@ SP_show:
     ; colour bytes land in CGADD and the round starts with a scrambled palette
     ; (green stage, gold HUD bars).  The SNES round keeps its layers off (TM)
     ; until a few presents have run behind the armed gate; see StartFight.
-    lda #$0F.b
+    ; Keep the display blanked here: the round setup paints the stage over
+    ; several presents before the bars and the HUD shift exist, so showing it
+    ; early left a few full-screen stage frames (no bars, HUD in the wrong
+    ; place) right before the fight.  ARCADE keeps its stage preview.
+    lda.w FSC_ON
+    beq +
+    lda #$8F.b
     sta.l INIDISP
-    lda #$81.b                            ; WaitForVBlank sleeps in a WAI loop
+    lda #200.b                            ; keep every present black while the
+    sta.w SNES_HOLD                       ;   stage uploads; StartFight resets
+    bra ++                                ;   the hold to its 2 present value
++   lda #$0F.b
+    sta.l INIDISP
+++  lda #$81.b                            ; WaitForVBlank sleeps in a WAI loop
     sta.l NMITIMEN                        ;   that only the NMI can wake
     stz.b stagehold                       ; one-shot hold
     rts
