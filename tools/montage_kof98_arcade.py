@@ -596,7 +596,7 @@ def main():
                         help="JSON com fighters[].moves[]; caminhos relativos ao manifesto")
     parser.add_argument("--out", type=Path, required=True, help="vídeo MP4 de saída")
     parser.add_argument("--summary", type=Path, help="JSON de validação (padrão: <out>.summary.json)")
-    parser.add_argument("--tmp", type=Path, default=Path("/tmp/opencode/kof98_arcade_edit"))
+    parser.add_argument("--tmp", type=Path, default=Path("/tmp/kof98lab/kof98_arcade_edit"))
     parser.add_argument("--cache", type=Path,
                         help="diretório para reutilizar clipes já normalizados entre execuções")
     parser.add_argument("--keep", action="store_true", help="preserve os arquivos intermediários")

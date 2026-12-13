@@ -148,7 +148,7 @@ def main():
 
         wav_path = None
         if not args.no_audio:
-            fd, name = tempfile.mkstemp(suffix=".wav", dir="/tmp/opencode")
+            fd, name = tempfile.mkstemp(suffix=".wav", dir="/tmp/kof98lab")
             os.close(fd)
             Path(name).unlink()
             wav_path = Path(name)

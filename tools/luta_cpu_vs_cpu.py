@@ -177,7 +177,7 @@ def run_fight(p1_name: str, p2_name: str, p1: int, p2: int,
     log_path = out_dir / f"{slug}_{stamp}.log"
     shot_path = out_dir / f"{slug}_{stamp}.png"
 
-    temp_dir = Path("/tmp/opencode/luta_mesen")
+    temp_dir = Path("/tmp/kof98lab/luta_mesen")
     rom_copy = prepare_temp_rom(args.rom, args.msu, temp_dir)
 
     env = os.environ.copy()

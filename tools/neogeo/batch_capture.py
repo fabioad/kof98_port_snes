@@ -78,7 +78,7 @@ def capture(cid, cname, mi, mv, extra=None):
     p = subprocess.run(['mame','kof98','-rompath',str(ROOT),'-bios','us','-plugin','dummy',
         '-autoboot_script',str(ROOT/'tools/neogeo/cap3.lua'),
         '-video','none','-sound','none','-nothrottle',
-        '-nvram_directory','/tmp/opencode/kof98arc/nvram','-cfg_directory','/tmp/opencode/kof98arc/cfg'],
+        '-nvram_directory','/tmp/kof98lab/kof98arc/nvram','-cfg_directory','/tmp/kof98lab/kof98arc/cfg'],
         capture_output=True, text=True, timeout=240, cwd=str(ROOT), env=env)
     dmg=0; baseline=None; minh=None
     for line in p.stdout.splitlines():

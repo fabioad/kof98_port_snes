@@ -32,7 +32,7 @@ local DSW = ports[':DSW']
 local CMD    = os.getenv('KOF_CMD') or '236236+A'
 local CHARP  = os.getenv('KOF_CHAR') or ''       -- "col,row"
 local HOLD   = os.getenv('KOF_HOLD') == '1'
-local OUT    = os.getenv('KOF_OUT') or '/tmp/opencode/kof98arc/cap'
+local OUT    = os.getenv('KOF_OUT') or '/tmp/kof98lab/kof98arc/cap'
 local MODE   = os.getenv('KOF_MODE') or 'adv'
 local FOLLOW = os.getenv('KOF_FOLLOW') or ''
 local CLOSE  = os.getenv('KOF_CLOSE') == '1'

@@ -494,7 +494,7 @@ def _run_recorded(core: Core, p1: Character, p2: Character,
         raise MatchError(f"ffmpeg terminou com código {code}")
 
     if chunks:
-        fd, name = tempfile.mkstemp(suffix=".wav", dir="/tmp/opencode")
+        fd, name = tempfile.mkstemp(suffix=".wav", dir="/tmp/kof98lab")
         os.close(fd)
         wav_path = Path(name)
         try:

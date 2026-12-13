@@ -57,7 +57,7 @@ def gen_one(fid):
     expected = IDS.get(fid)
     if expected is None:
         return {'fid': fid, 'status': 'FAILED', 'reason': 'missing canonical cid', 'attempts': 0}
-    tmpdir = Path(f'/tmp/opencode/kof98arc/gv_{fid}')
+    tmpdir = Path(f'/tmp/kof98lab/kof98arc/gv_{fid}')
     last = ''
     for attempt in range(1, 4):
         ensure_clean(tmpdir)

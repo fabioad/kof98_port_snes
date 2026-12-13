@@ -19,7 +19,7 @@ LOCK = threading.Lock()
 
 MAME = ['mame','kof98','-rompath',str(ROOT),'-bios','us','-plugin','dummy',
         '-autoboot_script',str(ROOT/'tools/neogeo/cap4.lua'),
-        '-video','none','-nothrottle','-cfg_directory','/tmp/opencode/kof98arc/cfg']
+        '-video','none','-nothrottle','-cfg_directory','/tmp/kof98lab/kof98arc/cfg']
 
 def load_json(p, default):
     try: return json.load(open(p))
@@ -57,7 +57,7 @@ def capture_once(t, att):
         KOF_AIR='1' if t['cond'].get('air') else '0',
         KOF_XWAIT=xwait, KOF_STEP=step,
     )
-    nv = f'/tmp/opencode/kof98arc/nv_{tag}'
+    nv = f'/tmp/kof98lab/kof98arc/nv_{tag}'
     cmd = MAME + ['-nvram_directory', nv]
     t0 = time.time()
     try:

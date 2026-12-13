@@ -489,7 +489,7 @@ def main():
                              "terry andy joe); padrão: todos, na ordem do catálogo")
     parser.add_argument("--out", type=Path, default=OUT, help="vídeo MP4 de saída")
     parser.add_argument("--summary", type=Path, help="JSON de cobertura (padrão: <out>.summary.json)")
-    parser.add_argument("--tmp", type=Path, default=Path("/tmp/opencode/supers_edit"))
+    parser.add_argument("--tmp", type=Path, default=Path("/tmp/kof98lab/supers_edit"))
     parser.add_argument("--keep", action="store_true", help="preserve os arquivos intermediários")
     parser.add_argument("--require-complete", action="store_true", help="não exporte uma montagem parcial")
     parser.add_argument("--preset", default="veryfast", help="preset do libx264 (padrão: veryfast)")

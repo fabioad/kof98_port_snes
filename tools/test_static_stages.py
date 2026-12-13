@@ -142,7 +142,7 @@ def main():
             wanted.add(int(part))
 
     report = {"rom": args.rom, "msu": msu, "stages": {}}
-    with tempfile.TemporaryDirectory(prefix="static-stages-", dir="/tmp/opencode") as td:
+    with tempfile.TemporaryDirectory(prefix="static-stages-", dir="/tmp/kof98lab") as td:
         tmpdir = Path(td)
         for stage in sorted(wanted):
             rom = pinned_rom(args.rom, args.sym, msu, tmpdir,

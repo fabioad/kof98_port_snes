@@ -86,7 +86,7 @@ class UnitTests(unittest.TestCase):
 class RenderTests(unittest.TestCase):
     def setUp(self):
         import tempfile
-        self.dir = Path(tempfile.mkdtemp(prefix="arcade_test_", dir="/tmp/opencode"))
+        self.dir = Path(tempfile.mkdtemp(prefix="arcade_test_", dir="/tmp/kof98lab"))
         self.addCleanup(self.cleanup)
 
     def cleanup(self):

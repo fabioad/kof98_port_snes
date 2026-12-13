@@ -84,7 +84,7 @@ class Recorder:
             raise SystemExit("ffmpeg failed")
         if not audio or not self.chunks:
             return
-        with tempfile.TemporaryDirectory(dir="/tmp/opencode") as tmp:
+        with tempfile.TemporaryDirectory(dir="/tmp/kof98lab") as tmp:
             wav = Path(tmp) / "a.wav"
             with wave.open(str(wav), "wb") as w:
                 w.setnchannels(2)

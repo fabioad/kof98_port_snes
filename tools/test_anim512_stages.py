@@ -50,9 +50,9 @@ def main():
     rom, msu, sym = [OUT / f"kof98-snes.{ext}" for ext in ("sfc", "msu", "symfull")]
     slots, clips = parse_descriptors()
     capture_temple = "--capture" in sys.argv
-    capdir = Path("/tmp/opencode/anim512-temple")
+    capdir = Path("/tmp/kof98lab/anim512-temple")
     report = {}
-    with TemporaryDirectory(dir="/tmp/opencode", prefix="anim512-") as td:
+    with TemporaryDirectory(dir="/tmp/kof98lab", prefix="anim512-") as td:
         for stage, ids in enumerate(slots):
             c = Core(CORE, pinned_rom(rom, sym, msu, Path(td), stage, f"anim{stage}"))
             try:

@@ -12,7 +12,7 @@ observed cursor grid positions, letting us infer topology + start position.
 import subprocess, os, sys, json
 import numpy as np
 
-WORK = '/tmp/opencode/kof98arc/calib'
+WORK = '/tmp/kof98lab/kof98arc/calib'
 os.makedirs(WORK, exist_ok=True)
 ROOT = '/run/media/fabio/Dados/Fabio/kof98_port_snes'
 
@@ -61,8 +61,8 @@ print('SCRIPT LOADED')
     if extra_env: env.update(extra_env)
     subprocess.run(['timeout','120','mame','kof98','-rompath',ROOT,'-bios','us',
         '-plugin','dummy','-autoboot_script',lua,'-video','none','-sound','none',
-        '-nothrottle','-nvram_directory','/tmp/opencode/kof98arc/nvram',
-        '-cfg_directory','/tmp/opencode/kof98arc/cfg'],
+        '-nothrottle','-nvram_directory','/tmp/kof98lab/kof98arc/nvram',
+        '-cfg_directory','/tmp/kof98lab/kof98arc/cfg'],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env, cwd=ROOT)
     return os.path.exists(out_avi)
 

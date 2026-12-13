@@ -17,7 +17,7 @@ local ports = machine.ioport.ports
 local J1 = ports[':edge:joy:JOY1']
 
 local CMD = os.getenv('KOF_CMD') or '236236+A'
-local OUT = os.getenv('KOF_OUT') or '/tmp/opencode/kof98arc/cap'
+local OUT = os.getenv('KOF_OUT') or '/tmp/kof98lab/kof98arc/cap'
 local HOLD = tonumber(os.getenv('KOF_HOLD') or '5')
 local CLOSE = os.getenv('KOF_CLOSE') == '1'
 local THROW = os.getenv('KOF_THROW') == '1'

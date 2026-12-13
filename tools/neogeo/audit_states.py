@@ -21,7 +21,7 @@ def sha256(path):
 
 
 def mame(script, *, state=None, state_dir=None, extra_env=None, timeout=45, options=()):
-    with tempfile.TemporaryDirectory(dir='/tmp/opencode', prefix='kof98-') as tmp:
+    with tempfile.TemporaryDirectory(dir='/tmp/kof98lab', prefix='kof98-') as tmp:
         env = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy')
         env.update({k: str(v) for k, v in (extra_env or {}).items()})
         cmd = ['mame', 'kof98', '-rompath', str(ROOT), '-bios', 'us', '-plugin', 'dummy',

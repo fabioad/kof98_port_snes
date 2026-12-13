@@ -20,7 +20,7 @@ local DSW = ports[':DSW']
 local CMD   = os.getenv('KOF_CMD') or '236236+A'
 local CHARMOVE = os.getenv('KOF_CHAR') or ''   -- e.g. "L3,U1" moves from home (Benimaru start)
 local MODE  = os.getenv('KOF_MODE') or 'adv'
-local OUT   = os.getenv('KOF_OUT') or '/tmp/opencode/kof98arc/cap'
+local OUT   = os.getenv('KOF_OUT') or '/tmp/kof98lab/kof98arc/cap'
 local HOLD  = os.getenv('KOF_HOLD') == '1'
 local CLOSE = os.getenv('KOF_CLOSE') == '1'
 local FOLLOW = os.getenv('KOF_FOLLOW') or ''

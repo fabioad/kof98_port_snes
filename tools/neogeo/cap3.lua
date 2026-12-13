@@ -24,7 +24,7 @@ local COL = tonumber(os.getenv('KOF_COL') or '0')
 local ROW = tonumber(os.getenv('KOF_ROW') or '0')
 local CMD = os.getenv('KOF_CMD') or '236236+A'
 local MODE = os.getenv('KOF_MODE') or 'adv'
-local OUT = os.getenv('KOF_OUT') or '/tmp/opencode/kof98arc/cap'
+local OUT = os.getenv('KOF_OUT') or '/tmp/kof98lab/kof98arc/cap'
 local HOLD = tonumber(os.getenv('KOF_HOLD') or '5')
 local CLOSE = os.getenv('KOF_CLOSE') == '1'
 local XWAIT = tonumber(os.getenv('KOF_EXTRA_WAIT') or '0')

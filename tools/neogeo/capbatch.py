@@ -29,8 +29,8 @@ for p in (CAPDIR, STADIR / 'kof98', TMPDIR):
     p.mkdir(parents=True, exist_ok=True)
 
 MAME_ENV = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy')
-NV = '/tmp/opencode/kof98arc/nvst'
-CFG = '/tmp/opencode/kof98arc/cfg'
+NV = '/tmp/kof98lab/kof98arc/nvst'
+CFG = '/tmp/kof98lab/kof98arc/cfg'
 
 
 def load_json(path, default):

@@ -25,16 +25,16 @@ def make_one(fid):
     sta2 = STADIR/'kof98'/f'{fid}.sta'
     if sta2.exists() and sta2.stat().st_size > 50000:
         return (fid, 'cached')
-    nv = f'/tmp/opencode/kof98arc/nvs_{fid}'
+    nv = f'/tmp/kof98lab/kof98arc/nvs_{fid}'
     os.makedirs(nv, exist_ok=True)
     env = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy',
                KOF_FID=fid, KOF_COL=str(col), KOF_ROW=str(row), KOF_BOTTOM=bottom,
                KOF_STADIR=str(STADIR))
     cmd = ['mame', 'kof98', '-rompath', str(ROOT), '-bios', 'us',
-           '-plugin', 'dummy', '-autoboot_script', '/tmp/opencode/kof98arc/mkstate.lua',
+           '-plugin', 'dummy', '-autoboot_script', '/tmp/kof98lab/kof98arc/mkstate.lua',
            '-video', 'none', '-sound', 'none', '-nothrottle',
            '-state_directory', str(STADIR),
-           '-nvram_directory', nv, '-cfg_directory', '/tmp/opencode/kof98arc/cfg']
+           '-nvram_directory', nv, '-cfg_directory', '/tmp/kof98lab/kof98arc/cfg']
     try:
         out = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=180, cwd=ROOT)
         s = (out.stdout or '') + (out.stderr or '')
