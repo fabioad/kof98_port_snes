@@ -1,5 +1,5 @@
 {
-  "source": "work/kof98_title_1m28s_clean",
+  "source": "assets/video/select_title/source",
   "file": "assets/video/select_title/kof98_title.m1vid",
   "resolution": [
     256,
@@ -27,5 +27,14 @@
     4,
     2
   ],
-  "bytes": 257800
+  "bytes": 257800,
+  "msu": {
+    "file": "kof98-snes.msu",
+    "embedded": true,
+    "offset": 106299392,
+    "offset_hex": "0x6560000",
+    "size": 257800,
+    "sha256": "ae7dfe0c2e4516b02d45e423db38f0aecab1c6226bd94210051a5c2b03360707",
+    "layout_crc": "0x2897"
+  }
 }
