@@ -1,0 +1,536 @@
+{
+  "game": "Castlevania: Dracula X (USA)",
+  "rom": {
+    "path": "music/Castlevania - Dracula X (USA).sfc",
+    "size": 2097152,
+    "sha1": "3bdaeafa81aa17c91a8b42d0fa8c5b26e3fd6b80"
+  },
+  "aramMap": {
+    "driver": "$0200-$33FF",
+    "perSongData": "$3400-$57FF",
+    "commonSamples": "$5800-$A2FF",
+    "sampleDir": "$0400-$04FF"
+  },
+  "driver": {
+    "size": 12800,
+    "sha1": "1f4263859c66dde36ed7eb3ce7e7e6c603b24050",
+    "romUploadProbes": [
+      {
+        "aram": "$0200",
+        "romOffset": 1703939,
+        "bytes": 20
+      },
+      {
+        "aram": "$0520",
+        "romOffset": 1704524,
+        "bytes": 20
+      },
+      {
+        "aram": "$0800",
+        "romOffset": 1704940,
+        "bytes": 20
+      },
+      {
+        "aram": "$0F20",
+        "romOffset": 1706407,
+        "bytes": 20
+      }
+    ]
+  },
+  "commonSamples": {
+    "size": 19200,
+    "sha1": "df00abc70d5bfd5aeb38b06192b6f91226ee9d3d"
+  },
+  "sampleDir": {
+    "entries": 64,
+    "first": [
+      {
+        "slot": 0,
+        "start": 22528,
+        "loop": 22582
+      },
+      {
+        "slot": 1,
+        "start": 22645,
+        "loop": 22717
+      },
+      {
+        "slot": 2,
+        "start": 22780,
+        "loop": 22789
+      },
+      {
+        "slot": 3,
+        "start": 22798,
+        "loop": 22807
+      }
+    ],
+    "last": {
+      "slot": 63,
+      "start": 56809,
+      "loop": 57619
+    }
+  },
+  "tracks": [
+    {
+      "spc": "dx-01.spc",
+      "title": "Overture",
+      "pc": "$6E1E",
+      "cpu": {
+        "A": 18,
+        "X": 0,
+        "Y": 16,
+        "PSW": 0,
+        "SP": 3
+      },
+      "dsp": {
+        "dir": 1024,
+        "mvol": 127,
+        "flg": 32
+      },
+      "songData": {
+        "file": "songs/dx-01.bin",
+        "size": 9216,
+        "sha1": "cefe6b7d9fbd57ba3bf2975e3853d0fa7eff4c24"
+      },
+      "dirEntries": 64
+    },
+    {
+      "spc": "dx-02.spc",
+      "title": "Map",
+      "pc": "$6E1E",
+      "cpu": {
+        "A": 18,
+        "X": 0,
+        "Y": 16,
+        "PSW": 0,
+        "SP": 3
+      },
+      "dsp": {
+        "dir": 1024,
+        "mvol": 127,
+        "flg": 32
+      },
+      "songData": {
+        "file": "songs/dx-02.bin",
+        "size": 9216,
+        "sha1": "d270ef486f28a2aff8d792a7c3c3f744ce2bfe1d"
+      },
+      "dirEntries": 64
+    },
+    {
+      "spc": "dx-03.spc",
+      "title": "Bloodlines",
+      "pc": "$6E1E",
+      "cpu": {
+        "A": 18,
+        "X": 0,
+        "Y": 16,
+        "PSW": 0,
+        "SP": 3
+      },
+      "dsp": {
+        "dir": 1024,
+        "mvol": 127,
+        "flg": 32
+      },
+      "songData": {
+        "file": "songs/dx-03.bin",
+        "size": 9216,
+        "sha1": "34431857c393a9f0bcbe0a6ae2e3797433076241"
+      },
+      "dirEntries": 64
+    },
+    {
+      "spc": "dx-04.spc",
+      "title": "Vampire Hunter",
+      "pc": "$6E1E",
+      "cpu": {
+        "A": 18,
+        "X": 0,
+        "Y": 16,
+        "PSW": 0,
+        "SP": 3
+      },
+      "dsp": {
+        "dir": 1024,
+        "mvol": 127,
+        "flg": 32
+      },
+      "songData": {
+        "file": "songs/dx-04.bin",
+        "size": 9216,
+        "sha1": "18173a4ffa581193f1a1880f489d820a292a5148"
+      },
+      "dirEntries": 64
+    },
+    {
+      "spc": "dx-05.spc",
+      "title": "Bloody Tears",
+      "pc": "$6E1E",
+      "cpu": {
+        "A": 18,
+        "X": 0,
+        "Y": 16,
+        "PSW": 0,
+        "SP": 3
+      },
+      "dsp": {
+        "dir": 1024,
+        "mvol": 127,
+        "flg": 32
+      },
+      "songData": {
+        "file": "songs/dx-05.bin",
+        "size": 9216,
+        "sha1": "0d8f89a4009adfa37efedd97e941c98c52b190c7"
+      },
+      "dirEntries": 64
+    },
+    {
+      "spc": "dx-06.spc",
+      "title": "Cemetery",
+      "pc": "$6E1E",
+      "cpu": {
+        "A": 18,
+        "X": 0,
+        "Y": 16,
+        "PSW": 0,
+        "SP": 3
+      },
+      "dsp": {
+        "dir": 1024,
+        "mvol": 127,
+        "flg": 32
+      },
+      "songData": {
+        "file": "songs/dx-06.bin",
+        "size": 9216,
+        "sha1": "08ba3e1cb696b83e36a4be37c30042200dc33a92"
+      },
+      "dirEntries": 64
+    },
+    {
+      "spc": "dx-07.spc",
+      "title": "Opus 13",
+      "pc": "$6E1E",
+      "cpu": {
+        "A": 18,
+        "X": 0,
+        "Y": 16,
+        "PSW": 0,
+        "SP": 11
+      },
+      "dsp": {
+        "dir": 1024,
+        "mvol": 127,
+        "flg": 32
+      },
+      "songData": {
+        "file": "songs/dx-07.bin",
+        "size": 9216,
+        "sha1": "0a2cceae3a1811d7526897afdbdd1811b6a61746"
+      },
+      "dirEntries": 64
+    },
+    {
+      "spc": "dx-08.spc",
+      "title": "Picture of the Ghost Ship",
+      "pc": "$6E1E",
+      "cpu": {
+        "A": 18,
+        "X": 0,
+        "Y": 16,
+        "PSW": 0,
+        "SP": 3
+      },
+      "dsp": {
+        "dir": 1024,
+        "mvol": 127,
+        "flg": 32
+      },
+      "songData": {
+        "file": "songs/dx-08.bin",
+        "size": 9216,
+        "sha1": "563cffc537fc6b94f7791602569b504ed7363f9d"
+      },
+      "dirEntries": 64
+    },
+    {
+      "spc": "dx-09.spc",
+      "title": "Beginning",
+      "pc": "$6E1E",
+      "cpu": {
+        "A": 18,
+        "X": 0,
+        "Y": 16,
+        "PSW": 0,
+        "SP": 3
+      },
+      "dsp": {
+        "dir": 1024,
+        "mvol": 127,
+        "flg": 32
+      },
+      "songData": {
+        "file": "songs/dx-09.bin",
+        "size": 9216,
+        "sha1": "7faf4843ab577858b586c48528a7aa68f16d78bd"
+      },
+      "dirEntries": 64
+    },
+    {
+      "spc": "dx-10.spc",
+      "title": "Den",
+      "pc": "$6E1E",
+      "cpu": {
+        "A": 18,
+        "X": 0,
+        "Y": 16,
+        "PSW": 0,
+        "SP": 3
+      },
+      "dsp": {
+        "dir": 1024,
+        "mvol": 127,
+        "flg": 32
+      },
+      "songData": {
+        "file": "songs/dx-10.bin",
+        "size": 9216,
+        "sha1": "0599521f60d31ff9ba78d53ca346fcf4a51da6b2"
+      },
+      "dirEntries": 64
+    },
+    {
+      "spc": "dx-11.spc",
+      "title": "Cerberus",
+      "pc": "$6E1E",
+      "cpu": {
+        "A": 18,
+        "X": 0,
+        "Y": 16,
+        "PSW": 0,
+        "SP": 3
+      },
+      "dsp": {
+        "dir": 1024,
+        "mvol": 127,
+        "flg": 32
+      },
+      "songData": {
+        "file": "songs/dx-11.bin",
+        "size": 9216,
+        "sha1": "6fc04e7d36e9a85c8a76d73a690ad891581d936b"
+      },
+      "dirEntries": 64
+    },
+    {
+      "spc": "dx-12.spc",
+      "title": "Boss",
+      "pc": "$6E1E",
+      "cpu": {
+        "A": 18,
+        "X": 0,
+        "Y": 16,
+        "PSW": 0,
+        "SP": 3
+      },
+      "dsp": {
+        "dir": 1024,
+        "mvol": 127,
+        "flg": 32
+      },
+      "songData": {
+        "file": "songs/dx-12.bin",
+        "size": 9216,
+        "sha1": "20b5c2c2493da807cc3c9a8413be1704674f62c0"
+      },
+      "dirEntries": 64
+    },
+    {
+      "spc": "dx-13.spc",
+      "title": "Illusionary Dance",
+      "pc": "$6E1E",
+      "cpu": {
+        "A": 18,
+        "X": 0,
+        "Y": 16,
+        "PSW": 0,
+        "SP": 11
+      },
+      "dsp": {
+        "dir": 1024,
+        "mvol": 127,
+        "flg": 32
+      },
+      "songData": {
+        "file": "songs/dx-13.bin",
+        "size": 9216,
+        "sha1": "c9a429bb9c46b589b4f5158f0b6e46e2ee46bdd0"
+      },
+      "dirEntries": 64
+    },
+    {
+      "spc": "dx-14.spc",
+      "title": "Rescued",
+      "pc": "$6E1E",
+      "cpu": {
+        "A": 18,
+        "X": 0,
+        "Y": 16,
+        "PSW": 0,
+        "SP": 3
+      },
+      "dsp": {
+        "dir": 1024,
+        "mvol": 127,
+        "flg": 32
+      },
+      "songData": {
+        "file": "songs/dx-14.bin",
+        "size": 9216,
+        "sha1": "33d60c1ad3304d4eafcf63115c2881369dd68ea7"
+      },
+      "dirEntries": 64
+    },
+    {
+      "spc": "dx-15.spc",
+      "title": "Stage Clear",
+      "pc": "$6E1E",
+      "cpu": {
+        "A": 18,
+        "X": 0,
+        "Y": 16,
+        "PSW": 0,
+        "SP": 3
+      },
+      "dsp": {
+        "dir": 1024,
+        "mvol": 127,
+        "flg": 32
+      },
+      "songData": {
+        "file": "songs/dx-15.bin",
+        "size": 9216,
+        "sha1": "0c708362ada7e5a43408cd291f0c9779d2b7338d"
+      },
+      "dirEntries": 64
+    },
+    {
+      "spc": "dx-16.spc",
+      "title": "Game Over",
+      "pc": "$6E1E",
+      "cpu": {
+        "A": 18,
+        "X": 0,
+        "Y": 16,
+        "PSW": 0,
+        "SP": 3
+      },
+      "dsp": {
+        "dir": 1024,
+        "mvol": 127,
+        "flg": 32
+      },
+      "songData": {
+        "file": "songs/dx-16.bin",
+        "size": 9216,
+        "sha1": "5c36a62ee9630d686e2cb40af2f6127d0314a49a"
+      },
+      "dirEntries": 64
+    },
+    {
+      "spc": "dx-17.spc",
+      "title": "Ending",
+      "pc": "$6E1E",
+      "cpu": {
+        "A": 18,
+        "X": 0,
+        "Y": 16,
+        "PSW": 0,
+        "SP": 3
+      },
+      "dsp": {
+        "dir": 1024,
+        "mvol": 127,
+        "flg": 32
+      },
+      "songData": {
+        "file": "songs/dx-17.bin",
+        "size": 9216,
+        "sha1": "2c536c527fabb750f84573b8fb3ec02ca260a803"
+      },
+      "dirEntries": 64
+    },
+    {
+      "spc": "dx-18.spc",
+      "title": "Staff Roll",
+      "pc": "$6E1E",
+      "cpu": {
+        "A": 18,
+        "X": 0,
+        "Y": 16,
+        "PSW": 0,
+        "SP": 3
+      },
+      "dsp": {
+        "dir": 1024,
+        "mvol": 127,
+        "flg": 32
+      },
+      "songData": {
+        "file": "songs/dx-18.bin",
+        "size": 9216,
+        "sha1": "898799dbf91cd5a6d3ec9cc21de19a4eea8d6d73"
+      },
+      "dirEntries": 64
+    },
+    {
+      "spc": "dx-s01.spc",
+      "title": "Chosen Fate",
+      "pc": "$431E",
+      "cpu": {
+        "A": 19,
+        "X": 0,
+        "Y": 0,
+        "PSW": 39,
+        "SP": 0
+      },
+      "dsp": {
+        "dir": 1024,
+        "mvol": 127,
+        "flg": 32
+      },
+      "songData": {
+        "file": "songs/dx-s01.bin",
+        "size": 9216,
+        "sha1": "261cf920c787968931ef0b30dc67a8a5160f1556"
+      },
+      "dirEntries": 64
+    },
+    {
+      "spc": "dx-s02.spc",
+      "title": "Death of Richter",
+      "pc": "$C21E",
+      "cpu": {
+        "A": 18,
+        "X": 2,
+        "Y": 2,
+        "PSW": 0,
+        "SP": 0
+      },
+      "dsp": {
+        "dir": 1024,
+        "mvol": 127,
+        "flg": 32
+      },
+      "songData": {
+        "file": "songs/dx-s02.bin",
+        "size": 9216,
+        "sha1": "c8fb6feef683eb9c6d1a576ee1be9f01f768accd"
+      },
+      "dirEntries": 64
+    }
+  ]
+}

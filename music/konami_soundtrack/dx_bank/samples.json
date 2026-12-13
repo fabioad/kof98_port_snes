@@ -1,0 +1,141 @@
+{
+ "base": {
+  "samples": {
+   "0": {
+    "start": 0,
+    "loop": 0,
+    "loops": true,
+    "loop_sample": 0,
+    "length": 64,
+    "peak": 22066,
+    "zcr": 0.0
+   },
+   "1": {
+    "start": 0,
+    "loop": 0,
+    "loops": true,
+    "loop_sample": 0,
+    "length": 16,
+    "peak": 14043,
+    "zcr": 0.0
+   },
+   "2": {
+    "start": 0,
+    "loop": 0,
+    "loops": true,
+    "loop_sample": 0,
+    "length": 16,
+    "peak": 13349,
+    "zcr": 0.0
+   },
+   "3": {
+    "start": 0,
+    "loop": 0,
+    "loops": true,
+    "loop_sample": 0,
+    "length": 16,
+    "peak": 12961,
+    "zcr": 0.0
+   },
+   "6": {
+    "start": 0,
+    "loop": 0,
+    "loops": false,
+    "loop_sample": null,
+    "length": 2688,
+    "peak": 28672,
+    "zcr": 0.0
+   },
+   "7": {
+    "start": 0,
+    "loop": 0,
+    "loops": false,
+    "loop_sample": null,
+    "length": 2016,
+    "peak": 28672,
+    "zcr": 0.0
+   },
+   "8": {
+    "start": 0,
+    "loop": 0,
+    "loops": false,
+    "loop_sample": null,
+    "length": 4448,
+    "peak": 28672,
+    "zcr": 0.0
+   },
+   "9": {
+    "start": 0,
+    "loop": 0,
+    "loops": true,
+    "loop_sample": 0,
+    "length": 16,
+    "peak": 9000,
+    "zcr": 0.0
+   },
+   "10": {
+    "start": 0,
+    "loop": 0,
+    "loops": true,
+    "loop_sample": 0,
+    "length": 32,
+    "peak": 14993,
+    "zcr": 0.0
+   },
+   "11": {
+    "start": 0,
+    "loop": 0,
+    "loops": true,
+    "loop_sample": 0,
+    "length": 16,
+    "peak": 15060,
+    "zcr": 0.0
+   },
+   "12": {
+    "start": 0,
+    "loop": 0,
+    "loops": true,
+    "loop_sample": 0,
+    "length": 32,
+    "peak": 14118,
+    "zcr": 0.0
+   },
+   "13": {
+    "start": 0,
+    "loop": 0,
+    "loops": true,
+    "loop_sample": 0,
+    "length": 16,
+    "peak": 23812,
+    "zcr": 0.0
+   },
+   "15": {
+    "start": 0,
+    "loop": 0,
+    "loops": false,
+    "loop_sample": null,
+    "length": 5536,
+    "peak": 28672,
+    "zcr": 0.0
+   },
+   "17": {
+    "start": 0,
+    "loop": 0,
+    "loops": false,
+    "loop_sample": null,
+    "length": 5312,
+    "peak": 28672,
+    "zcr": 0.0
+   },
+   "19": {
+    "start": 0,
+    "loop": 0,
+    "loops": false,
+    "loop_sample": null,
+    "length": 8192,
+    "peak": 28672,
+    "zcr": 0.0
+   }
+  }
+ }
+}

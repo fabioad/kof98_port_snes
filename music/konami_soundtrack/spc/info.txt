@@ -1,0 +1,14 @@
+Dracula X (Castlevania V: Vampire's Kiss)
+Dumped by: Datschge, YK
+ID666 tags by: Datschge
+Downloaded from: http://snesmusic.org
+
+
+Update:
+-"Slash" changed to "Opus 13", per Castlevania standards.
+
+Version: v1.1
+New set now using the extended id666 tag format
+
+Version: v1.2
+Added a couple missing tracks -YK
