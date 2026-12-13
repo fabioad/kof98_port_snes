@@ -550,6 +550,31 @@ MKIT_descend:
     ; One shared spark slot owns the whole descent cloud.  TickSpark follows
     ; the falling feet, the draw pass rebuilds the 16-cell page, and the
     ; landing hand-off below gives it a short fade-out tail.
+    ; This path replaces FightTick, so the anim frame is never committed:
+    ; F_PSPRID stays at StartFight's $FF sentinel and the streamed SNES meta
+    ; would index the record table with it (garbage sprite, OAM overflow).
+    ; Commit a side's pose while it still carries the sentinel.
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    ldx #0
+    lda FP+F_PSPRID_H,x
+    and #$00FF.w
+    cmp #$00FF.w
+    bne +
+    stx.b fofs
+    jsl MkCall_AnimSetFrame
++   ldx #FP2OFS
+    lda FP+F_PSPRID_H,x
+    and #$00FF.w
+    cmp #$00FF.w
+    bne +
+    stx.b fofs
+    jsl MkCall_AnimSetFrame
++   lda.w MK_SIDE
+    and #$00FF.w
+    tax
+    stx.b fofs
     lda.w MK_TICK
     inc a
     sta.w MK_TICK
@@ -561,6 +586,14 @@ MKIT_descend:
     jsr MkSmokeSpawn                    ;   would wrap to the screen bottom
 +   jsl MkCall_TickSpark                ; descent runs outside the normal
 MKIT_draw:                              ;   intro tick: advance the cloud here
+    ; This path replaces FightTick for the boss entrance, so stage the
+    ; current pose's meta and CHR here: the SNES sprite set is streamed, and
+    ; without a prep the pages still held the pose staged before the descent
+    ; (the falling boss drew scattered garbage cells).
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    jsl MkCall_SprPrepBoth
     jsl MkCall_BuildOam
     rep #$20
     .ACCU 16

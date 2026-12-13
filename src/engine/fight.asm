@@ -20428,6 +20428,19 @@ TeamNextRound:                          ; intermission ROUND = bout just played
     rts
 .ENDS
 
+; Far entries the boss entrance needs (it lives in bank 84).  Kept out of
+; the Fight section, which is full: the wrappers only need the same bank.
+.BANK 50 SLOT 0
+.ORGA $0700
+.SECTION "IntroSpriteCalls" FORCE
+MkCall_SprPrepBoth:
+    jsr SprPrepBoth
+    rtl
+MkCall_AnimSetFrame:
+    jsr AnimSetFrame
+    rtl
+.ENDS
+
 ; TeamSwap reuses the stage and CGRAM but must restore the full fight PPU
 ;/graphics context: the intermission/team banner can leave OBSEL/BG bases or
 ; the stage palette in a different state, which made the third-fight actors
