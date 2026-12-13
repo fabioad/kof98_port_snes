@@ -72,6 +72,7 @@ STAGE_YOFS = {
 # the feet line (validated in the SNES China capture).
 STAGE_YOFS_SNES = {}
 SNES450_DIR = os.path.join(ROOT, "assets/stages/stages_snes450")
+SNES450_ART_TILES = (57, 25)     # 456x200 working canvas of build_stage_snes450
 # file banks >= 64 map into the CPU $00-$3D:$8000 windows under ExHiROM;
 # 45-49 stay free for the SNESMOD soundbank (it wants banks < 64).
 FREE_BANKS = [65, 66, 67, 68, 69, 90, 91, 92, 93, 94]
@@ -156,7 +157,7 @@ FLIPS = [("noflip", lambda t: t), ("h", lambda t: _flip(t, True, False)),
 FLIPBITS = [0, 0x4000, 0x8000, 0xC000]
 
 
-def emit_stage(path, seed_blank=False, yofs_override=None):
+def emit_stage(path, seed_blank=False, yofs_override=None, art_tiles=None):
     """512x224 indexed PNG -> (chr, map64x32, pal96B, pixel indices).
 
     Pixel value = palette group * 15 + colour; every 8x8 tile belongs to one
@@ -186,15 +187,20 @@ def emit_stage(path, seed_blank=False, yofs_override=None):
     tileset, order = {}, []
     flipset = {}                     # stored tile bytes -> tile number
     if seed_blank:
-        # Reserve tile 0 for the solid background/letterbox colour.  The map
-        # rows outside the art use word 0, so they must not sample an art tile.
-        t4 = tiles4bpp(bytes([1] * 64), 8, 8)[0]
+        # Reserve tile 0 as a fully transparent tile: the map cells outside
+        # the art (and rows 28-31) use word 0 and show the backdrop, which is
+        # black during a fight.  It used to be a solid tile of colour 1, i.e.
+        # group 0's first art colour; with BG palette 0 (word 0) that is the
+        # HUD's white, the white line between the top bar and the HUD.  Art
+        # pixels are stored +1, so no art tile can fold onto this one.
+        t4 = tiles4bpp(bytes(64), 8, 8)[0]
         tileset[t4] = 0
         order.append(t4)
-        flipset[bytes(64)] = 0
     tiles = [0] * (28 * 64)
     for ty in range(28):
         for tx in range(64):
+            if art_tiles and (tx >= art_tiles[0] or ty >= art_tiles[1]):
+                continue                          # outside the art: tile 0
             rows = [raw[(ty * 8 + r) * 512 + tx * 8:
                         (ty * 8 + r) * 512 + tx * 8 + 8] for r in range(8)]
             grp = rows[0][0] // STAGE_NCOL
@@ -230,7 +236,7 @@ def emit_stage(path, seed_blank=False, yofs_override=None):
             shifted.extend(tiles[src * 64:(src + 1) * 64])
         tiles = shifted
     else:
-        tiles += [0] * (32 * 64 - len(tiles))    # rows 28-31 stay blank
+        tiles += [0] * (32 * 64 - len(tiles))    # rows 28-31: tile 0
     tilemap = struct.pack("<%dH" % len(tiles), *tiles)
     assert len(order) <= MAX_TILES, \
         f"{path}: {len(order)} tiles > BG1 budget {MAX_TILES}"
@@ -496,7 +502,8 @@ def build():
             continue
         sc, sm, sp, _ = emit_stage(
             snes_path, seed_blank=True,
-            yofs_override=STAGE_YOFS_SNES.get(name, 0))
+            yofs_override=STAGE_YOFS_SNES.get(name, 0),
+            art_tiles=SNES450_ART_TILES)
         open(os.path.join(snes_out, f"stg{idx}.chr"), "wb").write(sc)
         open(os.path.join(snes_out, f"stg{idx}.map"), "wb").write(sm)
         open(os.path.join(snes_out, f"stg{idx}.pal"), "wb").write(sp)

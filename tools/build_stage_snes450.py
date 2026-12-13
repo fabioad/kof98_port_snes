@@ -30,7 +30,7 @@ OUT = os.path.join(ROOT, "assets/stages/stages_snes450")
 
 W, H = 450, 197                     # visible art
 CW, CH = 456, 200                   # tile-aligned working canvas (57x25 tiles)
-# 320 art tiles + the reserved black tile = 321.  Ten stages fit the
+# 320 art tiles + the reserved transparent tile = 321.  Ten stages fit the
 # free ROM tails: 321*32 + 4096 map + 96 pal = 14464 B each (144,640 B).
 MAX_ART_TILES = int(os.environ.get("KOF_SNES450_TILES", "320"))
 K_ITERS = 10
@@ -59,12 +59,13 @@ def build_one(path, outdir):
     art = q.compose(med, arg, pal_rgb)
     n = q.count_tiles(art)
     assert n <= MAX_ART_TILES, f"{path}: {n} tiles"
-    # The unused canvas area is the letterbox fallback colour.  Force group
-    # 0's first colour to black: canvas index 0 becomes tile colour 1 = black,
-    # and the map's out-of-art rows use tile 0 (the same pattern).
+    # The canvas outside the 456x200 working area is never shown:
+    # build_stages.py maps those cells to the transparent reserved tile 0
+    # (the black backdrop).  Index 0 is a real art colour -- group 0's first
+    # quantised colour -- so it must keep its value.  Forcing it to black
+    # used to blacken every art pixel of that colour (the black stains on
+    # the bazaar awning, the China trees and the temple roof).
     pal = art.getpalette()
-    pal[0:3] = [0, 0, 0]
-    art.putpalette(pal)
     canvas = Image.new("P", (512, 224), 0)
     canvas.putpalette(pal)
     canvas.paste(art, (0, 0))
