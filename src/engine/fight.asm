@@ -25733,7 +25733,10 @@ HHNG_nog:
     bne +
     lda nextflag                         ;   keeps the HUD and the CHALLENGER
     cmp #1.b                             ;   banner: do not drop the layout
-    beq HHNG_keep
+    bne +
+    lda.w FSC_ON                         ; SNES: the intermission keeps the
+    bne HHNG_fight                       ;   letterbox: keep arming there
+    bra HHNG_keep
 +   stz.w SNES_LAYOUT                    ; outside the fight: never inherit
     lda #0.b                             ;   the SNES stage/INIDISP layout
     sta.l HDMAEN
@@ -25746,27 +25749,34 @@ HHNG_fight:
     sta.l HDMAEN                         ;   gradient later in this vblank
     rtl
 HHNG_snes:
-    ; FIGHTER SCALE = SNES: ch1-3 (letterbox + HUD shift) are installed here,
-    ; at the top of the NMI (line ~225), not at the end of the present.  At
-    ; line 261 the enable landed on/after line 0 on some frames: the channel
-    ; skipped its table reload and resumed from the previous frame's end,
-    ; where the last entry forced blank ($80) -> the picture went black from
-    ; a random scanline down.  Reinstall only when the bits are gone
-    ; (StagePick clears HDMAEN every round); they survive otherwise because
-    ; no fight DMA uses channels 1-3.
+    ; FIGHTER SCALE = SNES: the letterbox (ch5), the HUD shift (ch8) and the
+    ; gradient (ch2-4) are all installed here, at the top of the NMI, never
+    ; from the present.  HudHdmaTick used to arm the gradient at the end of
+    ; the frame; when the slower SNES present ran into the visible picture it
+    ; rewrote A2A/NTRL with those channels already transferring, so the
+    ; mode-3 stream resumed one group out of phase: a colour byte landed in
+    ; CGADD and the CGDATA after it wrote a stray teal blob over the P2
+    ; palette (the green blob on animation-heavy stages).
+    ;
+    ; At line 261 the enable landed on/after line 0 on some frames: the
+    ; channel skipped its table reload and resumed from the previous frame's
+    ; end, where the last entry forced blank ($80) -> the picture went black
+    ; from a random scanline down.  Reinstall only when the bits are gone
+    ; (StagePick and CgDma clear HDMAEN); they survive otherwise because no
+    ; fight DMA uses channels 2-5.
     lda.l HDMAEN
     and #$9E.b
     cmp #$9E.b
-    beq HHNG_out
+    beq HHNG_snes_ok
     lda #0
     sta.l HDMAEN
     jsl LboxSetupFar
-    lda #1
-    sta.w HUD_HDMA
-    sta.w BARS_ON
-    lda #$9E.b                           ; ch1-3 gradient | ch4 bars | ch7 BG3
-    sta.l HDMAEN
-HHNG_out:
+    jsr HHT_prime                        ; A1T/A2A/NTRL/mode/BBAD for ch2-4
+    jsr HHT_arm_en                       ; -> $9E: gradient | bars | HUD shift
+HHNG_snes_ok:
+    lda #1                               ; HHT_nograd needs these to reset the
+    sta.w HUD_HDMA                        ;   gradient and the HUD scrolls
+    sta.w BARS_ON                         ;   after the fight
     rtl
 
 ; Gradient palette for BG3 palette 2: three HDMA channels rewrite CGRAM
@@ -25904,6 +25914,15 @@ HHT_out:
 +   plp
     rtl
 HHT_on:
+    lda.w FSC_ON
+    beq HHT_on_arcade
+    ; FIGHTER SCALE = SNES: HudHdmaNmiGate primes and arms the gradient in
+    ; vblank.  Touching A2A/NTRL/HDMAEN here runs with those channels already
+    ; transferring; a re-primed channel resumes one 4-byte group out of
+    ; phase, which is what put colour bytes into CGADD.
+    plp
+    rtl
+HHT_on_arcade:
     ; HDMA latches its tables at line 0, and the uploads above sometimes run
     ; past it.  Re-arming then from the top of the tables pushed the whole
     ; gradient 1-4 lines down for that frame: the flicker on the P2 name and
@@ -25918,40 +25937,7 @@ HHT_on:
     ; one line later DoTransfer is clear everywhere and A2A/NTRL are set
     ; for real.  Channels are off here, so the registers can be primed now.
     sei                                  ; the late path counts scanlines
-    rep #$20
-    .ACCU 16
-    lda #HudHdma1.w
-    sta.l $004312                        ; line-0 init: table start
-    ina
-    sta.l $004318                        ; A2A: entry 1 colour bytes
-    lda #HudHdma2.w
-    sta.l $004322
-    ina
-    sta.l $004328
-    lda #HudHdma3.w
-    sta.l $004332
-    ina
-    sta.l $004338
-    sep #$20
-    .ACCU 8
-    lda #:HudHdma1.b
-    sta.l $004314
-    lda #:HudHdma2.b
-    sta.l $004324
-    lda #:HudHdma3.b
-    sta.l $004334
-    lda #$03.b                           ; two bytes to $21 + two to $22
-    sta.l $004310
-    sta.l $004320
-    sta.l $004330
-    lda #$21.b
-    sta.l $004311
-    sta.l $004321
-    sta.l $004331
-    lda #$7F.b                           ; NTRL: no fetch for 127 lines
-    sta.l $00431A
-    sta.l $00432A
-    sta.l $00433A
+    jsr HHT_prime
     jsl HHT_vposFar
     cmp #225.b
     bcc HHT_sync                         ; already inside the picture
@@ -25968,11 +25954,7 @@ HHT_enable:                              ;   lands before its HBlank
     bcc HHT_late
     lda #0                               ; far too late: gradient off this
     sta.l HDMAEN                         ;   frame (resting colours)
-    lda.w FSC_ON
-    beq +
-    lda #$90.b                          ; keep the SNES bars + HUD shift
-    sta.l HDMAEN
-+   plp
+    plp
     rtl
 HHT_late:
     ; Line V (0-6).  Entry 2 must transfer on line C (entry 1's count): it
@@ -26018,6 +26000,47 @@ HHT_armed:
     sta.w HUD_HDMA
     plp
     rtl
+
+; Prime the three gradient channels without enabling them: A1T points at
+; each table's line-0 entry so the line-0 init reloads the real counts, while
+; A2A/NTRL are set so a channel that does transfer on its first HBlank is
+; harmless.  Shared by the ARCADE present and the SNES NMI gate.
+HHT_prime:
+    rep #$20
+    .ACCU 16
+    lda #HudHdma1.w
+    sta.l $004312                        ; line-0 init: table start
+    ina
+    sta.l $004318                        ; A2A: entry 1 colour bytes
+    lda #HudHdma2.w
+    sta.l $004322
+    ina
+    sta.l $004328
+    lda #HudHdma3.w
+    sta.l $004332
+    ina
+    sta.l $004338
+    sep #$20
+    .ACCU 8
+    lda #:HudHdma1.b
+    sta.l $004314
+    lda #:HudHdma2.b
+    sta.l $004324
+    lda #:HudHdma3.b
+    sta.l $004334
+    lda #$03.b                           ; two bytes to $21 + two to $22
+    sta.l $004310
+    sta.l $004320
+    sta.l $004330
+    lda #$21.b
+    sta.l $004311
+    sta.l $004321
+    sta.l $004331
+    lda #$7F.b                           ; NTRL: no fetch for 127 lines
+    sta.l $00431A
+    sta.l $00432A
+    sta.l $00433A
+    rts
 
 .ENDS
 
