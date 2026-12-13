@@ -3364,6 +3364,15 @@ for _k in ("kyo", "kyonests", "kyoash"):
         CHARS[_k].setdefault("atk_reach_pad", {}).update(
             {1110: 8, 1111: 8, 1112: 8, 1113: 8})
 
+# Jason: the Cold Hook (DP + punch, mstate 1100/1101, AIR 1100) keeps its
+# Clsn1 short (x1 34 on the launch frame, 29 on the air follow-up) while a
+# strong punch pushes the victim to ~52-58 px, so the cancel never reached
+# and the anti-air could not be comboed into.  Pad the front edge to the
+# same 59 px the Kyo Oniyaki fix uses as the closing reference.
+for _k in ("jason",):
+    if _k in CHARS:
+        CHARS[_k].setdefault("atk_reach_pad", {}).update({1100: 25})
+
 # Category D: Mushiki '96 (3100/3101 and MAX 3150/3151) and the original
 # MAX Mushiki (3250/3251) for Kyo, Nests and Ash.  The three share the CNS
 # and command table; only the AIR/SFF differ.
@@ -4052,6 +4061,11 @@ if "omegarugal" in CHARS:
     ])
     POST_CAL_PROJS.setdefault("omegarugal", {}).update({
         82: (0x0100, 14, 0x20),
+        # The smash's helper spawns the beam (state 7100): the source
+        # Projectile moves at velocity 1,0, i.e. 1 px/tick.  The imported
+        # rows carried 3.9/6.4 px and the shot crossed the screen.
+        52: (0x0100, 10, 0x20),
+        53: (0x0100, 12, 0x20),
     })
     _orug = POST_CAL_TWEAKS.setdefault("omegarugal", {})
     # Source state 105 ships a single backdash cel, so the native BB hop only
@@ -4099,8 +4113,12 @@ if "omegarugal" in CHARS:
         "elems": [(2, 0), (6, 0), (4, 0), (0, 32)],
     }, {
         "name": "RE_RUSH", "label": "RE",
-        "state": 1050, "posture": 3, "time": 22,
-        "elems": [(2, 0), (10, 0), (8, 0), (0, 32)],
+        # The source entrance (1050) has no port sid; the rush itself is
+        # mstate 8000 (sid 83) and chains to the 8005 finisher.
+        "state": 8000, "posture": 3, "time": 35,
+        # Source: ~D, F, D, F, x.  It was wired as a quarter circle, which
+        # collided with the Gravity Smash QCF and never fired at all.
+        "elems": [(2, 0), (4, 0), (2, 0), (4, 0), (0, 32)],
     }, {
         "name": "RE2", "label": "RE2",
         "state": 2310, "posture": 3, "time": 22,
