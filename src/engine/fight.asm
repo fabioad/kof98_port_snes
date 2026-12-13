@@ -2178,6 +2178,14 @@ StagePick:
     lda #0.b
     sta.l MDMAEN                        ; a fighter/effect DMA may still be in
     sta.l HDMAEN                        ;   flight from the previous screen
+    lda.w FSC_ON                        ; SNES: install the letterbox/HUD shift
+    beq SP_no_hdma                      ;   now, under forced blank with the
+    jsl LboxSetupFar                    ;   NMI off.  Left to the NMI gate it
+    lda #$9E.b                          ;   only landed a frame or two later,
+    sta.l HDMAEN                        ;   and those intro frames showed the
+                                        ;   stage over the top bar with the HUD
+                                        ;   off its place (the pre-fight mess).
+SP_no_hdma:
     lda #0.b                            ; uploads take several vblanks; an NMI
     sta.l NMITIMEN                        ;   landing mid-VrDma steals VMADD/CGADD
     lda.l $4210                         ;   landing mid-VrDma steals VMADD/CGADD
@@ -25812,24 +25820,20 @@ HHNG_keep:
 HHNG_fight:
     lda.w FSC_ON
     bne HHNG_snes
-    ; ARCADE: the gradient alone (ch1-3) is armed here, in vblank, never from
-    ; the present.  HudHdmaTick used to do it at the end of the frame; when a
-    ; present ran long it either re-armed mid-picture (colour bytes landing in
-    ; CGADD) or gave up and left the gradient off for that frame, which showed
-    ; up as the HUD bands (timer, names, POW) switching colour.
-    sep #$20
-    .ACCU 8
+    ; ARCADE: the gradient alone (ch1-3), armed once per fight in vblank and
+    ; left armed: with it dropped, CgDma's palette uploads and a late present
+    ; left the HUD bands in their resting colours.
     lda.l HDMAEN
     and #$0E.b
     cmp #$0E.b
     beq HHNG_arcade_ok
-    lda.w HUD_HDMA                       ; CgDma clears HDMAEN on every palette
-    bne +                                ;   upload; the channel registers
-    jsr HHT_prime                        ;   survive, so prime them once
-+   jsr HHT_arm_en                       ; -> $0E
+    lda.w HUD_HDMA
+    bne +
+    jsr HHT_prime
++   jsr HHT_arm_en
 HHNG_arcade_ok:
-    lda #1                               ; HHT_nograd resets the gradient
-    sta.w HUD_HDMA                        ;   when the fight ends
+    lda #1
+    sta.w HUD_HDMA
     rtl
 HHNG_snes:
     ; NMITIMEN is toggled around the intro/round setup, and re-enabling it in
@@ -26018,14 +26022,16 @@ HHT_out:
 +   plp
     rtl
 HHT_on:
-    ; The gradient (and, under FIGHTER SCALE = SNES, the letterbox and the HUD
-    ; shift) is primed and armed by HudHdmaNmiGate at the top of the NMI, in
-    ; vblank.  Arming it from the present ran whenever the present ended, and a
-    ; long present ends inside the picture: the gradient was either restarted
-    ; mid-transfer (colour bytes into CGADD) or dropped for that frame (the HUD
-    ; bands flashed their resting colours).
+    ; ARCADE: the gradient is armed once per fight by HudHdmaNmiGate and never
+    ; dropped.  The old code re-primed and re-armed it from the end of the
+    ; present: when the present reached line 0 it either restarted the mode-3
+    ; channels mid-transfer (colour bytes into CGADD) or cleared HDMAEN for
+    ; the frame, which flashed the resting colours over the timer, names and
+    ; POW boxes.  Its wait-for-the-next-line path also had to go -- the
+    ; present runs inside the NMI, where the V counter reads back as 0.
     plp
     rtl
+
 ; Prime the three gradient channels without enabling them: A1T points at
 ; each table's line-0 entry so the line-0 init reloads the real counts, while
 ; A2A/NTRL are set so a channel that does transfer on its first HBlank is

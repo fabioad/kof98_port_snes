@@ -33,7 +33,10 @@ VR_lines:
     bcs VR_lines
     lda.w RT_PRESENT_LINES
     clc
-    adc #3.w
+    adc #10.w                           ; the HUD band DMA needs this much of
+                                        ;   the window; with three lines it
+                                        ;   ran into the visible picture and
+                                        ;   the forced blank cut the top rows
     sta.w RT_PRESENT_LINES
     lda.w RT_PRESENT_SCAN
     cmp #225.w
