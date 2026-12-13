@@ -2341,17 +2341,13 @@ SP_no_anim:
     sta.w RT_HUDFULL                      ;   stage appears must not show the
     jsr FlushHud                          ;   old HUD map or leftover sprites
 SP_show:
-    ; SNES: install the letterbox/HUD-shift HDMA now, with every stage map and
-    ; palette upload already done and the display still blank.  Arming it
-    ; earlier (or leaving it to the NMI gate) either let its CGRAM channels
-    ; rewrite the palette mid-upload -- the stage came out as colour noise --
-    ; or left the first round frames without the bars.
-    lda.w FSC_ON
-    beq SP_restore
-    jsl LboxSetupFar
-    lda #$9E.b
-    sta.l HDMAEN
-SP_restore:
+    ; The letterbox/HUD-shift/gradient channels are armed by HudHdmaNmiGate in
+    ; the next vblank.  Arming them here was tried and reverted: the write
+    ; lands at an arbitrary point of the frame, and on accurate emulators a
+    ; mode-3 channel that starts mid-frame streams one byte out of phase, so
+    ; colour bytes land in CGADD and the round starts with a scrambled palette
+    ; (green stage, gold HUD bars).  The cost of waiting is one intro frame
+    ; without the top bar.
     lda #$0F.b
     sta.l INIDISP
     lda #$81.b                            ; WaitForVBlank sleeps in a WAI loop
@@ -24612,13 +24608,13 @@ SS_write_regs:
     lda.w BARS_ON
     and #$00FF.w
     beq SS_nobg2
-    ; $2110 is BG2HOFS and $2111 is BG2VOFS: a 16-bit store to $2110 also
-    ; hits $2111, so the old code left BG2HOFS at -10 (portraits shifted
-    ; left).  Address the two BG2VOFS bytes only.
+    ; $2110 is BG2VOFS and $2111 is BG3HOFS: a 16-bit store to $2110 also
+    ; hits $2111, which put the HUD's horizontal scroll at -256 (the HUD
+    ; shook sideways).  Address the two BG2VOFS bytes only.
     lda #$F6.b
-    sta.l $002111
+    sta.l $002110
     lda #$FF.b
-    sta.l $002111
+    sta.l $002110
 SS_nobg2:
     rtl
 
@@ -24640,9 +24636,9 @@ SNPF_bg2:
     and #$02.b
     beq SNPF_done
     lda.w SNES_PEND_BG2
-    sta.l $002111                        ; BG2VOFS only ($2110 is BG2HOFS)
+    sta.l $002110                        ; BG2VOFS (byte pair)
     lda.w SNES_PEND_BG2+1
-    sta.l $002111
+    sta.l $002110
 SNPF_done:
     stz.w SNES_PEND
     rts
