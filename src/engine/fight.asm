@@ -2178,14 +2178,6 @@ StagePick:
     lda #0.b
     sta.l MDMAEN                        ; a fighter/effect DMA may still be in
     sta.l HDMAEN                        ;   flight from the previous screen
-    lda.w FSC_ON                        ; SNES: install the letterbox/HUD shift
-    beq SP_no_hdma                      ;   now, under forced blank with the
-    jsl LboxSetupFar                    ;   NMI off.  Left to the NMI gate it
-    lda #$9E.b                          ;   only landed a frame or two later,
-    sta.l HDMAEN                        ;   and those intro frames showed the
-                                        ;   stage over the top bar with the HUD
-                                        ;   off its place (the pre-fight mess).
-SP_no_hdma:
     lda #0.b                            ; uploads take several vblanks; an NMI
     sta.l NMITIMEN                        ;   landing mid-VrDma steals VMADD/CGADD
     lda.l $4210                         ;   landing mid-VrDma steals VMADD/CGADD
@@ -2349,6 +2341,17 @@ SP_no_anim:
     sta.w RT_HUDFULL                      ;   stage appears must not show the
     jsr FlushHud                          ;   old HUD map or leftover sprites
 SP_show:
+    ; SNES: install the letterbox/HUD-shift HDMA now, with every stage map and
+    ; palette upload already done and the display still blank.  Arming it
+    ; earlier (or leaving it to the NMI gate) either let its CGRAM channels
+    ; rewrite the palette mid-upload -- the stage came out as colour noise --
+    ; or left the first round frames without the bars.
+    lda.w FSC_ON
+    beq SP_restore
+    jsl LboxSetupFar
+    lda #$9E.b
+    sta.l HDMAEN
+SP_restore:
     lda #$0F.b
     sta.l INIDISP
     lda #$81.b                            ; WaitForVBlank sleeps in a WAI loop
