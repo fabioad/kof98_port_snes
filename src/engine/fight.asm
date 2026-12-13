@@ -21146,7 +21146,7 @@ SuperFxPresent:
     lda.w SNES_LAYOUT
     beq SFP_bright
     jsl HHT_vposFar
-    cmp #9.b                             ; top bar is 6 lines + 3 of margin
+    cmp #15.b                            ; top bar is 12 lines + 3 of margin
     bcs SFP_bright
     lda #$80.b
     bra SFP_set
@@ -23899,9 +23899,9 @@ TitleVersionFar:
 ; bottom bar (197 = 224 * 0.878, the fighter scale).  HDMA channel 4 forces
 ; blank (INIDISP $80) on the two bars.  ARCADE never enables the channel.
 LboxHdma:
-    .db 6,$80                            ; short top bar: the stage shows behind
-    .db 127,$0F                          ;   the CHALLENGER banner (12 -> 6)
-    .db 79,$0F                           ; line counts are 1..127 only: $80
+    .db 12,$80                           ; top bar: the HUD (CHALLENGER text, frame
+    .db 127,$0F                          ;   line, portrait frames) starts on line 12
+    .db 73,$0F                           ; line counts are 1..127 only: $80
                                          ;   (128) sets the repeat flag and
     .db 12,$80                           ;   would leave INIDISP blank
     .db 0
