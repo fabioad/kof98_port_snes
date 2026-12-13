@@ -974,6 +974,10 @@
 .DEFINE STGTAB_BK   $52FA               ; its ROM bank
 .DEFINE STGBANK     $52FC               ; corrected bank for this stage
 .DEFINE SNES_LAYOUT $52FE               ; 1 = SNES stage layout is active
+.DEFINE SNES_PEND    $52D8               ; bit0 scroll pair, bit1 BG2VOFS
+.DEFINE SNES_PEND_X  $52DA               ; BG1HOFS to apply at the next NMI
+.DEFINE SNES_PEND_Y  $52DC               ; BG1VOFS to apply at the next NMI
+.DEFINE SNES_PEND_BG2 $52DE              ; BG2VOFS to apply at the next NMI
 .DEFINE SA_BANK    $52D4                ; bank of the active StgAnimTab set
 .DEFINE SA_CPBANK  $52D5                ; bank of the active clip descriptors
 .DEFINE HUD_CB      $52F1               ; combo hit count
@@ -23903,14 +23907,18 @@ LboxHdma:
 ; repeat-mode flag, so each long hold is split at 127.  Mode 2 writes the
 ; 16-bit value low/high.
 Lbox3Hdma:
-    ; Rows 0..51 hold the shifted top block: timer 8-15, life bars 15-48 and
-    ; the name row 32-47.  Line 52 is a blank row between the names and the
-    ; combo counter.  RUSH/HITS (56-79), COUNTER (80-95) and GO!/K.O.
-    ; (96-135) are left at their arcade rows: the CGRAM gradient bands are
+    ; The shifted top block holds the timer (BG 8-31), the life bars, the
+    ; names (32-39) and the WIN marks (41-47), so with the +10 shift it ends
+    ; at screen line 58.  RUSH/HITS (56-79), COUNTER (80-95) and GO!/K.O.
+    ; (96-135) stay at their arcade rows: the CGRAM gradient bands are
     ; authored for those lines, and shifting them made the bottom of the
     ; combo counter fall into the COUNTER band's white outline.
-    .db 52,$F6,$FF
-    .db 112,$00,$00
+    ; Screen lines 56-57 are wanted by both the WIN bottom (BG 46-47) and the
+    ; top of the combo digits (BG 56-57): the hold is cut at 58, so WIN is
+    ; whole and a combo only clips those two blank digit rows.  The old split
+    ; at 52 showed just the first two lines of WIN, a dotted line.
+    .db 58,$F6,$FF
+    .db 106,$00,$00
     .db 60,$0C,$00
     .db 0
 
@@ -24550,6 +24558,35 @@ SS_wr:
     sta scr4
 +   sep #$20
     .ACCU 8
+    lda.w FSC_ON
+    beq SS_write_regs
+    ; SNES: only write the scroll registers in vblank.  A late present that
+    ; reaches line 0 must not retarget BG1/BG2 mid-picture (the top rows kept
+    ; the old scroll: portraits clipped and the HUD climbing into the bar);
+    ; keep the values and let HudHdmaNmiGate apply them at the next NMI.
+    jsl HHT_vposFar
+    cmp #225.b
+    bcs SS_write_regs
+    lda scr3
+    sta.w SNES_PEND_X
+    lda scr3+1
+    sta.w SNES_PEND_X+1
+    lda scr4
+    sta.w SNES_PEND_Y
+    lda scr4+1
+    sta.w SNES_PEND_Y+1
+    lda.w BARS_ON
+    beq SS_pend_xy
+    lda #$FFF6.w                        ; portrait BG2VOFS = -10
+    sta.w SNES_PEND_BG2
+    lda #3.b
+    bra SS_pend_set
+SS_pend_xy:
+    lda #1.b
+SS_pend_set:
+    sta.w SNES_PEND
+    rtl
+SS_write_regs:
     lda scr3
     sta.l BG1HOFS
     lda scr3+1
@@ -24564,15 +24601,40 @@ SS_wr:
     lda.w BARS_ON
     and #$00FF.w
     beq SS_nobg2
-    rep #$20
-    .ACCU 16
-    lda #$FFF6.w                         ; -10
-    sta.l $002110
-    sta.l $002110
-    sep #$20
-    .ACCU 8
+    ; $2110 is BG2HOFS and $2111 is BG2VOFS: a 16-bit store to $2110 also
+    ; hits $2111, so the old code left BG2HOFS at -10 (portraits shifted
+    ; left).  Address the two BG2VOFS bytes only.
+    lda #$F6.b
+    sta.l $002111
+    lda #$FF.b
+    sta.l $002111
 SS_nobg2:
     rtl
+
+; Apply the scroll a late present could not write in vblank.  A8, DB=engine.
+SnesPendFlush:
+    lda.w SNES_PEND
+    and #$01.b
+    beq SNPF_bg2
+    lda.w SNES_PEND_X
+    sta.l BG1HOFS
+    lda.w SNES_PEND_X+1
+    sta.l BG1HOFS
+    lda.w SNES_PEND_Y
+    sta.l BG1VOFS
+    lda.w SNES_PEND_Y+1
+    sta.l BG1VOFS
+SNPF_bg2:
+    lda.w SNES_PEND
+    and #$02.b
+    beq SNPF_done
+    lda.w SNES_PEND_BG2
+    sta.l $002111                        ; BG2VOFS only ($2110 is BG2HOFS)
+    lda.w SNES_PEND_BG2+1
+    sta.l $002111
+SNPF_done:
+    stz.w SNES_PEND
+    rts
 
 ; Channels 1-3: INIDISP (letterbox), BG3VOFS and BG2VOFS (HUD shift).
 ; They are the same channels as the arcade CGRAM gradient, which is off
@@ -25754,6 +25816,27 @@ HHNG_fight:
     sta.l HDMAEN                         ;   gradient later in this vblank
     rtl
 HHNG_snes:
+    ; NMITIMEN is toggled around the intro/round setup, and re-enabling it in
+    ; the visible picture makes the CPU take the NMI right there.  Arming the
+    ; gradient from that NMI starts the mode-3 channels from the primed A2A
+    ; (one byte into the first entry), so every group is off by a byte: colour
+    ; bytes land in CGADD and stray colours appear on the stage and on P2.
+    ; Only touch HDMA and the scroll in vblank; a mid-picture NMI just keeps
+    ; the flags and leaves the work to the next real one.
+    sep #$20
+    .ACCU 8
+    jsl HHT_vposFar
+    cmp #225.b
+    bcs HHNG_snes_vbl
+    lda #1
+    sta.w HUD_HDMA
+    sta.w BARS_ON
+    rtl
+HHNG_snes_vbl:
+    lda.w SNES_PEND                     ; scroll deferred by a late present
+    beq HHNG_snes_nopend
+    jsr SnesPendFlush
+HHNG_snes_nopend:
     ; FIGHTER SCALE = SNES: the letterbox (ch5), the HUD shift (ch8) and the
     ; gradient (ch2-4) are all installed here, at the top of the NMI, never
     ; from the present.  HudHdmaTick used to arm the gradient at the end of
