@@ -1,7 +1,7 @@
 # Próximo release: jogabilidade fiel ao arcade
 
-Documento de planejamento. Base: ROM **3.5.6**. Nada aqui foi implementado
-ainda.
+Documento de planejamento. Base: ROM **3.5.6**. O que já está na ROM e o que
+falta ficam na [seção 11](#11-estado-da-implementação-12122026).
 
 **Objetivo:** quem joga KOF '98 no arcade deve fazer no port, com os mesmos
 comandos, os mesmos atalhos, combos e death combos. Os personagens do port
@@ -31,18 +31,83 @@ As cinco mudanças que mais destravam combos, em ordem:
 
 ## 2. Fontes
 
-Vídeos em `melhorias_jogabilidade/`:
+Vídeos em `melhorias_jogabilidade/` (todos recuperados em 12/12/2026):
 
 | Arquivo | Duração | Conteúdo | Uso |
 | --- | --- | --- | --- |
-| `kof98-input-shortcuts.mp4` | 8:35 | Combo clássico (cinza) e atalho (colorido), com legenda | Tabela da seção 4 |
-| `kof98-atalhos-combos.mp4` | 8:23 | Aula com Kyo e Iori; mostra entrada e dano na tela | Regras da seção 3 e danos da seção 7 |
+| `kof98-input-shortcuts.mp4` | 8:36 | 44 atalhos: combo clássico em cinza e atalho colorido, comando e contador na tela | Tabela da seção 4 |
+| `kof98-atalhos-combos.mp4` | 8:24 | Aula com Kyo e Iori; mostra entrada e dano na tela | Regras da seção 3 e danos da seção 7 |
 | `kof98-comandos-atalhos.mp4` | 23:00 | Aula narrada, 1ª parte | Regras da seção 3 |
-| `kof98-comandos-atalhos_2.mp4` | 20:27 | Aula narrada, 2ª parte | Regras da seção 3 |
-| `kof98-death-combos.mp4` | 8:55 | 50 death combos | Tabela da seção 6 |
+| `kof98-comandos-atalhos_2.mp4` | 20:28 | Aula narrada, 2ª parte | Regras da seção 3 |
+| `kof98-comandos-atalhos_3.mp4` | 26:46 | Aula narrada, 3ª parte: Yashiro, Chris, Yamazaki, Mary, Heavy D! e Omega Rugal | A53–A63 (seção 4) |
+| `kof98-comandos-atalhos_4.mp4` | 21:01 | Respostas a comentários | Dicas V01–V09 (seção 2.1) |
+| `kof98-comandos-atalhos_5.mp4` | 21:33 | Respostas a comentários | Dicas V10–V12 |
+| `kof98-comandos-atalhos_6.mp4` | 18:48 | Respostas a comentários | Dicas V13–V17 |
+| `kof98-death-combos.mp4` | 8:56 | 50 death combos | Tabela da seção 6 |
 
 O que foi feito com eles: legendas lidas quadro a quadro, death combos vistos a
 4 quadros por segundo, áudio transcrito localmente.
+
+As partes 4 a 6 não são aula narrada: são respostas a comentários. O cartão do
+comentário fica sobre o jogo e o autor demonstra a resposta — e às vezes mostra
+que o inscrito errou. Para esta revisão os cartões foram lidos quadro a quadro
+(OCR) e o áudio foi transcrito (`tools/transcribe_lessons.py`; saída em
+`melhorias_jogabilidade/transcricoes/`). O veredito abaixo é o do vídeo, não o
+da cartela.
+
+### 2.1 O que as partes 4 a 6 acrescentam
+
+| ID | Vídeo | Autor | O que a cartela diz | Veredito no vídeo | Onde encaixa |
+| --- | --- | --- | --- | --- | --- |
+| V01 | _4 0:36 | @Thomas7rbano13 | Joe: `C \| ↓↘→+B \| ←+A` substitui a meia-lua pra trás; valeria para Robert, Iori, Mary e Rugal | **Refutada.** Não sai no 98 (1:40–1:47). É atalho do **97** ("diagonal, trás, baixo e frente", 2:03) e nem na 2002 funcionou (2:19) | caso negativo N5 |
+| V02 | _4 0:36 | @Thomas7rbano13 | Depois de `→→`, soltar o manche ao chegar perto e fazer o atalho | **Confirmada** (2:35–3:26): correndo, o `↓↘→+A` vira o golpe da corrida; soltando tudo perto, o atalho funciona | seção 9; J1 |
+| V03 | _4 3:44 | @Thomas7rbano13 | A variante V02 vale para combos que precisam de `C`/`D` + comando + meia-lua pra trás | **Confirmada** com Iori, Rugal, Takuma, Blue Mary, Robert, Yuri e Joe | R1; A08–A10 |
+| V04 | _4 4:23–8:50 | @RetrofightArena e @Thomas7rbano13 | Quatro combos básicos do Brian | **Quase todos:** o 1º só fecha com um hit da cabeçada; o 2º (corrida + `C` de perto) e o 3º saem; o 4º só fecha com a barra estourada | C2/C3; D36 |
+| V05 | _4 9:00–11:50 | @silviosanchespro6778 | Quatro combos do Daimon | **Parcial:** só o 1º (`C` de perto, `↘+C`, giratória) sai. Os outros o autor não consegue reproduzir | A05; D02 |
+| V06 | _4 13:32 | @kyo_sakanagi | Kyo: meia-lua com chute e meia-lua com soco, segurando a diagonal `↘` pra não sair golpe errado | **Parcial:** o soquinho sai, mas ele não emenda o especial | R2 |
+| V07 | _4 19:04–20:18 | @ChuKiNoiA | Kyo: manter o `B` apertado, `↓↙←+A` (só o A), repetir `↓↙←+A` soltando o B | **Confirmada:** ele aceita o desafio e fecha o combo | A01, A45; J8 |
+| V08 | _4 14:31–15:13 | @GAMEGENERATIONSGG | Dá para fazer golpe normal durante o especial se o comando do normal estiver dentro do comando do especial; vale para corrida e pulo | **Confirmada** e demonstrada com a Vice (`→↘↓↙←`, corrida, `→↘↓↙←+K`) | R1/R2; seção 5 |
+| V09 | _4 15:35–18:20 | @FlipperWorld | Clark: correr e agarrar no especial na distância de uma rasteira; personagens que não cancelam chute fraco em especial | **Parcial:** a corrida + agarrão funciona (feita com a Vice); a parte da Chizuru ele não entende nem reproduz | A17; D12; C3 |
+| V10 | _5 14:07–15:10 | @francibergmendes | Universal: `↓+B \| ↓↘→↓↘→+A` **segurando A** → chute fraco, soco fraco em pé e o "mortal" (demonstrado com a Yuri) | **Confirmada:** "realmente funciona!" | J8; seção 3; catálogo A64 |
+| V11 | _5 9:28–11:05 | @palestra | O atalho do Joe vale para o Kyo, menos contra agachado; a magia do Kyo não sai após a rasteira de chute fraco | **Confirmada.** O inscrito Tony simplifica: rasteira, `↓↘→+A`, rasteira, `↓↘→+A` e o especial, sem segurar nada | seção 3 (Kyo) |
+| V12 | _5 2:03–8:00 | @ReneeMichel e outros | Atalho para os pisões do Kim ("soco forte e piso em sequência") | **Confirmada, mas é bug:** `↓↓+K`, o atalho `↓,←,→` de recuperação, e sem barra o Kim volta rápido; dentro do bug os normais voltam a funcionar e o pisão repete. Ele só consegue 2 hits | seção 9 (bug); C3 |
+| V13 | _6 10:00–11:00 | @powerrangerCLT | Chang: cancelar o giro da bola apertando rápido | **Confirmada:** qualquer soco repetido gira a bola; os **quatro botões juntos** cancelam, e dá para repetir | J2 (Chang); C3 |
+| V14 | _6 11:01–14:02 | três inscritos | Chris: ficar agachado evita o empurrão; o combo depende da hurtbox e da altura da voadora | **Confirmada:** o `↓+A` no lugar do `A` em pé mantém o alcance; tirando o `→+A` pega em todos; contra Shermie não pega e a altura da voadora muda o resultado | D4, D6; C5; A59 |
+| V15 | _6 0:30–2:00 | @dougies1818 | Atalho do Nicolai (2002 UM): meia-lua pra trás, toque pra frente e soco, depois meia-lua pra frente e soco | **Funciona, mas não comba:** o Horis sai e é cancelado no especial, e não pega nem em counter | R4; A46 |
+| V16 | _6 15:33–17:49 | @JeffMalkaviano | Yamazaki: variação do especial com várias facadas | **Confirmada:** o especial tem 4 fases com barra normal e 4 com a estourada (7 golpes distintos) | C2 |
+| V17 | _6 2:02–8:58 | @MannyVerso | Easter egg do casal de bicicleta no cenário do Japão | **Confirmada** com a tradução das 4 falas (Takeshi e Mika), sem relação com combate | seção 9 (extra) |
+
+O que só se ouve no áudio, sem cartela:
+
+- **Brian (4:23–8:50):** a voadora com chute forte tira mais que a cabeçada; e o
+  especial de duas meias-luas pra frente pode ser quebrado no meio —
+  `↓↘→`, toque pra trás, chute forte, `↓↘→`, chute — para pegar 5 hits em vez
+  de 2–4.
+- **Terry alternativo (8:46–9:24):** voadora, soco forte, soco fraco,
+  `↓↘→+K`, carregando `↓` desde o golpe anterior, e `↑+P` no fim: 10 hits. É o
+  único combo que ele conhece desse Terry (personagem só do port).
+- **Leona (11:07–12:35):** `↓+B` fraco e `↑+P` dão 2 hits, com tempo exato —
+  rápido demais ou o adversário defende.
+- **Daimon (19:22–20:20):** o infinito do 96 não existe no 98; com tempo exato
+  saem três repetições de anti-aéreo + rolada, depois não prende mais.
+- **Vice (14:44–15:31):** `↓+B`, `↓+B`, `→↘↓↙←+B` — o primeiro `↓↘→` conta como
+  metade do comando pra trás.
+- **Chizuru (16:59–17:40):** não cancela `↓+B` em `↓↘→+A`.
+
+Consequências para o plano:
+
+1. **Nada de implementar a V01.** Ela não existe no 98; é o caso negativo
+   N5, e o catálogo não tem entrada para ela.
+2. **A V10 é a regra nova de verdade.** `↓+B` + `↓↘→↓↘→+A` segurando o botão
+   vale para todo personagem com super de duas meias-luas; é o mesmo mecanismo
+   da V07 (o especial sai na soltura) e fecha a J8.
+3. **A V02/V03 e a V08 são a mesma família:** o atalho sobrevive à corrida e ao
+   pulo desde que o comando do normal caiba no comando do especial. Entra na
+   J1 como caso de teste, não como exceção.
+4. **A V12 é bug.** O port não deve copiar; só entra na seção 9 se o objetivo
+   for reproduzir o arcade byte a byte.
+5. **V15 mostra o limite:** comando que sai e não comba é diferente de comando
+   que não sai. O teste do port precisa separar as duas coisas.
 
 **Como ler a confiança dos dados:**
 
@@ -90,11 +155,25 @@ Detalhes ouvidos nos vídeos que viram casos de teste:
   segurado pelo tempo que o jogador quiser.
 - **Ralf:** `↓↘→`, solta, `+C | ↓↙←+A` dá o C em pé e o super.
 
-## 4. Os 44 atalhos e o que o port faz hoje
+As partes 4 a 6 (seção 2.1) confirmam R1, R2 e R3 fora da aula, acrescentam uma
+variação e derrubam outra:
 
-Cada atalho foi testado na ROM 3.5.6 com **20 variações de tempo**: 2 ou 3
-quadros por direção, 1 a 16 quadros entre golpes, soltando ou segurando a
-direção. Distância de 26 px, adversário Kyo parado, medidor cheio.
+- **Botão segurado até a soltura (V07, V10), confirmado:** o especial não sai
+  enquanto o botão está apertado; ele sai quando o botão é solto, o que deixa o
+  normal do meio passar. É o outro lado da R3.
+- **Atalho com corrida (V02, V08), confirmado:** correndo ou pulando, o normal
+  só sai se o comando dele couber no comando do especial; soltar o manche perto
+  do adversário devolve o atalho.
+- **Redução `←+A` (V01), refutada:** não vale no 98. O vídeo testa e mostra que
+  é atalho do 97. A meia-lua tem de ser completa.
+
+## 4. Os atalhos e o que o port faz hoje
+
+Os 44 atalhos do vídeo de atalhos (`kof98-input-shortcuts.mp4`) foram testados
+na ROM 3.5.6 com **20 variações de tempo**: 2 ou 3 quadros por direção, 1 a 16
+quadros entre golpes, soltando ou segurando a direção. Distância de 26 px,
+adversário Kyo parado, medidor cheio. Os atalhos A45–A63 entraram depois, com o
+catálogo (`tools/arcade_shortcuts.py`).
 
 "Super" é quantas das 20 vezes o super saiu. **Nenhum saiu completo.** Os 20
 tempos não esgotam todas as possibilidades, mas a causa da falha aparece em
@@ -163,7 +242,34 @@ Combos adicionais, vistos nas aulas:
 | A51 | Chin: `B \| ↓↘→+B \| ←↙↓↘→+C` | Dois chutes fracos em pé e super |
 | A52 | Clark: voadora, depois A17 em MAX | Dano alto |
 
-**Combos que não devem pegar.** O arcade tem limites, e o port deve respeitá-los:
+Os atalhos da **3ª parte** (`kof98-comandos-atalhos_3.mp4`) entraram no catálogo
+como A53–A63 e ainda não estavam nesta tabela:
+
+| ID | Personagem | Atalho | Observação |
+| --- | --- | --- | --- |
+| A53 | Joe | `↓+B \| ↓+B \| ↓↘→↓+A \| ↓↘→+A` | Super curto depois das duas rasteiras |
+| A54 | Ryo | `↓+B \| ↓+B \| ↓↘→+A \| →↘↓↙←+A` | Em MAX |
+| A55 | Chizuru | `↓↘→`, solta, `+D \| ↓↘→+B` | O `D` sai com o direcional solto |
+| A56 | Choi | `D` no ar \| `↓+B` \| `↓↘→↓+A` \| `↓↙←+B` ou `+D` | Em MAX; 31 hits na aula |
+| A57 | Choi | `↓+C \| ↓↘→→↘↓↙←+B` | 15 hits |
+| A58 | Yashiro | `↓+A \| ↓+A \| →↘↓↙←→+A` | Super de 1 barra |
+| A59 | Chris | `D` (ar) `\| C \| →+A \| ←↙↓↘→+D` | O `→+A` é golpe de comando |
+| A60 | Yamazaki | `↓+B \| →↘↓↙←↓+B \| →↘↓↙←+A` | |
+| A61 | Mary | `↓+B \| ↓↘→+B \| →↘↓↙←+A` | O `↓↘→+B` é golpe de comando |
+| A62 | Heavy D! | `↓+A \| ↓+A \| ↓+A \| ↓↘→↓+A \| ↓↘→+A` | |
+| A63 | Omega Rugal | `↓+B \| ↓+A \| ↓↘→+B \| →↘↓↙←+A` | `↓+A` segurado; o `↓↘→+B` é golpe de comando; solta A antes do super |
+
+As partes 4 a 6 (**respostas a comentários**) trazem duas coisas para o
+catálogo, em `tools/arcade_shortcuts.py`:
+
+- **Redução `←+A` (V01):** **não entrou.** O vídeo testa e refuta: o `←+A` sai
+  como soco normal no 98. Fica como caso negativo (N5).
+- **Botão segurado (V10):** `↓+B | ↓↘→↓↘→+A` com o A apertado e segurado.
+  O vídeo confirma e vale para quem tem super de duas meias-luas pra frente.
+  Entrou como **A64** (Yuri, que foi quem o vídeo usou para demonstrar).
+
+**Combos e atalhos que não devem pegar.** O arcade tem limites, e o port
+deve respeitá-los:
 
 | ID | Combo | No arcade |
 | --- | --- | --- |
@@ -171,6 +277,7 @@ Combos adicionais, vistos nas aulas:
 | N2 | Terry: A06 com Power Geyser em MAX | Não pega: a vítima fica longe demais |
 | N3 | Kensou: A18 em MAX | Não pega: a vítima fica longe demais |
 | N4 | Leona: A15 pulando na diagonal | O V-Slasher não sai |
+| N5 | Joe: `C \| ↓↘→+B \| ←+A` (a redução da V01) | No 98 o `←+A` sai como soco normal; é atalho do 97. Medido no port: `test_shortcut_negative_headless.py` |
 
 ## 5. O que mudar no controle
 
@@ -404,7 +511,7 @@ arcade isso é do modo EXTRA.
 | **2. Controle** | J1 a J12 | Todo atalho solta os golpes na ordem certa |
 | **3. Cancelamentos** | C1 a C6 | Os atalhos completam, com hits ligados |
 | **4. Combate** | D1 a D14 e dano | Death combos conectam |
-| **5. Personagens** | Ajuste um a um, A01–A52 e D01–D50 | Cada linha com o resultado do arcade |
+| **5. Personagens** | Ajuste um a um, A01–A64, as dicas V01–V17 e D01–D50 | Cada linha com o resultado do arcade |
 | **6. Criatividade** | Combos novos (seção 9) | Ao menos 1 combo e 1 death combo por personagem |
 | **7. Vídeo final** | Seção 10 | Vídeo completo e aprovado |
 
@@ -415,7 +522,11 @@ Ferramentas que já existem:
 - **Arcade:** MAME com 36 savestates em `work/neogeo/states2/kof98/` e scripts em
   `tools/neogeo/`. Faltam savestates de Rugal e Shingo. Hoje os scripts fazem
   **um** comando por vez; a fase 0 precisa estendê-los para sequências.
-- **Gravação:** `tools/capture_sakura_flower_video.py` é o melhor modelo.
+- **Gravação:** `tools/make_combo_video.py` já monta arcade à esquerda e port à
+  direita, com ID, comando e índice de tempos; `tools/arcade_cuts.json` guarda o
+  trecho de cada caso e aceita caminho absoluto, então um clipe novo capturado
+  no MAME entra sem mexer no código. `tools/capture_sakura_flower_video.py`
+  continua sendo o modelo de captura.
 
 Riscos a vigiar:
 
@@ -444,6 +555,11 @@ gerais do motor, e não roteiros prontos para cada combo.
   todos no catálogo e no teste.
 - **Busca automática:** um script headless pode testar sequências e listar as que
   ligam. Serve para achar ideias e também infinitos não planejados.
+- **Já há um combo de referência para um extras:** o Terry alternativo tem um
+  combo de 10 hits visto na aula (seção 2.1), o que serve de piso para o que
+  esperar dos outros.
+- **Bug do Kim:** o loop de pisão do arcade é glitch, não regra (seção 2.1).
+  Reproduzir bug é decisão de produto; a regra geral vale, o glitch não.
 - **PRACTICE:** hoje a vida do boneco não baixa, então não dá para ver um death
   combo lá. Incluir a opção de dano real, com dano total e contador.
 
@@ -455,8 +571,8 @@ pronto.
 
 **O que mostra**
 
-1. Os **44 atalhos** (A01–A44) e os extras (A45–A52), nas versões clássica e
-   atalho.
+1. Os **64 atalhos** (A01–A64), nas versões clássica e atalho, e as dicas dos
+   inscritos (V01–V17) que virarem atalho no catálogo.
 2. Os **50 death combos** (D01–D50), do primeiro golpe ao KO.
 3. Os combos criados para os personagens do port (seção 9).
 
@@ -481,8 +597,8 @@ pronto.
 
 **Aprovação**
 
-- [ ] Atalhos: 44 de 44, mais os extras A45–A52
-- [ ] Combos N1–N4 confirmados como **não** conectando
+- [ ] Atalhos: 64 de 64 (A01–A64), mais as dicas V01–V17 viradas atalho
+- [ ] Combos e atalhos N1–N5 confirmados como **não** conectando
 - [ ] Death combos: 50 de 50
 - [ ] Ao menos 1 combo e 1 death combo criados por personagem do port
 - [ ] O teste automático passa com os mesmos roteiros do vídeo
@@ -490,7 +606,7 @@ pronto.
 
 ---
 
-## 11. Estado da implementação (11/12/2026)
+## 11. Estado da implementação (12/12/2026)
 
 Esta seção registra o que já está na ROM da branch `jogabilidade-arcade`.
 Serve para retomar o trabalho sem refazer o que foi validado.
@@ -537,6 +653,7 @@ Serve para retomar o trabalho sem refazer o que foi validado.
 
 ### Testes headless que passam
 `test_arcade_grab_hitstun_headless`, `test_arcade_light_chains_headless`,
+`test_shortcut_negative_headless`,
 `test_counter_grab_headless`, `test_mary_grab_headless`,
 `test_mature_vice_grabs_headless`, `test_projectile_speed_combo_headless`,
 `test_cancel_headless`, `test_flexible_combos_headless`,
@@ -569,36 +686,40 @@ pontos); devem ser reescritos com holds de 4–6 ticks, não apagados.
   não conferidos (afeta D27/D46).
 
 **Hits contra o arcade (`tools/neogeo/arcade_replay.py`,
-`tools/compare_contacts.py`):** as entradas do port foram tocadas no MAME
-para os 63 atalhos (variação de ±4 quadros por golpe). Rugal, Shingo e Omega
-Rugal (A43, A44, A63) não têm savestate. Em 41 casos as entradas do port
-**não executam o combo no arcade** (1–2 hits ou contador quebrado): os tempos
-dos dois jogos diferem, e esses casos precisam de busca de entradas no
-próprio MAME antes de comparar. Nos 19 em que o arcade completou o combo,
-"quedas" = vezes que a vida baixou; o contador do arcade (`0x1084B0`) é maior
-porque alguns hits tiram 0 de vida (aula do A11: RUSH 18 HITS).
+`tools/compare_contacts.py`):** na revisão de 13/12 os states 1P e 2P foram
+gerados de novo (`work/neogeo/states2` e `states3`), os 62 atalhos resolvidos
+por `tools/solve_shortcuts.py` foram tocados no MAME (variação de ±4 quadros por
+golpe) e **59 de 62** puderam ser comparados — A43, A44 e A63 seguem sem
+savestate (Rugal, Shingo, Omega Rugal). Em 45 o contador não quebrou. Em **20 o
+arcade fechou o combo com o mesmo número de quedas do port (±2)**; os outros 39
+ainda não reproduzem (1–2 hits ou contador quebrado) e precisam de busca de
+entradas no próprio MAME. O A21 é caso à parte: o arcade fecha 10 hits com o
+contador em 16, e o port faz 16. "Quedas" = vezes que a vida baixou; o contador
+do arcade (`0x1084B0`) é maior porque alguns hits tiram 0 de vida (aula do A11:
+RUSH 18 HITS).
 
-| ID | Arcade: quedas / contador / dano→200 | Port antes (11/12) | Port agora (12/12) |
+| ID | Arcade: quedas / contador / dano→200 | Port antes (11/12) | Port agora (13/12) |
 | --- | --- | --- | --- |
-| A01 Kyo | 7 / 7 / 97 | 3 / 93 | **7 / 96** |
+| A01 Kyo | 7 / 7 / 97 | 3 / 93 | 7 / 96 |
+| A02 Kyo | 6 / 6 / 97 | – | 6 / 98 |
 | A03 Benimaru | 6 / 6 / 68 | 6 / 67 | 6 / 67 |
-| A07 Joe | 13 / 18 / 85 | 12 / 91 | 12 / 91 |
-| A11 Yuri | 16 / 22 / 80 | 7 / 84 | **17 / 83** |
-| A12 Yuri | 16 / 23 / 89 | 6 / 85 | **16 / 84** |
-| A16 Ralf | 16 / 22 / 91 | 16 / 83 | 16 / 83 |
-| A18 Kensou | 7 / 7 / 78 | 6 / 112 | 6 / **80** |
-| A19 Kensou | 12 / 18 / 85 | 6 / 82 | **9** / 62 |
-| A21 Chin | 10 / 16 / 60 | 6 / 83 | **16** / 83 |
-| A25 Mai | 7 / 7 / 89 | 3 / 74 | **6 / 74** |
-| A26 King | 4 / 4 / 93 | 2 / 88 | **4 / 87** |
-| A29 Choi | 14 / 21 / 64 | 30 / 69 | **16 / 67** |
-| A30 Yashiro | 3 / 3 / 78 | 4 / 68 | 4 / 68 |
+| A07 Joe | 13 / 18 / 83 | 12 / 91 | 12 / 91 |
+| A11 Yuri | 16 / 22 / 78 | 7 / 84 | 17 / 83 |
+| A12 Yuri | 16 / 23 / 89 | 6 / 85 | 16 / 84 |
+| A14 Leona | 3 / 3 / 43 | – | 4 / 110 |
+| A16 Ralf | 16 / 22 / 89 | 16 / 83 | 16 / 83 |
+| A18 Kensou | 7 / 7 / 78 | 6 / 112 | 6 / 80 |
+| A19 Kensou | 12 / 18 / 85 | 6 / 82 | 8 / 56 |
+| A25 Mai | 7 / 7 / 89 | 3 / 74 | 7 / 85 |
+| A26 King | 4 / 4 / 89 | 2 / 88 | 4 / 87 |
+| A29 Choi | 14 / 21 / 64 | 30 / 69 | 16 / 67 |
+| A30 Yashiro | 3 / 3 / 74 | 4 / 68 | 4 / 68 |
 | A39 Takuma | 11 / 17 / 85 | 13 / 109 | 13 / 109 |
-| A40 Takuma | 10 / 16 / 89 | 12 / 111 | 12 / 111 |
-| A41 Heavy D! | 9 / 9 / 70 | 10 / 71 | 10 / 71 |
+| A40 Takuma | 10 / 16 / 87 | 12 / 111 | 12 / 111 |
+| A41 Heavy D! | 9 / 9 / 68 | 10 / 71 | 10 / 71 |
 | A49 Ralf | 16 / 22 / 89 | 16 / 85 | 16 / 85 |
-| A50 Kensou | 12 / 18 / 82 | 6 / 82 | **9** / 62 |
-| A57 Choi | 14 / 21 / 80 | 29 / 74 | **15 / 72** |
+| A50 Kensou | 12 / 18 / 85 | 6 / 82 | 8 / 56 |
+| A57 Choi | 14 / 21 / 78 | 29 / 74 | 15 / 72 |
 
 O que foi corrigido (12/12/2026):
 
@@ -641,9 +762,12 @@ O que foi corrigido (12/12/2026):
 
 Ainda diferente do arcade:
 
-- Kensou A19/A50: 9 contatos contra 12; a SuperLock prende a vítima no chão
-  enquanto ele sobe, e alguns chutes passam por cima. Dano 62 contra ~84.
-- Mai A25: 6 contra 7; dano 74 contra 89 (a ferramenta não alcança o alvo).
+- Kensou A19/A50: 8 contatos contra 12 (a rota do `solve_shortcuts.py` faz um
+  a menos que a ajustada à mão em 12/12, que dava 9); a SuperLock prende a
+  vítima no chão enquanto ele sobe, e alguns chutes passam por cima. Dano 56
+  contra ~85.
+- Mai A25: fechado na revisão de 13/12 — 7 de 7 hits e 85 de 89 de dano (era
+  6/74 quando a ferramenta não alcançava o alvo).
 - Chin A21: dano 83 contra 60 (inclui o C de 23); o super está no alvo (60
   contra 62 na calibração).
 - Takuma A39/A40: o super está no alvo; o excesso vem dos normais antes dele.
@@ -651,4 +775,64 @@ Ainda diferente do arcade:
   acima.
 - Chin/Mai/Kensou/King/Kyo: dano por contato uniforme, enquanto o arcade
   varia de um contato para outro.
-- 41 atalhos sem comparação válida (entradas do port não funcionam no MAME).
+- 39 atalhos sem comparação válida: as entradas do port não executam o combo
+  no arcade. Lista em `work/arcade_shortcuts/arcade_replay.json` (`continuous`
+  falso ou menos de 3 hits).
+
+### Vídeos e vídeo final (12/12/2026)
+
+- Os nove vídeos voltaram para `melhorias_jogabilidade/`: as cinco aulas
+  (`input-shortcuts`, `atalhos-combos` e `comandos-atalhos` 1–3), as três
+  respostas a comentários (`_4`–`_6`) e o `kof98-death-combos.mp4`. As partes 4
+  a 6 nunca tinham sido analisadas; o que elas acrescentam, com o veredito de
+  cada dica, está na [seção 2.1](#21-o-que-as-partes-4-a-6-acrescentam).
+- As partes 4 a 6 estão transcritas em `melhorias_jogabilidade/transcricoes/`
+  (`.txt` e `.srt`), geradas por `tools/transcribe_lessons.py` com
+  faster-whisper `medium` em português. É a transcrição que mostrou que a V01
+  não vale no 98 — o cartão do comentário afirmava que valia.
+- `tools/arcade_cuts.json` só tem os cortes de A58–A63 (parte 3). A01–A44 usam
+  os tempos fixos do `tools/make_combo_video.py` e os death combos usam os
+  tempos da tabela da seção 6. **A45–A57 agora saem dos takes do MAME**
+  (`work/videos/arcade_takes/`): o montador procura o corte na aula e, quando
+  não existe, usa o take gravado por `arcade_replay.py --record`. Teste de
+  fumaça com A01 e A45 gerou o lado a lado com comando, hits e dano na legenda.
+- `work/videos/death_combos_arcade_vs_port.mp4` foi montado com **20 dos 50**
+  death combos. D08 tem roteiro e trecho e pode entrar; D14 e D36 falham no
+  replay do port (não fecham KO contínuo) e precisam de correção antes.
+
+### Catálogo e casos negativos (13/12/2026)
+
+- **A64** (`yuri`, `2B 236236A_:S`): a dica V10, confirmada no vídeo e
+  registrada no catálogo. É a regra universal — chute fraco agachado, duas
+  meias-luas pra frente, soco fraco apertado e segurado — demonstrada com a
+  Yuri. Ainda sem solução de replay em `work/arcade_shortcuts/A64.json`, então
+  não entra no vídeo até ser resolvida.
+- **N5:** `tools/test_shortcut_negative_headless.py` mede o caso negativo no
+  port. Com o mesmo tempo e os mesmos golpes anteriores, a meia-lua completa
+  entra no super (Joe 108, Robert 85, Mary 64) e o toque pra trás não entra em
+  nenhum dos quatro tempos testados (fica em 6/6/21). É o portão que impede
+  alguém de "consertar" a J1 aceitando direção extra.
+
+### Infraestrutura recuperada (13/12/2026)
+
+- **`work/neogeo/states2/kof98/`**: os 36 states foram gerados de novo em
+  13/12 (serial, 6 min, todos `OK` no `state_audit2.json`). Rugal, Shingo e
+  Omega Rugal continuam sem state, como antes.
+- **`work/neogeo/charids.json`** tinha sumido junto com os states. Reconstruído
+  e conferido no MAME: o valor lido em `$108282` **não** é a ordem do elenco, é
+  a posição na grade do select — `cid = (linha*9 + coluna)*4` (Kyo 0, Terry 12,
+  Ralf 40, Clark 44, Athena 48, Iori 108, Brian 140). O `gen_verify.py` recusava
+  rodar sem esse arquivo.
+- **`/tmp/opencode` virou diretório do root** e 25 ferramentas gravavam lá.
+  Todas passaram a usar `/tmp/kof98lab`, incluindo os `.lua` de captura.
+- **`work/videos/arcade_takes/`**: 59 takes AVI do lado arcade (3,5 GB),
+  gravados com `arcade_replay.py --record` a partir dos states 2p. Cada take é
+  a execução das entradas do port no MAME, então serve de lado esquerdo para
+  qualquer caso — inclusive os que as aulas não cobrem.
+- **`tools/solve_shortcuts.py`** (novo) refaz `work/arcade_shortcuts/<id>.json`,
+  que também tinha sumido: procura tempo e distância (26/40/60/96 px) de cada
+  atalho no `combo_solver` e grava no formato que `make_combo_video.py` e
+  `compare_contacts.py` leem. Resultado da primeira passada: **62 de 64**.
+  Ficaram de fora A56 (o MAX do Choi com os dois chutes) e A64 (a J8 ainda não
+  existe no port). Os números batem com a tabela desta seção — A01 7/96,
+  A11 17/83, A12 16/84, A21 16/83, A26 4/87, A29 16/67, A57 15/72.

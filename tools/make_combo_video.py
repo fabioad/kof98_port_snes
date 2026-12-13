@@ -37,8 +37,27 @@ def secs(t):
     return int(m) * 60 + float(s)
 
 
+TAKES = ROOT / "work" / "videos" / "arcade_takes"
+
+
+def take_cut(cid):
+    """Arcade footage recorded by tools/neogeo/arcade_replay.py --record."""
+    path = TAKES / f"{cid}.avi"
+    if not path.exists():
+        return None
+    out = subprocess.check_output(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+         "-of", "default=nw=1:nk=1", str(path)], text=True).strip()
+    return (path, 0.0, float(out))
+
+
 def arcade_cut(cid, extra):
-    """(file, start, duration) of the arcade footage for one case."""
+    """(file, start, duration) of the arcade footage for one case.
+
+    The lesson videos come first (that is the reference the plan measured);
+    cases the lessons do not cover fall back to the MAME take recorded from
+    the port's own inputs, which is what fills A45-A57.
+    """
     if cid in extra:
         return extra[cid]
     if cid in A_TIMES:
@@ -53,7 +72,7 @@ def arcade_cut(cid, extra):
         i = int(cid[1:]) - 1
         end = ts[i + 1] if i + 1 < len(ts) else 536.0
         return (VID / "kof98-death-combos.mp4", ts[i], end - ts[i])
-    return None
+    return take_cut(cid)
 
 
 def record_port(rig, finder, frames, out_mp4, tail=150, require_ko=False):

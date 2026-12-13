@@ -559,8 +559,95 @@
    "sequence_pt": "Screw Upper SDM em counter; corrida, C, →+B, chutes; Bakuretsu Hurricane",
    "hits": "28",
    "mechanics": "CT GC 2S JG",
-   "inputs": null,
-   "status": "no_ko_found",
+   "inputs": {
+    "attacker": "joe",
+    "victim": "yamazaki",
+    "finder": {
+     "gap": 40,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": "C",
+     "lead": 4,
+     "x1": 110
+    },
+    "frames": [
+     [
+      [
+       5
+      ],
+      1
+     ],
+     [
+      [
+       5,
+       9
+      ],
+      3
+     ],
+     [
+      [],
+      3
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       7
+      ],
+      3
+     ],
+     [
+      [],
+      6
+     ]
+    ],
+    "ko": true,
+    "relaxed": 1,
+    "steps": [
+     "2C",
+     "236236B:S"
+    ],
+    "hits": 12
+   },
+   "status": "scripted_relaxed",
    "port_best": {
     "damage": 160,
     "steps": [
@@ -618,7 +705,7 @@
     "finder": {
      "gap": 96,
      "power": 3000,
-     "max": true,
+     "max": false,
      "hp1": 40,
      "counter": null,
      "lead": 4,
@@ -634,7 +721,7 @@
      ],
      [
       [],
-      27
+      28
      ],
      [
       [
@@ -755,18 +842,76 @@
        8
       ],
       3
+     ],
+     [
+      [],
+      34
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      3
+     ],
+     [
+      [
+       6
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      3
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       7,
+       8
+      ],
+      3
      ]
     ],
     "ko": true,
-    "relaxed": 1,
+    "relaxed": 0,
     "steps": [
      "j9D",
      "2141236BD:S",
+     "2141236BD:S",
      "2141236BD:S"
     ],
-    "hits": 9
+    "hits": 10
    },
-   "status": "scripted_relaxed"
+   "status": "scripted"
   },
   {
    "id": "D09",
@@ -778,11 +923,11 @@
    "inputs": null,
    "status": "no_ko_found",
    "port_best": {
-    "damage": 125,
+    "damage": 116,
     "steps": [
      "j9D",
      "C",
-     "2363214D:S"
+     "641236AC:S"
     ],
     "setup": {
      "gap": 96,
@@ -1250,10 +1395,16 @@
    "sequence_pt": "Choukyuudan; voadora; C; golpe de comando; super do dragão SDM",
    "hits": "14",
    "mechanics": "CT PJ GC",
-   "inputs": {
-    "attacker": "kensou",
-    "victim": "billy",
-    "finder": {
+   "inputs": null,
+   "status": "no_ko_found",
+   "port_best": {
+    "damage": 182,
+    "steps": [
+     "j9D",
+     "C",
+     "2141236A:S"
+    ],
+    "setup": {
      "gap": 96,
      "power": 3000,
      "max": true,
@@ -1261,153 +1412,8 @@
      "counter": null,
      "lead": 4,
      "x1": 110
-    },
-    "frames": [
-     [
-      [
-       4,
-       7
-      ],
-      6
-     ],
-     [
-      [],
-      22
-     ],
-     [
-      [
-       8
-      ],
-      3
-     ],
-     [
-      [],
-      4
-     ],
-     [
-      [
-       5
-      ],
-      2
-     ],
-     [
-      [
-       5,
-       6
-      ],
-      2
-     ],
-     [
-      [
-       6
-      ],
-      2
-     ],
-     [
-      [
-       5,
-       6
-      ],
-      2
-     ],
-     [
-      [
-       5
-      ],
-      2
-     ],
-     [
-      [
-       5,
-       7
-      ],
-      2
-     ],
-     [
-      [
-       7
-      ],
-      1
-     ],
-     [
-      [
-       1,
-       7
-      ],
-      3
-     ],
-     [
-      [],
-      42
-     ],
-     [
-      [
-       5
-      ],
-      3
-     ],
-     [
-      [
-       5,
-       7
-      ],
-      3
-     ],
-     [
-      [
-       7
-      ],
-      3
-     ],
-     [
-      [
-       5,
-       7
-      ],
-      3
-     ],
-     [
-      [
-       5
-      ],
-      3
-     ],
-     [
-      [
-       5,
-       6
-      ],
-      3
-     ],
-     [
-      [
-       6
-      ],
-      1
-     ],
-     [
-      [
-       0,
-       6,
-       8
-      ],
-      3
-     ],
-     [
-      [],
-      16
-     ]
-    ],
-    "ko": true,
-    "relaxed": 1,
-    "steps": [
-     "j9D",
-     "2141236A:S",
-     "2363214BD:S"
-    ],
-    "hits": 5
-   },
-   "status": "scripted_relaxed"
+    }
+   }
   },
   {
    "id": "D15",
@@ -2675,7 +2681,7 @@
      ],
      [
       [],
-      27
+      28
      ],
      [
       [
@@ -2805,113 +2811,15 @@
     "attacker": "brian",
     "victim": "chang",
     "finder": {
-     "gap": 60,
+     "gap": 40,
      "power": 3000,
-     "max": true,
+     "max": false,
      "hp1": 40,
      "counter": "C",
      "lead": 4,
      "x1": 110
     },
     "frames": [
-     [
-      [
-       5
-      ],
-      2
-     ],
-     [
-      [
-       5,
-       7
-      ],
-      2
-     ],
-     [
-      [
-       7
-      ],
-      2
-     ],
-     [
-      [
-       5
-      ],
-      2
-     ],
-     [
-      [
-       5,
-       7
-      ],
-      2
-     ],
-     [
-      [
-       7
-      ],
-      1
-     ],
-     [
-      [
-       0,
-       7
-      ],
-      3
-     ],
-     [
-      [],
-      24
-     ],
-     [
-      [
-       5
-      ],
-      2
-     ],
-     [
-      [
-       5,
-       7
-      ],
-      2
-     ],
-     [
-      [
-       7
-      ],
-      2
-     ],
-     [
-      [
-       5
-      ],
-      2
-     ],
-     [
-      [
-       5,
-       7
-      ],
-      2
-     ],
-     [
-      [
-       7
-      ],
-      1
-     ],
-     [
-      [
-       0,
-       7
-      ],
-      3
-     ],
-     [
-      [],
-      32
-     ],
      [
       [
        5
@@ -2960,19 +2868,161 @@
      ],
      [
       [],
-      25
+      54
+     ],
+     [
+      [
+       7
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      3
+     ],
+     [
+      [
+       6
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       6
+      ],
+      3
+     ],
+     [
+      [],
+      10
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       7
+      ],
+      3
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       7
+      ],
+      3
+     ],
+     [
+      [],
+      14
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       7
+      ],
+      3
+     ],
+     [
+      [],
+      19
      ]
     ],
     "ko": true,
-    "relaxed": 1,
+    "relaxed": 0,
     "steps": [
+     "236236AC:S",
+     "63214B:s",
      "236236B:S",
-     "236236B:S",
-     "236236AC:S"
+     "236236B:S"
     ],
-    "hits": 3
+    "hits": 8
    },
-   "status": "scripted_relaxed"
+   "status": "scripted"
   },
   {
    "id": "D37",
@@ -3158,21 +3208,17 @@
    "inputs": null,
    "status": "no_ko_found",
    "port_best": {
-    "damage": 181,
+    "damage": 158,
     "steps": [
      "j9D",
-     "6321D:s",
-     "236236AC:S",
-     "623B:s",
-     "41236C:s",
-     "6D:cn",
-     "2A"
+     "2B",
+     "2363214AC:S"
     ],
     "setup": {
      "gap": 96,
      "power": 3000,
-     "max": false,
-     "hp1": null,
+     "max": true,
+     "hp1": 40,
      "counter": null,
      "lead": 4,
      "x1": 110
@@ -3480,8 +3526,99 @@
    "sequence_pt": "Hurricane Upper e corrida empurrando; voadora; C; chute; Screw Upper SDM",
    "hits": "12+",
    "mechanics": "XU PJ GC",
-   "inputs": null,
-   "status": "no_ko_found",
+   "inputs": {
+    "attacker": "joe",
+    "victim": "billy",
+    "finder": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    },
+    "frames": [
+     [
+      [
+       4,
+       7
+      ],
+      6
+     ],
+     [
+      [],
+      28
+     ],
+     [
+      [
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       7
+      ],
+      3
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       7
+      ],
+      3
+     ],
+     [
+      [],
+      16
+     ]
+    ],
+    "ko": true,
+    "relaxed": 1,
+    "steps": [
+     "j9D",
+     "236236B:S"
+    ],
+    "hits": 11
+   },
+   "status": "scripted_relaxed",
    "port_best": {
     "damage": 160,
     "steps": [

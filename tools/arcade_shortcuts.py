@@ -73,4 +73,15 @@ SHORTCUTS = {
     "A61": ("mary", "2B 236B:cn 63214A:S"),
     "A62": ("heavyd", "2A 2A 2A 2362A 236A:S"),
     "A63": ("omegarugal", "2B 2A_ 236B:cn !63214A:S"),
+    # V10 (kof98-comandos-atalhos_5.mp4 14:07, @francibergmendes): confirmed in
+    # the video ("realmente funciona!") for every fighter whose super is two
+    # quarter-circles forward.  Down+weak kick, the double quarter circle, then
+    # the weak punch held: the crouching kick and the standing punch come out
+    # and the super fires after them.  Demonstrated with Yuri.
+    "A64": ("yuri", "2B 236236A_:S"),
+    # V01 (kof98-comandos-atalhos_4.mp4 0:36) is NOT an entry: the video tests
+    # "C, 236+B, back+A" and it does not work in KOF '98 -- the reduced
+    # half-circle is a KOF '97 shortcut ("diagonal back, down, forward"), and
+    # the streamer could not reproduce it in 2002 either.  It is a negative
+    # case (docs section 4, N5), not a target.
 }
