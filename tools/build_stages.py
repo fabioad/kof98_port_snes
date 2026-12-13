@@ -237,6 +237,14 @@ def emit_stage(path, seed_blank=False, yofs_override=None, art_tiles=None):
         tiles = shifted
     else:
         tiles += [0] * (32 * 64 - len(tiles))    # rows 28-31: tile 0
+        if seed_blank:
+            # SNES layout: BG1VOFS = -15 puts art line 0 on screen line 15, and
+            # the lines above it read map rows 30-31 (the scroll wraps).  Those
+            # rows were blank, so the top of the picture was black behind the
+            # CHALLENGER banner.  Repeat the art's first tile row there; the
+            # top bar is shorter now, so the stage shows behind the banner.
+            for ty in (30, 31):
+                tiles[ty * 64:(ty + 1) * 64] = tiles[0:64]
     tilemap = struct.pack("<%dH" % len(tiles), *tiles)
     assert len(order) <= MAX_TILES, \
         f"{path}: {len(order)} tiles > BG1 budget {MAX_TILES}"
