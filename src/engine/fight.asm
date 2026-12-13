@@ -2323,6 +2323,7 @@ SP_anim_done:
     rep #$20
     .ACCU 16
     jsr StageAnimInit                     ; reset clip clocks for this stage
+    jsl ReArmFighterStreamFar             ; rebuild the OBJ pages from chunk 0
 SP_no_anim:
     jsl PushOamShadowFar                  ; hardware OAM <- cleared shadow
     lda.b stagehold                       ; StartFight rebuilt the HUD map, so
@@ -24655,6 +24656,34 @@ ACB_out:
     plp
     rtl
 
+; Restart both fighter CHR streams from their first chunk.  The stage CHR
+; upload at StagePick can leave stage art in the OBJ tile pages, and the
+; per-frame streamer only replaces the tiles the current pose needs, so a
+; page touched by the stage art kept that art on the body (the P2 blobs).
+; Re-queueing the current pose rewrites the whole page over the next frames.
+ReArmFighterStreamFar:
+    php
+    rep #$20
+    .ACCU 16
+    ldx #0
+RAFS_side:
+    stz FP+F_DMAPOS,x                    ; restart at the first chunk
+    sep #$20
+    .ACCU 8
+    lda #1.b
+    sta FP+F_DMAREQ,x                    ; chunk pending (same as a new pose)
+    rep #$20
+    .ACCU 16
+    stz.w SP_KIND                        ; drop any chunk staged before the
+    stz.w SP_KIND+2                      ;   stage pick (both side slots)
+    cpx #FP2OFS.w
+    beq RAFS_out
+    ldx #FP2OFS.w
+    bra RAFS_side
+RAFS_out:
+    plp
+    rtl
+
 ; Arm the channels this build needs: CGRAM gradient 1-3 plus the SNES
 ; letterbox (ch4) and HUD shift (ch7).  Used by the gradient's own arming
 ; paths so they do not drop the SNES pair.
@@ -24872,8 +24901,8 @@ SAL_none:
 StageAnimBudget:
     jsr StageAnimLines
     stz scr4
-    cmp #16.w
-    bcc SAB_out
+    cmp #16.w                           ; the fighter CHR chunk (SprDmaFar)
+    bcc SAB_out                         ;   and the HUD bands need the tail
     beq SAB_out
     sec
     sbc #16.w
@@ -24886,7 +24915,7 @@ SAB_out:
 ; from the cell loop with A8; scr2-scr6 (the commit state) are preserved.
 StageAnimRoom:
     jsr StageAnimLines
-    cmp #16.w
+    cmp #16.w                           ; same reserve as StageAnimBudget
     bcc SARM_no
     sec
     rts
