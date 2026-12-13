@@ -979,6 +979,7 @@
 .DEFINE SNES_PEND_Y  $52DC               ; BG1VOFS to apply at the next NMI
 .DEFINE SNES_PEND_BG2 $52DE              ; BG2VOFS to apply at the next NMI
 .DEFINE SNES_HOLD     $52E0               ; presents left before a SNES round shows its layers
+.DEFINE SEL_LOCK      $52E2               ; 1/2 = keep P1/P2 locked when the animated select opens
 .DEFINE SA_BANK    $52D4                ; bank of the active StgAnimTab set
 .DEFINE SA_CPBANK  $52D5                ; bank of the active clip descriptors
 .DEFINE HUD_CB      $52F1               ; combo hit count
@@ -1096,6 +1097,7 @@ FightMain:
     stz.w JOIN_SIDE
     stz.w DM_ON                           ; attract demo off at power-on
     stz.w SNES_HOLD                       ; no pending SNES round hold either
+    stz.w SEL_LOCK                        ; no select latch carried over from boot
     stz.w SP_KIND                         ; no staged CHR chunk survives a
     stz.w SP_KIND+2                       ;   power-on/cold reset (WRAM can
     stz.w SP_COUNT                        ;   hold random bytes on hardware)
@@ -4585,12 +4587,16 @@ TT_free_cpu_ready:
     jsr MusPlaySong                     ;   screen (single VS / team VS);
     stz.w MUSIC_VALID                   ;   ShowSelect queues the matching
     stz nextflag                        ;   "select" voice behind it
-    jsr ShowSelect                      ; -> character select (gs 5)
-    rep #$20                            ;   (ShowSelect returns acc16; keep
-    .ACCU 16                            ;    lda #5 word-sized)
+.IF MSU_LOGO_FRAMES > 0
+    jml MsuSelIntroEnterFar              ; logo animation + select (gs 5)
+.ELSE
+    jsr ShowSelect
+    rep #$20
+    .ACCU 16
     lda #5
     sta gamestate
     rts
+.ENDIF
 TT_go:
     stz nextflag
     jsr StartFight
@@ -7767,6 +7773,7 @@ YLFar_CampReset:    jsr CampReset
                     rtl
 YLFar_TitleEnter:   jsr TitleEnter
                     rtl
+
 
 ; ---------------------------------------------------------------------------
 FightTick:
@@ -18459,12 +18466,16 @@ CR_lost_legacy:
     stz.b nextflag
     lda #SONG_KOF.b                       ; campaign defeat also returns with
     jsr MusPlaySong                       ;   the select theme (voice follows
-    jsr ShowSelect                        ;   from ShowSelect's sfxtoken)
+.IF MSU_LOGO_FRAMES > 0
+    jml MsuSelIntroEnterFar               ;   from ShowSelect's sfxtoken)
+.ELSE
+    jsr ShowSelect
     rep #$20
     .ACCU 16
     lda #5
     sta.b gamestate
     rts
+.ENDIF
 
 ; Called by StartFight before StagePick: resolves STAGEF per mode/round.
 CampStage:
@@ -22952,27 +22963,42 @@ YLS_open:
     lda #SONG_KOF.b
     jsl OptCall_MusPlaySong
     stz.w MUSIC_VALID
-    jsl YLFar_ShowSelect
     ; ShowSelect clears both lock latches; keep the CPU side locked so its
-    ; pick cannot be disturbed while the human chooses.
+    ; pick cannot be disturbed while the human chooses.  SEL_LOCK survives
+    ; the logo animation and is applied once the select is built.
     sep #$20
     .ACCU 8
     lda.w C_HUMAN_SIDE
     bne YLS_lock_p1
-    lda #1
-    sta.b lock2
-    stz.b lock1
-    bra YLS_go
+    lda #2
+    bra YLS_lock_set
 YLS_lock_p1:
+    lda #1
+YLS_lock_set:
+    sta.w SEL_LOCK
+.IF MSU_LOGO_FRAMES > 0
+    jml MsuSelIntroEnterFar              ; logo animation, then the select
+.ELSE
+    jsl YLFar_ShowSelect
+    sep #$20
+    .ACCU 8
+    lda.w SEL_LOCK
+    stz.w SEL_LOCK
+    cmp #1.b
+    bne +
     lda #1
     sta.b lock1
     stz.b lock2
-YLS_go:
-    rep #$20
+    bra ++
++   lda #1
+    sta.b lock2
+    stz.b lock1
+++  rep #$20
     .ACCU 16
     lda #5
     sta.b gamestate
     rtl
+.ENDIF
 
 ; Select finished while YL_REPICK is set: keep the campaign route and start
 ; the current bout with the new pick.
@@ -24943,7 +24969,6 @@ HHT_nl_end:
     and #$40.b
     bne HHT_nl_end                       ; HBlank over: next line starts
     rtl
-
 
 .ENDS
 

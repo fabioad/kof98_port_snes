@@ -206,8 +206,29 @@ SIE_finish:
     jsl YLFar_ShowSelect                   ; backdrop, then char select
     sep #$20
     .ACCU 8
-    stz.b sfxtoken                         ; callout already played with the
-                                           ;   logo: do not fire it twice
+    ; ShowSelect just cleared both lock latches.  The "you lose" repick asks
+    ; for one side to stay locked; apply it here so the animated entry
+    ; behaves like the old direct one.
+    lda.w SEL_LOCK
+    beq SIEF_nolock
+    cmp #1.b
+    bne SIEF_lock2
+    lda #1
+    sta.b lock1
+    stz.b lock2
+    bra SIEF_nolock
+SIEF_lock2:
+    lda #1
+    sta.b lock2
+    stz.b lock1
+SIEF_nolock:
+    stz.w SEL_LOCK
+    ; Swallow the callout only when the logo really queued it: without a
+    ; .msu there was no animation and ShowSelect's own callout must play.
+    lda.w MV_VOICE
+    beq SIEF_voice
+    stz.b sfxtoken
+SIEF_voice:
     lda #5
     sta.b gamestate                        ; ShowSelect re-enabled NMI already
     rep #$20
