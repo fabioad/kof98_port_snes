@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CORE = '/usr/lib/x86_64-linux-gnu/libretro/snes9x_libretro.so'
 GS, FRAME, ITEM, OPT, SONG = 0x1020, 0x1024, 0xF070, 0xF079, 0xF07A
 # smconv SPC of each approved module (music/ffg_hq/tools/build_hq.py)
-PREVIEWS = ROOT / 'music/ffg_hq/spc'
+PREVIEWS = ROOT / 'music/kof98_dx_soundtest/game_spc'
 ORDER = ['menu_cipher', 'menu_cipher_beta', 'menu_kof', 'menu_lastdance',
          'menu_sunset', 'menu_winner', 'menu_crystal'] + [f'stg{i}' for i in range(10)] + \
         ['cj_cemiterio', 'cj_roupa', 'jl_gta6op']    # CHUN-LI 1/2 and JL (ending songs)

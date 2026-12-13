@@ -138,3 +138,15 @@ assets/jason_lucia_sprites/
 assets/jason_lucia_sprites.zip
 assets/lin-fei-prototype/
 assets/cj_ending/backup/
+
+# ---------------------------------------------------------------------------
+# Trilha Konami/Dracula X (music/kof98_dx_soundtest)
+# ---------------------------------------------------------------------------
+# Amostras BRR/WAV decodificadas dos SPC do Dracula X: ~92 MB, regeneradas por
+# tools/extract_samples.py em ~3 min.  samples/catalog.json fica versionado.
+music/kof98_dx_soundtest/samples/wav/
+music/kof98_dx_soundtest/samples/brr/
+# Artefatos do build do jukebox (os .it saem do pack do port; o soundbank do
+# smconv).  O ROM final fica na raiz, fora do versionamento (*.sfc).
+music/kof98_dx_soundtest/soundtest/it/
+music/kof98_dx_soundtest/soundtest/res/soundbank.*

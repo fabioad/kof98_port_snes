@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Jason & Lucia ending song: music/gta6op.mid -> SNESMOD .it with the
-Capcom (Final Fight Guy) BRR instruments.
+Dracula X BRR instruments (MUSIC_BANK=music/ffg_hq/capcom for the old pack).
 
 gta6op.mid comes from tools/audio_to_midi.py: its tempo map is one tempo
 event per tracked beat, with the recording's timing.  Like the CJ songs
@@ -14,13 +14,13 @@ event per tracked beat, with the recording's timing.  Like the CJ songs
 
 The beat (3.0.1): the transcription's kick/snare/hat notes are replaced by
 music/gta6op_beat.json, the drums read again from the recording's drum stem
-on the 16th grid (tools/gta6op_beat.py), and kick + snare play the song's
-own samples (assets/audio/jl/kit) instead of the thin Capcom ones.  The pad,
-guitar and lead instruments are turned down (instrument global volume) so
-the loudness match lifts the beat, and the bass plays at its written
-octave: the mix is drums + bass, like the recording.  The synths and the
-guitar swell in like the recording's (SOFT envelopes) and the lead and pads
-play a mid-range wave built from the recording's synth harmonics.
+on the 16th grid (tools/gta6op_beat.py).  Everything now plays the Dracula X
+bank: pad = strings (11), lead = organ (9), guitar (0), bass (3) and the
+bank's kick/snare/hat/crash, with the same soft swell envelopes and gains
+the song was mixed with.  The guitars and synths stay turned down
+(instrument global volume) so the beat keeps its place, the bass plays at its
+written octave, and the whole module is 20% louder than the loudness match
+with the other songs (BOOST).
 
 The real song length on SNESMOD goes to assets/audio/jl/report.json; the
 ending (tools/build_jl_ending.py) times its scenes from it.
@@ -48,9 +48,12 @@ from it_pattern_limit import fit_snesmod, layout, MAX_PATTERNS    # noqa: E402
 SRC = ROOT / 'music/gta6op.mid'
 BEAT = ROOT / 'music/gta6op_beat.json'
 OUT = ROOT / 'assets/audio/jl'
-KIT = {'kick': OUT / 'kit/kick.wav', 'snare': OUT / 'kit/snare.wav'}
 NAME = 'gta6op'
 LOUDNESS_SECONDS = 90
+# The port asked for this song 20% louder than the loudness match with the
+# other modules: it has always been the quietest track (soft intro, synths
+# tucked behind the beat).  Applied as +20% on the IT global volume.
+BOOST = 1.2
 GHOST_VELOCITY = 55
 BEAT_NOTE = {'kick': 36, 'snare': 38, 'hat': 42}
 REPLACED_DRUMS = {35, 36, 37, 38, 39, 40, 42, 44, 46}     # crashes stay
@@ -64,18 +67,14 @@ REPLACED_DRUMS = {35, 36, 37, 38, 39, 40, 42, 44, 46}     # crashes stay
 SOFT_PAD = ([(0, 0), (7, 64), (9, 64), (19, 0)], 2)                  # 137 ms in
 SOFT_LEAD = ([(0, 12), (4, 64), (6, 64), (15, 0)], 2)                # 80 ms in
 SOFT_GUITAR = ([(0, 12), (5, 64), (9, 56), (24, 44), (33, 0)], 3)    # 98 ms in
-# Waves: the Capcom ones made the synths the brightest, highest thing in
-# the mix (the lead, Capcom 09 then 13, 62% of its energy in octave 5, its
-# 4th-8th harmonics at -12..-19 dB; it read as out of tune although every
-# note is on pitch and in the recording).  The recording's synths are a
-# filtered saw in the middle of the range.  Lead and pads play one cycle
-# built from the recording's own harmonics (tools/gta6op_beat.py, measured
-# under 197 lead notes of the synth stem: h2 -11, h4 -21, h6 -30, h8 -43 dB):
-# 64 samples, 36 BRR bytes.
-SYNTH = OUT / 'kit/synth.wav'
+# Voices: pad and lead used to play a cycle synthesised from the recording's
+# own harmonics (kit/synth.wav).  The port now wants the Dracula X timbres
+# everywhere, so they use the bank's strings (11) and organ (9) with the same
+# swell envelopes and gains; the beat keeps the transcribed groove but plays
+# the bank's own kick/snare instead of the recording's (no kit override).
 SOFT = {
-    'pad': (SYNTH, 0, SOFT_PAD, 40),
-    'lead': (SYNTH, 0, SOFT_LEAD, 54),
+    'pad': (11, 0, SOFT_PAD, 40),
+    'lead': (9, 0, SOFT_LEAD, 54),
     'guitar': (0, 0, SOFT_GUITAR, 56),
 }
 
@@ -261,8 +260,7 @@ def build(out, spc, mix=DEFAULT):
     for attempt in range(8):
         info = mid2it_ffg.convert(str(SAMPLES), str(mid), str(out), f'jl_{NAME}', gain_mix,
                                   loop_tick=music_beats * PPQ, rpb=4,
-                                  kit=KIT if mix.beat else None, layers=mix.layers,
-                                  voices=mix.voices)
+                                  layers=mix.layers, voices=mix.voices)
         data = bytearray(fit_snesmod(out.read_bytes()))
         data[51] = tempo
         set_family_gv(data, mix.gv)
@@ -285,10 +283,22 @@ def build(out, spc, mix=DEFAULT):
             break
         gain_mix = min(want, gain_mix - 1) if peak > build_hq.TARGET_PEAK else want
     assert len(layout(out.read_bytes())[3]) <= MAX_PATTERNS
+    boost = min(128, int(round(gain_mix * BOOST)))
+    if boost != gain_mix:
+        data[48] = boost
+        out.write_bytes(bytes(data))
+        build_hq.export_spc(out, spc)
+        scaled = peak * boost / gain_mix
+        if scaled > 32000:
+            raise SystemExit(f'{NAME}: +20% would clip (peak {scaled:.0f})')
+        gain_mix = boost
+    info['mix'] = gain_mix
     x = render_long(spc, int(song_s) + 3)
     tail = x[int(song_s + 1) * 64000:]
     if len(tail) and abs(tail).max() > 64:
         raise SystemExit(f'{NAME}: module does not go silent after {song_s:.1f} s')
+    peak = int(abs(x).max())
+    rms = float(np.sqrt(np.mean(x[:LOUDNESS_SECONDS * 64000].astype(float) ** 2)))
     info.update(bpm=tempo, smconvBytes=size, aramBytes=real, rawPeak=peak, rms=rms,
                 beatSeconds=beat, musicBeats=music_beats, songSeconds=round(song_s, 3))
     print(f'  -> {out.name}: {size} B (ARAM {real} B), mix {gain_mix}, '

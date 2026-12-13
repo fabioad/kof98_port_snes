@@ -201,27 +201,29 @@ ANNOUNCER_WAVS := assets/audio/announcer/common_00052.wav \
 # module order: sfx.it first, then one module per stage (see
 # tools/build_stages.py:STAGE_SONGS + tools/build_stage_music.py)
 STG_ITS := $(patsubst %,build/gen_audio/it/stg%.it,0 1 2 3 4 5 6 7 8 9)
-# Frontend songs (module 11..17), using the same approved FFG pack as stages.
+# Frontend songs (module 11..17), using the same approved pack as stages.
 MENU_ITS := assets/audio/menu/cipher.it assets/audio/menu/cipher_beta.it \
 	assets/audio/menu/kof.it \
 	assets/audio/menu/lastdance.it assets/audio/menu/sunset.it \
 	assets/audio/menu/winner.it assets/audio/menu/crystal.it
 # CJ ending songs (module 18 = cemetery, 19 = hero outfit): the SF2 Chun-Li
-# ending themes transcribed to MIDI, with the Capcom BRR instruments.  The
+# ending themes transcribed to MIDI, with the Dracula X BRR instruments.  The
 # soundbank then spills into bank 56's free low half (SOUNDBANK5, under
 # RalfData at $8000).
 CJ_ITS := assets/audio/cj/cemiterio.it assets/audio/cj/roupa.it
-# Jason & Lucia ending song (module 20): music/gta6op.mid, same Capcom set
-# plus the song's own kick and snare (3.0.1, not shared with other modules).
-# It ends ~1.0 KiB below RalfData ($F8:8000), the soundbank's hard limit.
+# Jason & Lucia ending song (module 20): music/gta6op.mid, all voices and
+# drums from the Dracula X set, mixed 20% louder than the other songs.
+# The whole music soundbank ends ~4.3 KiB below RalfData ($F8:8000).
 JL_ITS := assets/audio/jl/gta6op.it
 AUDIOFILES := assets/audio/esaka/sfx.it $(STG_ITS) $(MENU_ITS) $(CJ_ITS) $(JL_ITS)
 export SOUNDBANK := build/gen_audio/soundbank
 AUDIO_GEN := build/gen_audio/spc_ids.inc build/gen_audio/spc_sfxmap.inc
-FFG_MUSIC := assets/audio/ffg/manifest.json $(wildcard assets/audio/ffg/*.it)
+# Reviewed music pack: Dracula X timbres (assets/audio/dx).  The older
+# Capcom/FFG pack in assets/audio/ffg is kept for comparison.
+MUSIC_PACK := assets/audio/dx/manifest.json $(wildcard assets/audio/dx/*.it)
 
 # Keep all seven frontend modules identical to the reviewed source pack.
-$(MENU_ITS) &: $(FFG_MUSIC) tools/approved_music.py tools/it_pattern_limit.py \
+$(MENU_ITS) &: $(MUSIC_PACK) tools/approved_music.py tools/it_pattern_limit.py \
         music/The_King_of_Fighters.mid assets/survival_ending/kof00_crystal.mid
 	python3 tools/approved_music.py --frontend
 
@@ -453,7 +455,7 @@ assets/audio/esaka/sfx.it: tools/build_sfx_it.py tools/build_spc_neogeo.py \
 	python3 tools/build_sfx_it.py
 
 $(STG_ITS) build/gen_audio/stage_music.stamp &: tools/build_stage_music.py \
-		tools/approved_music.py tools/it_pattern_limit.py $(FFG_MUSIC) \
+		tools/approved_music.py tools/it_pattern_limit.py $(MUSIC_PACK) \
 		tools/build_stages.py tools/it_reduce.py \
 		tools/mid2it.py assets/audio/menu/cipher_beta.it \
 		$(filter-out %\ %,$(wildcard music/*.mid)) \

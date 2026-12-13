@@ -1,0 +1,7518 @@
+{
+ "samples": [
+  {
+   "sha1": "a445d13561808a477d39dd71bdcd94d711cf1abf",
+   "slot": 0,
+   "slots": [
+    0
+   ],
+   "start": "5800",
+   "loop": "5836",
+   "loops": true,
+   "length": 208,
+   "loopSample": 96,
+   "period": 50.0,
+   "f0": 640.0,
+   "brightness": 1477.8,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 0
+  },
+  {
+   "sha1": "d4f6e353bd80dec04df1b6411d4bc185a97f73b4",
+   "slot": 1,
+   "slots": [
+    1
+   ],
+   "start": "5875",
+   "loop": "58BD",
+   "loops": true,
+   "length": 240,
+   "loopSample": 128,
+   "period": 13.0,
+   "f0": 2461.54,
+   "brightness": 754.2,
+   "peak": 23080,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 1
+  },
+  {
+   "sha1": "f8184c6979172510564d3eefee35da260a8e3d3c",
+   "slot": 2,
+   "slots": [
+    2,
+    10,
+    22,
+    31,
+    39,
+    50,
+    56,
+    58
+   ],
+   "start": "58FC",
+   "loop": "5905",
+   "loops": true,
+   "length": 32,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 2
+  },
+  {
+   "sha1": "2df313acfbf700409eaacb966dfc6f09c67e3bd4",
+   "slot": 3,
+   "slots": [
+    3
+   ],
+   "start": "590E",
+   "loop": "5917",
+   "loops": true,
+   "length": 32,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 3
+  },
+  {
+   "sha1": "964cdd13e016b832115ae28b12283e6cdec83fa9",
+   "slot": 4,
+   "slots": [
+    4
+   ],
+   "start": "5920",
+   "loop": "5929",
+   "loops": true,
+   "length": 32,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 4
+  },
+  {
+   "sha1": "84a293b0ce865d8b1b5a828895db2e695dc16f1a",
+   "slot": 5,
+   "slots": [
+    5
+   ],
+   "start": "5932",
+   "loop": "593B",
+   "loops": true,
+   "length": 32,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 5
+  },
+  {
+   "sha1": "45f91e6b026320f1abeef7d32452eb8de1f1fc06",
+   "slot": 6,
+   "slots": [
+    6
+   ],
+   "start": "5944",
+   "loop": "594D",
+   "loops": true,
+   "length": 32,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 6
+  },
+  {
+   "sha1": "f022f729d35ae7189378708b2d4b7b9e4d1f5f18",
+   "slot": 7,
+   "slots": [
+    7
+   ],
+   "start": "5956",
+   "loop": "595F",
+   "loops": true,
+   "length": 32,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 7
+  },
+  {
+   "sha1": "fa094161042a3f9dca05dceaf6fd3a18015d13f5",
+   "slot": 8,
+   "slots": [
+    8
+   ],
+   "start": "5968",
+   "loop": "5971",
+   "loops": true,
+   "length": 48,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 30614,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 8
+  },
+  {
+   "sha1": "9fa80391053953ccdefcab3ef66acdacb25ab244",
+   "slot": 9,
+   "slots": [
+    9
+   ],
+   "start": "5983",
+   "loop": "5BB1",
+   "loops": true,
+   "length": 2272,
+   "loopSample": 992,
+   "period": null,
+   "f0": null,
+   "brightness": 1779.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 9
+  },
+  {
+   "sha1": "ef81da530a800d09c573d9cdd2919c6a881f3242",
+   "slot": 11,
+   "slots": [
+    11
+   ],
+   "start": "5E93",
+   "loop": "5EA5",
+   "loops": true,
+   "length": 80,
+   "loopSample": 32,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 10
+  },
+  {
+   "sha1": "7ca4116d9a775b08f4c9137686b69491447886af",
+   "slot": 12,
+   "slots": [
+    12
+   ],
+   "start": "5EC0",
+   "loop": "5EC9",
+   "loops": true,
+   "length": 1008,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 978.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 11
+  },
+  {
+   "sha1": "63ccfc3bf2af42b88b8d0d811833230aac371457",
+   "slot": 13,
+   "slots": [
+    13
+   ],
+   "start": "60F7",
+   "loop": "61EA",
+   "loops": true,
+   "length": 1536,
+   "loopSample": 432,
+   "period": null,
+   "f0": null,
+   "brightness": 3813.4,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 12
+  },
+  {
+   "sha1": "279f68bcae259a4db8784dfede85f1c9c4929fce",
+   "slot": 14,
+   "slots": [
+    14
+   ],
+   "start": "6457",
+   "loop": "6460",
+   "loops": true,
+   "length": 2784,
+   "loopSample": 16,
+   "period": 8.0,
+   "f0": 4000.0,
+   "brightness": 715.3,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 13
+  },
+  {
+   "sha1": "4bd7825236697e48fe590ea3c0420036c05a8831",
+   "slot": 15,
+   "slots": [
+    15
+   ],
+   "start": "6A75",
+   "loop": "6B3B",
+   "loops": true,
+   "length": 1904,
+   "loopSample": 352,
+   "period": null,
+   "f0": null,
+   "brightness": 1852.9,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 14
+  },
+  {
+   "sha1": "a58b6cfc2e17dc30bfc9bedbb5025c52a0338d51",
+   "slot": 16,
+   "slots": [
+    16
+   ],
+   "start": "6EA4",
+   "loop": "6EAD",
+   "loops": true,
+   "length": 1488,
+   "loopSample": 16,
+   "period": 18.0,
+   "f0": 1777.78,
+   "brightness": 1819.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 15
+  },
+  {
+   "sha1": "6d840089071aaba78087f541a5fc0fdc0657da7c",
+   "slot": 17,
+   "slots": [
+    17
+   ],
+   "start": "71E9",
+   "loop": "71F2",
+   "loops": true,
+   "length": 1968,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 3037.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 16
+  },
+  {
+   "sha1": "de25708f81a1de2b2213f06e5c2e0e4001caba45",
+   "slot": 18,
+   "slots": [
+    18
+   ],
+   "start": "763C",
+   "loop": "7810",
+   "loops": true,
+   "length": 1936,
+   "loopSample": 832,
+   "period": 8.0,
+   "f0": 4000.0,
+   "brightness": 152.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 17
+  },
+  {
+   "sha1": "59925d0b1d81a6ade987caa88c4d806757827a16",
+   "slot": 19,
+   "slots": [
+    19
+   ],
+   "start": "7A7D",
+   "loop": "7C00",
+   "loops": true,
+   "length": 3392,
+   "loopSample": 688,
+   "period": null,
+   "f0": null,
+   "brightness": 905.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 18
+  },
+  {
+   "sha1": "9be15a480f2ca5e93fc4a5cc13db46de51a5fb0f",
+   "slot": 20,
+   "slots": [
+    20
+   ],
+   "start": "81F1",
+   "loop": "8575",
+   "loops": true,
+   "length": 5232,
+   "loopSample": 1600,
+   "period": null,
+   "f0": null,
+   "brightness": 1363.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 19
+  },
+  {
+   "sha1": "5cecf1d8dbf375442a8ab5401cd16c866487f8f0",
+   "slot": 21,
+   "slots": [
+    21
+   ],
+   "start": "8D70",
+   "loop": "92C8",
+   "loops": true,
+   "length": 10016,
+   "loopSample": 2432,
+   "period": 31.0,
+   "f0": 1032.26,
+   "brightness": 1895.3,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 20
+  },
+  {
+   "sha1": "37046190dabc81610f1046680c14fe6d86f9acae",
+   "slot": 37,
+   "slots": [
+    37
+   ],
+   "start": "EBF0",
+   "loop": "EEED",
+   "loops": true,
+   "length": 3568,
+   "loopSample": 1360,
+   "period": 645.0,
+   "f0": 49.61,
+   "brightness": 1724.3,
+   "peak": 28672,
+   "tracks": [
+    "dx-08.spc"
+   ],
+   "id": 21
+  },
+  {
+   "sha1": "723a2cafca2264bc9a94abc04a54596aa796c064",
+   "slot": 49,
+   "slots": [
+    49
+   ],
+   "start": "E7F7",
+   "loop": "F0EE",
+   "loops": true,
+   "length": 5376,
+   "loopSample": 4080,
+   "period": 645.0,
+   "f0": 49.61,
+   "brightness": 1160.2,
+   "peak": 28672,
+   "tracks": [
+    "dx-08.spc"
+   ],
+   "id": 22
+  },
+  {
+   "sha1": "ab4a62d501396383b28d368d6cc3761bfeacc596",
+   "slot": 36,
+   "slots": [
+    36
+   ],
+   "start": "E8FC",
+   "loop": "E905",
+   "loops": true,
+   "length": 4912,
+   "loopSample": 16,
+   "period": 644.0,
+   "f0": 49.69,
+   "brightness": 2091.1,
+   "peak": 28672,
+   "tracks": [
+    "dx-08.spc"
+   ],
+   "id": 23
+  },
+  {
+   "sha1": "760657eb35180cb45413f9b06a0ad24c161fb18f",
+   "slot": 31,
+   "slots": [
+    31
+   ],
+   "start": "DB34",
+   "loop": "DB3D",
+   "loops": true,
+   "length": 1232,
+   "loopSample": 16,
+   "period": 547.0,
+   "f0": 58.5,
+   "brightness": 945.1,
+   "peak": 28672,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 24
+  },
+  {
+   "sha1": "3bc5d6dac9b50532d4f744869995445acb70f7f1",
+   "slot": 32,
+   "slots": [
+    32
+   ],
+   "start": "DB46",
+   "loop": "DB4F",
+   "loops": true,
+   "length": 1200,
+   "loopSample": 16,
+   "period": 547.0,
+   "f0": 58.5,
+   "brightness": 938.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 25
+  },
+  {
+   "sha1": "fb0be054835f3119c8bde972d0c562ebb411e6cb",
+   "slot": 28,
+   "slots": [
+    28
+   ],
+   "start": "D069",
+   "loop": "D072",
+   "loops": true,
+   "length": 6144,
+   "loopSample": 16,
+   "period": 546.0,
+   "f0": 58.61,
+   "brightness": 974.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 26
+  },
+  {
+   "sha1": "bc063f9d4ea4ae3f1846c18735af823331560632",
+   "slot": 29,
+   "slots": [
+    29
+   ],
+   "start": "D3FF",
+   "loop": "D408",
+   "loops": true,
+   "length": 4512,
+   "loopSample": 16,
+   "period": 546.0,
+   "f0": 58.61,
+   "brightness": 1064.1,
+   "peak": 28672,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 27
+  },
+  {
+   "sha1": "8c3463d3f741bcc8d7804cb29355e495ae5551bc",
+   "slot": 30,
+   "slots": [
+    30
+   ],
+   "start": "D7CB",
+   "loop": "D825",
+   "loops": true,
+   "length": 2784,
+   "loopSample": 160,
+   "period": 546.0,
+   "f0": 58.61,
+   "brightness": 1205.3,
+   "peak": 28672,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 28
+  },
+  {
+   "sha1": "d44857fd532968a170c546a56f0c5c457afb9b4c",
+   "slot": 46,
+   "slots": [
+    46
+   ],
+   "start": "D0DE",
+   "loop": "D1D1",
+   "loops": true,
+   "length": 5936,
+   "loopSample": 432,
+   "period": 546.0,
+   "f0": 58.61,
+   "brightness": 1003.3,
+   "peak": 28672,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 29
+  },
+  {
+   "sha1": "f6c574c9e138e2b0ad8b9e8f291613031c73435e",
+   "slot": 47,
+   "slots": [
+    47
+   ],
+   "start": "D8C7",
+   "loop": "DB34",
+   "loops": true,
+   "length": 2336,
+   "loopSample": 1104,
+   "period": 546.0,
+   "f0": 58.61,
+   "brightness": 945.8,
+   "peak": 28672,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 30
+  },
+  {
+   "sha1": "9085947bd3ba7679eed9cb929960323dcee06506",
+   "slot": 55,
+   "slots": [
+    55
+   ],
+   "start": "D888",
+   "loop": "D891",
+   "loops": true,
+   "length": 2448,
+   "loopSample": 16,
+   "period": 546.0,
+   "f0": 58.61,
+   "brightness": 1170.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 31
+  },
+  {
+   "sha1": "939d5417eded539bb1c033f421a0c99c3320ee0b",
+   "slot": 62,
+   "slots": [
+    62
+   ],
+   "start": "CCB8",
+   "loop": "D447",
+   "loops": true,
+   "length": 7824,
+   "loopSample": 3440,
+   "period": 546.0,
+   "f0": 58.61,
+   "brightness": 1030.4,
+   "peak": 28672,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 32
+  },
+  {
+   "sha1": "53abb3794673c2a72681fb38f54a37f2385ac9f9",
+   "slot": 38,
+   "slots": [
+    38
+   ],
+   "start": "EF1A",
+   "loop": "F391",
+   "loops": false,
+   "length": 1056,
+   "loopSample": null,
+   "period": 365.0,
+   "f0": 87.67,
+   "brightness": 1734.5,
+   "peak": 12288,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 33
+  },
+  {
+   "sha1": "fd60d8de5e1aa8058df63dbd15955497603e3350",
+   "slot": 36,
+   "slots": [
+    36
+   ],
+   "start": "E8FC",
+   "loop": "E905",
+   "loops": false,
+   "length": 1168,
+   "loopSample": null,
+   "period": 325.0,
+   "f0": 98.46,
+   "brightness": 1485.0,
+   "peak": 14336,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 34
+  },
+  {
+   "sha1": "b2ee7a0afda145e4e95691a439d3ec47cdf00f18",
+   "slot": 49,
+   "slots": [
+    49
+   ],
+   "start": "E7F7",
+   "loop": "F0EE",
+   "loops": false,
+   "length": 1632,
+   "loopSample": null,
+   "period": 325.0,
+   "f0": 98.46,
+   "brightness": 1466.5,
+   "peak": 24576,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 35
+  },
+  {
+   "sha1": "4c452f411296c9fa34e852ce41e2c3720ed764fe",
+   "slot": 61,
+   "slots": [
+    61
+   ],
+   "start": "C328",
+   "loop": "C5CB",
+   "loops": true,
+   "length": 1872,
+   "loopSample": 1200,
+   "period": 274.0,
+   "f0": 116.79,
+   "brightness": 1865.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 36
+  },
+  {
+   "sha1": "a853b7d90ec6823cafb4fd166752f0d960be05bc",
+   "slot": 54,
+   "slots": [
+    54
+   ],
+   "start": "C84A",
+   "loop": "CC0D",
+   "loops": true,
+   "length": 3088,
+   "loopSample": 1712,
+   "period": 215.0,
+   "f0": 148.84,
+   "brightness": 1126.9,
+   "peak": 28672,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 37
+  },
+  {
+   "sha1": "655e4548fab96a9c910222c92a96398e885a2d8f",
+   "slot": 28,
+   "slots": [
+    28
+   ],
+   "start": "D069",
+   "loop": "D072",
+   "loops": true,
+   "length": 2464,
+   "loopSample": 16,
+   "period": 215.0,
+   "f0": 148.84,
+   "brightness": 1071.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 38
+  },
+  {
+   "sha1": "cb6f15a4d385aae7cfed6b18dc6cd8633044303c",
+   "slot": 29,
+   "slots": [
+    29
+   ],
+   "start": "D3FF",
+   "loop": "D408",
+   "loops": true,
+   "length": 832,
+   "loopSample": 16,
+   "period": 215.0,
+   "f0": 148.84,
+   "brightness": 1154.9,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 39
+  },
+  {
+   "sha1": "ef83cfcf7e73d66b24fba9cfc17aa1ddafeac063",
+   "slot": 46,
+   "slots": [
+    46
+   ],
+   "start": "D0DE",
+   "loop": "D1D1",
+   "loops": true,
+   "length": 2256,
+   "loopSample": 432,
+   "period": 215.0,
+   "f0": 148.84,
+   "brightness": 1178.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 40
+  },
+  {
+   "sha1": "f19bf7f80d79b20e7480e67eee81ba33be16bfea",
+   "slot": 35,
+   "slots": [
+    35
+   ],
+   "start": "E5AE",
+   "loop": "E5B7",
+   "loops": true,
+   "length": 1040,
+   "loopSample": 16,
+   "period": 215.0,
+   "f0": 148.84,
+   "brightness": 895.1,
+   "peak": 28672,
+   "tracks": [
+    "dx-08.spc"
+   ],
+   "id": 41
+  },
+  {
+   "sha1": "5dc0a2b35e315a51abaef065182772b9afb91d93",
+   "slot": 48,
+   "slots": [
+    48
+   ],
+   "start": "DE31",
+   "loop": "E422",
+   "loops": true,
+   "length": 4448,
+   "loopSample": 2704,
+   "period": 215.0,
+   "f0": 148.84,
+   "brightness": 1032.7,
+   "peak": 28672,
+   "tracks": [
+    "dx-08.spc"
+   ],
+   "id": 42
+  },
+  {
+   "sha1": "ac3f02f6fc7775588163f0a86790a0e302f7b529",
+   "slot": 56,
+   "slots": [
+    56
+   ],
+   "start": "E269",
+   "loop": "E272",
+   "loops": true,
+   "length": 2528,
+   "loopSample": 16,
+   "period": 215.0,
+   "f0": 148.84,
+   "brightness": 1159.8,
+   "peak": 28672,
+   "tracks": [
+    "dx-08.spc"
+   ],
+   "id": 43
+  },
+  {
+   "sha1": "64a4191b6e35572ee84874fb803da1acefd0c43f",
+   "slot": 36,
+   "slots": [
+    36
+   ],
+   "start": "E8FC",
+   "loop": "E905",
+   "loops": true,
+   "length": 3152,
+   "loopSample": 16,
+   "period": 215.0,
+   "f0": 148.84,
+   "brightness": 987.1,
+   "peak": 28672,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 44
+  },
+  {
+   "sha1": "55b5d1db0a57f7f059e8d50e0fb1e2a380e46750",
+   "slot": 37,
+   "slots": [
+    37
+   ],
+   "start": "EBF0",
+   "loop": "EEED",
+   "loops": true,
+   "length": 1808,
+   "loopSample": 1360,
+   "period": 215.0,
+   "f0": 148.84,
+   "brightness": 1223.9,
+   "peak": 28672,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 45
+  },
+  {
+   "sha1": "aea41672399f95da8fa832cbf9ae3ede7db9cc44",
+   "slot": 34,
+   "slots": [
+    34
+   ],
+   "start": "E1EB",
+   "loop": "E1F4",
+   "loops": true,
+   "length": 640,
+   "loopSample": 16,
+   "period": 191.0,
+   "f0": 167.54,
+   "brightness": 2018.9,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 46
+  },
+  {
+   "sha1": "719b6619ab013239aa2ea6ad9f21402808c1da1e",
+   "slot": 56,
+   "slots": [
+    56
+   ],
+   "start": "E269",
+   "loop": "E272",
+   "loops": true,
+   "length": 416,
+   "loopSample": 16,
+   "period": 191.0,
+   "f0": 167.54,
+   "brightness": 1893.8,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 47
+  },
+  {
+   "sha1": "17359fdcc115075804c59be9a9fc0e33ae9e100b",
+   "slot": 61,
+   "slots": [
+    61
+   ],
+   "start": "C328",
+   "loop": "C5CB",
+   "loops": true,
+   "length": 4352,
+   "loopSample": 1200,
+   "period": 190.0,
+   "f0": 168.42,
+   "brightness": 2379.4,
+   "peak": 28672,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 48
+  },
+  {
+   "sha1": "39b5b98700f027ccf57b5008bae542a82ed18ec9",
+   "slot": 54,
+   "slots": [
+    54
+   ],
+   "start": "C84A",
+   "loop": "CC0D",
+   "loops": true,
+   "length": 3104,
+   "loopSample": 1712,
+   "period": 189.0,
+   "f0": 169.31,
+   "brightness": 653.7,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 49
+  },
+  {
+   "sha1": "d841ca3046d516886a644e59d1effb80fba83668",
+   "slot": 34,
+   "slots": [
+    34
+   ],
+   "start": "E1EB",
+   "loop": "E1F4",
+   "loops": true,
+   "length": 784,
+   "loopSample": 16,
+   "period": 183.0,
+   "f0": 174.86,
+   "brightness": 1605.3,
+   "peak": 28672,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 50
+  },
+  {
+   "sha1": "5563d52b5ce7c7b663aee21ccca86290401612e2",
+   "slot": 29,
+   "slots": [
+    29
+   ],
+   "start": "D3FF",
+   "loop": "D408",
+   "loops": true,
+   "length": 1888,
+   "loopSample": 16,
+   "period": 171.0,
+   "f0": 187.13,
+   "brightness": 1853.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 51
+  },
+  {
+   "sha1": "1588d3b5080c39bbd05ebe5ccebe250ec1e566a4",
+   "slot": 45,
+   "slots": [
+    45
+   ],
+   "start": "BF9B",
+   "loop": "C400",
+   "loops": true,
+   "length": 2592,
+   "loopSample": 2000,
+   "period": 163.0,
+   "f0": 196.32,
+   "brightness": 2169.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 52
+  },
+  {
+   "sha1": "56971b16dabfa1d283824b6f360946a5becb2dd3",
+   "slot": 34,
+   "slots": [
+    34
+   ],
+   "start": "E1EB",
+   "loop": "E1F4",
+   "loops": true,
+   "length": 1904,
+   "loopSample": 16,
+   "period": 162.0,
+   "f0": 197.53,
+   "brightness": 1179.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 53
+  },
+  {
+   "sha1": "ae4b13d3115e1ed73ee91ee6701a15676d503d92",
+   "slot": 48,
+   "slots": [
+    48
+   ],
+   "start": "DE31",
+   "loop": "E422",
+   "loops": true,
+   "length": 3600,
+   "loopSample": 2704,
+   "period": 162.0,
+   "f0": 197.53,
+   "brightness": 1268.8,
+   "peak": 28672,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 54
+  },
+  {
+   "sha1": "f14fdbbc896186f06b29f25ead980909f0113dae",
+   "slot": 56,
+   "slots": [
+    56
+   ],
+   "start": "E269",
+   "loop": "E272",
+   "loops": true,
+   "length": 1680,
+   "loopSample": 16,
+   "period": 162.0,
+   "f0": 197.53,
+   "brightness": 1341.9,
+   "peak": 28672,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 55
+  },
+  {
+   "sha1": "80fbdba02408783fda8344db9ea33955bf14381b",
+   "slot": 33,
+   "slots": [
+    33
+   ],
+   "start": "DEA6",
+   "loop": "DEAF",
+   "loops": true,
+   "length": 3392,
+   "loopSample": 16,
+   "period": 161.0,
+   "f0": 198.76,
+   "brightness": 1787.3,
+   "peak": 28672,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 56
+  },
+  {
+   "sha1": "4859d6895ce9a120f4f735f78c52d218f038d736",
+   "slot": 63,
+   "slots": [
+    63
+   ],
+   "start": "DDE9",
+   "loop": "E113",
+   "loops": true,
+   "length": 3728,
+   "loopSample": 1440,
+   "period": 161.0,
+   "f0": 198.76,
+   "brightness": 1542.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 57
+  },
+  {
+   "sha1": "565b7f58556df3e63107fa76d83e421794880dbc",
+   "slot": 36,
+   "slots": [
+    36
+   ],
+   "start": "E8FC",
+   "loop": "E905",
+   "loops": true,
+   "length": 2048,
+   "loopSample": 16,
+   "period": 159.0,
+   "f0": 201.26,
+   "brightness": 1567.1,
+   "peak": 28672,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 58
+  },
+  {
+   "sha1": "2477a7295c7df6638feed1881f3bce978a73a347",
+   "slot": 32,
+   "slots": [
+    32
+   ],
+   "start": "DB46",
+   "loop": "DB4F",
+   "loops": true,
+   "length": 1536,
+   "loopSample": 16,
+   "period": 153.0,
+   "f0": 209.15,
+   "brightness": 2573.2,
+   "peak": 28672,
+   "tracks": [
+    "dx-03.spc"
+   ],
+   "id": 59
+  },
+  {
+   "sha1": "1bccfba2fd925da84d1ba93c4b0ae96644ef5aea",
+   "slot": 33,
+   "slots": [
+    33
+   ],
+   "start": "DEA6",
+   "loop": "DEAF",
+   "loops": true,
+   "length": 1488,
+   "loopSample": 16,
+   "period": 153.0,
+   "f0": 209.15,
+   "brightness": 2504.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-03.spc"
+   ],
+   "id": 60
+  },
+  {
+   "sha1": "521244a792e3b3919bc5477361a07cae5916ffb2",
+   "slot": 36,
+   "slots": [
+    36
+   ],
+   "start": "E8FC",
+   "loop": "E905",
+   "loops": true,
+   "length": 1344,
+   "loopSample": 16,
+   "period": 153.0,
+   "f0": 209.15,
+   "brightness": 2518.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-03.spc"
+   ],
+   "id": 61
+  },
+  {
+   "sha1": "109c96742538636af0448f901d68414dac4efac0",
+   "slot": 38,
+   "slots": [
+    38
+   ],
+   "start": "EF1A",
+   "loop": "F391",
+   "loops": true,
+   "length": 3312,
+   "loopSample": 2032,
+   "period": 150.0,
+   "f0": 213.33,
+   "brightness": 2683.4,
+   "peak": 28672,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 62
+  },
+  {
+   "sha1": "6a111f420b757ba5e79872149c3c550c26059c06",
+   "slot": 35,
+   "slots": [
+    35
+   ],
+   "start": "E5AE",
+   "loop": "E5B7",
+   "loops": true,
+   "length": 1504,
+   "loopSample": 16,
+   "period": 121.0,
+   "f0": 264.46,
+   "brightness": 3237.9,
+   "peak": 28672,
+   "tracks": [
+    "dx-03.spc"
+   ],
+   "id": 63
+  },
+  {
+   "sha1": "b25178c4ac5de3b0e2d6ffce25e479806ac04577",
+   "slot": 31,
+   "slots": [
+    31
+   ],
+   "start": "DB34",
+   "loop": "DB3D",
+   "loops": true,
+   "length": 384,
+   "loopSample": 16,
+   "period": 109.0,
+   "f0": 293.58,
+   "brightness": 1151.1,
+   "peak": 28672,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 64
+  },
+  {
+   "sha1": "49b7730ee8e985e1849c545c0b0efb9bbf2c3f90",
+   "slot": 32,
+   "slots": [
+    32
+   ],
+   "start": "DB46",
+   "loop": "DB4F",
+   "loops": true,
+   "length": 352,
+   "loopSample": 16,
+   "period": 109.0,
+   "f0": 293.58,
+   "brightness": 1123.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 65
+  },
+  {
+   "sha1": "ec951c05f1c2cc87288ed6893e8a76a33de5086f",
+   "slot": 47,
+   "slots": [
+    47
+   ],
+   "start": "D8C7",
+   "loop": "DB34",
+   "loops": true,
+   "length": 1488,
+   "loopSample": 1104,
+   "period": 109.0,
+   "f0": 293.58,
+   "brightness": 1120.7,
+   "peak": 28672,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 66
+  },
+  {
+   "sha1": "167ec18bf26bda9c7e8d78555ab8b72d4053f800",
+   "slot": 55,
+   "slots": [
+    55
+   ],
+   "start": "D888",
+   "loop": "D891",
+   "loops": true,
+   "length": 1600,
+   "loopSample": 16,
+   "period": 109.0,
+   "f0": 293.58,
+   "brightness": 1199.3,
+   "peak": 28672,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 67
+  },
+  {
+   "sha1": "bfd5be5eaaf57673e1e8a7f5e58e8803a0486d43",
+   "slot": 33,
+   "slots": [
+    33
+   ],
+   "start": "DEA6",
+   "loop": "DEAF",
+   "loops": true,
+   "length": 4240,
+   "loopSample": 16,
+   "period": 108.0,
+   "f0": 296.3,
+   "brightness": 1371.8,
+   "peak": 28672,
+   "tracks": [
+    "dx-08.spc"
+   ],
+   "id": 68
+  },
+  {
+   "sha1": "3e06887c8c09e06bfcf601b0ab3b789615115785",
+   "slot": 34,
+   "slots": [
+    34
+   ],
+   "start": "E1EB",
+   "loop": "E1F4",
+   "loops": true,
+   "length": 2752,
+   "loopSample": 16,
+   "period": 108.0,
+   "f0": 296.3,
+   "brightness": 1151.4,
+   "peak": 28672,
+   "tracks": [
+    "dx-08.spc"
+   ],
+   "id": 69
+  },
+  {
+   "sha1": "6a05b5fe79e90c539430bd1484ed1c639448847b",
+   "slot": 54,
+   "slots": [
+    54
+   ],
+   "start": "C84A",
+   "loop": "CC0D",
+   "loops": true,
+   "length": 2432,
+   "loopSample": 1712,
+   "period": 95.0,
+   "f0": 336.84,
+   "brightness": 582.0,
+   "peak": 24576,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 70
+  },
+  {
+   "sha1": "b62ce88fceec46d0676dd2ad25ff9bd500f3a45d",
+   "slot": 35,
+   "slots": [
+    35
+   ],
+   "start": "E5AE",
+   "loop": "E5B7",
+   "loops": true,
+   "length": 5776,
+   "loopSample": 16,
+   "period": 91.0,
+   "f0": 351.65,
+   "brightness": 1084.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 71
+  },
+  {
+   "sha1": "7e5f7d8f199214ec11126fc79cd10610b3c9f600",
+   "slot": 36,
+   "slots": [
+    36
+   ],
+   "start": "E8FC",
+   "loop": "E905",
+   "loops": true,
+   "length": 4272,
+   "loopSample": 16,
+   "period": 91.0,
+   "f0": 351.65,
+   "brightness": 1020.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 72
+  },
+  {
+   "sha1": "66def51609fdd177c03787182b53a5e51f6b567a",
+   "slot": 37,
+   "slots": [
+    37
+   ],
+   "start": "EBF0",
+   "loop": "EEED",
+   "loops": true,
+   "length": 2928,
+   "loopSample": 1360,
+   "period": 91.0,
+   "f0": 351.65,
+   "brightness": 1072.3,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 73
+  },
+  {
+   "sha1": "b45dd7d15a3130c30b641d051d220679349b3773",
+   "slot": 49,
+   "slots": [
+    49
+   ],
+   "start": "E7F7",
+   "loop": "F0EE",
+   "loops": true,
+   "length": 4736,
+   "loopSample": 4080,
+   "period": 91.0,
+   "f0": 351.65,
+   "brightness": 932.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 74
+  },
+  {
+   "sha1": "ddb0d4e8dad3cde9e24908fa181b9481e8842616",
+   "slot": 57,
+   "slots": [
+    57
+   ],
+   "start": "E27B",
+   "loop": "F12D",
+   "loops": true,
+   "length": 7232,
+   "loopSample": 6688,
+   "period": 91.0,
+   "f0": 351.65,
+   "brightness": 857.3,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 75
+  },
+  {
+   "sha1": "c870f23310b6061547834c1c7d0ea2a0b7830e17",
+   "slot": 30,
+   "slots": [
+    30
+   ],
+   "start": "D7CB",
+   "loop": "D825",
+   "loops": true,
+   "length": 2544,
+   "loopSample": 160,
+   "period": 91.0,
+   "f0": 351.65,
+   "brightness": 2063.4,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 76
+  },
+  {
+   "sha1": "63296e9ca3bfaec9036c64d6377994a2bad82c8f",
+   "slot": 31,
+   "slots": [
+    31
+   ],
+   "start": "DB34",
+   "loop": "DB3D",
+   "loops": true,
+   "length": 992,
+   "loopSample": 16,
+   "period": 91.0,
+   "f0": 351.65,
+   "brightness": 2509.8,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 77
+  },
+  {
+   "sha1": "289c4a2df26f654f79ad418be5ba01a5e6c7657a",
+   "slot": 32,
+   "slots": [
+    32
+   ],
+   "start": "DB46",
+   "loop": "DB4F",
+   "loops": true,
+   "length": 960,
+   "loopSample": 16,
+   "period": 91.0,
+   "f0": 351.65,
+   "brightness": 2437.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 78
+  },
+  {
+   "sha1": "9c3bc1fc60aa335d7303f6594ec05aefb7d80df8",
+   "slot": 47,
+   "slots": [
+    47
+   ],
+   "start": "D8C7",
+   "loop": "DB34",
+   "loops": true,
+   "length": 2096,
+   "loopSample": 1104,
+   "period": 91.0,
+   "f0": 351.65,
+   "brightness": 2551.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 79
+  },
+  {
+   "sha1": "9874d3966fc400c59b48be0b6afa7ded773224e1",
+   "slot": 55,
+   "slots": [
+    55
+   ],
+   "start": "D888",
+   "loop": "D891",
+   "loops": true,
+   "length": 2208,
+   "loopSample": 16,
+   "period": 91.0,
+   "f0": 351.65,
+   "brightness": 2110.2,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 80
+  },
+  {
+   "sha1": "488d9fb9b5fdf967e7d0049571ba0cb7da109179",
+   "slot": 28,
+   "slots": [
+    28
+   ],
+   "start": "D069",
+   "loop": "D072",
+   "loops": true,
+   "length": 3568,
+   "loopSample": 16,
+   "period": 91.0,
+   "f0": 351.65,
+   "brightness": 1003.8,
+   "peak": 28672,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 81
+  },
+  {
+   "sha1": "a3c1e1a5848bf51347d14fe76ef0afc5313e969c",
+   "slot": 29,
+   "slots": [
+    29
+   ],
+   "start": "D3FF",
+   "loop": "D408",
+   "loops": true,
+   "length": 1936,
+   "loopSample": 16,
+   "period": 91.0,
+   "f0": 351.65,
+   "brightness": 1058.7,
+   "peak": 20480,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 82
+  },
+  {
+   "sha1": "1fa0a7fbc3f54f29bb814c21ffad543dee589cc3",
+   "slot": 46,
+   "slots": [
+    46
+   ],
+   "start": "D0DE",
+   "loop": "D1D1",
+   "loops": true,
+   "length": 3360,
+   "loopSample": 432,
+   "period": 91.0,
+   "f0": 351.65,
+   "brightness": 1159.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 83
+  },
+  {
+   "sha1": "240d5784bf852f3cfc710fd17623035b988068a8",
+   "slot": 62,
+   "slots": [
+    62
+   ],
+   "start": "CCB8",
+   "loop": "D447",
+   "loops": true,
+   "length": 5248,
+   "loopSample": 3440,
+   "period": 91.0,
+   "f0": 351.65,
+   "brightness": 1016.1,
+   "peak": 28672,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 84
+  },
+  {
+   "sha1": "ae71d15df93edc5ddf1db1359a93893b9f52aa62",
+   "slot": 28,
+   "slots": [
+    28
+   ],
+   "start": "D069",
+   "loop": "D072",
+   "loops": true,
+   "length": 1376,
+   "loopSample": 16,
+   "period": 91.0,
+   "f0": 351.65,
+   "brightness": 1394.2,
+   "peak": 20480,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 85
+  },
+  {
+   "sha1": "97eafa84980c4a8aa24dd289c70b1145423386a7",
+   "slot": 46,
+   "slots": [
+    46
+   ],
+   "start": "D0DE",
+   "loop": "D1D1",
+   "loops": true,
+   "length": 1168,
+   "loopSample": 432,
+   "period": 91.0,
+   "f0": 351.65,
+   "brightness": 943.8,
+   "peak": 20480,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 86
+  },
+  {
+   "sha1": "d0aa533ebdd47369370621db02196e31f8649336",
+   "slot": 54,
+   "slots": [
+    54
+   ],
+   "start": "C84A",
+   "loop": "CC0D",
+   "loops": true,
+   "length": 5072,
+   "loopSample": 1712,
+   "period": 91.0,
+   "f0": 351.65,
+   "brightness": 989.9,
+   "peak": 28672,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 87
+  },
+  {
+   "sha1": "5d819cc1996cc80543751025bea8955f612d504c",
+   "slot": 34,
+   "slots": [
+    34
+   ],
+   "start": "E1EB",
+   "loop": "E1F4",
+   "loops": true,
+   "length": 1712,
+   "loopSample": 16,
+   "period": 76.0,
+   "f0": 421.05,
+   "brightness": 2305.2,
+   "peak": 28672,
+   "tracks": [
+    "dx-03.spc"
+   ],
+   "id": 88
+  },
+  {
+   "sha1": "b2edd0274973d09733237e9ea0236a06d28bdb27",
+   "slot": 56,
+   "slots": [
+    56
+   ],
+   "start": "E269",
+   "loop": "E272",
+   "loops": true,
+   "length": 1488,
+   "loopSample": 16,
+   "period": 76.0,
+   "f0": 421.05,
+   "brightness": 2123.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-03.spc"
+   ],
+   "id": 89
+  },
+  {
+   "sha1": "2dc286b926a27993dd5fc78971a5defdcb4e4d2f",
+   "slot": 31,
+   "slots": [
+    31
+   ],
+   "start": "DB34",
+   "loop": "DB3D",
+   "loops": true,
+   "length": 3280,
+   "loopSample": 16,
+   "period": 72.0,
+   "f0": 444.44,
+   "brightness": 1298.8,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 90
+  },
+  {
+   "sha1": "9cd94a143ad1f0e7df93075966bf027179d1c094",
+   "slot": 32,
+   "slots": [
+    32
+   ],
+   "start": "DB46",
+   "loop": "DB4F",
+   "loops": true,
+   "length": 3248,
+   "loopSample": 16,
+   "period": 72.0,
+   "f0": 444.44,
+   "brightness": 1283.3,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 91
+  },
+  {
+   "sha1": "4faac56232a19cf3711c00d3941202dea026e088",
+   "slot": 33,
+   "slots": [
+    33
+   ],
+   "start": "DEA6",
+   "loop": "DEAF",
+   "loops": true,
+   "length": 1712,
+   "loopSample": 16,
+   "period": 72.0,
+   "f0": 444.44,
+   "brightness": 1440.1,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 92
+  },
+  {
+   "sha1": "17f9145857b251b62dea55ab5e4cc9709bfc0f48",
+   "slot": 34,
+   "slots": [
+    34
+   ],
+   "start": "E1EB",
+   "loop": "E1F4",
+   "loops": true,
+   "length": 224,
+   "loopSample": 16,
+   "period": 72.0,
+   "f0": 444.44,
+   "brightness": 1138.2,
+   "peak": 24576,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 93
+  },
+  {
+   "sha1": "217b6170397195f43dead0b36e3f68a6f3913689",
+   "slot": 47,
+   "slots": [
+    47
+   ],
+   "start": "D8C7",
+   "loop": "DB34",
+   "loops": true,
+   "length": 4384,
+   "loopSample": 1104,
+   "period": 72.0,
+   "f0": 444.44,
+   "brightness": 1264.3,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 94
+  },
+  {
+   "sha1": "ea95a06b47222df9bd938268e3d1debbebd9e493",
+   "slot": 55,
+   "slots": [
+    55
+   ],
+   "start": "D888",
+   "loop": "D891",
+   "loops": true,
+   "length": 4496,
+   "loopSample": 16,
+   "period": 72.0,
+   "f0": 444.44,
+   "brightness": 1266.4,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 95
+  },
+  {
+   "sha1": "f8c26ca3ee9ffd4c28f1739981bf327c5157c878",
+   "slot": 63,
+   "slots": [
+    63
+   ],
+   "start": "DDE9",
+   "loop": "E113",
+   "loops": true,
+   "length": 2048,
+   "loopSample": 1440,
+   "period": 72.0,
+   "f0": 444.44,
+   "brightness": 1241.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 96
+  },
+  {
+   "sha1": "ffd173d991d80a0b54bf2b4fef3739596bcca379",
+   "slot": 33,
+   "slots": [
+    33
+   ],
+   "start": "DEA6",
+   "loop": "DEAF",
+   "loops": true,
+   "length": 4128,
+   "loopSample": 16,
+   "period": 72.0,
+   "f0": 444.44,
+   "brightness": 1379.4,
+   "peak": 28672,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 97
+  },
+  {
+   "sha1": "a0afdf14c6782dff5830de0d795c02dc8dedbe58",
+   "slot": 34,
+   "slots": [
+    34
+   ],
+   "start": "E1EB",
+   "loop": "E1F4",
+   "loops": true,
+   "length": 2640,
+   "loopSample": 16,
+   "period": 72.0,
+   "f0": 444.44,
+   "brightness": 1403.8,
+   "peak": 28672,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 98
+  },
+  {
+   "sha1": "9b0bc4bb8ac6655f5554052fb00470d059ce3019",
+   "slot": 35,
+   "slots": [
+    35
+   ],
+   "start": "E5AE",
+   "loop": "E5B7",
+   "loops": true,
+   "length": 928,
+   "loopSample": 16,
+   "period": 72.0,
+   "f0": 444.44,
+   "brightness": 1128.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 99
+  },
+  {
+   "sha1": "704242df15f68e6a7b5566a1319d3a07955a1934",
+   "slot": 48,
+   "slots": [
+    48
+   ],
+   "start": "DE31",
+   "loop": "E422",
+   "loops": true,
+   "length": 4336,
+   "loopSample": 2704,
+   "period": 72.0,
+   "f0": 444.44,
+   "brightness": 1027.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 100
+  },
+  {
+   "sha1": "a7661d4fc840b65bdb0b996995af006406fbf587",
+   "slot": 56,
+   "slots": [
+    56
+   ],
+   "start": "E269",
+   "loop": "E272",
+   "loops": true,
+   "length": 2416,
+   "loopSample": 16,
+   "period": 72.0,
+   "f0": 444.44,
+   "brightness": 1476.7,
+   "peak": 28672,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 101
+  },
+  {
+   "sha1": "1ee2b2456aba07ea8c412817923e31cd6701ad16",
+   "slot": 63,
+   "slots": [
+    63
+   ],
+   "start": "DDE9",
+   "loop": "E113",
+   "loops": true,
+   "length": 4464,
+   "loopSample": 1440,
+   "period": 72.0,
+   "f0": 444.44,
+   "brightness": 1371.7,
+   "peak": 28672,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 102
+  },
+  {
+   "sha1": "507f9730c9225febf14c23fa023f18e793d9b101",
+   "slot": 38,
+   "slots": [
+    38
+   ],
+   "start": "EF1A",
+   "loop": "F391",
+   "loops": true,
+   "length": 2896,
+   "loopSample": 2032,
+   "period": 71.0,
+   "f0": 450.7,
+   "brightness": 909.8,
+   "peak": 28672,
+   "tracks": [
+    "dx-03.spc"
+   ],
+   "id": 103
+  },
+  {
+   "sha1": "fbef3721415beaf77207e108fa0eb52ebefdf078",
+   "slot": 46,
+   "slots": [
+    46
+   ],
+   "start": "D0DE",
+   "loop": "D1D1",
+   "loops": true,
+   "length": 1424,
+   "loopSample": 432,
+   "period": 61.0,
+   "f0": 524.59,
+   "brightness": 1524.2,
+   "peak": 28672,
+   "tracks": [
+    "dx-03.spc"
+   ],
+   "id": 104
+  },
+  {
+   "sha1": "ee6de381df8bb6789b5ad2a45373876a4261d17f",
+   "slot": 29,
+   "slots": [
+    29
+   ],
+   "start": "D3FF",
+   "loop": "D408",
+   "loops": true,
+   "length": 2176,
+   "loopSample": 16,
+   "period": 61.0,
+   "f0": 524.59,
+   "brightness": 2035.2,
+   "peak": 28672,
+   "tracks": [
+    "dx-08.spc"
+   ],
+   "id": 105
+  },
+  {
+   "sha1": "0cf77a3323c13eec992449aa3247e3d119e88660",
+   "slot": 46,
+   "slots": [
+    46
+   ],
+   "start": "D0DE",
+   "loop": "D1D1",
+   "loops": true,
+   "length": 3600,
+   "loopSample": 432,
+   "period": 61.0,
+   "f0": 524.59,
+   "brightness": 1692.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-08.spc"
+   ],
+   "id": 106
+  },
+  {
+   "sha1": "c5be81d8328ae1ab4acff35fa4346888e479fbaf",
+   "slot": 28,
+   "slots": [
+    28
+   ],
+   "start": "D069",
+   "loop": "D072",
+   "loops": true,
+   "length": 3696,
+   "loopSample": 16,
+   "period": 60.0,
+   "f0": 533.33,
+   "brightness": 1358.9,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 107
+  },
+  {
+   "sha1": "ae49f5fc7c45de5cb41bf5444a34f9c6ac571c23",
+   "slot": 29,
+   "slots": [
+    29
+   ],
+   "start": "D3FF",
+   "loop": "D408",
+   "loops": true,
+   "length": 2064,
+   "loopSample": 16,
+   "period": 60.0,
+   "f0": 533.33,
+   "brightness": 1427.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 108
+  },
+  {
+   "sha1": "2753e638614c1c5f77ad7d0b701f540631aedfe4",
+   "slot": 46,
+   "slots": [
+    46
+   ],
+   "start": "D0DE",
+   "loop": "D1D1",
+   "loops": true,
+   "length": 3488,
+   "loopSample": 432,
+   "period": 60.0,
+   "f0": 533.33,
+   "brightness": 1432.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 109
+  },
+  {
+   "sha1": "21494709780689fd886acf84f5cc6c455e0412e4",
+   "slot": 54,
+   "slots": [
+    54
+   ],
+   "start": "C84A",
+   "loop": "CC0D",
+   "loops": true,
+   "length": 7392,
+   "loopSample": 1712,
+   "period": 60.0,
+   "f0": 533.33,
+   "brightness": 1387.8,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 110
+  },
+  {
+   "sha1": "0c330504a648e0745a84d4dbace1f4790d3a651d",
+   "slot": 62,
+   "slots": [
+    62
+   ],
+   "start": "CCB8",
+   "loop": "D447",
+   "loops": true,
+   "length": 5376,
+   "loopSample": 3440,
+   "period": 60.0,
+   "f0": 533.33,
+   "brightness": 1597.9,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 111
+  },
+  {
+   "sha1": "84c7f5ced710280e53e6bb4c86691e6be87c2cd6",
+   "slot": 31,
+   "slots": [
+    31
+   ],
+   "start": "DB34",
+   "loop": "DB3D",
+   "loops": true,
+   "length": 5920,
+   "loopSample": 16,
+   "period": 60.0,
+   "f0": 533.33,
+   "brightness": 1256.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 112
+  },
+  {
+   "sha1": "81cf8b01f3af4b61e74b0a4cc53e45b7c40ea32d",
+   "slot": 32,
+   "slots": [
+    32,
+    61
+   ],
+   "start": "DB46",
+   "loop": "DB4F",
+   "loops": true,
+   "length": 5888,
+   "loopSample": 16,
+   "period": 60.0,
+   "f0": 533.33,
+   "brightness": 1434.7,
+   "peak": 28672,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 113
+  },
+  {
+   "sha1": "9d065318cf7cdcb4882d9c2027b8e24e8b2d2606",
+   "slot": 33,
+   "slots": [
+    33
+   ],
+   "start": "DEA6",
+   "loop": "DEAF",
+   "loops": true,
+   "length": 4352,
+   "loopSample": 16,
+   "period": 60.0,
+   "f0": 533.33,
+   "brightness": 1411.3,
+   "peak": 28672,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 114
+  },
+  {
+   "sha1": "0845a7a4f24745b2cf7d2362abea2f974f4033db",
+   "slot": 34,
+   "slots": [
+    34
+   ],
+   "start": "E1EB",
+   "loop": "E1F4",
+   "loops": true,
+   "length": 2864,
+   "loopSample": 16,
+   "period": 60.0,
+   "f0": 533.33,
+   "brightness": 1628.8,
+   "peak": 28672,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 115
+  },
+  {
+   "sha1": "d1a32f0244c0ab05d18b06b44bb35940e7e91ee4",
+   "slot": 47,
+   "slots": [
+    47
+   ],
+   "start": "D8C7",
+   "loop": "DB34",
+   "loops": true,
+   "length": 7024,
+   "loopSample": 1104,
+   "period": 60.0,
+   "f0": 533.33,
+   "brightness": 1305.4,
+   "peak": 28672,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 116
+  },
+  {
+   "sha1": "dc578085e6dd20c317521625e6b216c8d254f195",
+   "slot": 48,
+   "slots": [
+    48
+   ],
+   "start": "DE31",
+   "loop": "E422",
+   "loops": true,
+   "length": 4560,
+   "loopSample": 2704,
+   "period": 60.0,
+   "f0": 533.33,
+   "brightness": 1569.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 117
+  },
+  {
+   "sha1": "ebd401455a97f0ca8cf2a296ec179ebceff20b49",
+   "slot": 55,
+   "slots": [
+    55
+   ],
+   "start": "D888",
+   "loop": "D891",
+   "loops": true,
+   "length": 7136,
+   "loopSample": 16,
+   "period": 60.0,
+   "f0": 533.33,
+   "brightness": 1312.4,
+   "peak": 28672,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 118
+  },
+  {
+   "sha1": "3eced968b3498e38c90358d0cd4150484149128a",
+   "slot": 56,
+   "slots": [
+    56
+   ],
+   "start": "E269",
+   "loop": "E272",
+   "loops": true,
+   "length": 2640,
+   "loopSample": 16,
+   "period": 60.0,
+   "f0": 533.33,
+   "brightness": 1602.7,
+   "peak": 28672,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 119
+  },
+  {
+   "sha1": "63198759fd11dc543d82b6b39da44e067a0219b9",
+   "slot": 63,
+   "slots": [
+    63
+   ],
+   "start": "DDE9",
+   "loop": "E113",
+   "loops": true,
+   "length": 4688,
+   "loopSample": 1440,
+   "period": 60.0,
+   "f0": 533.33,
+   "brightness": 1412.8,
+   "peak": 28672,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 120
+  },
+  {
+   "sha1": "3e32ef616f93c84f69a29d2a1cf8a83a41610860",
+   "slot": 35,
+   "slots": [
+    35
+   ],
+   "start": "E5AE",
+   "loop": "E5B7",
+   "loops": true,
+   "length": 6320,
+   "loopSample": 16,
+   "period": 60.0,
+   "f0": 533.33,
+   "brightness": 1418.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 121
+  },
+  {
+   "sha1": "2f261f15046a891881e478d06a6c1eedcafa6125",
+   "slot": 36,
+   "slots": [
+    36
+   ],
+   "start": "E8FC",
+   "loop": "E905",
+   "loops": true,
+   "length": 4816,
+   "loopSample": 16,
+   "period": 60.0,
+   "f0": 533.33,
+   "brightness": 1445.1,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 122
+  },
+  {
+   "sha1": "90c33f3b63d48b26f86c8613cbaa9f96325cf412",
+   "slot": 37,
+   "slots": [
+    37
+   ],
+   "start": "EBF0",
+   "loop": "EEED",
+   "loops": true,
+   "length": 3472,
+   "loopSample": 1360,
+   "period": 60.0,
+   "f0": 533.33,
+   "brightness": 1654.1,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 123
+  },
+  {
+   "sha1": "271ef2b32023dad3e3e61016b2adf69864b29087",
+   "slot": 54,
+   "slots": [
+    54
+   ],
+   "start": "C84A",
+   "loop": "CC0D",
+   "loops": true,
+   "length": 3552,
+   "loopSample": 1712,
+   "period": 60.0,
+   "f0": 533.33,
+   "brightness": 1607.2,
+   "peak": 28672,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 124
+  },
+  {
+   "sha1": "ce970fea79848709b077c0e6227796be6c91ca9b",
+   "slot": 30,
+   "slots": [
+    30
+   ],
+   "start": "D7CB",
+   "loop": "D825",
+   "loops": true,
+   "length": 448,
+   "loopSample": 160,
+   "period": 60.0,
+   "f0": 533.33,
+   "brightness": 1601.2,
+   "peak": 28672,
+   "tracks": [
+    "dx-08.spc"
+   ],
+   "id": 125
+  },
+  {
+   "sha1": "bc7ab859943188355293b1e58688c079b35fc7e8",
+   "slot": 36,
+   "slots": [
+    36
+   ],
+   "start": "E8FC",
+   "loop": "E905",
+   "loops": true,
+   "length": 3120,
+   "loopSample": 16,
+   "period": 56.0,
+   "f0": 571.43,
+   "brightness": 1460.9,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 126
+  },
+  {
+   "sha1": "89125ed725e3f9e7876e595fa21929d51781706f",
+   "slot": 37,
+   "slots": [
+    37
+   ],
+   "start": "EBF0",
+   "loop": "EEED",
+   "loops": true,
+   "length": 1776,
+   "loopSample": 1360,
+   "period": 56.0,
+   "f0": 571.43,
+   "brightness": 1479.8,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 127
+  },
+  {
+   "sha1": "cb775bcf3686de08f3d1b63ae847a05dc6de7341",
+   "slot": 35,
+   "slots": [
+    35
+   ],
+   "start": "E5AE",
+   "loop": "E5B7",
+   "loops": false,
+   "length": 160,
+   "loopSample": null,
+   "period": 52.0,
+   "f0": 615.38,
+   "brightness": 1672.3,
+   "peak": 14336,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 128
+  },
+  {
+   "sha1": "39eb930c375bef4d9f41d12b2a29eab672c84ee4",
+   "slot": 25,
+   "slots": [
+    25,
+    42
+   ],
+   "start": "AEA9",
+   "loop": "B03E",
+   "loops": true,
+   "length": 5856,
+   "loopSample": 720,
+   "period": 46.0,
+   "f0": 695.65,
+   "brightness": 1951.9,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 129
+  },
+  {
+   "sha1": "da949bc3f317169c31af8e1a4560b89b64b2e3ec",
+   "slot": 26,
+   "slots": [
+    26,
+    43
+   ],
+   "start": "B317",
+   "loop": "B9BC",
+   "loops": true,
+   "length": 3840,
+   "loopSample": 3024,
+   "period": 46.0,
+   "f0": 695.65,
+   "brightness": 2079.1,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 130
+  },
+  {
+   "sha1": "31b1c50dde749892b09fec9a403b57a12293cad4",
+   "slot": 60,
+   "slots": [
+    60
+   ],
+   "start": "B33B",
+   "loop": "B6BF",
+   "loops": true,
+   "length": 3776,
+   "loopSample": 1600,
+   "period": 46.0,
+   "f0": 695.65,
+   "brightness": 2013.7,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 131
+  },
+  {
+   "sha1": "fffbab00f1b2055d64c11f1bc954ae54e10fb771",
+   "slot": 61,
+   "slots": [
+    61
+   ],
+   "start": "C328",
+   "loop": "C5CB",
+   "loops": true,
+   "length": 2336,
+   "loopSample": 1200,
+   "period": 46.0,
+   "f0": 695.65,
+   "brightness": 1378.4,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 132
+  },
+  {
+   "sha1": "62512adda326eb658f4f4132d0f08c2cfae21036",
+   "slot": 27,
+   "slots": [
+    27,
+    44
+   ],
+   "start": "BAAF",
+   "loop": "C4B4",
+   "loops": true,
+   "length": 5552,
+   "loopSample": 4560,
+   "period": 46.0,
+   "f0": 695.65,
+   "brightness": 1647.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 133
+  },
+  {
+   "sha1": "2f11a43346933f71bb96d60ed44b9edac969220f",
+   "slot": 36,
+   "slots": [
+    36
+   ],
+   "start": "E8FC",
+   "loop": "E905",
+   "loops": true,
+   "length": 5776,
+   "loopSample": 16,
+   "period": 46.0,
+   "f0": 695.65,
+   "brightness": 1870.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 134
+  },
+  {
+   "sha1": "1e40edb2fc49ca4f7d391a1087996b94c0d116f1",
+   "slot": 37,
+   "slots": [
+    37
+   ],
+   "start": "EBF0",
+   "loop": "EEED",
+   "loops": true,
+   "length": 4432,
+   "loopSample": 1360,
+   "period": 46.0,
+   "f0": 695.65,
+   "brightness": 1968.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 135
+  },
+  {
+   "sha1": "be4cd0c7a04a8f2d0f4da3ec3a175e9d48a531be",
+   "slot": 38,
+   "slots": [
+    38
+   ],
+   "start": "EF1A",
+   "loop": "F391",
+   "loops": true,
+   "length": 2992,
+   "loopSample": 2032,
+   "period": 46.0,
+   "f0": 695.65,
+   "brightness": 1527.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 136
+  },
+  {
+   "sha1": "926967c23b21627f9f65a5ff631ebbc613992a41",
+   "slot": 45,
+   "slots": [
+    45
+   ],
+   "start": "BF9B",
+   "loop": "C400",
+   "loops": true,
+   "length": 3312,
+   "loopSample": 2000,
+   "period": 46.0,
+   "f0": 695.65,
+   "brightness": 1666.9,
+   "peak": 28672,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 137
+  },
+  {
+   "sha1": "55b4bfa19e01c82806480037792db35d0f61ad6f",
+   "slot": 61,
+   "slots": [
+    61
+   ],
+   "start": "C328",
+   "loop": "C5CB",
+   "loops": true,
+   "length": 1696,
+   "loopSample": 1200,
+   "period": 46.0,
+   "f0": 695.65,
+   "brightness": 1493.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 138
+  },
+  {
+   "sha1": "461a35d116a62bb5768bfb17eced6aa82edd1482",
+   "slot": 28,
+   "slots": [
+    28
+   ],
+   "start": "D069",
+   "loop": "D072",
+   "loops": true,
+   "length": 7712,
+   "loopSample": 16,
+   "period": 46.0,
+   "f0": 695.65,
+   "brightness": 1944.4,
+   "peak": 28672,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 139
+  },
+  {
+   "sha1": "bb09d09cb0ae9fc2d74e1ec0a30d4a8cf0a5d74f",
+   "slot": 29,
+   "slots": [
+    29
+   ],
+   "start": "D3FF",
+   "loop": "D408",
+   "loops": true,
+   "length": 6080,
+   "loopSample": 16,
+   "period": 46.0,
+   "f0": 695.65,
+   "brightness": 2021.2,
+   "peak": 28672,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 140
+  },
+  {
+   "sha1": "8b4d0bce5c46c5e5e9dd652c6cfa3eec86c57c4b",
+   "slot": 30,
+   "slots": [
+    30
+   ],
+   "start": "D7CB",
+   "loop": "D825",
+   "loops": true,
+   "length": 4352,
+   "loopSample": 160,
+   "period": 46.0,
+   "f0": 695.65,
+   "brightness": 1861.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 141
+  },
+  {
+   "sha1": "5a0bfb8eccb46632e0bce68eaa4e62a2a772c169",
+   "slot": 31,
+   "slots": [
+    31
+   ],
+   "start": "DB34",
+   "loop": "DB3D",
+   "loops": true,
+   "length": 2800,
+   "loopSample": 16,
+   "period": 46.0,
+   "f0": 695.65,
+   "brightness": 2084.1,
+   "peak": 28672,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 142
+  },
+  {
+   "sha1": "69da68b1eb95a67db6aac7e7a361fddc73e8117f",
+   "slot": 32,
+   "slots": [
+    32
+   ],
+   "start": "DB46",
+   "loop": "DB4F",
+   "loops": true,
+   "length": 2768,
+   "loopSample": 16,
+   "period": 46.0,
+   "f0": 695.65,
+   "brightness": 2123.7,
+   "peak": 28672,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 143
+  },
+  {
+   "sha1": "0c3bcb0a08d7012d2d108bd10e77c0b842bbc838",
+   "slot": 33,
+   "slots": [
+    33
+   ],
+   "start": "DEA6",
+   "loop": "DEAF",
+   "loops": true,
+   "length": 1232,
+   "loopSample": 16,
+   "period": 46.0,
+   "f0": 695.65,
+   "brightness": 1613.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 144
+  },
+  {
+   "sha1": "b03629bf4c7866e2bbe3b5a4d22161e74224cd2a",
+   "slot": 46,
+   "slots": [
+    46
+   ],
+   "start": "D0DE",
+   "loop": "D1D1",
+   "loops": true,
+   "length": 7504,
+   "loopSample": 432,
+   "period": 46.0,
+   "f0": 695.65,
+   "brightness": 1829.9,
+   "peak": 28672,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 145
+  },
+  {
+   "sha1": "6d0591c5a91d3a8ec7075103bab24b7df71b2e31",
+   "slot": 47,
+   "slots": [
+    47,
+    54
+   ],
+   "start": "D8C7",
+   "loop": "DB34",
+   "loops": true,
+   "length": 3904,
+   "loopSample": 1104,
+   "period": 46.0,
+   "f0": 695.65,
+   "brightness": 2130.7,
+   "peak": 28672,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 146
+  },
+  {
+   "sha1": "255e78256bc00ccf06ea20c7d22838e579dbb45d",
+   "slot": 55,
+   "slots": [
+    55
+   ],
+   "start": "D888",
+   "loop": "D891",
+   "loops": true,
+   "length": 4016,
+   "loopSample": 16,
+   "period": 46.0,
+   "f0": 695.65,
+   "brightness": 2040.7,
+   "peak": 28672,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 147
+  },
+  {
+   "sha1": "35145400f5f6fd3e8fae62c1328268a9cc10571f",
+   "slot": 63,
+   "slots": [
+    63
+   ],
+   "start": "DDE9",
+   "loop": "E113",
+   "loops": true,
+   "length": 1568,
+   "loopSample": 1440,
+   "period": 46.0,
+   "f0": 695.65,
+   "brightness": 1232.7,
+   "peak": 28672,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 148
+  },
+  {
+   "sha1": "27534e1d2b113b4587779050469f02faf2302bbc",
+   "slot": 28,
+   "slots": [
+    28
+   ],
+   "start": "D069",
+   "loop": "D072",
+   "loops": true,
+   "length": 208,
+   "loopSample": 16,
+   "period": 46.0,
+   "f0": 695.65,
+   "brightness": 1498.3,
+   "peak": 28672,
+   "tracks": [
+    "dx-08.spc"
+   ],
+   "id": 149
+  },
+  {
+   "sha1": "f01e1d962a2815be5b2442713cd01ab4557613f4",
+   "slot": 45,
+   "slots": [
+    45
+   ],
+   "start": "BF9B",
+   "loop": "C400",
+   "loops": true,
+   "length": 7856,
+   "loopSample": 2000,
+   "period": 46.0,
+   "f0": 695.65,
+   "brightness": 1837.2,
+   "peak": 28672,
+   "tracks": [
+    "dx-08.spc"
+   ],
+   "id": 150
+  },
+  {
+   "sha1": "35e02a27da18ea4d64f450b99aab97f2e5b0b994",
+   "slot": 61,
+   "slots": [
+    61
+   ],
+   "start": "C328",
+   "loop": "C5CB",
+   "loops": true,
+   "length": 6240,
+   "loopSample": 1200,
+   "period": 46.0,
+   "f0": 695.65,
+   "brightness": 1931.7,
+   "peak": 28672,
+   "tracks": [
+    "dx-08.spc"
+   ],
+   "id": 151
+  },
+  {
+   "sha1": "718bad11eb5585eb82bb00de34cf7ae5ae08d937",
+   "slot": 56,
+   "slots": [
+    56
+   ],
+   "start": "E269",
+   "loop": "E272",
+   "loops": true,
+   "length": 560,
+   "loopSample": 16,
+   "period": 46.0,
+   "f0": 695.65,
+   "brightness": 1455.4,
+   "peak": 28672,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 152
+  },
+  {
+   "sha1": "c4aaf4fcc2b7c89fe125143e51c45942d044d4b4",
+   "slot": 26,
+   "slots": [
+    26,
+    43
+   ],
+   "start": "B317",
+   "loop": "B9BC",
+   "loops": true,
+   "length": 9648,
+   "loopSample": 3024,
+   "period": 45.0,
+   "f0": 711.11,
+   "brightness": 1696.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 153
+  },
+  {
+   "sha1": "ec4b834b3f014f714b54c2ca5d1ddbc9048fd16e",
+   "slot": 27,
+   "slots": [
+    27,
+    44
+   ],
+   "start": "BAAF",
+   "loop": "C4B4",
+   "loops": true,
+   "length": 6192,
+   "loopSample": 4560,
+   "period": 45.0,
+   "f0": 711.11,
+   "brightness": 2079.3,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 154
+  },
+  {
+   "sha1": "fb3cc665374fec6d94b20f6ac8138a983272b272",
+   "slot": 45,
+   "slots": [
+    45
+   ],
+   "start": "BF9B",
+   "loop": "C400",
+   "loops": true,
+   "length": 3952,
+   "loopSample": 2000,
+   "period": 45.0,
+   "f0": 711.11,
+   "brightness": 2176.9,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 155
+  },
+  {
+   "sha1": "cd39e0a149de354d76fe79f80a0d3ffd32307587",
+   "slot": 53,
+   "slots": [
+    27,
+    44,
+    53
+   ],
+   "start": "B290",
+   "loop": "BC95",
+   "loops": true,
+   "length": 9888,
+   "loopSample": 4560,
+   "period": 45.0,
+   "f0": 711.11,
+   "brightness": 1899.8,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 156
+  },
+  {
+   "sha1": "ebd6ce036a3eb1cf7366a5ef8424e62976eae2be",
+   "slot": 60,
+   "slots": [
+    60
+   ],
+   "start": "B33B",
+   "loop": "B6BF",
+   "loops": true,
+   "length": 9584,
+   "loopSample": 1600,
+   "period": 45.0,
+   "f0": 711.11,
+   "brightness": 1512.3,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 157
+  },
+  {
+   "sha1": "d0dcc89445fb65bfc65668e70b4150a92e1acd5e",
+   "slot": 45,
+   "slots": [
+    45
+   ],
+   "start": "BF9B",
+   "loop": "C400",
+   "loops": true,
+   "length": 7648,
+   "loopSample": 2000,
+   "period": 45.0,
+   "f0": 711.11,
+   "brightness": 2047.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-03.spc"
+   ],
+   "id": 158
+  },
+  {
+   "sha1": "2705ba82dca257ea3459b7e5d2602dc7527a5473",
+   "slot": 54,
+   "slots": [
+    54
+   ],
+   "start": "C84A",
+   "loop": "CC0D",
+   "loops": true,
+   "length": 3696,
+   "loopSample": 1712,
+   "period": 45.0,
+   "f0": 711.11,
+   "brightness": 2067.9,
+   "peak": 28672,
+   "tracks": [
+    "dx-03.spc"
+   ],
+   "id": 159
+  },
+  {
+   "sha1": "1a66243e82c3b2b476fe49520c274d68ff8857a8",
+   "slot": 61,
+   "slots": [
+    61
+   ],
+   "start": "C328",
+   "loop": "C5CB",
+   "loops": true,
+   "length": 6032,
+   "loopSample": 1200,
+   "period": 45.0,
+   "f0": 711.11,
+   "brightness": 1533.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-03.spc"
+   ],
+   "id": 160
+  },
+  {
+   "sha1": "c8660fae9944e8c1cb1f1c821abeb3a5f5bd2370",
+   "slot": 46,
+   "slots": [
+    46
+   ],
+   "start": "D0DE",
+   "loop": "D1D1",
+   "loops": true,
+   "length": 944,
+   "loopSample": 432,
+   "period": 43.0,
+   "f0": 744.19,
+   "brightness": 1877.7,
+   "peak": 14336,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 161
+  },
+  {
+   "sha1": "178ca2a26f70bd6a5fccdf7efc89eb33ab35935f",
+   "slot": 61,
+   "slots": [
+    61
+   ],
+   "start": "C328",
+   "loop": "C5CB",
+   "loops": true,
+   "length": 2368,
+   "loopSample": 1200,
+   "period": 37.0,
+   "f0": 864.86,
+   "brightness": 1743.8,
+   "peak": 28672,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 162
+  },
+  {
+   "sha1": "0cc0b004d55cb45cebbfa1042dd44355ae1de4f6",
+   "slot": 22,
+   "slots": [
+    22,
+    39,
+    50,
+    58
+   ],
+   "start": "A372",
+   "loop": "A37B",
+   "loops": true,
+   "length": 29168,
+   "loopSample": 16,
+   "period": 36.0,
+   "f0": 888.89,
+   "brightness": 1524.9,
+   "peak": 16384,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 163
+  },
+  {
+   "sha1": "55ea3baaef87d273180fb85bff89f2b6728e6c6c",
+   "slot": 23,
+   "slots": [
+    23,
+    40,
+    51
+   ],
+   "start": "A384",
+   "loop": "A71A",
+   "loops": true,
+   "length": 29136,
+   "loopSample": 1632,
+   "period": 36.0,
+   "f0": 888.89,
+   "brightness": 1201.4,
+   "peak": 16384,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 164
+  },
+  {
+   "sha1": "798d4a1433b4645cae18bef0da3f3ff8452076ba",
+   "slot": 24,
+   "slots": [
+    24,
+    41,
+    52
+   ],
+   "start": "AAF8",
+   "loop": "AEA9",
+   "loops": true,
+   "length": 25744,
+   "loopSample": 1680,
+   "period": 36.0,
+   "f0": 888.89,
+   "brightness": 1409.4,
+   "peak": 16384,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 165
+  },
+  {
+   "sha1": "3c499cea4464be1c9aeb5c67ff19deadecb40c55",
+   "slot": 25,
+   "slots": [
+    25,
+    42
+   ],
+   "start": "AEA9",
+   "loop": "B03E",
+   "loops": true,
+   "length": 24064,
+   "loopSample": 720,
+   "period": 36.0,
+   "f0": 888.89,
+   "brightness": 1611.2,
+   "peak": 16384,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 166
+  },
+  {
+   "sha1": "29a74ade171b57ba3e80920b839fe744ea2e5703",
+   "slot": 26,
+   "slots": [
+    26,
+    43
+   ],
+   "start": "B317",
+   "loop": "B9BC",
+   "loops": true,
+   "length": 22048,
+   "loopSample": 3024,
+   "period": 36.0,
+   "f0": 888.89,
+   "brightness": 1649.9,
+   "peak": 16384,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 167
+  },
+  {
+   "sha1": "2fae7586895a9e6ee84b47d3128fcb0f9064733a",
+   "slot": 27,
+   "slots": [
+    27,
+    44
+   ],
+   "start": "BAAF",
+   "loop": "C4B4",
+   "loops": true,
+   "length": 18592,
+   "loopSample": 4560,
+   "period": 36.0,
+   "f0": 888.89,
+   "brightness": 1728.5,
+   "peak": 16384,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 168
+  },
+  {
+   "sha1": "c7ec2f171a3070faf14f91857b0528776b09d3ba",
+   "slot": 28,
+   "slots": [
+    28
+   ],
+   "start": "D069",
+   "loop": "D072",
+   "loops": true,
+   "length": 8704,
+   "loopSample": 16,
+   "period": 36.0,
+   "f0": 888.89,
+   "brightness": 1556.1,
+   "peak": 16384,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 169
+  },
+  {
+   "sha1": "274406c47c86dbe64d1625c8b353f376d2cad523",
+   "slot": 29,
+   "slots": [
+    29
+   ],
+   "start": "D3FF",
+   "loop": "D408",
+   "loops": true,
+   "length": 7072,
+   "loopSample": 16,
+   "period": 36.0,
+   "f0": 888.89,
+   "brightness": 1555.4,
+   "peak": 16384,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 170
+  },
+  {
+   "sha1": "215cf511e5beafef615ff0ce988e23279298d1e7",
+   "slot": 30,
+   "slots": [
+    30
+   ],
+   "start": "D7CB",
+   "loop": "D825",
+   "loops": true,
+   "length": 5344,
+   "loopSample": 160,
+   "period": 36.0,
+   "f0": 888.89,
+   "brightness": 1705.2,
+   "peak": 16384,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 171
+  },
+  {
+   "sha1": "623a9e0e9f6f62160ea873e8befac3b0cc69576c",
+   "slot": 34,
+   "slots": [
+    34
+   ],
+   "start": "E1EB",
+   "loop": "E1F4",
+   "loops": true,
+   "length": 736,
+   "loopSample": 16,
+   "period": 36.0,
+   "f0": 888.89,
+   "brightness": 1332.0,
+   "peak": 14336,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 172
+  },
+  {
+   "sha1": "85e1633b13d9e434352d5d81d702e9172a983a3a",
+   "slot": 45,
+   "slots": [
+    45
+   ],
+   "start": "BF9B",
+   "loop": "C400",
+   "loops": true,
+   "length": 16352,
+   "loopSample": 2000,
+   "period": 36.0,
+   "f0": 888.89,
+   "brightness": 1815.2,
+   "peak": 16384,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 173
+  },
+  {
+   "sha1": "3f9d872b774348a01af89980a41a7f098481e9ec",
+   "slot": 46,
+   "slots": [
+    46
+   ],
+   "start": "D0DE",
+   "loop": "D1D1",
+   "loops": true,
+   "length": 8496,
+   "loopSample": 432,
+   "period": 36.0,
+   "f0": 888.89,
+   "brightness": 1515.6,
+   "peak": 16384,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 174
+  },
+  {
+   "sha1": "52e8b3dd9e5f84a25e23d483d52b83fd06677650",
+   "slot": 53,
+   "slots": [
+    53
+   ],
+   "start": "B290",
+   "loop": "BC95",
+   "loops": true,
+   "length": 22288,
+   "loopSample": 4560,
+   "period": 36.0,
+   "f0": 888.89,
+   "brightness": 1787.8,
+   "peak": 16384,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 175
+  },
+  {
+   "sha1": "dbc17522736c9b73b51023961a9d54d0e6c692cf",
+   "slot": 54,
+   "slots": [
+    54
+   ],
+   "start": "C84A",
+   "loop": "CC0D",
+   "loops": true,
+   "length": 12400,
+   "loopSample": 1712,
+   "period": 36.0,
+   "f0": 888.89,
+   "brightness": 1577.3,
+   "peak": 16384,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 176
+  },
+  {
+   "sha1": "7fcd265542c3d7a8668775a6433d2dfe24891d25",
+   "slot": 55,
+   "slots": [
+    55
+   ],
+   "start": "D888",
+   "loop": "D891",
+   "loops": true,
+   "length": 5008,
+   "loopSample": 16,
+   "period": 36.0,
+   "f0": 888.89,
+   "brightness": 2065.3,
+   "peak": 16384,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 177
+  },
+  {
+   "sha1": "60c97627fb09c5477b05b7c3c608b5a96fd1e050",
+   "slot": 56,
+   "slots": [
+    56
+   ],
+   "start": "E269",
+   "loop": "E272",
+   "loops": true,
+   "length": 512,
+   "loopSample": 16,
+   "period": 36.0,
+   "f0": 888.89,
+   "brightness": 1529.6,
+   "peak": 14336,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 178
+  },
+  {
+   "sha1": "4118e6fda82051d31083d53ab66112db28f52a9e",
+   "slot": 59,
+   "slots": [
+    59
+   ],
+   "start": "A8DC",
+   "loop": "B0A1",
+   "loops": true,
+   "length": 26704,
+   "loopSample": 3536,
+   "period": 36.0,
+   "f0": 888.89,
+   "brightness": 1541.3,
+   "peak": 16384,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 179
+  },
+  {
+   "sha1": "c3f49ca2f6431805932988f3c24a82b764b44304",
+   "slot": 60,
+   "slots": [
+    60
+   ],
+   "start": "B33B",
+   "loop": "B6BF",
+   "loops": true,
+   "length": 21984,
+   "loopSample": 1600,
+   "period": 36.0,
+   "f0": 888.89,
+   "brightness": 1681.3,
+   "peak": 16384,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 180
+  },
+  {
+   "sha1": "4af19c871868c234109674b792a8bf9c4ea31fcf",
+   "slot": 61,
+   "slots": [
+    61
+   ],
+   "start": "C328",
+   "loop": "C5CB",
+   "loops": true,
+   "length": 14736,
+   "loopSample": 1200,
+   "period": 36.0,
+   "f0": 888.89,
+   "brightness": 1594.1,
+   "peak": 16384,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 181
+  },
+  {
+   "sha1": "51627a86ca2dd1fe751de0c16de7bab55b5864a4",
+   "slot": 62,
+   "slots": [
+    62
+   ],
+   "start": "CCB8",
+   "loop": "D447",
+   "loops": true,
+   "length": 10384,
+   "loopSample": 3440,
+   "period": 36.0,
+   "f0": 888.89,
+   "brightness": 1905.7,
+   "peak": 16384,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 182
+  },
+  {
+   "sha1": "ea4b6ced00c7ff1aa13e98eba32318fbd9f8d4df",
+   "slot": 63,
+   "slots": [
+    63
+   ],
+   "start": "DDE9",
+   "loop": "E113",
+   "loops": true,
+   "length": 2560,
+   "loopSample": 1440,
+   "period": 36.0,
+   "f0": 888.89,
+   "brightness": 1441.4,
+   "peak": 16384,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 183
+  },
+  {
+   "sha1": "d5b218c33980359256ab354f9783c7be873966cb",
+   "slot": 31,
+   "slots": [
+    31
+   ],
+   "start": "DB34",
+   "loop": "DB3D",
+   "loops": true,
+   "length": 3792,
+   "loopSample": 16,
+   "period": 35.0,
+   "f0": 914.29,
+   "brightness": 1408.4,
+   "peak": 16384,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 184
+  },
+  {
+   "sha1": "f91b3246dd9c0884f607d77fa23ed7eed9fb601a",
+   "slot": 32,
+   "slots": [
+    32
+   ],
+   "start": "DB46",
+   "loop": "DB4F",
+   "loops": true,
+   "length": 3760,
+   "loopSample": 16,
+   "period": 35.0,
+   "f0": 914.29,
+   "brightness": 1348.5,
+   "peak": 16384,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 185
+  },
+  {
+   "sha1": "11ebe609335e7d414f6e7db2fc0c118102780f25",
+   "slot": 33,
+   "slots": [
+    33
+   ],
+   "start": "DEA6",
+   "loop": "DEAF",
+   "loops": true,
+   "length": 2224,
+   "loopSample": 16,
+   "period": 35.0,
+   "f0": 914.29,
+   "brightness": 1676.5,
+   "peak": 16384,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 186
+  },
+  {
+   "sha1": "5548094981c1afdd50dc1eda96e5c638ea1da8c7",
+   "slot": 47,
+   "slots": [
+    47
+   ],
+   "start": "D8C7",
+   "loop": "DB34",
+   "loops": true,
+   "length": 4896,
+   "loopSample": 1104,
+   "period": 35.0,
+   "f0": 914.29,
+   "brightness": 1248.6,
+   "peak": 16384,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 187
+  },
+  {
+   "sha1": "2d1a9b4dec3b403b886b293d0ce80d68fae9309f",
+   "slot": 31,
+   "slots": [
+    31
+   ],
+   "start": "DB34",
+   "loop": "DB3D",
+   "loops": true,
+   "length": 1200,
+   "loopSample": 16,
+   "period": 34.0,
+   "f0": 941.18,
+   "brightness": 1881.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 188
+  },
+  {
+   "sha1": "150716c5d876c4823961ded90f4ecd6896c4a5a3",
+   "slot": 32,
+   "slots": [
+    32
+   ],
+   "start": "DB46",
+   "loop": "DB4F",
+   "loops": true,
+   "length": 1168,
+   "loopSample": 16,
+   "period": 34.0,
+   "f0": 941.18,
+   "brightness": 1999.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 189
+  },
+  {
+   "sha1": "42b0ca0dcd7c0241553a28ae4aa12619a8a27ea9",
+   "slot": 47,
+   "slots": [
+    47
+   ],
+   "start": "D8C7",
+   "loop": "DB34",
+   "loops": true,
+   "length": 2304,
+   "loopSample": 1104,
+   "period": 34.0,
+   "f0": 941.18,
+   "brightness": 1952.7,
+   "peak": 28672,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 190
+  },
+  {
+   "sha1": "b2b847f61646e22dd34fe5ec4e4bb2b1d00fcfdd",
+   "slot": 55,
+   "slots": [
+    55
+   ],
+   "start": "D888",
+   "loop": "D891",
+   "loops": true,
+   "length": 2416,
+   "loopSample": 16,
+   "period": 34.0,
+   "f0": 941.18,
+   "brightness": 2002.7,
+   "peak": 28672,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 191
+  },
+  {
+   "sha1": "eeb1fee7176aaf8df7f2433a31ddb31940e0dc13",
+   "slot": 30,
+   "slots": [
+    30
+   ],
+   "start": "D7CB",
+   "loop": "D825",
+   "loops": true,
+   "length": 336,
+   "loopSample": 160,
+   "period": 30.0,
+   "f0": 1066.67,
+   "brightness": 1060.8,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 192
+  },
+  {
+   "sha1": "f2c55f6d7c9011ad856d6255cd55a368bf40d033",
+   "slot": 25,
+   "slots": [
+    25,
+    42
+   ],
+   "start": "AEA9",
+   "loop": "B03E",
+   "loops": true,
+   "length": 3168,
+   "loopSample": 720,
+   "period": 30.0,
+   "f0": 1066.67,
+   "brightness": 2577.9,
+   "peak": 28672,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 193
+  },
+  {
+   "sha1": "8909fdb9ceeadd8e4650caced840c9008bc90575",
+   "slot": 35,
+   "slots": [
+    35
+   ],
+   "start": "E5AE",
+   "loop": "E5B7",
+   "loops": true,
+   "length": 1152,
+   "loopSample": 16,
+   "period": 30.0,
+   "f0": 1066.67,
+   "brightness": 1219.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 194
+  },
+  {
+   "sha1": "a157e0fc9bf9bdcefb4e5895e2051da6e09286f9",
+   "slot": 49,
+   "slots": [
+    49
+   ],
+   "start": "E7F7",
+   "loop": "F0EE",
+   "loops": true,
+   "length": 5280,
+   "loopSample": 4080,
+   "period": 30.0,
+   "f0": 1066.67,
+   "brightness": 1268.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 195
+  },
+  {
+   "sha1": "4c1b56b0a81f1a09fce36ee2ee0eb953a5890839",
+   "slot": 60,
+   "slots": [
+    60
+   ],
+   "start": "B33B",
+   "loop": "B6BF",
+   "loops": true,
+   "length": 7248,
+   "loopSample": 1600,
+   "period": 30.0,
+   "f0": 1066.67,
+   "brightness": 2172.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 196
+  },
+  {
+   "sha1": "3651e89fba55b42da5e92efb1e906d5ca942114f",
+   "slot": 31,
+   "slots": [
+    31
+   ],
+   "start": "DB34",
+   "loop": "DB3D",
+   "loops": true,
+   "length": 1360,
+   "loopSample": 16,
+   "period": 27.0,
+   "f0": 1185.19,
+   "brightness": 1074.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-08.spc"
+   ],
+   "id": 197
+  },
+  {
+   "sha1": "564dd40334dc6569b3111f7be2978de1c92cd4aa",
+   "slot": 32,
+   "slots": [
+    32
+   ],
+   "start": "DB46",
+   "loop": "DB4F",
+   "loops": true,
+   "length": 1328,
+   "loopSample": 16,
+   "period": 27.0,
+   "f0": 1185.19,
+   "brightness": 1283.1,
+   "peak": 28672,
+   "tracks": [
+    "dx-08.spc"
+   ],
+   "id": 198
+  },
+  {
+   "sha1": "6f81b068703dd2e8955525e5c4b919179799e6dc",
+   "slot": 47,
+   "slots": [
+    22,
+    39,
+    47,
+    50,
+    58
+   ],
+   "start": "D8C7",
+   "loop": "DB34",
+   "loops": true,
+   "length": 2464,
+   "loopSample": 1104,
+   "period": 27.0,
+   "f0": 1185.19,
+   "brightness": 1096.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-08.spc"
+   ],
+   "id": 199
+  },
+  {
+   "sha1": "760f67ac9e4fa35898d537d23e7b3673e6b23154",
+   "slot": 23,
+   "slots": [
+    23,
+    40,
+    51
+   ],
+   "start": "A384",
+   "loop": "A71A",
+   "loops": true,
+   "length": 2432,
+   "loopSample": 1632,
+   "period": 27.0,
+   "f0": 1185.19,
+   "brightness": 1146.7,
+   "peak": 28672,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 200
+  },
+  {
+   "sha1": "97fc9bba892159b1ed9cf423fc06161b4e0c732b",
+   "slot": 29,
+   "slots": [
+    29
+   ],
+   "start": "D3FF",
+   "loop": "D408",
+   "loops": true,
+   "length": 1808,
+   "loopSample": 16,
+   "period": 25.0,
+   "f0": 1280.0,
+   "brightness": 1937.7,
+   "peak": 28672,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 201
+  },
+  {
+   "sha1": "0234f4d07ada4eb2b4cff38b0828b8b94b40752f",
+   "slot": 28,
+   "slots": [
+    28
+   ],
+   "start": "D069",
+   "loop": "D072",
+   "loops": true,
+   "length": 1152,
+   "loopSample": 16,
+   "period": 21.0,
+   "f0": 1523.81,
+   "brightness": 1583.4,
+   "peak": 24576,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 202
+  },
+  {
+   "sha1": "904f21617418d12ed39c55623a7519ac1bc76acd",
+   "slot": 23,
+   "slots": [
+    23,
+    40,
+    51,
+    59
+   ],
+   "start": "A384",
+   "loop": "A71A",
+   "loops": true,
+   "length": 4720,
+   "loopSample": 1632,
+   "period": 8.0,
+   "f0": 4000.0,
+   "brightness": 414.2,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 203
+  },
+  {
+   "sha1": "27a842211c1c240427046d01d4d547a7a457f5b1",
+   "slot": 23,
+   "slots": [
+    23,
+    40,
+    51
+   ],
+   "start": "A384",
+   "loop": "A71A",
+   "loops": true,
+   "length": 3392,
+   "loopSample": 1632,
+   "period": 8.0,
+   "f0": 4000.0,
+   "brightness": 327.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 204
+  },
+  {
+   "sha1": "fe6de5fd0a11e5e620420e2587500f1d342e6d24",
+   "slot": 24,
+   "slots": [
+    24,
+    26,
+    41,
+    43,
+    52
+   ],
+   "start": "AAF8",
+   "loop": "AEA9",
+   "loops": true,
+   "length": 3456,
+   "loopSample": 1680,
+   "period": 8.0,
+   "f0": 4000.0,
+   "brightness": 193.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 205
+  },
+  {
+   "sha1": "456a8628b1bd17cc9de0cc1d05a1d44714db899d",
+   "slot": 25,
+   "slots": [
+    25,
+    42
+   ],
+   "start": "AEA9",
+   "loop": "B03E",
+   "loops": true,
+   "length": 1776,
+   "loopSample": 720,
+   "period": 8.0,
+   "f0": 4000.0,
+   "brightness": 187.9,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 206
+  },
+  {
+   "sha1": "72360f107e053b0b4006ece51e5aad23c6811e92",
+   "slot": 60,
+   "slots": [
+    60
+   ],
+   "start": "B33B",
+   "loop": "B6BF",
+   "loops": true,
+   "length": 3392,
+   "loopSample": 1600,
+   "period": 8.0,
+   "f0": 4000.0,
+   "brightness": 214.4,
+   "peak": 28672,
+   "tracks": [
+    "dx-03.spc"
+   ],
+   "id": 207
+  },
+  {
+   "sha1": "19c86f1a9ba1c5add49a1322ddf4a5b3ccd4c8b4",
+   "slot": 22,
+   "slots": [
+    22,
+    39,
+    50,
+    58
+   ],
+   "start": "A372",
+   "loop": "A37B",
+   "loops": false,
+   "length": 2016,
+   "loopSample": null,
+   "period": 8.0,
+   "f0": 4000.0,
+   "brightness": 239.9,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 208
+  },
+  {
+   "sha1": "eeff3072f97711f1b3e4cb710c9c223552d181ce",
+   "slot": 23,
+   "slots": [
+    23,
+    40,
+    51
+   ],
+   "start": "A384",
+   "loop": "A71A",
+   "loops": false,
+   "length": 1984,
+   "loopSample": null,
+   "period": 8.0,
+   "f0": 4000.0,
+   "brightness": 252.3,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 209
+  },
+  {
+   "sha1": "6372ec742c39670b0f8e004de9bd87adf0c222f3",
+   "slot": 26,
+   "slots": [
+    26,
+    43
+   ],
+   "start": "B317",
+   "loop": "B9BC",
+   "loops": false,
+   "length": 592,
+   "loopSample": null,
+   "period": 8.0,
+   "f0": 4000.0,
+   "brightness": 282.2,
+   "peak": 28672,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 210
+  },
+  {
+   "sha1": "93957ef8cfc54c3ffdda3e06e008c63964afa4f6",
+   "slot": 53,
+   "slots": [
+    53
+   ],
+   "start": "B290",
+   "loop": "BC95",
+   "loops": false,
+   "length": 832,
+   "loopSample": null,
+   "period": 8.0,
+   "f0": 4000.0,
+   "brightness": 421.2,
+   "peak": 28672,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 211
+  },
+  {
+   "sha1": "c841347e6b0ff043aa6c949b6d79f8b93b79cb9d",
+   "slot": 60,
+   "slots": [
+    60
+   ],
+   "start": "B33B",
+   "loop": "B6BF",
+   "loops": false,
+   "length": 528,
+   "loopSample": null,
+   "period": 8.0,
+   "f0": 4000.0,
+   "brightness": 241.3,
+   "peak": 24576,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 212
+  },
+  {
+   "sha1": "04ca77e8d61c7303377ce81376b1689aee946edb",
+   "slot": 60,
+   "slots": [
+    60
+   ],
+   "start": "B33B",
+   "loop": "B6BF",
+   "loops": true,
+   "length": 2752,
+   "loopSample": 1600,
+   "period": 8.0,
+   "f0": 4000.0,
+   "brightness": 190.4,
+   "peak": 28672,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 213
+  },
+  {
+   "sha1": "dbec49ea19706a84c7e862d1a6c3d91df051a6c3",
+   "slot": 24,
+   "slots": [
+    24,
+    41,
+    52
+   ],
+   "start": "AAF8",
+   "loop": "AEA9",
+   "loops": true,
+   "length": 3760,
+   "loopSample": 1680,
+   "period": 8.0,
+   "f0": 4000.0,
+   "brightness": 405.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 214
+  },
+  {
+   "sha1": "70a60f7812a8c3d25e2753d421804d2f899b7446",
+   "slot": 25,
+   "slots": [
+    25,
+    42
+   ],
+   "start": "AEA9",
+   "loop": "B03E",
+   "loops": true,
+   "length": 2080,
+   "loopSample": 720,
+   "period": 8.0,
+   "f0": 4000.0,
+   "brightness": 335.4,
+   "peak": 28672,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 215
+  },
+  {
+   "sha1": "56d014f308a3a87afa638abd8a953708bda3550a",
+   "slot": 28,
+   "slots": [
+    28
+   ],
+   "start": "D069",
+   "loop": "D072",
+   "loops": false,
+   "length": 1120,
+   "loopSample": null,
+   "period": 8.0,
+   "f0": 4000.0,
+   "brightness": 301.2,
+   "peak": 10240,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 216
+  },
+  {
+   "sha1": "912a9225491ab31bc2bb08786d4f110799a47d98",
+   "slot": 46,
+   "slots": [
+    46
+   ],
+   "start": "D0DE",
+   "loop": "D1D1",
+   "loops": false,
+   "length": 912,
+   "loopSample": null,
+   "period": 8.0,
+   "f0": 4000.0,
+   "brightness": 344.0,
+   "peak": 10240,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 217
+  },
+  {
+   "sha1": "f5eca641e326dc6081e8e9a2c5c3f3e7da2fa7fb",
+   "slot": 24,
+   "slots": [
+    24,
+    41,
+    52
+   ],
+   "start": "AAF8",
+   "loop": "AEA9",
+   "loops": true,
+   "length": 1328,
+   "loopSample": 1680,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 218
+  },
+  {
+   "sha1": "366ff34e56ba607740b16ea00e75e069e6cad812",
+   "slot": 27,
+   "slots": [
+    27,
+    44
+   ],
+   "start": "BAAF",
+   "loop": "C4B4",
+   "loops": true,
+   "length": 384,
+   "loopSample": 4560,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 219
+  },
+  {
+   "sha1": "08fd9049dcf07ffef04149e8b04c51861a9b0dd0",
+   "slot": 28,
+   "slots": [
+    28
+   ],
+   "start": "D069",
+   "loop": "D072",
+   "loops": true,
+   "length": 6944,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 1273.9,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 220
+  },
+  {
+   "sha1": "9fb6060c7817839c3e58e38abe13e18be05d48b8",
+   "slot": 29,
+   "slots": [
+    29
+   ],
+   "start": "D3FF",
+   "loop": "D408",
+   "loops": true,
+   "length": 5312,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 1454.3,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 221
+  },
+  {
+   "sha1": "4e156ab64af591c4f3f49b2150ca754c19f44d2e",
+   "slot": 30,
+   "slots": [
+    30
+   ],
+   "start": "D7CB",
+   "loop": "D825",
+   "loops": true,
+   "length": 3584,
+   "loopSample": 160,
+   "period": null,
+   "f0": null,
+   "brightness": 1618.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 222
+  },
+  {
+   "sha1": "dc550880c6198d4b4ebce3ae761a55ab3ffad596",
+   "slot": 31,
+   "slots": [
+    31
+   ],
+   "start": "DB34",
+   "loop": "DB3D",
+   "loops": true,
+   "length": 2032,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 1637.7,
+   "peak": 24576,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 223
+  },
+  {
+   "sha1": "24d1929374fafac2fb5e0e6428d021341aee4b46",
+   "slot": 32,
+   "slots": [
+    32
+   ],
+   "start": "DB46",
+   "loop": "DB4F",
+   "loops": true,
+   "length": 2000,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 1785.7,
+   "peak": 24576,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 224
+  },
+  {
+   "sha1": "d4950c763dc09d430919cfdfd3f1e33daee4908d",
+   "slot": 33,
+   "slots": [
+    33
+   ],
+   "start": "DEA6",
+   "loop": "DEAF",
+   "loops": true,
+   "length": 464,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 2254.4,
+   "peak": 20480,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 225
+  },
+  {
+   "sha1": "124321359e523a054aa752262d83b6d9d77111c0",
+   "slot": 34,
+   "slots": [
+    34
+   ],
+   "start": "E1EB",
+   "loop": "E1F4",
+   "loops": true,
+   "length": 1824,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 1478.9,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 226
+  },
+  {
+   "sha1": "6c05c3487608ad41988fe399f6add893e805cc34",
+   "slot": 35,
+   "slots": [
+    35
+   ],
+   "start": "E5AE",
+   "loop": "E5B7",
+   "loops": true,
+   "length": 112,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 1324.7,
+   "peak": 7168,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 227
+  },
+  {
+   "sha1": "7d2b94c48e2f23b8721b9f849dcedf1324f4f3d0",
+   "slot": 38,
+   "slots": [
+    38
+   ],
+   "start": "EF1A",
+   "loop": "F391",
+   "loops": true,
+   "length": 336,
+   "loopSample": 2032,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 228
+  },
+  {
+   "sha1": "67979dfc45edb91faef11ccc228a375b94066cf6",
+   "slot": 46,
+   "slots": [
+    46
+   ],
+   "start": "D0DE",
+   "loop": "D1D1",
+   "loops": true,
+   "length": 6736,
+   "loopSample": 432,
+   "period": null,
+   "f0": null,
+   "brightness": 1655.7,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 229
+  },
+  {
+   "sha1": "92853cb60e868550b4acce045d24cfa02598365f",
+   "slot": 47,
+   "slots": [
+    47
+   ],
+   "start": "D8C7",
+   "loop": "DB34",
+   "loops": true,
+   "length": 3136,
+   "loopSample": 1104,
+   "period": null,
+   "f0": null,
+   "brightness": 1729.8,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 230
+  },
+  {
+   "sha1": "ab93a23be750f2807218ada46cbbfadcefbb7980",
+   "slot": 48,
+   "slots": [
+    48
+   ],
+   "start": "DE31",
+   "loop": "E422",
+   "loops": true,
+   "length": 672,
+   "loopSample": 2704,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 20480,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 231
+  },
+  {
+   "sha1": "7cb65347290ed0f6177cbb40e0f5e5319f368c69",
+   "slot": 49,
+   "slots": [
+    49
+   ],
+   "start": "E7F7",
+   "loop": "F0EE",
+   "loops": true,
+   "length": 3584,
+   "loopSample": 4080,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 232
+  },
+  {
+   "sha1": "0163c320960e1547d16b66fb59771dc9d5c4c24f",
+   "slot": 53,
+   "slots": [
+    53
+   ],
+   "start": "B290",
+   "loop": "BC95",
+   "loops": true,
+   "length": 4080,
+   "loopSample": 4560,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 233
+  },
+  {
+   "sha1": "9c80d422f868c193fea7f46d29830d2a09818e6a",
+   "slot": 55,
+   "slots": [
+    55
+   ],
+   "start": "D888",
+   "loop": "D891",
+   "loops": true,
+   "length": 3248,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 1721.9,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 234
+  },
+  {
+   "sha1": "86820c110b1bee6f29a9016bfca91069b52f004a",
+   "slot": 56,
+   "slots": [
+    56
+   ],
+   "start": "E269",
+   "loop": "E272",
+   "loops": true,
+   "length": 1600,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 1406.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 235
+  },
+  {
+   "sha1": "c01422f90c1c73a11678cd4ad40001254760b0c4",
+   "slot": 57,
+   "slots": [
+    57
+   ],
+   "start": "E27B",
+   "loop": "F12D",
+   "loops": true,
+   "length": 1568,
+   "loopSample": 6688,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 236
+  },
+  {
+   "sha1": "e25f4dcd52b9cc88322e5789570b69da68a65c9e",
+   "slot": 59,
+   "slots": [
+    59
+   ],
+   "start": "A8DC",
+   "loop": "B0A1",
+   "loops": true,
+   "length": 2288,
+   "loopSample": 3536,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 237
+  },
+  {
+   "sha1": "1378663914b1a009fdf85c7f9ae008c7c25b2e17",
+   "slot": 61,
+   "slots": [
+    61
+   ],
+   "start": "C328",
+   "loop": "C5CB",
+   "loops": true,
+   "length": 976,
+   "loopSample": 1200,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 238
+  },
+  {
+   "sha1": "b53c3745d0cbe90527f31f3543c50090732dce54",
+   "slot": 62,
+   "slots": [
+    62
+   ],
+   "start": "CCB8",
+   "loop": "D447",
+   "loops": true,
+   "length": 1088,
+   "loopSample": 3440,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 239
+  },
+  {
+   "sha1": "407f65983d317d7050ad438038a95e306e018d09",
+   "slot": 63,
+   "slots": [
+    63
+   ],
+   "start": "DDE9",
+   "loop": "E113",
+   "loops": true,
+   "length": 800,
+   "loopSample": 1440,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 20480,
+   "tracks": [
+    "dx-01.spc"
+   ],
+   "id": 240
+  },
+  {
+   "sha1": "8200b42039b15f542a30975431f7bdc561e33fa4",
+   "slot": 38,
+   "slots": [
+    38
+   ],
+   "start": "EF1A",
+   "loop": "F391",
+   "loops": true,
+   "length": 1488,
+   "loopSample": 2032,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 20480,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 241
+  },
+  {
+   "sha1": "31d3ce1e61da418100ef5a43b184850d385f6bb2",
+   "slot": 48,
+   "slots": [
+    48
+   ],
+   "start": "DE31",
+   "loop": "E422",
+   "loops": true,
+   "length": 1920,
+   "loopSample": 2704,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 242
+  },
+  {
+   "sha1": "eae326acac59e590e2f24a2435a518981b264836",
+   "slot": 59,
+   "slots": [
+    59
+   ],
+   "start": "A8DC",
+   "loop": "B0A1",
+   "loops": true,
+   "length": 960,
+   "loopSample": 3536,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 14336,
+   "tracks": [
+    "dx-02.spc"
+   ],
+   "id": 243
+  },
+  {
+   "sha1": "296597dd3b8ba857d1a657786dc7a8bda11f5bed",
+   "slot": 24,
+   "slots": [
+    24,
+    41,
+    52
+   ],
+   "start": "AAF8",
+   "loop": "AEA9",
+   "loops": false,
+   "length": 1680,
+   "loopSample": null,
+   "period": null,
+   "f0": null,
+   "brightness": 2060.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-03.spc"
+   ],
+   "id": 244
+  },
+  {
+   "sha1": "19fbe078fa5fc7d478f365485054a2fa310f6ac0",
+   "slot": 25,
+   "slots": [
+    25,
+    42
+   ],
+   "start": "AEA9",
+   "loop": "B03E",
+   "loops": true,
+   "length": 2016,
+   "loopSample": 720,
+   "period": null,
+   "f0": null,
+   "brightness": 951.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-03.spc"
+   ],
+   "id": 245
+  },
+  {
+   "sha1": "b2237e471cce8040a877958f6997319f44899e39",
+   "slot": 28,
+   "slots": [
+    28
+   ],
+   "start": "D069",
+   "loop": "D072",
+   "loops": true,
+   "length": 1632,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 1599.8,
+   "peak": 28672,
+   "tracks": [
+    "dx-03.spc"
+   ],
+   "id": 246
+  },
+  {
+   "sha1": "cad10cca1e483edb3b254c6d3a933953be9cf160",
+   "slot": 29,
+   "slots": [
+    29
+   ],
+   "start": "D3FF",
+   "loop": "D408",
+   "loops": true,
+   "length": 1728,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 2340.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-03.spc"
+   ],
+   "id": 247
+  },
+  {
+   "sha1": "943238d615a959f2c670f4a7fec0762f52aa8c9e",
+   "slot": 30,
+   "slots": [
+    30
+   ],
+   "start": "D7CB",
+   "loop": "D825",
+   "loops": true,
+   "length": 1552,
+   "loopSample": 160,
+   "period": null,
+   "f0": null,
+   "brightness": 1617.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-03.spc"
+   ],
+   "id": 248
+  },
+  {
+   "sha1": "a75c6fb6b22cc9ec4a96ee9b7fe27c1e5f53ab01",
+   "slot": 37,
+   "slots": [
+    37
+   ],
+   "start": "EBF0",
+   "loop": "EEED",
+   "loops": true,
+   "length": 1440,
+   "loopSample": 1360,
+   "period": null,
+   "f0": null,
+   "brightness": 1136.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-03.spc"
+   ],
+   "id": 249
+  },
+  {
+   "sha1": "865d6ec474040f064eb480a074429dec024d0c43",
+   "slot": 47,
+   "slots": [
+    47
+   ],
+   "start": "D8C7",
+   "loop": "DB34",
+   "loops": true,
+   "length": 1104,
+   "loopSample": 1104,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-03.spc"
+   ],
+   "id": 250
+  },
+  {
+   "sha1": "61702f61115f1693f5a52b1fd75d81722bf41c1a",
+   "slot": 48,
+   "slots": [
+    48
+   ],
+   "start": "DE31",
+   "loop": "E422",
+   "loops": true,
+   "length": 208,
+   "loopSample": 2704,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-03.spc"
+   ],
+   "id": 251
+  },
+  {
+   "sha1": "eaf32a7db05c70f2052464cd30e35077eaff6adb",
+   "slot": 49,
+   "slots": [
+    49
+   ],
+   "start": "E7F7",
+   "loop": "F0EE",
+   "loops": true,
+   "length": 464,
+   "loopSample": 4080,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-03.spc"
+   ],
+   "id": 252
+  },
+  {
+   "sha1": "e68ca1575427de78a1f1a0cde0c954594bc66379",
+   "slot": 53,
+   "slots": [
+    53
+   ],
+   "start": "B290",
+   "loop": "BC95",
+   "loops": true,
+   "length": 240,
+   "loopSample": 4560,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 20480,
+   "tracks": [
+    "dx-03.spc"
+   ],
+   "id": 253
+  },
+  {
+   "sha1": "6e0e58650db10f7462af1b83414a442b8b15641a",
+   "slot": 55,
+   "slots": [
+    55
+   ],
+   "start": "D888",
+   "loop": "D891",
+   "loops": true,
+   "length": 1216,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 1529.8,
+   "peak": 28672,
+   "tracks": [
+    "dx-03.spc"
+   ],
+   "id": 254
+  },
+  {
+   "sha1": "7da32c548eb602c8913a8c19252dc927b193d7f0",
+   "slot": 57,
+   "slots": [
+    57
+   ],
+   "start": "E27B",
+   "loop": "F12D",
+   "loops": true,
+   "length": 1456,
+   "loopSample": 6688,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-03.spc"
+   ],
+   "id": 255
+  },
+  {
+   "sha1": "4fd1e024c0720d03783568bab263232a1c4236ba",
+   "slot": 62,
+   "slots": [
+    62
+   ],
+   "start": "CCB8",
+   "loop": "D447",
+   "loops": true,
+   "length": 1680,
+   "loopSample": 3440,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-03.spc"
+   ],
+   "id": 256
+  },
+  {
+   "sha1": "84708718da4acd2402a0d94b6e6440b370d2783a",
+   "slot": 63,
+   "slots": [
+    63
+   ],
+   "start": "DDE9",
+   "loop": "E113",
+   "loops": true,
+   "length": 336,
+   "loopSample": 1440,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-03.spc"
+   ],
+   "id": 257
+  },
+  {
+   "sha1": "35caef962e973a2efb75e021d7ed97d1334aab3f",
+   "slot": 24,
+   "slots": [
+    24,
+    41,
+    52
+   ],
+   "start": "AAF8",
+   "loop": "AEA9",
+   "loops": true,
+   "length": 1584,
+   "loopSample": 1680,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28008,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 258
+  },
+  {
+   "sha1": "a9d7d11043e801fc2555460f396259b4a95c1522",
+   "slot": 26,
+   "slots": [
+    26,
+    43
+   ],
+   "start": "B317",
+   "loop": "B9BC",
+   "loops": true,
+   "length": 1152,
+   "loopSample": 3024,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 259
+  },
+  {
+   "sha1": "e31278cd05c1f50db8ccbc46385886a8aace0cd3",
+   "slot": 30,
+   "slots": [
+    30
+   ],
+   "start": "D7CB",
+   "loop": "D825",
+   "loops": true,
+   "length": 80,
+   "loopSample": 160,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 260
+  },
+  {
+   "sha1": "4848ff6acac73a466d6d99e5559be1bb6fbcfe95",
+   "slot": 49,
+   "slots": [
+    49
+   ],
+   "start": "E7F7",
+   "loop": "F0EE",
+   "loops": true,
+   "length": 112,
+   "loopSample": 4080,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 261
+  },
+  {
+   "sha1": "3658f94b8c8618724a22ef8ac78b99cb49b64cd8",
+   "slot": 53,
+   "slots": [
+    53
+   ],
+   "start": "B290",
+   "loop": "BC95",
+   "loops": true,
+   "length": 1392,
+   "loopSample": 4560,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 262
+  },
+  {
+   "sha1": "b4490d66bb7e0d08b5741393f3dbd1b15afcf25b",
+   "slot": 57,
+   "slots": [
+    57
+   ],
+   "start": "E27B",
+   "loop": "F12D",
+   "loops": true,
+   "length": 2608,
+   "loopSample": 6688,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 263
+  },
+  {
+   "sha1": "d26723f29ac4348d815c7e94c86cee2587cef58e",
+   "slot": 60,
+   "slots": [
+    60
+   ],
+   "start": "B33B",
+   "loop": "B6BF",
+   "loops": true,
+   "length": 1088,
+   "loopSample": 1600,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 264
+  },
+  {
+   "sha1": "6e62897a16932b63c4355d649749a14a5e1a3be5",
+   "slot": 62,
+   "slots": [
+    62
+   ],
+   "start": "CCB8",
+   "loop": "D447",
+   "loops": true,
+   "length": 1072,
+   "loopSample": 3440,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-04.spc"
+   ],
+   "id": 265
+  },
+  {
+   "sha1": "0571e6ffdf72082fa6d7f68e734362e8573afb70",
+   "slot": 24,
+   "slots": [
+    24,
+    41,
+    52
+   ],
+   "start": "AAF8",
+   "loop": "AEA9",
+   "loops": true,
+   "length": 608,
+   "loopSample": 1680,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 266
+  },
+  {
+   "sha1": "5376167f8643b408b5c3331f59ea9167be985a61",
+   "slot": 25,
+   "slots": [
+    25,
+    42
+   ],
+   "start": "AEA9",
+   "loop": "B03E",
+   "loops": true,
+   "length": 1680,
+   "loopSample": 720,
+   "period": null,
+   "f0": null,
+   "brightness": 3689.4,
+   "peak": 7168,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 267
+  },
+  {
+   "sha1": "83294af2ffba37653c31a443dc4663a31afd0747",
+   "slot": 26,
+   "slots": [
+    26,
+    43
+   ],
+   "start": "B317",
+   "loop": "B9BC",
+   "loops": true,
+   "length": 944,
+   "loopSample": 3024,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 268
+  },
+  {
+   "sha1": "4b418ba3017d1606c3dafc839ba4adfdddc870bc",
+   "slot": 27,
+   "slots": [
+    27,
+    44
+   ],
+   "start": "BAAF",
+   "loop": "C4B4",
+   "loops": true,
+   "length": 720,
+   "loopSample": 4560,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 10240,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 269
+  },
+  {
+   "sha1": "3bfef85ed1e36f7597e883c44acf2294d2f84091",
+   "slot": 33,
+   "slots": [
+    33
+   ],
+   "start": "DEA6",
+   "loop": "DEAF",
+   "loops": true,
+   "length": 2128,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 1775.7,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 270
+  },
+  {
+   "sha1": "47aaa101175fd5c1abb33c70b33c82d0cecd3df2",
+   "slot": 38,
+   "slots": [
+    38
+   ],
+   "start": "EF1A",
+   "loop": "F391",
+   "loops": true,
+   "length": 2032,
+   "loopSample": 2032,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 271
+  },
+  {
+   "sha1": "8691e06c9345493bbc3f0bc712d5b963cdb0cb29",
+   "slot": 45,
+   "slots": [
+    45
+   ],
+   "start": "BF9B",
+   "loop": "C400",
+   "loops": true,
+   "length": 64,
+   "loopSample": 2000,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 22264,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 272
+  },
+  {
+   "sha1": "3934f26dec9b566f8277c796237cf43028870b77",
+   "slot": 48,
+   "slots": [
+    48
+   ],
+   "start": "DE31",
+   "loop": "E422",
+   "loops": true,
+   "length": 2336,
+   "loopSample": 2704,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 273
+  },
+  {
+   "sha1": "ded1b7719475c9923fe7ac7e192f669ce7bdf7f8",
+   "slot": 53,
+   "slots": [
+    53
+   ],
+   "start": "B290",
+   "loop": "BC95",
+   "loops": true,
+   "length": 1184,
+   "loopSample": 4560,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 274
+  },
+  {
+   "sha1": "a2b10cb6fefa988809bd0d14dd44b5229ad36b63",
+   "slot": 57,
+   "slots": [
+    57
+   ],
+   "start": "E27B",
+   "loop": "F12D",
+   "loops": true,
+   "length": 384,
+   "loopSample": 6688,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 275
+  },
+  {
+   "sha1": "148eb78ee00721ce2c453f4dbf8d15af2750dedb",
+   "slot": 59,
+   "slots": [
+    59
+   ],
+   "start": "A8DC",
+   "loop": "B0A1",
+   "loops": true,
+   "length": 1568,
+   "loopSample": 3536,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 276
+  },
+  {
+   "sha1": "8152744e6dffff5691f40b9bb240a7d8822a5507",
+   "slot": 60,
+   "slots": [
+    60
+   ],
+   "start": "B33B",
+   "loop": "B6BF",
+   "loops": true,
+   "length": 880,
+   "loopSample": 1600,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 277
+  },
+  {
+   "sha1": "264e6a7d8376e3776a5ce0e1b4d79e13bab1fdb4",
+   "slot": 62,
+   "slots": [
+    62
+   ],
+   "start": "CCB8",
+   "loop": "D447",
+   "loops": true,
+   "length": 416,
+   "loopSample": 3440,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 6144,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 278
+  },
+  {
+   "sha1": "be93feef041fe985140e498087441a66f35977ef",
+   "slot": 63,
+   "slots": [
+    63
+   ],
+   "start": "DDE9",
+   "loop": "E113",
+   "loops": true,
+   "length": 2464,
+   "loopSample": 1440,
+   "period": null,
+   "f0": null,
+   "brightness": 2626.7,
+   "peak": 28672,
+   "tracks": [
+    "dx-06.spc"
+   ],
+   "id": 279
+  },
+  {
+   "sha1": "cdc2dc76a40acf1f20183d477f8ffcc18078d297",
+   "slot": 24,
+   "slots": [
+    24,
+    41,
+    52
+   ],
+   "start": "AAF8",
+   "loop": "AEA9",
+   "loops": true,
+   "length": 3232,
+   "loopSample": 1680,
+   "period": null,
+   "f0": null,
+   "brightness": 1780.9,
+   "peak": 28672,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 280
+  },
+  {
+   "sha1": "a06f14544bc41633aeda3ee029247d5c81ddfaff",
+   "slot": 25,
+   "slots": [
+    25,
+    42
+   ],
+   "start": "AEA9",
+   "loop": "B03E",
+   "loops": true,
+   "length": 1552,
+   "loopSample": 720,
+   "period": null,
+   "f0": null,
+   "brightness": 1410.9,
+   "peak": 28672,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 281
+  },
+  {
+   "sha1": "166dda351d4671c3d0e167016e06ac74e1bf8033",
+   "slot": 27,
+   "slots": [
+    27,
+    44
+   ],
+   "start": "BAAF",
+   "loop": "C4B4",
+   "loops": true,
+   "length": 2352,
+   "loopSample": 4560,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 282
+  },
+  {
+   "sha1": "165f42ba56d29b4690937f7f5c5b0855d8222e71",
+   "slot": 34,
+   "slots": [
+    34
+   ],
+   "start": "E1EB",
+   "loop": "E1F4",
+   "loops": true,
+   "length": 32,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 24576,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 283
+  },
+  {
+   "sha1": "a06a99319a9601db2fe8247b05595786aa4c9bbd",
+   "slot": 37,
+   "slots": [
+    37
+   ],
+   "start": "EBF0",
+   "loop": "EEED",
+   "loops": false,
+   "length": 2496,
+   "loopSample": null,
+   "period": null,
+   "f0": null,
+   "brightness": 1846.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 284
+  },
+  {
+   "sha1": "ec4475e9cf9a8e4cdb2ba26092ad1abf92270b80",
+   "slot": 45,
+   "slots": [
+    45
+   ],
+   "start": "BF9B",
+   "loop": "C400",
+   "loops": true,
+   "length": 112,
+   "loopSample": 2000,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 20480,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 285
+  },
+  {
+   "sha1": "563849b368e20a8f652ffb687ab07e6308d0dc0b",
+   "slot": 48,
+   "slots": [
+    48
+   ],
+   "start": "DE31",
+   "loop": "E422",
+   "loops": true,
+   "length": 1440,
+   "loopSample": 2704,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 286
+  },
+  {
+   "sha1": "f60579037d4eea7d1bfd88d273504eb7ec1d3b2e",
+   "slot": 56,
+   "slots": [
+    56
+   ],
+   "start": "E269",
+   "loop": "E272",
+   "loops": false,
+   "length": 1648,
+   "loopSample": null,
+   "period": null,
+   "f0": null,
+   "brightness": 1757.4,
+   "peak": 28672,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 287
+  },
+  {
+   "sha1": "15b2b3a5904f793df032f08eaa74062f72244b9a",
+   "slot": 57,
+   "slots": [
+    57
+   ],
+   "start": "E27B",
+   "loop": "F12D",
+   "loops": false,
+   "length": 1616,
+   "loopSample": null,
+   "period": null,
+   "f0": null,
+   "brightness": 1730.2,
+   "peak": 28672,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 288
+  },
+  {
+   "sha1": "5a1a476b99f07c2318fe4d2d070c371732d60cf9",
+   "slot": 59,
+   "slots": [
+    59
+   ],
+   "start": "A8DC",
+   "loop": "B0A1",
+   "loops": true,
+   "length": 4192,
+   "loopSample": 3536,
+   "period": null,
+   "f0": null,
+   "brightness": 1384.4,
+   "peak": 28672,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 289
+  },
+  {
+   "sha1": "446b5a1084e70248e47fb4bc6f3ca7ec88b94f51",
+   "slot": 62,
+   "slots": [
+    62
+   ],
+   "start": "CCB8",
+   "loop": "D447",
+   "loops": true,
+   "length": 1536,
+   "loopSample": 3440,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-07.spc"
+   ],
+   "id": 290
+  },
+  {
+   "sha1": "7afebf582099e4db237ccbf6d5106e54bf4c6dc8",
+   "slot": 27,
+   "slots": [
+    27,
+    44
+   ],
+   "start": "BAAF",
+   "loop": "C4B4",
+   "loops": true,
+   "length": 2240,
+   "loopSample": 4560,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-08.spc"
+   ],
+   "id": 291
+  },
+  {
+   "sha1": "55e579936ff85e9ffafb6dfea07fd9f69bd31eb1",
+   "slot": 38,
+   "slots": [
+    38
+   ],
+   "start": "EF1A",
+   "loop": "F391",
+   "loops": true,
+   "length": 2128,
+   "loopSample": 2032,
+   "period": null,
+   "f0": null,
+   "brightness": 933.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-08.spc"
+   ],
+   "id": 292
+  },
+  {
+   "sha1": "876bcd6f6e3fd9041f00c355cacda5fd99c7e248",
+   "slot": 55,
+   "slots": [
+    55
+   ],
+   "start": "D888",
+   "loop": "D891",
+   "loops": true,
+   "length": 112,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 1458.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-08.spc"
+   ],
+   "id": 293
+  },
+  {
+   "sha1": "24938a0afc09a99a881e09200c9f73ff93fd1a8e",
+   "slot": 57,
+   "slots": [
+    57
+   ],
+   "start": "E27B",
+   "loop": "F12D",
+   "loops": true,
+   "length": 2496,
+   "loopSample": 6688,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-08.spc"
+   ],
+   "id": 294
+  },
+  {
+   "sha1": "a701450598fcfdb9f7d2b1dd0f9e4e73665704e3",
+   "slot": 62,
+   "slots": [
+    62
+   ],
+   "start": "CCB8",
+   "loop": "D447",
+   "loops": true,
+   "length": 1888,
+   "loopSample": 3440,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-08.spc"
+   ],
+   "id": 295
+  },
+  {
+   "sha1": "f6044630d72ca07971bc3ede848ae1d6acd5fe91",
+   "slot": 63,
+   "slots": [
+    63
+   ],
+   "start": "DDE9",
+   "loop": "E113",
+   "loops": true,
+   "length": 128,
+   "loopSample": 1440,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-08.spc"
+   ],
+   "id": 296
+  },
+  {
+   "sha1": "b4401b933f8503f5b9355ef721015ea0435c866b",
+   "slot": 25,
+   "slots": [
+    24,
+    25,
+    41,
+    42,
+    52
+   ],
+   "start": "AEA9",
+   "loop": "B03E",
+   "loops": true,
+   "length": 3056,
+   "loopSample": 720,
+   "period": null,
+   "f0": null,
+   "brightness": 1552.2,
+   "peak": 28672,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 297
+  },
+  {
+   "sha1": "70878fec5fce7d656f322f2e442db49dce349050",
+   "slot": 26,
+   "slots": [
+    26,
+    43
+   ],
+   "start": "B317",
+   "loop": "B9BC",
+   "loops": true,
+   "length": 1040,
+   "loopSample": 3024,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 298
+  },
+  {
+   "sha1": "9b9a39217766311049cfed62c047a89fc6311a8e",
+   "slot": 27,
+   "slots": [
+    27,
+    44
+   ],
+   "start": "BAAF",
+   "loop": "C4B4",
+   "loops": true,
+   "length": 336,
+   "loopSample": 4560,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 3584,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 299
+  },
+  {
+   "sha1": "2ea619b15c0f135986f5341f66eecbded5c9a52e",
+   "slot": 30,
+   "slots": [
+    30
+   ],
+   "start": "D7CB",
+   "loop": "D825",
+   "loops": true,
+   "length": 208,
+   "loopSample": 160,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 20480,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 300
+  },
+  {
+   "sha1": "569a137cd85388b6e2cdc31f5bf3e53d2b0f7686",
+   "slot": 33,
+   "slots": [
+    33
+   ],
+   "start": "DEA6",
+   "loop": "DEAF",
+   "loops": true,
+   "length": 96,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 871.8,
+   "peak": 28672,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 301
+  },
+  {
+   "sha1": "dc55592b04221a7458732990771c96b5b6373567",
+   "slot": 35,
+   "slots": [
+    35
+   ],
+   "start": "E5AE",
+   "loop": "E5B7",
+   "loops": true,
+   "length": 1088,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 1367.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 302
+  },
+  {
+   "sha1": "aed476acc2f1b84e551b7193bda6ee348452ca21",
+   "slot": 37,
+   "slots": [
+    37
+   ],
+   "start": "EBF0",
+   "loop": "EEED",
+   "loops": true,
+   "length": 704,
+   "loopSample": 1360,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 303
+  },
+  {
+   "sha1": "5ea231134a444805b69b2094594e83b6d7645e88",
+   "slot": 45,
+   "slots": [
+    45
+   ],
+   "start": "BF9B",
+   "loop": "C400",
+   "loops": true,
+   "length": 752,
+   "loopSample": 2000,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 304
+  },
+  {
+   "sha1": "503524b29d144ac585329466e60d058ab9143d9a",
+   "slot": 48,
+   "slots": [
+    48
+   ],
+   "start": "DE31",
+   "loop": "E422",
+   "loops": true,
+   "length": 304,
+   "loopSample": 2704,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 305
+  },
+  {
+   "sha1": "a0cb5be1bd1073d53e908de10a942b80c63a0944",
+   "slot": 49,
+   "slots": [
+    49
+   ],
+   "start": "E7F7",
+   "loop": "F0EE",
+   "loops": true,
+   "length": 48,
+   "loopSample": 4080,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 24576,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 306
+  },
+  {
+   "sha1": "127f5f196973f655d8e3967eae296f0fa20640ee",
+   "slot": 53,
+   "slots": [
+    53
+   ],
+   "start": "B290",
+   "loop": "BC95",
+   "loops": true,
+   "length": 1280,
+   "loopSample": 4560,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 307
+  },
+  {
+   "sha1": "9e043eb55666d94a66bd77cdbb8ad591c1f70eed",
+   "slot": 54,
+   "slots": [
+    54
+   ],
+   "start": "C84A",
+   "loop": "CC0D",
+   "loops": true,
+   "length": 32,
+   "loopSample": 1712,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 16384,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 308
+  },
+  {
+   "sha1": "af07ff1e14f81a1b351a303a86346dbd1b52f5ff",
+   "slot": 57,
+   "slots": [
+    57
+   ],
+   "start": "E27B",
+   "loop": "F12D",
+   "loops": true,
+   "length": 528,
+   "loopSample": 6688,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 309
+  },
+  {
+   "sha1": "48a8469f930a39d9b1e3d981654a60bf823b7a8c",
+   "slot": 60,
+   "slots": [
+    60
+   ],
+   "start": "B33B",
+   "loop": "B6BF",
+   "loops": true,
+   "length": 976,
+   "loopSample": 1600,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 310
+  },
+  {
+   "sha1": "a718f7dec758d3be3d9a0f75d75677f900ac5ad6",
+   "slot": 63,
+   "slots": [
+    63
+   ],
+   "start": "DDE9",
+   "loop": "E113",
+   "loops": true,
+   "length": 432,
+   "loopSample": 1440,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-09.spc"
+   ],
+   "id": 311
+  },
+  {
+   "sha1": "5071e1738b9829072f63f3a6921bd1c88a38b557",
+   "slot": 25,
+   "slots": [
+    25,
+    42
+   ],
+   "start": "AEA9",
+   "loop": "B03E",
+   "loops": true,
+   "length": 1376,
+   "loopSample": 720,
+   "period": null,
+   "f0": null,
+   "brightness": 2425.4,
+   "peak": 28672,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 312
+  },
+  {
+   "sha1": "e1ef583e662a4791ab1aa7587a2d8dbbbac32c20",
+   "slot": 26,
+   "slots": [
+    26,
+    43
+   ],
+   "start": "B317",
+   "loop": "B9BC",
+   "loops": true,
+   "length": 2816,
+   "loopSample": 3024,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 313
+  },
+  {
+   "sha1": "9b869faa6dbb7dc6c10d24bdea6c6788f28dc7df",
+   "slot": 27,
+   "slots": [
+    27,
+    44
+   ],
+   "start": "BAAF",
+   "loop": "C4B4",
+   "loops": true,
+   "length": 1568,
+   "loopSample": 4560,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 314
+  },
+  {
+   "sha1": "be568afee07b61cb8fc4d5f0da859977f0a55e9c",
+   "slot": 30,
+   "slots": [
+    30
+   ],
+   "start": "D7CB",
+   "loop": "D825",
+   "loops": true,
+   "length": 160,
+   "loopSample": 160,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 24576,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 315
+  },
+  {
+   "sha1": "922f396d7116eafe4e6d4c74fb6252d4d96740a2",
+   "slot": 38,
+   "slots": [
+    38
+   ],
+   "start": "EF1A",
+   "loop": "F391",
+   "loops": true,
+   "length": 368,
+   "loopSample": 2032,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 316
+  },
+  {
+   "sha1": "82b75d0a96c9c0b124094ff558eb647b33cd7814",
+   "slot": 45,
+   "slots": [
+    45
+   ],
+   "start": "BF9B",
+   "loop": "C400",
+   "loops": true,
+   "length": 1504,
+   "loopSample": 2000,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 317
+  },
+  {
+   "sha1": "5a9779ceeaf805eb653724ed241a152553de8372",
+   "slot": 49,
+   "slots": [
+    49
+   ],
+   "start": "E7F7",
+   "loop": "F0EE",
+   "loops": true,
+   "length": 3616,
+   "loopSample": 4080,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 318
+  },
+  {
+   "sha1": "5fa836e9067a2b2bd69c359f66ddba17dbe89174",
+   "slot": 53,
+   "slots": [
+    53
+   ],
+   "start": "B290",
+   "loop": "BC95",
+   "loops": true,
+   "length": 3056,
+   "loopSample": 4560,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 319
+  },
+  {
+   "sha1": "f8b3331683b39119964ab8ea2aa40ed6a2e387a5",
+   "slot": 57,
+   "slots": [
+    57
+   ],
+   "start": "E27B",
+   "loop": "F12D",
+   "loops": true,
+   "length": 2384,
+   "loopSample": 6688,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 320
+  },
+  {
+   "sha1": "b08cc0b7dfd314c07f2d529e129447076c1738d0",
+   "slot": 61,
+   "slots": [
+    61
+   ],
+   "start": "C328",
+   "loop": "C5CB",
+   "loops": true,
+   "length": 176,
+   "loopSample": 1200,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 321
+  },
+  {
+   "sha1": "bc2b5f3dc28d7e57df8a98e27d62e7106893e8c4",
+   "slot": 62,
+   "slots": [
+    62
+   ],
+   "start": "CCB8",
+   "loop": "D447",
+   "loops": true,
+   "length": 3056,
+   "loopSample": 3440,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-10.spc"
+   ],
+   "id": 322
+  },
+  {
+   "sha1": "5086bb979534fc5ca847b4a0f4f08f588a3dfcc0",
+   "slot": 26,
+   "slots": [
+    26,
+    43
+   ],
+   "start": "B317",
+   "loop": "B9BC",
+   "loops": true,
+   "length": 64,
+   "loopSample": 3024,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 10240,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 323
+  },
+  {
+   "sha1": "fa5373e8a28cffedbe2c8fa9e88a14c622a576b5",
+   "slot": 27,
+   "slots": [
+    27,
+    44
+   ],
+   "start": "BAAF",
+   "loop": "C4B4",
+   "loops": true,
+   "length": 3856,
+   "loopSample": 4560,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 20480,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 324
+  },
+  {
+   "sha1": "e83c4853800c480b39cfdebee45870fea58634a5",
+   "slot": 35,
+   "slots": [
+    35
+   ],
+   "start": "E5AE",
+   "loop": "E5B7",
+   "loops": true,
+   "length": 192,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 1457.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 325
+  },
+  {
+   "sha1": "312eda49dd8ee95bf1b68e4d23f39fd7bab23380",
+   "slot": 36,
+   "slots": [
+    36
+   ],
+   "start": "E8FC",
+   "loop": "E905",
+   "loops": true,
+   "length": 2224,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 1410.1,
+   "peak": 28672,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 326
+  },
+  {
+   "sha1": "dcfd0dfc4208f68522537f7643df694dd2c7086b",
+   "slot": 37,
+   "slots": [
+    37
+   ],
+   "start": "EBF0",
+   "loop": "EEED",
+   "loops": true,
+   "length": 880,
+   "loopSample": 1360,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 14336,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 327
+  },
+  {
+   "sha1": "9e7de66883a731833175e796f49c7eb4290c322e",
+   "slot": 38,
+   "slots": [
+    38
+   ],
+   "start": "EF1A",
+   "loop": "F391",
+   "loops": true,
+   "length": 6976,
+   "loopSample": 2032,
+   "period": null,
+   "f0": null,
+   "brightness": 1666.7,
+   "peak": 28672,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 328
+  },
+  {
+   "sha1": "4c92bb57bcfc4ea778bbb66b593ac27ecfa94340",
+   "slot": 45,
+   "slots": [
+    45
+   ],
+   "start": "BF9B",
+   "loop": "C400",
+   "loops": true,
+   "length": 1616,
+   "loopSample": 2000,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 20480,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 329
+  },
+  {
+   "sha1": "a573396ba490285dbe49d1c4a800c79d613766a6",
+   "slot": 49,
+   "slots": [
+    49
+   ],
+   "start": "E7F7",
+   "loop": "F0EE",
+   "loops": true,
+   "length": 2688,
+   "loopSample": 4080,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 330
+  },
+  {
+   "sha1": "8b140640ae33de37345f31c2cbd1d5aca785ae50",
+   "slot": 53,
+   "slots": [
+    53
+   ],
+   "start": "B290",
+   "loop": "BC95",
+   "loops": true,
+   "length": 304,
+   "loopSample": 4560,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 14336,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 331
+  },
+  {
+   "sha1": "0314448dd9d349148d6ab9fb0d0787c00c9bc7bc",
+   "slot": 54,
+   "slots": [
+    54
+   ],
+   "start": "C84A",
+   "loop": "CC0D",
+   "loops": true,
+   "length": 2016,
+   "loopSample": 1712,
+   "period": null,
+   "f0": null,
+   "brightness": 1407.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 332
+  },
+  {
+   "sha1": "d3e4c6d16e0ca24075143e5b9ee589f8b3c9ec25",
+   "slot": 57,
+   "slots": [
+    57
+   ],
+   "start": "E27B",
+   "loop": "F12D",
+   "loops": true,
+   "length": 1648,
+   "loopSample": 6688,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-11.spc"
+   ],
+   "id": 333
+  },
+  {
+   "sha1": "38481119885e8e2d263444821adfae8b3e059037",
+   "slot": 48,
+   "slots": [
+    48
+   ],
+   "start": "DE31",
+   "loop": "E422",
+   "loops": true,
+   "length": 2432,
+   "loopSample": 2704,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 16384,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 334
+  },
+  {
+   "sha1": "d0472d4b1554e7d4f861c111188db5ee34a18953",
+   "slot": 57,
+   "slots": [
+    57
+   ],
+   "start": "E27B",
+   "loop": "F12D",
+   "loops": true,
+   "length": 480,
+   "loopSample": 6688,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 12288,
+   "tracks": [
+    "dx-17.spc"
+   ],
+   "id": 335
+  },
+  {
+   "sha1": "3255e3ab44c02c0292457d0e1710f4b5c82239a0",
+   "slot": 22,
+   "slots": [
+    22,
+    39,
+    50,
+    58
+   ],
+   "start": "A372",
+   "loop": "A37B",
+   "loops": false,
+   "length": 21584,
+   "loopSample": null,
+   "period": null,
+   "f0": null,
+   "brightness": 1799.8,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 336
+  },
+  {
+   "sha1": "5bf36399566f013aa04780ab691cad27937d6e2d",
+   "slot": 23,
+   "slots": [
+    23,
+    40,
+    51
+   ],
+   "start": "A384",
+   "loop": "A71A",
+   "loops": false,
+   "length": 21552,
+   "loopSample": null,
+   "period": null,
+   "f0": null,
+   "brightness": 1776.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 337
+  },
+  {
+   "sha1": "95eeee56aef60dfc000d3f35fccfebd5d750b9e7",
+   "slot": 24,
+   "slots": [
+    24,
+    41,
+    52
+   ],
+   "start": "AAF8",
+   "loop": "AEA9",
+   "loops": false,
+   "length": 18160,
+   "loopSample": null,
+   "period": null,
+   "f0": null,
+   "brightness": 1625.3,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 338
+  },
+  {
+   "sha1": "3a3ae9724a7b17a45ee0ee47cfe28012bd5df8c2",
+   "slot": 25,
+   "slots": [
+    25,
+    42
+   ],
+   "start": "AEA9",
+   "loop": "B03E",
+   "loops": false,
+   "length": 16480,
+   "loopSample": null,
+   "period": null,
+   "f0": null,
+   "brightness": 1863.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 339
+  },
+  {
+   "sha1": "adae87aa294dd2e0392bcc13fbad0908355046b4",
+   "slot": 26,
+   "slots": [
+    26,
+    43
+   ],
+   "start": "B317",
+   "loop": "B9BC",
+   "loops": false,
+   "length": 14464,
+   "loopSample": null,
+   "period": null,
+   "f0": null,
+   "brightness": 1752.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 340
+  },
+  {
+   "sha1": "394c1a567461387e684a131dd20bf1f04179be84",
+   "slot": 27,
+   "slots": [
+    27,
+    44
+   ],
+   "start": "BAAF",
+   "loop": "C4B4",
+   "loops": false,
+   "length": 11008,
+   "loopSample": null,
+   "period": null,
+   "f0": null,
+   "brightness": 2110.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 341
+  },
+  {
+   "sha1": "303d5535a386f87aee92dc65bed9813973adcf1a",
+   "slot": 29,
+   "slots": [
+    29
+   ],
+   "start": "D3FF",
+   "loop": "D408",
+   "loops": true,
+   "length": 11872,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 1200.2,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 342
+  },
+  {
+   "sha1": "dcc3db13a8aa7fccac0bd11a6c893e78f59e4c73",
+   "slot": 30,
+   "slots": [
+    30
+   ],
+   "start": "D7CB",
+   "loop": "D825",
+   "loops": true,
+   "length": 10144,
+   "loopSample": 160,
+   "period": null,
+   "f0": null,
+   "brightness": 1880.8,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 343
+  },
+  {
+   "sha1": "5e7aa506ef62ab1787db0b8fa6ce43666a5e4ebb",
+   "slot": 31,
+   "slots": [
+    31
+   ],
+   "start": "DB34",
+   "loop": "DB3D",
+   "loops": true,
+   "length": 8592,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 1360.6,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 344
+  },
+  {
+   "sha1": "9bc5cd82c3f4d3d36785dd3e85410478ccf1ec3d",
+   "slot": 32,
+   "slots": [
+    32
+   ],
+   "start": "DB46",
+   "loop": "DB4F",
+   "loops": true,
+   "length": 8560,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 1322.1,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 345
+  },
+  {
+   "sha1": "041eb11ae501397e8563adf97ee484c077aac967",
+   "slot": 33,
+   "slots": [
+    33
+   ],
+   "start": "DEA6",
+   "loop": "DEAF",
+   "loops": true,
+   "length": 7024,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 1258.3,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 346
+  },
+  {
+   "sha1": "ce254711a402a862f44a299ceda9cec15257c9d5",
+   "slot": 34,
+   "slots": [
+    34
+   ],
+   "start": "E1EB",
+   "loop": "E1F4",
+   "loops": true,
+   "length": 5536,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 1306.1,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 347
+  },
+  {
+   "sha1": "5087655bd7435ac27c4c4468a98afb81fa244ab3",
+   "slot": 35,
+   "slots": [
+    35
+   ],
+   "start": "E5AE",
+   "loop": "E5B7",
+   "loops": true,
+   "length": 3824,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 1410.4,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 348
+  },
+  {
+   "sha1": "be7d55a00c7e43ef1fe8b0fcfd49db152492ccdd",
+   "slot": 36,
+   "slots": [
+    36
+   ],
+   "start": "E8FC",
+   "loop": "E905",
+   "loops": true,
+   "length": 2320,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 1360.4,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 349
+  },
+  {
+   "sha1": "d4b0a9f19a3d8852ceb7d17bbd7e4cf44ec1533d",
+   "slot": 37,
+   "slots": [
+    37
+   ],
+   "start": "EBF0",
+   "loop": "EEED",
+   "loops": true,
+   "length": 976,
+   "loopSample": 1360,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 3584,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 350
+  },
+  {
+   "sha1": "7b55f8c1150cae4d2fa525f608be01b5573e3ce7",
+   "slot": 45,
+   "slots": [
+    45
+   ],
+   "start": "BF9B",
+   "loop": "C400",
+   "loops": false,
+   "length": 8768,
+   "loopSample": null,
+   "period": null,
+   "f0": null,
+   "brightness": 1828.7,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 351
+  },
+  {
+   "sha1": "68d95bcdddabb064ef5cffa1662e4d6617f578e0",
+   "slot": 47,
+   "slots": [
+    47
+   ],
+   "start": "D8C7",
+   "loop": "DB34",
+   "loops": true,
+   "length": 9696,
+   "loopSample": 1104,
+   "period": null,
+   "f0": null,
+   "brightness": 1370.7,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 352
+  },
+  {
+   "sha1": "9f592ead16c35a9313611f83b17526e89db039cb",
+   "slot": 48,
+   "slots": [
+    48
+   ],
+   "start": "DE31",
+   "loop": "E422",
+   "loops": true,
+   "length": 7232,
+   "loopSample": 2704,
+   "period": null,
+   "f0": null,
+   "brightness": 1328.2,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 353
+  },
+  {
+   "sha1": "94f246d0a3c0b7b1a870a1480074cb9de17d1990",
+   "slot": 49,
+   "slots": [
+    49
+   ],
+   "start": "E7F7",
+   "loop": "F0EE",
+   "loops": true,
+   "length": 2784,
+   "loopSample": 4080,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 354
+  },
+  {
+   "sha1": "65ec8eed0fdaad55b99e876e1613c2a1433870cc",
+   "slot": 53,
+   "slots": [
+    53
+   ],
+   "start": "B290",
+   "loop": "BC95",
+   "loops": false,
+   "length": 14704,
+   "loopSample": null,
+   "period": null,
+   "f0": null,
+   "brightness": 1739.9,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 355
+  },
+  {
+   "sha1": "2ae91d32ab232fd0ac1f38fbb0486949e324f2ce",
+   "slot": 54,
+   "slots": [
+    54
+   ],
+   "start": "C84A",
+   "loop": "CC0D",
+   "loops": false,
+   "length": 4816,
+   "loopSample": null,
+   "period": null,
+   "f0": null,
+   "brightness": 1659.7,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 356
+  },
+  {
+   "sha1": "0c4a05eb10daf6f862a34cd3ea0c52dac6378b79",
+   "slot": 55,
+   "slots": [
+    55
+   ],
+   "start": "D888",
+   "loop": "D891",
+   "loops": true,
+   "length": 9808,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 1834.4,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 357
+  },
+  {
+   "sha1": "e335c21b3631e73fbde14f3b06ca732d9934b50f",
+   "slot": 56,
+   "slots": [
+    56
+   ],
+   "start": "E269",
+   "loop": "E272",
+   "loops": true,
+   "length": 5312,
+   "loopSample": 16,
+   "period": null,
+   "f0": null,
+   "brightness": 1367.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 358
+  },
+  {
+   "sha1": "b92e7a02507128133067f1a80b90dca316284c42",
+   "slot": 57,
+   "slots": [
+    57
+   ],
+   "start": "E27B",
+   "loop": "F12D",
+   "loops": true,
+   "length": 5280,
+   "loopSample": 6688,
+   "period": null,
+   "f0": null,
+   "brightness": 0.0,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 359
+  },
+  {
+   "sha1": "135e10007f2634b6bd996f8ef36452b88ac93556",
+   "slot": 59,
+   "slots": [
+    59
+   ],
+   "start": "A8DC",
+   "loop": "B0A1",
+   "loops": false,
+   "length": 19120,
+   "loopSample": null,
+   "period": null,
+   "f0": null,
+   "brightness": 1576.2,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 360
+  },
+  {
+   "sha1": "e9ed2248d059d775f4b95d12cf78ba9a989d3a9c",
+   "slot": 60,
+   "slots": [
+    60
+   ],
+   "start": "B33B",
+   "loop": "B6BF",
+   "loops": false,
+   "length": 14400,
+   "loopSample": null,
+   "period": null,
+   "f0": null,
+   "brightness": 1824.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 361
+  },
+  {
+   "sha1": "f7c2da6525eaf4910677559907228fec57a4fbff",
+   "slot": 61,
+   "slots": [
+    61
+   ],
+   "start": "C328",
+   "loop": "C5CB",
+   "loops": false,
+   "length": 7152,
+   "loopSample": null,
+   "period": null,
+   "f0": null,
+   "brightness": 1846.4,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 362
+  },
+  {
+   "sha1": "ea7198519af9fc78d755a69406d812bd850d0e69",
+   "slot": 62,
+   "slots": [
+    62
+   ],
+   "start": "CCB8",
+   "loop": "D447",
+   "loops": false,
+   "length": 2800,
+   "loopSample": null,
+   "period": null,
+   "f0": null,
+   "brightness": 1085.3,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 363
+  },
+  {
+   "sha1": "6a2a26e437a880792b361d5c2214840413985139",
+   "slot": 63,
+   "slots": [
+    63
+   ],
+   "start": "DDE9",
+   "loop": "E113",
+   "loops": true,
+   "length": 7360,
+   "loopSample": 1440,
+   "period": null,
+   "f0": null,
+   "brightness": 1338.5,
+   "peak": 28672,
+   "tracks": [
+    "dx-s01.spc"
+   ],
+   "id": 364
+  }
+ ],
+ "tracks": [
+  {
+   "spc": "dx-01.spc",
+   "title": "Overture",
+   "pc": "6E1E",
+   "dir": "0400"
+  },
+  {
+   "spc": "dx-02.spc",
+   "title": "Map",
+   "pc": "6E1E",
+   "dir": "0400"
+  },
+  {
+   "spc": "dx-03.spc",
+   "title": "Bloodlines",
+   "pc": "6E1E",
+   "dir": "0400"
+  },
+  {
+   "spc": "dx-04.spc",
+   "title": "Vampire Hunter",
+   "pc": "6E1E",
+   "dir": "0400"
+  },
+  {
+   "spc": "dx-05.spc",
+   "title": "Bloody Tears",
+   "pc": "6E1E",
+   "dir": "0400"
+  },
+  {
+   "spc": "dx-06.spc",
+   "title": "Cemetery",
+   "pc": "6E1E",
+   "dir": "0400"
+  },
+  {
+   "spc": "dx-07.spc",
+   "title": "Opus 13",
+   "pc": "6E1E",
+   "dir": "0400"
+  },
+  {
+   "spc": "dx-08.spc",
+   "title": "Picture of the Ghost Ship",
+   "pc": "6E1E",
+   "dir": "0400"
+  },
+  {
+   "spc": "dx-09.spc",
+   "title": "Beginning",
+   "pc": "6E1E",
+   "dir": "0400"
+  },
+  {
+   "spc": "dx-10.spc",
+   "title": "Den",
+   "pc": "6E1E",
+   "dir": "0400"
+  },
+  {
+   "spc": "dx-11.spc",
+   "title": "Cerberus",
+   "pc": "6E1E",
+   "dir": "0400"
+  },
+  {
+   "spc": "dx-12.spc",
+   "title": "Boss",
+   "pc": "6E1E",
+   "dir": "0400"
+  },
+  {
+   "spc": "dx-13.spc",
+   "title": "Illusionary Dance",
+   "pc": "6E1E",
+   "dir": "0400"
+  },
+  {
+   "spc": "dx-14.spc",
+   "title": "Rescued",
+   "pc": "6E1E",
+   "dir": "0400"
+  },
+  {
+   "spc": "dx-15.spc",
+   "title": "Stage Clear",
+   "pc": "6E1E",
+   "dir": "0400"
+  },
+  {
+   "spc": "dx-16.spc",
+   "title": "Game Over",
+   "pc": "6E1E",
+   "dir": "0400"
+  },
+  {
+   "spc": "dx-17.spc",
+   "title": "Ending",
+   "pc": "6E1E",
+   "dir": "0400"
+  },
+  {
+   "spc": "dx-18.spc",
+   "title": "Staff Roll",
+   "pc": "6E1E",
+   "dir": "0400"
+  },
+  {
+   "spc": "dx-s01.spc",
+   "title": "Chosen Fate",
+   "pc": "431E",
+   "dir": "0400"
+  },
+  {
+   "spc": "dx-s02.spc",
+   "title": "Death of Richter",
+   "pc": "C21E",
+   "dir": "0400"
+  }
+ ]
+}

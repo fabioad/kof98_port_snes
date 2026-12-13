@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""CJ ending songs: transcribed SF2 MIDIs -> SNESMOD .it with the Capcom
-(Final Fight Guy) BRR instruments.
+"""CJ ending songs: transcribed SF2 MIDIs -> SNESMOD .it with the Dracula X
+BRR instruments (the port's bank; set MUSIC_BANK to the Capcom pack to
+rebuild the old versions).
 
 The two MIDIs come from tools/audio_to_midi.py run on the SF2 Chun-Li ending
 recordings (intro + one loop).  Their timing is the recording's, so before
@@ -21,6 +22,7 @@ emulated S-DSP, as music/ffg_hq/tools/build_hq.py does for the other songs.
     python3 tools/build_cj_music.py            # writes assets/audio/cj/*.it
 """
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -36,7 +38,10 @@ from it_pattern_limit import fit_snesmod, layout, MAX_PATTERNS    # noqa: E402
 
 CJ = ROOT / 'assets/cj_ending'
 OUT = ROOT / 'assets/audio/cj'
-SAMPLES = ROOT / 'music/ffg_hq/capcom'
+# Instrument bank.  The port uses the Dracula X timbres; the Capcom bank is
+# kept for comparison (MUSIC_BANK=music/ffg_hq/capcom rebuilds the old pack).
+SAMPLES = Path(os.environ.get('MUSIC_BANK')
+               or (ROOT / 'music/kof98_dx_soundtest/dx_bank'))
 PREVIEW = ROOT / 'music/ffg_hq/previews'
 # survival-ending song, repaired SPC export (assets/audio/menu/crystal.spc is
 # the raw smconv export and renders silent under GME)
