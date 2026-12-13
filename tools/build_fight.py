@@ -13186,6 +13186,15 @@ def build_char(name, cfg, global_pal=None):
     _cmdn = arcade_combat.command_sids(name, set(cfg["moves"]), cfg["moves"])
     _cmdn = [_r for _r in _cmdn if _r[1] in (cns_statedefs or {})]
     cfg["_command_normals"] = _cmdn
+    # Kyo's Naraku Otoshi (mstate 320, down+C in the air) has no exit in the
+    # source CNS and the state -2 rules never mention it, so the dive froze on
+    # its last frame for ever (it even stayed put after whiffing).  Return to
+    # the landing state when its action ends, like the imported Oniyaki does
+    # for Iori; the sid is the free one command_sids() just handed out.
+    if name in ("kyo", "kyonests", "kyoash"):
+        for _r in _cmdn:
+            if _r[1] == 320:
+                cfg.setdefault("extra_trans", []).append((_r[0], 17, 1, 0))
     for _sid, _state, _anim in [_r[:3] for _r in _cmdn
                                 if _r[0] not in cfg["moves"]]:
         cfg["moves"][_sid] = _state
