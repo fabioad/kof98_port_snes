@@ -351,6 +351,14 @@ SDF_kind_ok:
     ; that follow re-check their own budget).  A refused chunk stays staged.
     jsl SprRoomFar
     bcs +
+    rep #$20                            ; debug: chunk refused (no vblank room)
+    .ACCU 16
+    phx
+    tyx
+    lda.l DBGREG_L+128,x
+    inc a
+    sta.l DBGREG_L+128,x
+    plx
     sep #$20
     .ACCU 8
     rtl
@@ -478,6 +486,16 @@ SDF_commit:
     sep #$20
     .ACCU 8
 SDF_flip:
+    rep #$20                            ; debug: pose committed (page flipped)
+    .ACCU 16
+    phx
+    tyx
+    lda.l DBGREG_L+132,x
+    inc a
+    sta.l DBGREG_L+132,x
+    plx
+    sep #$20
+    .ACCU 8
     lda FP+F_TILEPG,x
     eor #$60.b
     sta FP+F_TILEPG,x                   ; newly-uploaded page becomes visible
