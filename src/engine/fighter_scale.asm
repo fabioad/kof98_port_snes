@@ -522,8 +522,10 @@ FscBindYFar:
     and #$FF00.w
     rtl
 
-; A16 = signed 8.8 push velocity -> x 0.875 (1 - 1/8), so a hit or
-; a block opens the same number of reaches as in ARCADE.  Keeps X and Y.
+; A16 = signed 8.8 push velocity -> x 0.5 in the SNES layout.  The scaled
+; fighters are narrower, so the arcade separation opened more ground than a
+; combo can cross; half of the ARCADE push keeps strings possible.  Keeps X
+; and Y.
 FscVelXFar:
     .ACCU 16
     pha
@@ -544,13 +546,7 @@ FVX_pos:
     jsr FVX_mag
     rtl
 FVX_mag:
-    sta.w FSC_T0
-    lsr a
-    lsr a
-    lsr a
-    eor #$FFFF.w
-    sec
-    adc.w FSC_T0
+    lsr a                                  ; half the ARCADE separation
     rts
 
 ; A16 = distance in px as the CPU should judge it: its ranges are authored

@@ -187,13 +187,18 @@ MsuSelIntroEnterFar:
     sta.w MV_BASE1
     lda #MSU_LOGO_FRAMES.w
     sta.w MV_NFRAMES
-    ; Clear CGRAM + both BG2 maps so the pre-roll shows black, not the menu.
-    jsr MI_SetRegs
-    jsr MI_ResetVideo
+    ; Blank first: MI_SetRegs points TM at BG2 and moves its tile base while
+    ; the menu's INIDISP is still on, so the first lines of the logo screen
+    ; showed the old menu map for a frame.  Blank, then rebuild the video
+    ; registers and wipe CGRAM + both BG2 maps so the pre-roll is black.
     sep #$20
     .ACCU 8
     lda #$80.b
     sta.l INIDISP
+    jsr MI_SetRegs
+    jsr MI_ResetVideo
+    sep #$20                               ; MI_ResetVideo returns with A16
+    .ACCU 8
     lda #GS_INTRO_MSU.b                    ; same player state as the opening;
     sta.b gamestate                        ;   MV_DEST routes the exit
     lda #$81.b

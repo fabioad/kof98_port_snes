@@ -2046,7 +2046,9 @@ POST_CAL_REACTIVATED = {
     "mrbig":    [(87, 3000, 3000), (88, 3010, 3010),
                  (89, 3250, 3250)],
     "eiji":     [(87, 3020, 3020)],
-    "sakura":   [(87, 3050, 3000)],
+    # Shinku charge + Hadouken throw in one AIR action (3060): the 3050 ->
+    # 3052 ChangeState is not compiled, so the super only showed the charge.
+    "sakura":   [(87, 3050, 3060)],
 }
 # Reactivated command targets intentionally left off until their victim or
 # helper chains are ported.  The regression test skips these states.
