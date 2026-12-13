@@ -904,6 +904,11 @@
 .DEFINE HO_BSEL   $7E7F04               ; box index read by MakeBox
 .DEFINE HO_NLEFT  $7E7F05               ; boxes left in BoxUnion's scan
 .DEFINE HO_WIDE   $7E7F06               ; current box uses 16-bit coords
+.DEFINE HO_SIDE   $7E7F08               ; word: fighter of the box being decoded
+.DEFINE HO_GAINID $7E7F0A               ; byte: gain id for the current decode
+.DEFINE HO_GID    $7E7F0B               ; per side: SNES box-gain id (0 = none)
+.DEFINE HO_GTMP   $7E7F2A               ; word: gain scratch
+.DEFINE HO_GTMP2  $7E7F2C               ; word: gain scratch
 .DEFINE HO_U0     $7E7F13               ; BoxUnion result: x0,y0,x1,y1
 .DEFINE HO_U2     $7E7F15
 .DEFINE HO_U4     $7E7F17

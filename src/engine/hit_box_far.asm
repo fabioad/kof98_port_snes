@@ -56,6 +56,22 @@ BoxDecodeS:
     jsl FscBoxFar
     rts
 
+; X = fighter offset (aofs/vofs) -> HO_SIDE, the word index FscBoxFar uses to
+; pick the per-char SNES box gain.  Keeps X and A.
+SetBoxSide:
+    rep #$20                            ; A16 in and out (every caller is A16)
+    .ACCU 16
+    pha
+    txa
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    sta.l HO_SIDE
+    pla
+    rts
+
 ; Union (bounding rectangle) of the box record at boxp, into HO_U0..HO_U6.
 ; Used only to reject a disjoint pair of sets before the all-pairs walk.
 BoxUnion:
@@ -237,6 +253,8 @@ US_right:
 MakeBox:
     rep #$20
     .ACCU 16
+    ldx fofs
+    jsr SetBoxSide
     ldy #1                              ; first box follows the count byte
     sep #$20
     .ACCU 8
@@ -532,6 +550,7 @@ HitBoxTest:
     sta boxp+2
     rep #$20
     .ACCU 16
+    jsr SetBoxSide
     jsl BoxUnion
     ldx aofs
     jsr UnionWidenAtk
@@ -553,6 +572,7 @@ HitBoxTest:
     sta boxp+2
     rep #$20
     .ACCU 16
+    jsr SetBoxSide
     jsl BoxUnion
     ldx vofs
     jsr UnionScreen

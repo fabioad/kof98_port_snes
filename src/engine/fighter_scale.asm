@@ -91,6 +91,12 @@ SVB_load:
     sta.w FSC_OPT
     jsl ApplyDifficulty
 SVB_done:
+    ; Per-side SNES box gain (FscRow fills it once the char is resolved).
+    ; Cold WRAM can hold anything, and a zero here means "no correction".
+    stz.w HO_GID
+    stz.w HO_GID+2
+    stz.w HO_SIDE
+    stz.w HO_SIDE+1
     jsl FighterScaleApplyFar
     plp
     rtl
@@ -351,7 +357,7 @@ FscBoxFar:
     .INDEX 16
     lda.w FSC_ON
     and #$00FF.w
-    beq +
+    beq FBX_out
     lda scr0
     jsr FscX
     sta scr0
@@ -364,7 +370,105 @@ FscBoxFar:
     lda scr3
     jsr FscY
     sta scr3
-+   rtl
+    ; Full-scale SNES sets: the boxes come from art already multiplied by
+    ; char_scale, so they need a 1/char_scale correction on top of the 0.878
+    ; pass.  Ids: 1 = 1.171875 (+1/8 +1/32 +1/64), 2 = 1.25 (+1/4),
+    ; 3 = 1.375; 0 keeps the plain 0.878 all other fighters use.
+    phy                                 ; BoxDecodeS callers walk with Y
+    ldy.w HO_SIDE
+    lda.w HO_GID,y
+    and #$00FF.w
+    beq FBX_nogain
+    sep #$20
+    .ACCU 8
+    sta.w HO_GAINID
+    rep #$20
+    .ACCU 16
+    lda scr0
+    jsr FscGrow
+    sta scr0
+    lda scr1
+    jsr FscGrow
+    sta scr1
+    lda scr2
+    jsr FscGrow
+    sta scr2
+    lda scr3
+    jsr FscGrow
+    sta scr3
++   ply
+    rtl
+FBX_nogain:
+    ply
+    rtl
+FBX_out:
+    rtl
+
+; A16 signed -> A16 grown by the fraction in HO_GAINID:
+;   1 = +1/8 +1/32 +1/64 (1.171875), 2 = +1/4 (1.25), 3 = +3/8 (1.375).
+; The arithmetic shifts keep the sign, so negatives grow symmetrically and
+; the rounding error stays under a pixel.
+FscGrow:
+    .ACCU 16
+    sta.w HO_GTMP
+    lda.w HO_GAINID
+    and #$00FF.w
+    beq FG_out
+    cmp #2.w
+    beq FG_quarter
+    cmp #3.w
+    beq FG_three8
+    ; id 1: +1/8 +1/32 +1/64
+    lda.w HO_GTMP
+    ldx #3
+    jsr FscAsr
+    sta.w HO_GTMP2
+    lda.w HO_GTMP
+    ldx #5
+    jsr FscAsr
+    clc
+    adc.w HO_GTMP2
+    sta.w HO_GTMP2
+    lda.w HO_GTMP
+    ldx #6
+    jsr FscAsr
+    clc
+    adc.w HO_GTMP2
+    clc
+    adc.w HO_GTMP
+    rts
+FG_quarter:
+    lda.w HO_GTMP
+    ldx #2
+    jsr FscAsr
+    clc
+    adc.w HO_GTMP
+    rts
+FG_three8:
+    lda.w HO_GTMP
+    ldx #2
+    jsr FscAsr
+    sta.w HO_GTMP2
+    lda.w HO_GTMP
+    ldx #3
+    jsr FscAsr
+    clc
+    adc.w HO_GTMP2
+    clc
+    adc.w HO_GTMP
+    rts
+FG_out:
+    lda.w HO_GTMP
+    rts
+
+; A16 >> X, arithmetic (bit 15 copied in), X >= 1.  Clobbers X only.
+FscAsr:
+    .ACCU 16
+    cmp #$8000.w
+    ror a
+    dex
+    bne FscAsr
+    rts
 
 ; Pending frame offsets of the fighter at X (A8/X16).  Keeps X and Y.
 FscOffsFar:
@@ -551,6 +655,22 @@ FSR_find:
 FSR_store:
     txa
     sta.w FSC_ROW,y
+    ; SNES box gain: fighters whose reduced set was built from the full-size
+    ; art (Billy, Chang) need 1/char_scale on top of the 0.878 pass.  The id
+    ; comes from SnesCharTab+5 and is consumed by FscGrow.
+    cmp #$FFFF.w
+    beq FSR_nogain
+    lda.l SnesCharTab+5,x
+    and #$00FF.w
+    bra FSR_setgain
+FSR_nogain:
+    lda #0
+FSR_setgain:
+    sep #$20
+    .ACCU 8
+    sta.w HO_GID,y
+    rep #$20
+    .ACCU 16
 FSR_have:
     lda.w FSC_ROW,y
     tax

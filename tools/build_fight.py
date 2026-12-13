@@ -175,6 +175,30 @@ def char_scale_for(name, cfg):
     return cfg.get("char_scale", 1.0)
 
 
+# FIGHTER SCALE = SNES: fighters whose arcade art is capped for budget or
+# size (Billy, Chang) are built for the SNES set from the *full-size* art, so
+# OPTIONS > FIGHTER SCALE = SNES draws them at the same height as everyone
+# else.  Their hit boxes stay on the arcade tables, so the engine applies the
+# per-char gain (SnesCharTab+5 -> FscGrow) on top of the 0.878 pass.
+SNES_FULL_SCALE = {"billy", "chang"}
+
+
+def snes_box_gain(char_scale):
+    """Gain id for a full-scale SNES set (0 = none).
+
+    Hit boxes are scaled by SCALE_X from the arcade tables, which already
+    carry ``char_scale``; art built from the full-size cels needs the extra
+    1/char_scale, which the engine adds after the 0.878 lookup.  Ids:
+    1 = 1.171875 (+1/8 +1/32 +1/64), 2 = 1.25 (+1/4), 3 = 1.375.
+    """
+    need = 1.0 / char_scale
+    best, best_id = 9.9, 0
+    for gid, gain in ((0, 1.0), (1, 1.171875), (2, 1.25), (3, 1.375)):
+        if abs(gain - need) < best:
+            best, best_id = abs(gain - need), gid
+    return best_id
+
+
 def build_snes_set():
     """True when this build also carries the OPTIONS' reduced fighter set.
 
@@ -13830,6 +13854,19 @@ def build_char(name, cfg, global_pal=None):
 
     sprites = {key: sprite_or_blank(key) for key in wanted}
 
+    # Full-size art for the SNES set of the capped fighters (see
+    # SNES_FULL_SCALE).  ``char_scale`` is not applied here: the reducer takes
+    # the 0.878 pass from the original cels, and the grid shift it undoes is
+    # divided by the arcade scale to stay in the same pixel space.
+    snes_sprites = None
+    if build_snes_set() and name in SNES_FULL_SCALE and char_scale != 1.0:
+        def full_scale_sprite(key):
+            s = scale_sprite(sff.get(*key), coord_scale)
+            if s is not None and s.pix is not None:
+                return s
+            return sprite_or_blank(key)
+        snes_sprites = {key: full_scale_sprite(key) for key in wanted}
+
     # Optional ACT palette reference: map each per-sprite PCX color onto the
     # nearest color from the character's declared default palette before the
     # 15-color SNES quantization. This keeps a character's colors consistent
@@ -14706,9 +14743,14 @@ def build_char(name, cfg, global_pal=None):
     # FIGHTER SCALE = SNES: the same sprites, in the same id order, reduced.
     if build_snes_set():
         _red = fighter_scale.Reducer()
+        _src, _shift = sprites, spr_shift
+        if snes_sprites is not None:
+            _src = snes_sprites
+            _shift = {k: (x / char_scale, y / char_scale)
+                      for k, (x, y) in spr_shift.items()}
         for _k in spr_ids:
-            _red.add(sprites[_k], final_remap[_k], list(global_pal),
-                     spr_shift.get(_k, (0, 0)))
+            _red.add(_src[_k], final_remap[_k], list(global_pal),
+                     _shift.get(_k, (0, 0)))
         SNES_SETS[name] = _red
         print(f"{name}: SNES scale {len(_red.tiles)} chr bytes, "
               f"{_red.blob_size()} record bytes, {_red.lost} px lost")
@@ -20252,8 +20294,10 @@ def emit_fighter_scale(proj_order, proj_org, proj_size, pvs_bank):
     for name in CHARS:
         label = {"omegarugal": "OmegaRugal"}.get(
             name, name[0].upper() + name[1:])
+        _gain = (snes_box_gain(char_scale_for(name, CHARS[name]))
+                 if name in SNES_FULL_SCALE else 0)
         rows.append(f"    .dw Char{label}, {name}SnesOfs\n"
-                    f"    .db :{name}SnesOfs, 0\n"
+                    f"    .db :{name}SnesOfs, {_gain}\n"
                     f"    .dw {SNES_SLICES[name]}\n")
     write("snes_scale.inc", scale + rows)
 
