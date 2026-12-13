@@ -25812,8 +25812,24 @@ HHNG_keep:
 HHNG_fight:
     lda.w FSC_ON
     bne HHNG_snes
-    lda #0.b                             ; ARCADE: HudHdmaTick arms the
-    sta.l HDMAEN                         ;   gradient later in this vblank
+    ; ARCADE: the gradient alone (ch1-3) is armed here, in vblank, never from
+    ; the present.  HudHdmaTick used to do it at the end of the frame; when a
+    ; present ran long it either re-armed mid-picture (colour bytes landing in
+    ; CGADD) or gave up and left the gradient off for that frame, which showed
+    ; up as the HUD bands (timer, names, POW) switching colour.
+    sep #$20
+    .ACCU 8
+    lda.l HDMAEN
+    and #$0E.b
+    cmp #$0E.b
+    beq HHNG_arcade_ok
+    lda.w HUD_HDMA                       ; CgDma clears HDMAEN on every palette
+    bne +                                ;   upload; the channel registers
+    jsr HHT_prime                        ;   survive, so prime them once
++   jsr HHT_arm_en                       ; -> $0E
+HHNG_arcade_ok:
+    lda #1                               ; HHT_nograd resets the gradient
+    sta.w HUD_HDMA                        ;   when the fight ends
     rtl
 HHNG_snes:
     ; NMITIMEN is toggled around the intro/round setup, and re-enabling it in
@@ -26002,93 +26018,14 @@ HHT_out:
 +   plp
     rtl
 HHT_on:
-    lda.w FSC_ON
-    beq HHT_on_arcade
-    ; FIGHTER SCALE = SNES: HudHdmaNmiGate primes and arms the gradient in
-    ; vblank.  Touching A2A/NTRL/HDMAEN here runs with those channels already
-    ; transferring; a re-primed channel resumes one 4-byte group out of
-    ; phase, which is what put colour bytes into CGADD.
+    ; The gradient (and, under FIGHTER SCALE = SNES, the letterbox and the HUD
+    ; shift) is primed and armed by HudHdmaNmiGate at the top of the NMI, in
+    ; vblank.  Arming it from the present ran whenever the present ended, and a
+    ; long present ends inside the picture: the gradient was either restarted
+    ; mid-transfer (colour bytes into CGADD) or dropped for that frame (the HUD
+    ; bands flashed their resting colours).
     plp
     rtl
-HHT_on_arcade:
-    ; HDMA latches its tables at line 0, and the uploads above sometimes run
-    ; past it.  Re-arming then from the top of the tables pushed the whole
-    ; gradient 1-4 lines down for that frame: the flicker on the P2 name and
-    ; on the POW box.  Instead, when late, resume at each table's second
-    ; entry with its line count trimmed so it still lands on its usual line.
-    ; The first entry holds the resting colours, which every table's last
-    ; entry (line 223) already left in CGRAM.
-    ;
-    ; A channel enabled mid-frame may or may not transfer on its first
-    ; HBlank (bsnes: it does, from A2A).  Point A2A at entry 1's own colour
-    ; bytes and give it a long count, so that HBlank is harmless either way;
-    ; one line later DoTransfer is clear everywhere and A2A/NTRL are set
-    ; for real.  Channels are off here, so the registers can be primed now.
-    sei                                  ; the late path counts scanlines
-    jsr HHT_prime
-    jsl HHT_vposFar
-    cmp #225.b
-    bcc HHT_sync                         ; already inside the picture
-    cmp #250.b
-    bcc HHT_enable                       ; deep in vblank: line-0 init re-arms
-HHT_sync:
-    jsl HHT_nextlineFar                  ; start of a fresh line: the enable
-HHT_enable:                              ;   lands before its HBlank
-    jsr HHT_arm_en                       ; channels 1-3 (+ SNES bars/shift)
-    jsl HHT_vposFar
-    cmp #225.b
-    bcs HHT_armed                        ; vblank (incl. 261): init re-arms
-    cmp #7.b
-    bcc HHT_late
-    lda #0                               ; far too late: gradient off this
-    sta.l HDMAEN                         ;   frame (resting colours)
-    plp
-    rtl
-HHT_late:
-    ; Line V (0-6).  Entry 2 must transfer on line C (entry 1's count): it
-    ; is fetched when NTRL runs out, so from line V+1 NTRL = C - V - 1.
-    pha                                  ; V
-    eor #$FF.b                           ; -V-1
-    pha
-    clc
-    adc.l HudHdma3
-    pha                                  ; n3
-    lda 2,s
-    clc
-    adc.l HudHdma2
-    pha                                  ; n2
-    lda 3,s
-    clc
-    adc.l HudHdma1
-    pha                                  ; n1
-HHT_wait:
-    jsl HHT_vposFar                      ; wait for line V+1
-    cmp 5,s
-    beq HHT_wait
-    pla
-    sta.l $00431A
-    pla
-    sta.l $00432A
-    pla
-    sta.l $00433A
-    rep #$20
-    .ACCU 16
-    lda #HudHdma1+5
-    sta.l $004318                        ; A2A: entry 2
-    lda #HudHdma2+5
-    sta.l $004328
-    lda #HudHdma3+5
-    sta.l $004338
-    pla                                  ; drop -V-1 and V
-    sep #$20
-    .ACCU 8
-HHT_armed:
-    jsr HHT_arm_en
-    lda #1
-    sta.w HUD_HDMA
-    plp
-    rtl
-
 ; Prime the three gradient channels without enabling them: A1T points at
 ; each table's line-0 entry so the line-0 init reloads the real counts, while
 ; A2A/NTRL are set so a channel that does transfer on its first HBlank is
