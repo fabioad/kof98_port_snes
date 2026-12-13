@@ -2392,17 +2392,15 @@ MTS_cpu_legal:
     jsr MusPlaySong                     ; select theme: starts with the logo
 .IFDEF PVSNESLIB
 .IF MSU_LOGO_FRAMES > 0
-    sep #$20
-    .ACCU 8
-    lda.b msuok
-    beq +
-    lda #1
-    sta.b sfxtoken                      ; "THE KING OF FIGHTERS" with the logo
-    jml MsuSelIntroEnterFar             ; never returns: gs 19 plays the logo
-+   rep #$20
-    .ACCU 16
-.ENDIF
-.ENDIF
+    ; Hand the tail to the MSU player (bank 126): with a .msu it plays the
+    ; logo animation and then runs the same ShowSelect + gs 5; without one it
+    ; runs them immediately.  This bank has no spare byte, so the tail code
+    ; moves into the player instead of being duplicated.
+    jsr PpuInit
+    jsr LoadStaticGfx
+    jsr StagePick
+    jml MsuSelIntroEnterFar             ; never returns (ends in MainLoop)
+.ELSE
     jsr PpuInit
     jsr LoadStaticGfx                   ; HUD font + sparks (menu art used
     jsr StagePick                       ;   the same VRAM); reload a stage
@@ -2412,6 +2410,8 @@ MTS_cpu_legal:
     lda #5
     sta.b gamestate
     rts
+.ENDIF
+.ENDIF
 
 ; ============================================================================
 ;  endings (gs 8): two still sequences reusing InVCopy/InCgRam/InM1Regs.
@@ -3353,25 +3353,5 @@ LaunchVictim:
 MsuTitleEnterBridge:
     jsr TitleEnter
     jmp MainLoop
-
-.IF MSU_LOGO_FRAMES > 0
-; Same idea for the character-select logo animation: the player stops after
-; the last frame, so this bridge finishes what MenuSelect would have done
-; right after the music and enters the select screen (gs 5).
-MsuSelIntroBridge:
-    jsr PpuInit
-    jsr LoadStaticGfx
-    jsr StagePick
-    jsr ShowSelect
-    sep #$20
-    .ACCU 8
-    stz.b sfxtoken                      ; the callout already played with
-                                        ;   the logo; do not fire it twice
-    rep #$20
-    .ACCU 16
-    lda #5
-    sta.b gamestate
-    jmp MainLoop
-.ENDIF
 
 .ENDIF

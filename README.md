@@ -120,6 +120,11 @@ Com o arquivo `kof98-snes.msu` ao lado da ROM:
 - Os tiles de personagem são streamados do MSU-1.
 - As vozes streamadas e o final do Survivor (13 stills) funcionam.
 - O attract demo pode sortear o roster completo.
+- A **abertura da seleção de personagens**: a animação de 1 s do logo
+  "THE KING OF FIGHTERS" (extraída do vídeo de referência, 256×224 em
+  4 bpp) toca junto com o tema da seleção e o anúncio "THE KING OF
+  FIGHTERS", e termina entrando na tela de seleção. Sem o `.msu` ela é
+  simplesmente pulada.
 - Para jogar com **CJ**, segure **L+R** sobre **John** e confirme. CJ não
   ocupa outro espaço na seleção e pode aparecer como adversário da CPU em
   Single Play, Team Play e Survivor. Em luta, **L** esquiva no lugar,

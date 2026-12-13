@@ -1163,8 +1163,6 @@ FightPresentDispatch:
     cmp #GS_MK_SCENE.b
     beq FPD_static
     cmp #GS_INTRO_MSU.b
-    beq FPD_static
-    cmp #GS_SELINTRO.b
     bne +
 FPD_static:
     ; MsuVideoVblank runs from IntroNmiHandler at the top of the NMI, so the

@@ -63,6 +63,8 @@
 .DEFINE MV_DEST     $8640                 ; .w 0 = title, 1 = select screen
 .DEFINE MV_TMP      $8642                 ; .w scratch
 .DEFINE MV_TLEN     $8644                 ; .w table bytes (frames * 8)
+.DEFINE MV_STARTED  $8646                 ; .w 1 = video timeline may run
+.DEFINE MV_VOICE    $8648                 ; .w 1 = callout queued in pre-roll
 .DEFINE MV_PALBUF   $8700                 ; 128-byte palette buffer
 .DEFINE MV_CHUNK    4864                 ; bytes staged during active display
 .DEFINE MSU_VIDEO_POLL 65535             ; cold-start seek budget for the video
@@ -85,13 +87,13 @@ MsuIntroEnterFar:
     .ACCU 16
     stz.w MV_DEST                          ; finish -> title screen
     lda #MSU_VIDEO_TABLE_LO
-    sta.b scr4
+    sta.w MV_TBL0
     lda #MSU_VIDEO_TABLE_HI
-    sta.b scr5
-    lda.w MV_BASE0
-    sta.b scr6
-    lda.w MV_BASE1
-    sta.b scr7
+    sta.w MV_TBL1
+    lda #MSU_VIDEO_BASE_LO
+    sta.w MV_BASE0
+    lda #MSU_VIDEO_BASE_HI
+    sta.w MV_BASE1
     lda #MSU_VIDEO_FRAMES.w
     jsr MI_BeginVideo
     ; Arcade voice layer: MSU-1 audio track 1 (kof98-snes-1.pcm) plays over
@@ -149,47 +151,76 @@ MsuSelIntroEnterFar:
     lda #ENGINE_DB.b
     pha
     plb                                   ; .w vars below are WRAM ($7E)
+    lda.b msuok
+    beq SIE_nomsu                          ; no .msu: plain select screen
     lda #0
     sta.l $4200                            ; NMI off during the setup
     rep #$20
     .ACCU 16
     lda #1.w
     sta.w MV_DEST                          ; finish -> character select
+    stz.w MV_STARTED                       ; pre-roll: wait for the SPC queue
+    stz.w MV_VOICE                         ;   and for the callout effect
+    lda #$FFFF.w                           ;   to settle before frame 0 ticks.
+    sta.w IN_MTICKS                        ;   Not MV_FINISH: the tick treats
+                                           ;   that as "video over".  A swap
+                                           ;   cannot be due while IN_MTICK <
+                                           ;   IN_MTICKS; MsuIntroLoad sets the
+                                           ;   real value when the video starts.
     lda #MSU_LOGO_TABLE_LO
-    sta.b scr4
+    sta.w MV_TBL0
     lda #MSU_LOGO_TABLE_HI
-    sta.b scr5
+    sta.w MV_TBL1
     lda #MSU_LOGO_BASE_LO
-    sta.b scr6
+    sta.w MV_BASE0
     lda #MSU_LOGO_BASE_HI
-    sta.b scr7
+    sta.w MV_BASE1
     lda #MSU_LOGO_FRAMES.w
-    jsr MI_BeginVideo
+    sta.w MV_NFRAMES
+    ; Clear CGRAM + both BG2 maps so the pre-roll shows black, not the menu.
+    jsr MI_SetRegs
+    jsr MI_ResetVideo
     sep #$20
     .ACCU 8
-    lda #GS_SELINTRO.b
-    sta.b gamestate                        ; before NMI can look at it
+    lda #$80.b
+    sta.l INIDISP
+    lda #GS_INTRO_MSU.b                    ; same player state as the opening;
+    sta.b gamestate                        ;   MV_DEST routes the exit
     lda #$81.b
     sta.l $4200                            ; NMI + autojoy back on
+    rep #$20
+    .ACCU 16
+    jml MainLoop
+SIE_nomsu:
+    jmp SIE_finish                         ; no animation: straight to select
+
+; Shared tail (also reached from MI_Handoff after the last frame).  PpuInit,
+; LoadStaticGfx and StagePick already ran in MenuSelect; this is the part of
+; MenuSelect's tail that was moved here, plus the voice de-duplication.
+SIE_finish:
+    rep #$20
+    .ACCU 16
+    lda #1.w
+    sta.w MV_FINISH                        ; a late vblank must not re-assert
+                                           ;   BG2 over the new select art
+    jsl YLFar_ShowSelect                   ; backdrop, then char select
+    sep #$20
+    .ACCU 8
+    stz.b sfxtoken                         ; callout already played with the
+                                           ;   logo: do not fire it twice
+    lda #5
+    sta.b gamestate                        ; ShowSelect re-enabled NMI already
     rep #$20
     .ACCU 16
     jml MainLoop
 .ENDIF
 
 ; ---------------------------------------------------------------------------
-; Shared setup.  In: scr4/5 = frame-table address, scr6/7 = payload base,
+; Shared setup.  MV_TBL0/1 and MV_BASE0/1 must already hold the descriptor;
 ; A16 = frame count.  NMI must be off; the display is left blanked.
 ; ---------------------------------------------------------------------------
 MI_BeginVideo:
     sta.w MV_NFRAMES
-    lda scr4
-    sta.w MV_TBL0
-    lda scr5
-    sta.w MV_TBL1
-    lda scr6
-    sta.w MV_BASE0
-    lda scr7
-    sta.w MV_BASE1
     ; Read the frame table into WRAM once.  A direct byte copy is enough
     ; here: it runs once and avoids the shared MsuReadAlignedFar path, whose
     ; 24-bit destination bank byte aliases the scr3 chunk counter in this DP
@@ -210,6 +241,8 @@ MI_BeginVideo:
     stz.w MV_LOCK
     lda #1.w
     jsr MI_BeginStream                     ; stream frame 1 into buffer B
+    lda #1.w
+    sta.w MV_STARTED                       ; timeline may run
     rep #$20
     .ACCU 16
     rts
@@ -227,6 +260,49 @@ MsuIntroTickFar:
     jml MI_Handoff
 +   lda.w MV_FINISH
     bne MI_Handoff
+    lda.w MV_STARTED
+    bne MIK_running
+    ; Logo pre-roll: MenuSelect just swapped in the select module, so the SPC
+    ; is still loading the four UI effects and then the "THE KING OF FIGHTERS"
+    ; callout.  Each of those loads blocks MainLoop for several frames;
+    ; starting the video now would stretch its first (black) frames and the
+    ; 1.00 s cadence with them.  Hold the timeline on a black screen until the
+    ; queue drains, queue the callout, and start frame 0 once it is playing.
+    lda.l $7E46F8
+    bne MIK_hold
+    lda.w MV_VOICE
+    bne MIK_waitvoice
+    sep #$20
+    .ACCU 8
+    lda #1
+    sta.b sfxtoken                         ; callout lands with frame 0
+    sta.w MV_VOICE
+    rep #$20
+    .ACCU 16
+    bra MIK_hold
+MIK_waitvoice:
+    sep #$20
+    .ACCU 8
+    lda.b sfxtoken
+    rep #$20
+    .ACCU 16
+    and #$00FF.w
+    bne MIK_hold                           ; still loading the effect
+    sep #$20
+    .ACCU 8
+    lda #0
+    sta.l $4200                            ; frame 0 load needs the DMA ports
+    rep #$20
+    .ACCU 16
+    lda.w MV_NFRAMES
+    jsr MI_BeginVideo
+    sep #$20
+    .ACCU 8
+    lda #$81.b
+    sta.l $4200
+    rep #$20
+    .ACCU 16
+MIK_running:
     inc.w IN_MTICK
 MIK_done:
     jsr MV_StageChunk                       ; stage the next chunk while visible
@@ -234,6 +310,14 @@ MIK_done:
     .ACCU 8
     lda #$81.b
     sta.l $4200                            ; NMI + autojoy back on
+    rep #$20
+    .ACCU 16
+    jml MainLoop
+MIK_hold:
+    sep #$20
+    .ACCU 8
+    lda #$81.b
+    sta.l $4200
     rep #$20
     .ACCU 16
     jml MainLoop
@@ -256,13 +340,16 @@ MI_Handoff:
     .ACCU 16
     stz.w MV_STAGED                        ; no chunk left for a late vblank
     stz.w MV_LOCK
-    stz.w MV_FINISH
     stz.w MV_READY
     stz.w MV_TOTAL
     lda.w MV_DEST
     bne +
-    jml MsuTitleEnterBridge                ; opening -> title screen
-+   jml MsuSelIntroBridge                  ; logo -> character select
+    stz.w MV_FINISH                        ; opening: NMI stays off until
+    jml MsuTitleEnterBridge                ;   TitleEnter re-enables it
++   ; Logo path: keep MV_FINISH set.  ShowSelect turns NMI back on before the
++   ; select screen is complete, and a vblank in that window must not run the
++   ; video hook (it would re-assert BGMODE/TM=BG2 over the new art).
+    jml SIE_finish                         ; ShowSelect + gs 5 + MainLoop
 
 ; ---------------------------------------------------------------------------
 ; Load IN_MFRAME from the MSU into BG2.  Keeps the display blanked and NMI
@@ -1160,8 +1247,6 @@ IntroNmiHandler:
     jsl HudHdmaNmiGate                     ; HUD gradient HDMA: fight states only
     lda gamestate
     cmp #GS_INTRO_MSU.b
-    beq IntroNmi_video
-    cmp #GS_SELINTRO.b
     beq IntroNmi_video
     ; Present before the library waits for autojoy and scans controllers.
     ; Only an armed MainLoop wait may enter: its DP scratch is idle, unlike
