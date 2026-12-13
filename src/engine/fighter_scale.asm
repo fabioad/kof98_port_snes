@@ -522,10 +522,13 @@ FscBindYFar:
     and #$FF00.w
     rtl
 
-; A16 = signed 8.8 push velocity -> x 0.5 in the SNES layout.  The scaled
-; fighters are narrower, so the arcade separation opened more ground than a
-; combo can cross; half of the ARCADE push keeps strings possible.  Keeps X
-; and Y.
+; A16 = signed 8.8 push velocity -> x 27/32 in the SNES layout.  The scaled
+; fighters are narrower AND their light punch reaches less (67 px against 79
+; in ARCADE), so the separation has to shrink by that same ratio or a
+; point-blank light-punch string gains a hit.  Measured with the string
+; repeated at 10..26 frame gaps: 1/2 (14.6 px) gave 4 hits, 13/16 (23.8) still
+; gave 3 at the slow end; 27/32 (24.7 px) matches ARCADE's 3,3,3,3,2 for the
+; same gaps, with the push 16% shorter than ARCADE.  Keeps X and Y.
 FscVelXFar:
     .ACCU 16
     pha
@@ -546,7 +549,23 @@ FVX_pos:
     jsr FVX_mag
     rtl
 FVX_mag:
-    lsr a                                  ; half the ARCADE separation
+    sta.w FSC_T0
+    lsr a
+    lsr a
+    lsr a
+    sta.w FSC_T1                           ; x/8
+    lda.w FSC_T0
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    clc
+    adc.w FSC_T1                           ; x/32 + x/8 = 5x/32
+    sta.w FSC_T1
+    lda.w FSC_T0
+    sec
+    sbc.w FSC_T1                           ; x - 5x/32 = 27x/32
     rts
 
 ; A16 = distance in px as the CPU should judge it: its ranges are authored
