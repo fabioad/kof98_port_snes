@@ -1618,3 +1618,22 @@ NEW_CHARS['orochiyashiro'] = {
     'cmd_priority': ['QQCB_X', 'QQCB_Y', 'QQCB_A', 'QQCB_B', 'QQCF_X', 'QQCF_Y', 'QQCF_A', 'QQCF_B', 'FBF_X', 'HCF_X', 'HCF_Y', 'HCF_A'],
     'cmd_labels': {48: 'HCF X', 49: 'HCF Y', 50: 'HCF A', 51: 'QCB X', 52: 'QCB B', 53: 'QCB Y', 54: 'QCB A', 55: 'FBF X', 56: 'DFDF Y', 57: 'DFDF A', 58: 'DBDB A', 59: 'DBDB Y', 60: 'Y+Z', 85: 'DBDB X', 86: 'DBDB B', 87: 'DFDF X', 88: 'DFDF B', 89: 'XYZ', 67: 'BLOWBACK', 69: 'DODGE', 94: 'ROLL BACK', 95: 'ROLL FWD'},
 }
+
+NEW_CHARS['orochi'] = {
+    'sff': 'assets/characters/Orochi/Etc/Orochi.sff',
+    'air': 'assets/characters/Orochi/Etc/Orochi.air',
+    'cns': 'assets/characters/Orochi/Orochi_SNES.cns',
+    'cmd': 'assets/characters/Orochi/Orochi_SNES.cmd',
+    'buttons': {'x':16384,'y':64,'a':32768,'b':128,'c':32,'z':16},
+    'anims': {0:0,1:20,2:21,3:11,4:41,5:200,6:210,7:230,8:240,9:5000,10:5050,11:5300,12:10,13:12,14:40,15:42,16:43,17:47,18:5120,19:400,20:410,21:430,22:440,23:600,24:610,25:630,26:640,27:130,28:131,29:132,30:150,31:5000,32:5000,33:5000,34:5010,35:5010,36:5010,37:5020,38:5020,39:5020,40:5030,41:5110,42:150,43:150,44:152,45:100,46:105,47:195,48:1000,49:1110,50:1100,51:1150,52:1050,53:1060,54:1200,55:1200,56:1200,57:1200,58:850,59:3050,60:47,61:47,62:47,63:47,64:47,65:47,66:47,67:2050,68:47,69:2200,70:5020,71:5030,72:5050,73:5050,74:800,75:800,76:47,77:47,78:47,79:47,80:47,81:47,82:47,83:47,84:47,85:3000,86:3000,87:3100,88:3100,89:3200,90:181,91:170,92:47,93:5070,94:2250,95:2200,96:2000,97:47},
+    'moves': {5:200,6:210,7:230,8:240,19:400,20:410,21:430,22:440,23:600,24:610,25:630,26:640,45:100,46:105,47:195,48:1000,49:1110,50:1100,51:1150,52:1050,53:1060,54:1200,55:1210,56:1205,57:1215,58:850,59:3050,67:2050,69:2200,74:800,75:800,76:5000,77:5050,85:3000,86:3000,87:3100,88:3150,89:3200,90:181,91:170,92:191,94:2250,95:2200,96:2000},
+    'coord_scale': 1,
+    'char_scale': 0.81,
+    'damage_scale': 2.0,
+    'msu': True,
+    'display': 'OROCHI',
+    'hidden': True,
+    'calibration_profile': 'kof98_fluida',
+    'cmd_priority': ['HCBHCB_XY', 'QQCF_XY', 'QQCF_AB', 'QQCF_X', 'QQCF_A', 'QQCF_B', 'QCF_B', 'QCF_A'],
+    'cmd_labels': {48: 'HARAE', 49: 'UTSUSHIIWAI S', 50: 'UTSUSHIIWAI W', 51: 'TADASU', 52: 'UKEI W', 53: 'UKEI S', 54: 'HONOSUSORI P W', 55: 'HONOSUSORI P S', 56: 'HONOSUSORI K W', 57: 'HONOSUSORI K S', 58: 'IWATO', 59: 'MAX OOMIWA', 85: 'OOMIWA W', 86: 'OOMIWA S', 87: 'MAROKARE', 88: 'MAX MAROKARE', 89: 'YOMOTSU', 67: 'BLOWBACK', 69: 'DODGE', 94: 'ROLL BACK', 95: 'ROLL FWD'},
+}

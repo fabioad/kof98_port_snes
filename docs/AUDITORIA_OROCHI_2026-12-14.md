@@ -19,9 +19,8 @@ Sem hit/projétil no estado-raiz:
 - 54–57 (`1200`/`1210`/`1205`/`1215`) — helper 1220 / Projectile;
 - 87/88 (`3100`/`3150`) — Projectile com ProjTab zerado.
 
-Corrigido nesta auditoria: linhas explícitas de `projs` para 48/49/54/55/
-56/57/87/88. Ainda pendente: 50/51 (precisam de HitDef/Projétil do filho) e
-o **MAX Oomiwa 3050**, que não tem slot no elenco atual.
+Corrigido: `projs` para 48/49/50/54/55/56/57/87/88; 50/51 reativados para
+os estados 1101/1170; **MAX Oomiwa 3050** entrou no slot 59 (`QQCF_AB`).
 
 ## Orochi Chris
 
@@ -47,14 +46,19 @@ o **MAX Oomiwa 3050**, que não tem slot no elenco atual.
 - 89 (`3200`) — 3 Projectiles; `projs` explícito.
 - Paleta prateada: corrigida em commit separado (`palette_recolor`), ainda
   sem build de validação.
+- O fogo do idle do Chris é aproximado (`explod_override`), não um aura
+  contínuo.
 
 ## Orochi Yashiro
 
 - 51/52 (`1200`/`1250`) — o HitDef está em 1201/1251; slots reativados.
 - 56/57 (`11000`/`12000`) — HitDef em 11001/12001; slots reativados.
-- 60 (`6666`), 75 (`705`), 87/88 (`15000`/`16000`) e 89 (`50000`) ainda
-  não têm HitDef/Projétil no estado-raiz; alguns são apenas efeito/pose.
-  87/88 usam helper 15001/16001; precisa de um estudo à parte.
+- 60 (`6666`) e 89 (`50000`) são modos/power-up, não ataques: receberam
+  `explod_override` para o efeito.
+- 87/88 (`15000`/`16000`): o dano real está nos helpers 9500/9800; receberam
+  linhas explícitas de `projs` (vx=0) para conectar.
+- 75 (`705`) é a fase de arremesso (700 tem o HitDef e p1stateno 705); não
+  precisa de hitbox própria.
 
 ## Outros pontos
 

@@ -952,6 +952,7 @@ OVERRIDES.update({
             (56, 1205, "QCB_A", "~D, DB, B, a"),       # Honosusori kick weak
             (57, 1215, "QCB_B", "~D, DB, B, b"),       # Honosusori kick strong
             (58, 850, "HCF_B", "~B, D, DF, F, b"),     # Iwato command grab
+            (59, 3050, "QQCF_AB", "~D, DF, F, D, DF, F, a+b"),  # MAX Oomiwa
             (85, 3000, "QQCF_A", "~D, DF, F, D, DF, F, a"),  # Oomiwa weak
             (86, 3000, "QQCF_B", "~D, DF, F, D, DF, F, b"),  # Oomiwa strong
             (87, 3100, "QQCF_X", "~D, DF, F, D, DF, F, x"),  # Marokare
@@ -964,14 +965,14 @@ OVERRIDES.update({
         "cfg": {
             "hidden": True,
             "calibration_profile": "kof98_fluida",
-            "cmd_priority": ["HCBHCB_XY", "QQCF_XY", "QQCF_X",
+            "cmd_priority": ["HCBHCB_XY", "QQCF_XY", "QQCF_AB", "QQCF_X",
                              "QQCF_A", "QQCF_B", "QCF_B", "QCF_A"],
             "cmd_labels": {
                 48: "HARAE", 49: "UTSUSHIIWAI S", 50: "UTSUSHIIWAI W",
                 51: "TADASU", 52: "UKEI W", 53: "UKEI S",
                 54: "HONOSUSORI P W", 55: "HONOSUSORI P S",
                 56: "HONOSUSORI K W", 57: "HONOSUSORI K S",
-                58: "IWATO",
+                58: "IWATO", 59: "MAX OOMIWA",
                 85: "OOMIWA W", 86: "OOMIWA S",
                 87: "MAROKARE", 88: "MAX MAROKARE", 89: "YOMOTSU",
                 67: "BLOWBACK", 69: "DODGE",

@@ -5308,10 +5308,17 @@ if "orochi" in CHARS:
     _orc = CHARS["orochi"]
     _orc.setdefault("projs", {}).update({
         48: (0x0000, 10, 4), 49: (0x0400, 12, 4),
+        50: (0x0300, 12, 4),
         54: (0x0300, 14, 4), 55: (0x0300, 14, 4),
         56: (0x0300, 16, 4), 57: (0x0300, 16, 4),
+        59: (0x0000, 18, 4),
         87: (0x0000, 12, 4), 88: (0x0000, 12, 4),
     })
+    POST_CAL_REACTIVATED.setdefault("orochi", []).extend([
+        (50, 1101, 1100), (51, 1170, 1170),
+    ])
+    POST_CAL_REACTIVATED_OVERWRITE.setdefault(
+        "orochi", set()).update({50, 51})
 if "orochishermie" in CHARS:
     _osh = CHARS["orochishermie"]
     _osh.setdefault("projs", {}).update({
@@ -5328,6 +5335,16 @@ if "orochishermie" in CHARS:
     POST_CAL_REACTIVATED_OVERWRITE.setdefault(
         "orochishermie", set()).update({50, 51})
 if "orochiyashiro" in CHARS:
+    _oy = CHARS["orochiyashiro"]
+    _oy.setdefault("projs", {}).update({
+        87: (0x0000, 30, 4), 88: (0x0000, 45, 4),
+    })
+    _oy.setdefault("explod_override", {}).update({
+        6666: [(0, "MagicBurst", 0, -80, 20, 0x34),
+               (2, "FlameRise", 0, -60, 20, 0x34)],
+        50000: [(0, "MagicBurst", 0, -80, 20, 0x34),
+                (2, "FlameTop", 0, -100, 20, 0x34)],
+    })
     POST_CAL_REACTIVATED.setdefault("orochiyashiro", []).extend([
         (51, 1201, 1201), (52, 1251, 1251),
         (56, 11001, 11001), (57, 12001, 11001),
