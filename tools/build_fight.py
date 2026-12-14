@@ -15817,15 +15817,21 @@ def build_char(name, cfg, global_pal=None):
         sid = sys_cmd_sids.get(r["motion"].split("#", 1)[0])
         if sid is not None and sid in move_ids:
             r["state"] = sid
-    if (calibration and calibration.get("wire_dash")) or cfg.get("wire_dash"):
-        for sid, motion in ((45, "FF"), (46, "BB")):
-            if sid not in move_ids or motion not in cmddefs:
-                continue
-            if any(rule["state"] == sid for rule in rules):
-                continue
-            rules.append({"motion": motion, "held": 0, "nheld": 0,
-                          "posture": 1, "dist": 0, "nstate": 0,
-                          "state": sid})
+    # Every fighter that owns the run/backdash states gets the FF/BB matcher
+    # rows.  The source CMD alone is not enough: Benimaru's Run Fwd/Back
+    # entries are gated by a bogus `triggerall = command = "None"` (the
+    # matcher drops them), and Duck King has no Run block at all.  Both had
+    # states 45/46 wired but no reachable rule, so their dash silently
+    # disappeared.  Only the two states are required; a character without
+    # them still gets no row.
+    for sid, motion in ((45, "FF"), (46, "BB")):
+        if sid not in move_ids or motion not in cmddefs:
+            continue
+        if any(rule["state"] == sid for rule in rules):
+            continue
+        rules.append({"motion": motion, "held": 0, "nheld": 0,
+                      "posture": 1, "dist": 0, "nstate": 0,
+                      "state": sid})
     # x+y is both the CD blowback and the close throw in the source CMD;
     # MUGEN resolves them by trigger order.  The native matcher scans rows in
     # order, so put the throw first and gate it by range; the blowback row

@@ -1954,12 +1954,13 @@ def gen_char(key, cdir_name, defname, display):
     for _sid, (cn, _m, post) in motion_order:
         entry(f"special_{_sid}", wired[_sid], cn,
               "= A" if post == 4 else "!= A")
-    if (key in ("terry", "yuri")
-            or (calibration and calibration.get("wire_dash"))
-            or ov.get("cfg", {}).get("wire_dash")):
-        for _sid, cname in ((45, "FF"), (46, "BB")):
-            if _sid in wired:
-                entry(f"sys_{_sid}", wired[_sid], cname, "= S")
+    # Dash/backdash are system slots for every fighter that owns them.  Do
+    # not gate them on the input profile: characters whose source CMD has a
+    # bogus `command = "None"` gate (Benimaru) or no Run block (Duck King)
+    # ended up with states 45/46 wired but unreachable.
+    for _sid, cname in ((45, "FF"), (46, "BB")):
+        if _sid in wired:
+            entry(f"sys_{_sid}", wired[_sid], cname, "= S")
     # 95 = forward evade (StSpecial, keeps its VelSet), 94 = backward
     # evade (StAirSpec), 69 = neutral dodge.  Yuri is no longer a special
     # case: all fighters now share the same pad layout.
