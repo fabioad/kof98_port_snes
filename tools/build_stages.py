@@ -67,10 +67,14 @@ STAGE_NCOL = 15                     # 15 art colours + transparent per group
 STAGE_YOFS = {
     "KOF98-ChinaStage": 2,          # 16 px: front deck lip under the feet
 }
-# SNES layout set: 450x197 at the same 0.878 scale.  China does NOT use the
-# arcade map yofs here: the 450x197 art already puts the deck front edge under
-# the feet line (validated in the SNES China capture).
-STAGE_YOFS_SNES = {}
+# SNES layout set: 450x197 at the same 0.878 scale.  The same lip lands on art
+# row 161 (183 * 197/224) while the SNES fighters' feet are on row 167
+# (GROUND_Y 190 -> 182, lifted 8 px in ShowFighter), so with no offset the lip
+# crossed 6 px ABOVE their shins and they looked like they stood off the bow.
+# Two rows (16 px) put it 10 px below the feet, the arcade relationship (9 px).
+STAGE_YOFS_SNES = {
+    "KOF98-ChinaStage": 2,          # 16 px: deck lip under the SNES feet line
+}
 SNES450_DIR = os.path.join(ROOT, "assets/stages/stages_snes450")
 SNES450_ART_TILES = (57, 25)     # 456x200 working canvas of build_stage_snes450
 # file banks >= 64 map into the CPU $00-$3D:$8000 windows under ExHiROM;

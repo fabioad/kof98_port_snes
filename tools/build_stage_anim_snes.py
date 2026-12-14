@@ -36,6 +36,8 @@ import numpy as np
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from build_stages import STAGE_YOFS_SNES            # noqa: E402
 V2 = os.path.join(ROOT, "assets/stages/stages_v2")
 ANIM = os.path.join(V2, "anim")
 SNES = os.path.join(ROOT, "assets/stages/stages_snes450")
@@ -429,6 +431,9 @@ def emit(preview_dir=None):
         body = [f"StgAnimSnesS{i}: .DB 0\n    .DW 0\n"]
         ptrs = []
         desc_bytes = 3 + 2 * len(body)
+        # Clip cells live in map coordinates, so they must follow the static
+        # art shift (China's deck lip) or the animation lands rows above it.
+        yofs = STAGE_YOFS_SNES.get(name, 0)
         for ci_plan, (ticks, nposes, row0, col0, gw, gh, poses) in \
                 enumerate(plans):
             col_bands = min(slots[ci_plan], gw)
@@ -443,7 +448,7 @@ def emit(preview_dir=None):
                         ci = gy * gw + gx
                         if all(p[ci] is None for p in poses):
                             continue
-                        col, row = col0 + gx, row0 + gy
+                        col, row = col0 + gx, row0 + gy + yofs
                         # The stage map is 64x32 words at BG1MAP; a cell past
                         # column 63 would index into BG3MAP (the HUD) and paint
                         # HUD tiles over the stage.
