@@ -1439,3 +1439,33 @@ work/videos/death_combos_partial_2026-12-14.mp4
 
 O `--require-scripted` continua saindo com erro de propósito: ele cobra os 50,
 e **26 ainda não têm roteiro** (não é falha dos 24).
+
+### D15 fechado e o teto medido da forma do arcade (14/12/2026)
+
+Rom de **19:04** (escalas ajustadas de novo). O D15 (Chin × Billy, arcade
+"voadora cruzada; C; SDM", hits "4+") foi medido exaustivamente na forma do
+arcade:
+
+| Tentativa | Melhor resultado |
+| --- | --- |
+| `j9D, 236236B:S` | 16 hits, **191** |
+| `j9D, 2B, 236236B:S` | 16 hits, **198**, contínuo, sem KO |
+| `j9D, 2A, 236236B:S` | 197 |
+| `j9D, C, 236236B:S` | 3 hits, 70 (o C do port erra nessa distância) |
+| outros supers (`A`, `C`, `R`, `6321463214B`, `2363214A`) | 87–160 |
+
+A varredura cobriu setup (gap 84–108 × x1 100–124 × lead 0–8), `counter` (A–D),
+MAX ligado/desligado, `power` 2000/3000, `hp1` 40/100/None e a espera do super
+quadro a quadro (0–39) — **nada passa de 198**. Os dois pontos que faltam não
+saem de timing: é a diferença de dano do port nesse golpe.
+
+A única linha que fecha **KO** encadeia quatro supers (43 hits), verificada em
+Rig novo e de novo a partir do catálogo:
+
+```
+236236A:S, 236236C:S, 236236A:S, 236236R:S   43 hits, 200, KO  (relaxed 2)
+```
+
+Fica registrado que essa linha **não é a do vídeo do arcade** (que é voadora +
+C + um SDM); é a adaptação do port, com a justificativa acima. O portão dos
+scripted vai de 24 para **25** quando os outros 25 sem roteiro entrarem.
