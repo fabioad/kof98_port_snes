@@ -580,8 +580,8 @@ fora do agarrão do Ranbu.
 
 **Vídeo parcial (14/12/2026).** `work/videos/death_combos_partial_2026-12-14.mp4`
 — **24 combos**, 4:35, 59 MB, lado a lado arcade × port, regravado com a ROM
-de **14/12 08:08** (a que tem os golpes reabilitados e os deslocamentos
-corrigidos, com o roster completo). Todos os 24 passam na validação dessa ROM
+de **14/12 09:05** (a que tem os golpes reabilitados, os deslocamentos
+corrigidos, o roster completo e o C5). Todos os 24 passam na validação dessa ROM
 e nenhum trecho foi pulado. O índice fica em
 `death_combos_partial_2026-12-14.index.txt`.
 
