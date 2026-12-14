@@ -1417,3 +1417,25 @@ D28 e D37 passavam na ROM anterior (16:18) — a mudança de escala mexeu nas
 distâncias/caixas dessas partidas. Os três precisam de re-roteiro com o finder e
 verificação em Rig novo antes de voltarem ao vídeo. O índice de tempos foi
 regravado junto (`death_combos_partial_2026-12-14.index.txt`, 21 linhas).
+
+### D05, D28 e D37 re-roteirizados (14/12/2026 18:40)
+
+Os três roteiros que caíram com as escalas novas foram refeitos com o finder,
+mantendo a abertura `j9D` do arcade, e verificados num **segundo** Rig novo
+(não o que fez a busca). Portão dos 24 scripted: **24/24 PASS**.
+
+| Combo | Roteiro | Medido | Adaptação |
+| --- | --- | --- | --- |
+| D05 Terry × Chizuru | `j9D, 214214AC:S ×2` | 10 hits, 200, KO | só re-tempo: agora a direção é mantida até o salto (relaxed 2) |
+| D28 Iori × Billy | `j9D, 236236AC:S ×3` | 19 hits, 200, KO | o arcade usa `236236C`; no port só o AC chega a 200 (relaxed 1) |
+| D37 Kyo × Athena | `j9D, 214214B:S, 236236R:S` | 10 hits, 200, KO | mesmos golpes do arcade, re-temporizados (relaxed 1) |
+
+Vídeo parcial regravado com os 24 (bateria limpa, ROM de 17:02):
+
+```
+work/videos/death_combos_partial_2026-12-14.mp4
+4:34.7  1280x480  60 fps  61,3 MB  24 combos  0 pulados
+```
+
+O `--require-scripted` continua saindo com erro de propósito: ele cobra os 50,
+e **26 ainda não têm roteiro** (não é falha dos 24).
