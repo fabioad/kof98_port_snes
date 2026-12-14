@@ -20430,6 +20430,8 @@ ResetSuperFx:                           ; clear a leftover flash/dim color math
     sta.l SUPERFX
     sta.l SUPERFX_MODE
     sta.l WHITEFX
+    sta.b shaketmr
+    sta.b shakeamp
     sta.l CGWSEL
     sta.l CGADSUB
     stz.b winvoice                      ; also drop any deferred winner voice

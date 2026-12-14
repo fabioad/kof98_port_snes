@@ -129,6 +129,9 @@ MkCombatEnterFar:
     cmp #85.w
     beq OWE_check
     cmp #86.w
+    beq OWE_check
+    cmp #92.w
+    beq OWE_intro
     bne OWE_done
 OWE_check:
     ldx fofs
@@ -140,6 +143,23 @@ OWE_check:
     lda #72
     sta.l WHITEFX
     sta.l WHITEFX_TOTAL
+    bra OWE_restore8
+OWE_intro:
+    ; Orochi's boss entrance: S_INTRO (92) is the get-up animation that
+    ; follows the landing.  Shake the stage under it; MkNormalIntro clears
+    ; the quake when the FIGHT banner starts, so it never leaks into the
+    ; round.
+    ldx fofs
+    sep #$20
+    .ACCU 8
+    lda FP+F_CHAR,x
+    cmp #OROCHI_ID.b
+    bne OWE_restore8
+    lda #50
+    sta.b shaketmr
+    lda #4
+    sta.b shakeamp
+    bra OWE_restore8
 OWE_restore8:
     rep #$20
     .ACCU 16

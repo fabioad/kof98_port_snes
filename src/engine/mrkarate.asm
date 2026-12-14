@@ -720,6 +720,8 @@ IT_entrance:
 IT_start:
     lda #0
     sta.w T_ENTERFLAG                    ; entrance finished: camera free
+    sta.b shaketmr                       ; the boss get-up quake ends with
+    sta.b shakeamp                       ;   the intro, never in the round
     lda #1.b                              ; GO over -> round is live
     sta gamestate
     php
