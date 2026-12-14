@@ -1552,7 +1552,25 @@ PpuInit:
     lda #:HudPal2Rest
     sta scr3
     jsr CgDma
-    lda #160                            ; OBJ palette 2: hit sparks
+    ; FIGHTER SCALE = SNES: the bottom HUD moves 12 px up, out of the arcade
+    ; CGRAM gradient band, so palette 2 made the POW digits white/olive
+    ; instead of the arcade blue/cream.  The POW digits use BG3 palette 1
+    ; (CGRAM 4..7, unused by the HUD map) with this fixed palette.
+    lda.w FSC_ON
+    beq +
+    lda #4
+    sta.l CGADD
+    lda #<PowPalSnes
+    sta scr0
+    lda #>PowPalSnes
+    sta scr0+1
+    lda #8
+    sta scr1
+    stz scr1+1
+    lda #:PowPalSnes
+    sta scr3
+    jsr CgDma
++   lda #160                            ; OBJ palette 2: hit sparks
     sta.l CGADD
     lda #<SparkPal
     sta scr0
@@ -25944,9 +25962,18 @@ DrawPowerCounters:
 +   tya
     asl
     asl
+    sta scr3
+    lda.w FSC_ON
+    and #$00FF.w
+    beq +
+    lda scr3
+    clc
+    adc #PDIG1Snes_W
+    bra ++
++   lda scr3
     clc
     adc #PDIG1_W
-    sta scr3
+++  sta scr3
     ldx #((23*32+0)*2).w                 ; inside the cream box (P1)
     jsr PD_draw
     lda FP+F_POWER+FP2OFS
@@ -25961,9 +25988,18 @@ DrawPowerCounters:
 +   tya
     asl
     asl
+    sta scr3
+    lda.w FSC_ON
+    and #$00FF.w
+    beq +
+    lda scr3
+    clc
+    adc #PDIG2Snes_W
+    bra ++
++   lda scr3
     clc
     adc #PDIG2_W
-    sta scr3
+++  sta scr3
     ldx #((23*32+30)*2).w                ; inside the cream box (P2)
     jsr PD_draw
     rep #$20

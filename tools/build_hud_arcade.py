@@ -25,6 +25,7 @@ TILE_MAX = 1024
 PRIO = 0x2000
 PAL2 = PRIO | (2 << 10)          # gradient palette (HDMA)
 PAL3 = PRIO | (3 << 10)          # navy / blue / white
+PAL1 = PRIO | (1 << 10)          # SNES POW digit: fixed, no gradient
 
 # BG3 pixel rows of each HDMA band (screen line == BG line, BG3 VOFS = 0).
 TIMER_Y = 8          # rows 1..3, 24 lines
@@ -699,6 +700,17 @@ def build(lb_dir, files, fspr, go_key, ko_key, fnt_v1, sff_imgs, fnt_v2_sff,
                f"CDIG_W = ${PAL2 | cdig:04X}\n"
                f"PDIG1_W = ${PAL2 | pdig[0]:04X}\n"
                f"PDIG2_W = ${PAL2 | pdig[1]:04X}\n"
+               # FIGHTER SCALE = SNES shifts the bottom HUD 12 px up, so the
+               # CGRAM gradient (authored per arcade screen line) no longer
+               # crosses the POW box and the digits came out white/olive
+               # instead of blue/cream.  Draw just the POW digits with a
+               # fixed palette (BG3 palette 1 = CGRAM 4..7, unused by the
+               # map) carrying the arcade POW colours.
+               f"PDIG1Snes_W = ${PAL1 | pdig[0]:04X}\n"
+               f"PDIG2Snes_W = ${PAL1 | pdig[1]:04X}\n"
+               f"PowPalSnes: .dw "
+               + ",".join(f"${bgr(c):04X}" for c in
+                          ((0, 0, 0), POW_DARK, POW_BLUE, POW_CREAM)) + "\n"
                f"NAMEI_P1 = ${PAL3:04X}\n"
                f"NAMEI_P2 = ${PAL2:04X}\n")
     inc.append("HudPal2Rest: .dw " + ",".join(
