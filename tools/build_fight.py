@@ -5299,6 +5299,60 @@ if "orochiyashiro" in CHARS:
     _oy = CHARS["orochiyashiro"]
     _oy["tween_skip_sids"] = list(range(98))
 
+# --- Orochi forms: audit fixes (2026-12-14) -------------------------------
+# The four Orochi packages put many attacks in helpers/projectile children;
+# the native engine does not run MUGEN helpers, so those slots had no hit
+# data.  Give the projectile slots explicit shared-pool rows and point the
+# child-HitDef slots at the child state instead of the empty root.
+if "orochi" in CHARS:
+    _orc = CHARS["orochi"]
+    _orc.setdefault("projs", {}).update({
+        48: (0x0000, 10, 4), 49: (0x0400, 12, 4),
+        54: (0x0300, 14, 4), 55: (0x0300, 14, 4),
+        56: (0x0300, 16, 4), 57: (0x0300, 16, 4),
+        87: (0x0000, 12, 4), 88: (0x0000, 12, 4),
+    })
+if "orochishermie" in CHARS:
+    _osh = CHARS["orochishermie"]
+    _osh.setdefault("projs", {}).update({
+        48: (0x0400, 12, 4), 49: (0x0400, 14, 4),
+        52: (0x0300, 10, 4), 53: (0x0300, 10, 4),
+        54: (0x0300, 12, 4), 55: (0x0300, 12, 4),
+        85: (0x0300, 16, 4), 86: (0x0300, 18, 4),
+        87: (0x0300, 16, 4), 88: (0x0300, 18, 4),
+        89: (0x0000, 20, 4),
+    })
+    POST_CAL_REACTIVATED.setdefault("orochishermie", []).extend([
+        (50, 1801, 1801), (51, 1851, 1801),
+    ])
+    POST_CAL_REACTIVATED_OVERWRITE.setdefault(
+        "orochishermie", set()).update({50, 51})
+if "orochiyashiro" in CHARS:
+    POST_CAL_REACTIVATED.setdefault("orochiyashiro", []).extend([
+        (51, 1201, 1201), (52, 1251, 1251),
+        (56, 11001, 11001), (57, 12001, 11001),
+    ])
+    POST_CAL_REACTIVATED_OVERWRITE.setdefault(
+        "orochiyashiro", set()).update({51, 52, 56, 57})
+if "orochichris" in CHARS:
+    _oc = CHARS["orochichris"]
+    _oc.setdefault("projs", {}).update({
+        48: (0x0300, 12, 4), 49: (0x0300, 14, 4),
+        85: (0x0300, 16, 4), 86: (0x0300, 18, 4),
+    })
+    POST_CAL_REACTIVATED.setdefault("orochichris", []).extend([
+        (87, 2301, 2301), (89, 3910, 3910),
+    ])
+    POST_CAL_REACTIVATED_OVERWRITE.setdefault(
+        "orochichris", set()).update({87, 89})
+    # Idle hand fire: the source keeps a small flame Explod alive in state 0.
+    # The port has no Explod controller, so attach the shared flame art to
+    # the idle state start (and its loop tick).
+    _oc.setdefault("explod_override", {})[0] = [
+        (0, "FlameRise", -18, -70, 20, 0x34),
+        (2, "FlameTop", 18, -92, 20, 0x34),
+    ]
+
 if "choi" in CHARS:
     # Standing normals of 23 tall fighters (Heidern, Kyo, Clark, Geese, ...)
     # have their active box bottom between -77 and -91, above Choi's -75
