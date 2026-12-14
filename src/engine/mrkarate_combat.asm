@@ -1371,13 +1371,21 @@ ProjVictimDownFar:
     plx
     rtl
 PVD_stun:
+    ; D8: per-shot class (super_lock.asm).  Class 1/2 sets the longer push
+    ; window measured in the arcade; class 0 falls through to the default.
+    jsl ProjStunSetFar
+    bcs PVD_done
     ldx fofs
     sep #$20
     .ACCU 8
-    lda #8.b
+    ; D8 (MAME, 13/12/2026): every measured arcade shot keeps the victim in
+    ; hitstun for 11 ticks (handler 1DB1A, contact+1..+11): Ryo, Robert, Iori,
+    ; Mai, King and Kensou all match.  The port used 8.
+    lda #11.b
     sta FP+F_HTIMER,x
     lda #5.b
     sta FP+F_SLIDE,x
+PVD_done:
     rep #$20
     .ACCU 16
     plx

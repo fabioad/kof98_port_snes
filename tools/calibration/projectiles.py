@@ -618,6 +618,25 @@ PROJECTILE_CALIBRATION = {
 # row's damage byte with $80 (damage itself is capped below 128) and ProjHit
 # reads that bit to switch the victim to the trip-fall knockdown instead of
 # the ordinary 8-tick hitstun.
+# Per-shot victim reaction class (D8, MAME 13/12/2026).
+#   0 = engine default (11 ticks, 30 px)
+#   1 = short push: 22 ticks, 28 px   (handler 1BC1E)
+#   2 = long push:  42 ticks, 62 px   (handler 1BC1E)
+# The class rides in bits 6-7 of the ProjTab hit-sound byte so it survives
+# both the native spawn and the queued Kyokugen launch without a new field.
+# Only the moves measured in the arcade are listed; everything else keeps
+# the default.  King's QCF+B/D (sids 48/49) is the 42/62 class; his QCF+A
+# is a different move and must not be conflated.
+PROJECTILE_STUN = {
+    "iori": {48: 2, 49: 2},
+    "mai": {64: 2, 65: 2},
+    "king": {48: 2, 49: 2},
+    # Ryo's Reppuken and Robert's shot launch the victim in the arcade
+    # (class 3): ~48 px up and 161 px forward, 91 ticks until neutral.
+    "ryo": {60: 3, 61: 3},
+    "robert": {58: 3, 59: 3},
+}
+
 PROJECTILE_KNOCKDOWN = {
     # CJ's bat-swinging homie drops the victim on contact.
     "cj": (53,),

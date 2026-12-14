@@ -587,6 +587,157 @@ LKC_left:
 LKC_out:
     rts
 
+; D5: corner recoil distance.  The arcade moves the *attacker* back by the
+; distance the cornered victim would have slid: 63 px for the heavy impulse
+; (3008) and 28 px for the light one (1472), measured in MAME on 13/12/2026.
+; Input: scr2 = the denied push velocity (signed, 8.8).  Output: scr3 = the
+; signed recoil.  Kept here because the Fight bank is already full; the old
+; "x6 of the velocity" gave 70.5 / 34.5 px, 12% and 23% too far.
+CornerRecoilFar:
+    php
+    rep #$20
+    .ACCU 16
+    lda scr2
+    and #$7FFF.w                            ; |push velocity|
+    cmp #3000.w
+    bcc +
+    lda #(63*256).w
+    bra ++
++   lda #(28*256).w
+++  sta scr3                                ; recoil distance
+    lda scr2
+    bmi +                                   ; pushed left -> recoil right;
+                                            ; pushed right -> recoil left
+    lda scr3
+    eor #$FFFF.w
+    inc a
+    sta scr3
++   plp
+    rtl
+
+; D8: per-shot victim reaction class.  The generator packs it into bits 6-7
+; of the shot's hit-sound byte (ProjTab +3), so it survives both the native
+; spawn and the queued Kyokugen launch without a new field.  Class 0 keeps
+; the engine default (11 ticks / 5 slide).  Class 1 = 22 ticks / 28 px,
+; class 2 = 42 ticks / 62 px, class 3 = launch (MAME 13/12/2026: 91 ticks,
+; ~48 px up, ~161 px forward).
+; Input: X = spark slot, fofs = victim (F_VX already set to +/-6 by ProjPushFar).
+; Output: carry set when a class was applied; SPK_AY bits 14-15 are cleared so
+; PH_fx plays the real sound id.
+ProjStunSetFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    lda.w SPARKS+SPK_AY,x
+    and #$C000.w
+    beq PSS_none
+    pha                                  ; class bits
+    lda.w SPARKS+SPK_AY,x
+    and #$3FFF.w
+    sta.w SPARKS+SPK_AY,x                ; plain damage/sound for SfxPlay
+    pla
+    cmp #$4000.w
+    beq PSS_short
+    cmp #$8000.w
+    beq PSS_long
+    ; class 3: launch.  Mark a soft knockdown (F_LOCK bit5, read at landing
+    ; before EnterState clears the byte) and lift the victim.
+    ldx fofs
+    sep #$20
+    .ACCU 8
+    lda FP+F_LOCK,x
+    ora #$20.b
+    sta FP+F_LOCK,x
+    lda #$FF.b                           ; hitstun outlasts the flight
+    sta FP+F_HTIMER,x
+    sta FP+F_SLIDE,x
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    lda #$F980.w                         ; VY = -6.5 px/tick -> ~48 px up
+    sta FP+F_VY,x
+    lda #$0596.w                         ; |VX| = 5.59 px/tick -> ~161 px in the air
+    bra PSS_vx
+PSS_short:
+    lda #22.w
+    bra PSS_timer
+PSS_long:
+    lda #42.w
+PSS_timer:
+    ldx fofs
+    sep #$20
+    .ACCU 8
+    sta FP+F_HTIMER,x
+    sta FP+F_SLIDE,x
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    cmp #22.w
+    beq PSS_vshort
+    lda #$017A.w                         ; long: 1.477 px/tick x 42 -> ~62 px
+    bra PSS_vx
+PSS_vshort:
+    lda #$0146.w                         ; short: 1.273 px/tick x 22 -> ~28 px
+PSS_vx:
+    pha                                  ; magnitude
+    ldx fofs
+    lda FP+F_VX,x
+    bpl +
+    pla                                  ; keep the push direction
+    eor #$FFFF.w
+    inc a
+    bra ++
++   pla
+++  sta FP+F_VX,x
+    plp
+    sec
+    rtl
+PSS_none:
+    plp
+    clc
+    rtl
+
+; StHit landing (fofs = victim): a soft projectile knockdown (F_LOCK bit5,
+; set by class 3 above) lies down for SOFTDOWN ticks instead of LIEDOWN.
+; Every other knockdown keeps LIEDOWN.  Called in place of the inline
+; S_DOWN + LIEDOWN block, which also frees Fight-bank space.
+ProjLandDownFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    ldx fofs
+    sep #$20
+    .ACCU 8
+    lda FP+F_LOCK,x
+    and #$20.b
+    beq PLD_hard
+    rep #$20
+    .ACCU 16
+    stz FP+F_VX,x                        ; the launch stops at touchdown
+    lda #35.w                            ; soft: shorter lie before get-up
+    bra PLD_have
+PLD_hard:
+    lda #LIEDOWN.w
+PLD_have:
+    sep #$20
+    .ACCU 8
+    pha                                  ; EnterState must not lose the timer
+    lda #S_DOWN.b
+    rep #$20
+    .ACCU 16
+    jsl MkCombat_EnterState
+    ldx fofs
+    sep #$20
+    .ACCU 8
+    pla
+    sta FP+F_HTIMER,x
+    rep #$20
+    .ACCU 16
+    plp
+    rtl
+
 .INCLUDE "gen_fight/super_lock_tabs.inc"
 
 .ENDS

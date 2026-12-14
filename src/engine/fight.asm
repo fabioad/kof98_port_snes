@@ -10330,11 +10330,9 @@ StHit:
     cmp #(JOY_A|JOY_B).w
     bne +
     jmp RollRecover
-+   lda #S_DOWN
-    jsr EnterState
-    ldx fofs
-    lda #LIEDOWN.w
-    sta FP+F_HTIMER,x
++   ; soft projectile knockdowns use a shorter lie (ProjLandDownFar);
+    ; every other landing still lies for LIEDOWN.
+    jsl ProjLandDownFar
     jmp StateRet
 SH_tmr:
     lda FP+F_HTIMER,x
@@ -11852,15 +11850,12 @@ HO_push_left:
 HO_cp_recoil:
     jsl SuperLockSidFar                     ; a locking super keeps pressing
     bcs HO_cp_done                          ;   the cornered victim: no recoil
-    lda scr2
-    eor #$FFFF.w
-    inc a                                   ; recoil points back at attacker
-    sta scr3
-    asl a
-    clc
-    adc scr3
-    asl a                                   ; *6 of the denied slide
-    sta scr3
+    ; D5 (MAME, 13/12/2026): the arcade recoils the attacker by the same
+    ; distance the victim would have slid -- 63 px for the heavy impulse
+    ; (3008) and 28 px for the light one (1472).  The old x6 of the denied
+    ; velocity gave 70.5 / 34.5 px, 12% and 23% too far.  The routine lives
+    ; in super_lock.asm (FREE section) because the Fight bank is full.
+    jsl CornerRecoilFar                     ; scr3 = signed recoil
     ldx aofs
     lda scr3
     jsr AddXClamped

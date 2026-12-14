@@ -76,6 +76,23 @@ for _alt in ("kyonests", "kyoash"):
 WIRED_COMMAND_NORMALS = {"shingo": (53,),
                          "daimon": (58,)}
 # Borrowed HitDef (state without one of its own): (char, state) -> source.
+# K11 (docs section 7, D11): supers that must NOT knock the victim down.
+# The arcade follows the move, but the imported HitDefs floor on the last
+# contact, which is what blocks the 2S death combos (two supers in one combo).
+# Shape is the same as build_fight.LATE_HITDEF_OVERRIDES: fighter -> {sid:
+# HitDef fields}, merged after apply_profile.  Empty until each state is
+# confirmed against the arcade; tools/probe_super_knockdown.py measures the
+# port side (a knockdown is the victim entering S_DOWN/S_GETUP).
+SUPER_FALL_OVERRIDES = {}
+
+# K2 (docs section 7, D2): states that may pick a victim lying on the floor
+# (a true OTG).  The arcade's 2S death combos need this: the first super
+# leaves the victim down and the second starts from the floor (see the stills
+# of D07/D09).  The gate reads LockTab bit5, which build_fight sets for these
+# sids; everything else still requires the victim to be airborne or the fall
+# to be open.  Evidence: kof98-death-combos.mp4, the 2S cases.
+OTG_STATES = {}
+
 BORROW_HITDEF = {("benimaru", 300): 240}
 # Chain into another light, never into a special (rule R6).
 NO_SPECIAL_CANCEL = {"ryo": (21,), "yuri": (21,), "chin": (21,), "mai": (21,), "kyo": (21,),

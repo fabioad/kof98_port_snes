@@ -85,9 +85,52 @@ class Finder(cs.Search):
                 if idle > 6: break
         return False, self.hp0 - hp, ok
 
+    def move(self, state, step, w, held, frames):
+        """Approach action: wait until the fighter can act, then run forward.
+
+        The engine only enters S_RUNF (45) on a 6, neutral, 6 tap; holding
+        forward just walks, which is too slow to follow a projectile.  Returns
+        (used pad frames, post state, hits) or None while still recovering.
+        """
+        c = self.c
+        c.load(state)
+        pre = [set(held)] * w
+        self.run(pre)
+        if self.st() not in (0, 5):
+            return None
+        right = cs.facing(c)
+        d = cs.dirset(step.dirs[-1] or "6", right) | held
+        body = [set(d)] * 2 + [set(held)] * 2 + [set(d)] * frames
+        self.run(body)
+        return pre + body, c.save(), self.hits()
+
     def tries(self, node, text, waits):
         state, log, held, n = node[:4]
         step = cs.Step(text); out = []
+        if step.kind.startswith("run"):
+            # "66:run40": double-tap forward and run 40 ticks (no hit needed).
+            frames = int(step.kind[3:] or 30)
+            for w in waits:
+                r = self.move(state, step, w, held, frames)
+                if r:
+                    used, post, hits = r
+                    out.append((post, log + [(text, used, None)], held, hits))
+                    break
+            return out
+        if step.kind == "mv":
+            # "236A:mv": play the step without requiring a hit (the projectile
+            # is still travelling); the next step is the approach.
+            for w in waits:
+                self.c.load(state)
+                pre = [set(held)] * w
+                self.run(pre)
+                right = cs.facing(self.c)
+                fr = step.frames(right, 2, 2, held)
+                self.run(fr)
+                out.append((self.c.save(),
+                            log + [(text, pre + fr, None)], held, self.hits()))
+                break
+            return out
         for w in waits:
             for dt, gap in (((2, 1),) if not step.dirs[:-1] else ((2, 1), (3, 1))):
                 self.c.load(state)
@@ -119,8 +162,10 @@ class Finder(cs.Search):
             for nd in level:
                 after = nd[1][-1][0] if nd[1] else ""
                 was_super = after.endswith(":S")
-                if not was_super: toks = su + cn + sp + ["C", "2C", "D", "2A", "2B"]
-                else: toks = su + sp[:3] + ["C", "2C"]
+                if not was_super:
+                    toks = su + cn + sp + ["C", "2C", "D", "2A", "2B",
+                                           "66:run30"]
+                else: toks = su + sp[:3] + ["C", "2C", "B", "D", "2A", "2B"]
                 for t in toks:
                     if time.time() > end: break
                     if t == after and t.endswith(":cn"): continue

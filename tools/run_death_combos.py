@@ -74,6 +74,34 @@ PLAN = {
 }
 
 
+# PJ (run with the projectile) opening: "236A:mv" fires the special without
+# requiring a hit, "66:run40" double-taps forward and runs 40 ticks.  Only the
+# combos whose arcade video actually runs behind a shot are listed.
+PJ_OPEN = {
+    "D07": "236A:mv 66:run40",      # Ryo Reppuken
+    "D09": "236A:mv 66:run40",      # Yuri Ko'ou Ken
+    "D14": "236A:mv 66:run40",      # Kensou Choukyuudan
+    "D31": "236B:mv 66:run40",      # Heidern Cross Cutter
+    "D39": "236A:mv 66:run40",      # Rugal Reppuken
+}
+
+
+def pj_attempts(cid, flags):
+    """Projectile openings, from the most faithful to the permissive."""
+    start = PJ_OPEN.get(cid)
+    if not start:
+        return []
+    f = set(flags.split())
+    out = []
+    for relax in (0, 1):
+        for gap in (84, 96, 120):
+            out.append(dict(start=start, gap=gap,
+                            max_on="max" in f or relax >= 1,
+                            hp1=40 if ("ex" in f or relax >= 1) else None,
+                            counter=None, relax=relax))
+    return out
+
+
 def attempts(start, flags):
     """Setups from the most faithful to the most permissive."""
     f = set(flags.split())
@@ -108,7 +136,7 @@ def work(q):
         try: cid = q.get_nowait()
         except Exception: return res
         a, v, start, flags = PLAN[cid]; t0 = time.time(); best = None
-        for att in attempts(start, flags):
+        for att in attempts(start, flags) + pj_attempts(cid, flags):
             kw = {k: att[k] for k in ("gap", "max_on", "hp1", "counter")}
             try:
                 f = dcf.Finder(rig, a, v, **kw)

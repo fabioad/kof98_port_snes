@@ -31,7 +31,7 @@
      ],
      [
       [],
-      29
+      22
      ],
      [
       [
@@ -90,7 +90,7 @@
      ],
      [
       [],
-      125
+      118
      ],
      [
       [
@@ -159,11 +159,10 @@
    "inputs": null,
    "status": "no_ko_found",
    "port_best": {
-    "damage": 130,
+    "damage": 114,
     "steps": [
      "j9D",
-     "2C",
-     "4123641236BD:S"
+     "6321463214AC:S"
     ],
     "setup": {
      "gap": 96,
@@ -386,11 +385,10 @@
    "inputs": null,
    "status": "no_ko_found",
    "port_best": {
-    "damage": 200,
+    "damage": 143,
     "steps": [
      "j9D",
-     "236236BD:S",
-     "236236A:S"
+     "236236AC:S"
     ],
     "setup": {
      "gap": 96,
@@ -675,10 +673,9 @@
    "inputs": null,
    "status": "no_ko_found",
    "port_best": {
-    "damage": 174,
+    "damage": 136,
     "steps": [
      "j9D",
-     "641236A:S",
      "2363214AC:S"
     ],
     "setup": {
@@ -735,6 +732,56 @@
      ],
      [
       [
+       7
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       7,
+       9
+      ],
+      3
+     ],
+     [
+      [],
+      59
+     ],
+     [
+      [
        5
       ],
       2
@@ -788,7 +835,7 @@
      ],
      [
       [],
-      159
+      47
      ],
      [
       [
@@ -828,63 +875,6 @@
        7
       ],
       2
-     ],
-     [
-      [
-       7
-      ],
-      1
-     ],
-     [
-      [
-       0,
-       7,
-       8
-      ],
-      3
-     ],
-     [
-      [],
-      34
-     ],
-     [
-      [
-       5
-      ],
-      3
-     ],
-     [
-      [
-       5,
-       6
-      ],
-      3
-     ],
-     [
-      [
-       6
-      ],
-      3
-     ],
-     [
-      [
-       5,
-       6
-      ],
-      3
-     ],
-     [
-      [
-       5
-      ],
-      3
-     ],
-     [
-      [
-       5,
-       7
-      ],
-      3
      ],
      [
       [
@@ -905,11 +895,11 @@
     "relaxed": 0,
     "steps": [
      "j9D",
-     "2141236BD:S",
+     "641236AC:S",
      "2141236BD:S",
      "2141236BD:S"
     ],
-    "hits": 10
+    "hits": 11
    },
    "status": "scripted"
   },
@@ -1174,11 +1164,10 @@
    "inputs": null,
    "status": "no_ko_found",
    "port_best": {
-    "damage": 145,
+    "damage": 123,
     "steps": [
      "j9D",
-     "C",
-     "4123641236BD:S"
+     "6321463214AC:S"
     ],
     "setup": {
      "gap": 96,
@@ -1398,10 +1387,9 @@
    "inputs": null,
    "status": "no_ko_found",
    "port_best": {
-    "damage": 182,
+    "damage": 166,
     "steps": [
      "j9D",
-     "C",
      "2141236A:S"
     ],
     "setup": {
@@ -1478,11 +1466,11 @@
    "inputs": null,
    "status": "no_ko_found",
    "port_best": {
-    "damage": 170,
+    "damage": 131,
     "steps": [
      "j9D",
-     "2B",
-     "2363214BD:S"
+     "2C",
+     "2363214B:S"
     ],
     "setup": {
      "gap": 96,
@@ -1668,11 +1656,10 @@
    "inputs": null,
    "status": "no_ko_found",
    "port_best": {
-    "damage": 151,
+    "damage": 146,
     "steps": [
      "j9D",
-     "2C",
-     "214214BD:S"
+     "236236BD:S"
     ],
     "setup": {
      "gap": 96,
@@ -1695,10 +1682,9 @@
    "inputs": null,
    "status": "no_ko_found",
    "port_best": {
-    "damage": 193,
+    "damage": 166,
     "steps": [
      "j9D",
-     "C",
      "2363214AC:S"
     ],
     "setup": {
@@ -1960,11 +1946,9 @@
    "inputs": null,
    "status": "no_ko_found",
    "port_best": {
-    "damage": 187,
+    "damage": 121,
     "steps": [
-     "j9D",
-     "C",
-     "2141236C:S"
+     "214AC:S"
     ],
     "setup": {
      "gap": 96,
@@ -1987,10 +1971,11 @@
    "inputs": null,
    "status": "no_ko_found",
    "port_best": {
-    "damage": 179,
+    "damage": 148,
     "steps": [
-     "236236A:S",
-     "6321463214AC:S"
+     "j9D",
+     "66:run30",
+     "63214B:S"
     ],
     "setup": {
      "gap": 40,
@@ -2013,11 +1998,10 @@
    "inputs": null,
    "status": "no_ko_found",
    "port_best": {
-    "damage": 179,
+    "damage": 143,
     "steps": [
      "j9D",
-     "D",
-     "214214A:S"
+     "623C:S"
     ],
     "setup": {
      "gap": 96,
@@ -2379,12 +2363,10 @@
    "inputs": null,
    "status": "no_ko_found",
    "port_best": {
-    "damage": 181,
+    "damage": 115,
     "steps": [
      "j9D",
-     "623C:s",
-     "236236C:S",
-     "236236A:S"
+     "236236C:S"
     ],
     "setup": {
      "gap": 96,
@@ -2433,14 +2415,14 @@
    "inputs": null,
    "status": "no_ko_found",
    "port_best": {
-    "damage": 147,
+    "damage": 140,
     "steps": [
      "j9D",
-     "2A",
+     "66:run30",
      "2141236BD:S"
     ],
     "setup": {
-     "gap": 96,
+     "gap": 40,
      "power": 3000,
      "max": true,
      "hp1": 40,
@@ -2461,35 +2443,31 @@
     "attacker": "takuma",
     "victim": "brian",
     "finder": {
-     "gap": 96,
+     "gap": 40,
      "power": 3000,
      "max": true,
-     "hp1": null,
-     "counter": null,
+     "hp1": 40,
+     "counter": "C",
      "lead": 4,
      "x1": 110
     },
     "frames": [
      [
       [
-       4,
-       7
+       5
       ],
-      6
-     ],
-     [
-      [],
-      28
+      1
      ],
      [
       [
-       8
+       5,
+       9
       ],
       3
      ],
      [
       [],
-      6
+      3
      ],
      [
       [
@@ -2539,7 +2517,7 @@
      ],
      [
       [],
-      49
+      42
      ],
      [
       [
@@ -2550,13 +2528,20 @@
      [
       [
        5,
-       6
+       7
       ],
       2
      ],
      [
       [
-       6
+       7
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
       ],
       2
      ],
@@ -2582,21 +2567,22 @@
      [
       [
        1,
-       6
+       6,
+       9
       ],
       3
      ]
     ],
     "ko": true,
-    "relaxed": 0,
+    "relaxed": 1,
     "steps": [
-     "j9D",
+     "2C",
      "641236AC:S",
-     "214214A:S"
+     "2363214AC:S"
     ],
-    "hits": 7
+    "hits": 16
    },
-   "status": "scripted"
+   "status": "scripted_relaxed"
   },
   {
    "id": "D33",
@@ -2811,9 +2797,9 @@
     "attacker": "brian",
     "victim": "chang",
     "finder": {
-     "gap": 40,
+     "gap": 60,
      "power": 3000,
-     "max": false,
+     "max": true,
      "hp1": 40,
      "counter": "C",
      "lead": 4,
@@ -2868,161 +2854,17 @@
      ],
      [
       [],
-      54
-     ],
-     [
-      [
-       7
-      ],
-      3
-     ],
-     [
-      [
-       5,
-       7
-      ],
-      3
-     ],
-     [
-      [
-       5
-      ],
-      3
-     ],
-     [
-      [
-       5,
-       6
-      ],
-      3
-     ],
-     [
-      [
-       6
-      ],
-      1
-     ],
-     [
-      [
-       0,
-       6
-      ],
-      3
-     ],
-     [
-      [],
-      10
-     ],
-     [
-      [
-       5
-      ],
-      3
-     ],
-     [
-      [
-       5,
-       7
-      ],
-      3
-     ],
-     [
-      [
-       7
-      ],
-      3
-     ],
-     [
-      [
-       5
-      ],
-      3
-     ],
-     [
-      [
-       5,
-       7
-      ],
-      3
-     ],
-     [
-      [
-       7
-      ],
-      1
-     ],
-     [
-      [
-       0,
-       7
-      ],
-      3
-     ],
-     [
-      [],
-      14
-     ],
-     [
-      [
-       5
-      ],
-      2
-     ],
-     [
-      [
-       5,
-       7
-      ],
-      2
-     ],
-     [
-      [
-       7
-      ],
-      2
-     ],
-     [
-      [
-       5
-      ],
-      2
-     ],
-     [
-      [
-       5,
-       7
-      ],
-      2
-     ],
-     [
-      [
-       7
-      ],
-      1
-     ],
-     [
-      [
-       0,
-       7
-      ],
-      3
-     ],
-     [
-      [],
-      19
+      53
      ]
     ],
     "ko": true,
-    "relaxed": 0,
+    "relaxed": 1,
     "steps": [
-     "236236AC:S",
-     "63214B:s",
-     "236236B:S",
-     "236236B:S"
+     "236236AC:S"
     ],
-    "hits": 8
+    "hits": 4
    },
-   "status": "scripted"
+   "status": "scripted_relaxed"
   },
   {
    "id": "D37",
@@ -3053,7 +2895,7 @@
      ],
      [
       [],
-      29
+      22
      ],
      [
       [
@@ -3112,39 +2954,39 @@
      ],
      [
       [],
-      125
+      128
      ],
      [
       [
        5
       ],
-      3
+      2
      ],
      [
       [
        5,
        7
       ],
-      3
+      2
      ],
      [
       [
        7
       ],
-      3
+      2
      ],
      [
       [
        5
       ],
-      3
+      2
      ],
      [
       [
        5,
        7
       ],
-      3
+      2
      ],
      [
       [
@@ -3181,11 +3023,10 @@
    "inputs": null,
    "status": "no_ko_found",
    "port_best": {
-    "damage": 184,
+    "damage": 156,
     "steps": [
      "j9D",
-     "2C",
-     "236236AC:S"
+     "2141236AC:S"
     ],
     "setup": {
      "gap": 96,
@@ -3208,18 +3049,18 @@
    "inputs": null,
    "status": "no_ko_found",
    "port_best": {
-    "damage": 158,
+    "damage": 193,
     "steps": [
-     "j9D",
-     "2B",
-     "2363214AC:S"
+     "66:run30",
+     "2363214AC:S",
+     "2141236D:S"
     ],
     "setup": {
      "gap": 96,
      "power": 3000,
      "max": true,
      "hp1": 40,
-     "counter": null,
+     "counter": "C",
      "lead": 4,
      "x1": 110
     }
@@ -4434,7 +4275,7 @@
      "2141236C:S"
     ],
     "setup": {
-     "gap": 96,
+     "gap": 84,
      "power": 3000,
      "max": true,
      "hp1": 40,
@@ -4454,16 +4295,14 @@
    "inputs": null,
    "status": "no_ko_found",
    "port_best": {
-    "damage": 200,
+    "damage": 178,
     "steps": [
      "j9D",
-     "2A",
-     "2624R:S",
-     "214R:s",
-     "214R:s"
+     "236236C:S",
+     "6236236D:S"
     ],
     "setup": {
-     "gap": 96,
+     "gap": 84,
      "power": 3000,
      "max": true,
      "hp1": 40,

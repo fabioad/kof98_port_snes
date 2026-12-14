@@ -43,6 +43,7 @@ from calibration.projectiles import (PROJECTILE_ACTIONS,
                                      PROJECTILE_RESIZE,
                                      PROJECTILE_CALIBRATION,
                                      PROJECTILE_KNOCKDOWN,
+                                     PROJECTILE_STUN,
                                      PROJECTILE_BALLISTIC,
                                      PROJECTILE_RECOVERY,
                                      PROJECTILE_RECOVERY_TICKS,
@@ -166,13 +167,29 @@ HI_SCALE_OVERRIDES = ({"billy": 0.88, "shingo": 0.95,
                       else dict(_FULL_SCALE_OVERRIDES))
 
 
+# 13/12/2026: retain the initial 5% trim on the ten largest fighters.  A
+# full-roster PRO measurement then found another 41,401 bytes by trimming
+# Heidern/Daimon a further 8% and Mr. Big/Chun-Li a further 5% (relative to
+# that first trim).  Both ARCADE and SNES art are affected; their hit boxes
+# follow the art scale.  Keep this outside cfg so the calibration hashes stay
+# valid.  These are multiplicative factors, not absolute scales.
+SCALE_TRIM = {
+    "daimon": 0.95 * 0.92, "heidern": 0.95 * 0.92,
+    "kyo": 0.95, "iori": 0.95,
+    "chang": 0.95, "billy": 0.95, "shingo": 0.95, "benimaru": 0.95,
+    "mrbig": 0.95 * 0.95, "chunli": 0.95 * 0.95,
+}
+
+
 def char_scale_for(name, cfg):
     """Effective fighter-art scale for this build profile."""
     if name in CHAR_SCALE_MAP:
-        return CHAR_SCALE_MAP[name]
-    if CHAR_SCALE_OVERRIDE is not None:
-        return HI_SCALE_OVERRIDES.get(name, CHAR_SCALE_OVERRIDE)
-    return cfg.get("char_scale", 1.0)
+        base = CHAR_SCALE_MAP[name]
+    elif CHAR_SCALE_OVERRIDE is not None:
+        base = HI_SCALE_OVERRIDES.get(name, CHAR_SCALE_OVERRIDE)
+    else:
+        base = cfg.get("char_scale", 1.0)
+    return base * SCALE_TRIM.get(name, 1.0)
 
 
 # FIGHTER SCALE = SNES: fighters whose arcade art is capped for budget or
@@ -5252,6 +5269,13 @@ if "chang" in CHARS:
     POST_CAL_ACT_OVERRIDE["chang"][3440].extend(
         [(0, 15, -24 & 0xFF, 0),           # rebound vy = -6 px/tick
          (0, 5, 2, 0)])
+    # Chang's metasprite blob crossed the 64 KiB bank (65552 bytes) while
+    # every other fighter still had room.  He had a single dissolve cel; the
+    # source poses read fine without the transitions, and dropping them keeps
+    # the blob at 65299 with 237 bytes of headroom.  If his clips grow again,
+    # the next lever is the same list.
+    _chang.setdefault("tween_skip_sids", []).extend(
+        [0, 1, 2, 3, 4, 12, 13, 14, 15, 16, 17, 18, 27, 28, 29, 45, 46])
     _chang.setdefault("cmd_priority", []).append("TEKKYUU_L2")
     _chang.setdefault("cmd_extra", []).extend([
         {"name": "HAKI_KYAKU", "label": "HAKI KYAKU",
@@ -12931,6 +12955,7 @@ def super_lock_rows(name, cfg, nsid, rules, pow_costs, max_sids, move_rows,
                 or any(op in (3, 4, 19) for _f, op, _a, _c
                        in act_sids.get(sid, ())))
 
+    cfg["_otg_sids"] = set(arcade_combat.OTG_STATES.get(name, ()))
     rows = [(0, 255, 255)] * nsid
     for sid in sorted(chain):
         acts = act_sids.get(sid, ())
@@ -12971,7 +12996,8 @@ def super_lock_rows(name, cfg, nsid, rules, pow_costs, max_sids, move_rows,
             # A re-arm after the last attack box never produces a contact.
             useful = [f for f in rearm if f <= max(boxed, default=0)]
             last_rearm = min(254, max(useful, default=0))
-        rows[sid] = (0x80 | (0x40 if terminal else 0), last_rearm,
+        otg = 0x20 if sid in cfg.get("_otg_sids", ()) else 0
+        rows[sid] = (0x80 | otg | (0x40 if terminal else 0), last_rearm,
                      last_attack)
     return rows
 
@@ -14871,7 +14897,13 @@ def build_char(name, cfg, global_pal=None):
             _shift = {k: (x / char_scale, y / char_scale)
                       for k, (x, y) in spr_shift.items()}
         for _k in spr_ids:
-            _red.add(_src[_k], final_remap[_k], list(global_pal),
+            # Tween cels and the staged held poses are admitted after the
+            # full-size set was built (they have no cel of their own in the
+            # SFF, or their geometry was measured on the arcade-scaled
+            # frames), so they keep the sprite this pass already has.
+            _spr = _src.get(_k, sprites[_k]) if _src is not sprites \
+                else sprites[_k]
+            _red.add(_spr, final_remap[_k], list(global_pal),
                      _shift.get(_k, (0, 0)))
         SNES_SETS[name] = _red
         print(f"{name}: SNES scale {len(_red.tiles)} chr bytes, "
@@ -15208,6 +15240,11 @@ def build_char(name, cfg, global_pal=None):
             row.update(overrides)
             move_rows[sid] = row
     for sid, overrides in LATE_HITDEF_OVERRIDES.get(name, {}).items():
+        if 0 <= sid < len(move_rows):
+            row = dict(move_rows[sid])
+            row.update(overrides)
+            move_rows[sid] = row
+    for sid, overrides in arcade_combat.SUPER_FALL_OVERRIDES.get(name, {}).items():
         if 0 <= sid < len(move_rows):
             row = dict(move_rows[sid])
             row.update(overrides)
@@ -15851,6 +15888,15 @@ def build_char(name, cfg, global_pal=None):
         # supers (Geese's Raging Storm) still need their launch HitDef sound.
         hit_sfx = cns_hitsnds.get(move_ids.get(sid, -1), 5) \
             if sid in projs else 0
+        # D8: the victim reaction class rides in bits 6-7 of the sound byte;
+        # the engine clears them before playing SfxPlay.  Sound ids are all
+        # below 64, so the two ranges never collide.
+        _stun = PROJECTILE_STUN.get(name, {}).get(sid, 0) & 3
+        if _stun and hit_sfx >= 0x40:
+            raise SystemExit(
+                f"{name} sid {sid}: hit sound {hit_sfx} would clash with the "
+                f"projectile stun class (bits 6-7)")
+        hit_sfx |= _stun << 6
         present = int(sid in projs)
         if sid in PROJECTILE_TORSO_SIDS.get(name, ()):
             present |= 0x02             # per-shot upper-torso spawn height
@@ -20152,6 +20198,20 @@ def emit_newchars_inc(new_keys, msu_slices):
     _need, _have = sum(all_sizes.values()), sum(s[2] for s in free)
     print(f"PVS pool: need {_need}, free {_have}, slack {_have - _need}",
           flush=True)
+    if os.environ.get("KOF_PACK_REPORT"):
+        # Read-only inventory for the space audit: the free windows after the
+        # small allocations, and every item the packer still has to place.
+        # free entries are [bank, base, size]
+        print("WINDOW bank base size", flush=True)
+        for _b, _lo, _sz in free:
+            print(f"WINDOW {_b} ${_lo:04X} ${_sz:04X} {_sz}", flush=True)
+        print("ITEM kind name size", flush=True)
+        for _k, _v in sorted(all_sizes.items(), key=lambda kv: -kv[1]):
+            print(f"ITEM {_k[0]} {_k[1] if len(_k) > 1 else '-'} {_v}",
+                  flush=True)
+        print(f"TOTAL need {_need} have {_have} slack {_have - _need}",
+              flush=True)
+        raise SystemExit(0)
     for _k, _v in all_sizes.items():
         if _v > 65536:
             raise ValueError(f"{_k}: {_v} bytes do not fit one 64 KiB bank")
@@ -20360,7 +20420,11 @@ def emit_newchars_inc(new_keys, msu_slices):
 # low halves the PVS packer above does not hand out; wlalink refuses the link
 # if a fixed section ever grows into one of them.
 SNES_WINDOWS = [
-    (18, 0x3600, 0x10000), (19, 0x3300, 0x10000), (20, 0x3300, 0x10000),
+    (18, 0x3600, 0x10000), (19, 0x3300, 0x10000),
+    # Bank 20's top belongs to build_stage_anim_snes.py: StgAnimSnesI3 opens
+    # at $A300 and runs to the end of the bank, so the reduced clips stop
+    # there.  Without the cap the packer lands them on top of the stage art.
+    (20, 0x3300, 0xA300),
     (21, 0x6800, 0x10000), (24, 0x8D00, 0x10000), (26, 0x3800, 0x10000),
     (88, 0x3600, 0x10000),
     (108, 0, 0x8000), (109, 0, 0x8000), (110, 0, 0x8000), (111, 0, 0x8000),

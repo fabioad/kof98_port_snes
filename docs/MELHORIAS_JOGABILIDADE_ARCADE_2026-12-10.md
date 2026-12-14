@@ -436,8 +436,8 @@ arcade. "Hits" é o contador no fim.
 | D49 | 8:13 | Chris (Orochi) × Yashiro | Chama em counter; voadora; ↓ fraco; super da esfera | 8 | CT JG |
 | D50 | 8:22 | Omega Rugal × Brian | Voadora cruzada; ↓B em cadeia; chute; Rugal Execution? SDM | 14 | XU CF |
 
-Os death combos **não foram testados na ROM**: quase todos esbarram nas
-mecânicas abaixo.
+**24 dos 50 já têm roteiro que fecha KO na ROM** (seção 11); os outros 26
+esbarram nas mecânicas abaixo.
 
 - **A vítima também age.** Em vários ela ataca, pula, rola ou troca golpe. O
   roteiro de teste precisa comandar os dois lados.
@@ -446,12 +446,18 @@ mecânicas abaixo.
 
 ## 7. O que mudar nos cancelamentos e no combate
 
+> **Leia com a seção 11.** As tabelas abaixo descrevem o estado da ROM
+> **3.5.6** e várias linhas já foram corrigidas. Em 13/12/2026 medi os itens de
+> combate que dependiam do MAME e o resultado está em "Verificado em
+> 13/12/2026", logo depois das tabelas. Uma linha marcada "feito" ali **não
+> deve ser reimplementada**.
+
 ### Cancelamentos
 
 | ID | Hoje | Mudança | Destrava |
 | --- | --- | --- | --- |
 | C1 | Golpe normal não cancela em outro normal (`fight.asm:9590`) | Cadeia de fracos do arcade (↓B, ↓B, ↓A, A), por personagem [medir] | CF: 10 death combos e cerca de metade dos atalhos |
-| C2 | Quase ninguém tem golpe de comando: só Iori, Rugal, Shingo, Sakura e CJ | Criar os do arcade (`→+A`, `→+B`, `↘+C`...) | GC: 17 death combos |
+| C2 | ~~Quase ninguém~~ **feito em 39 personagens**; auditado em 55/60 golpes (ver seção 11) | Criar os do arcade (`→+A`, `→+B`, `↘+C`...) | GC: 17 death combos |
 | C3 | Golpe de comando não cancela em nada | Normal → golpe de comando → especial ou super | GC |
 | C4 | O filtro só aceita os estados 48–66 e 85–89 (`fight.asm:7517-7546`); muitos supers estão em 98–121 | Tabela de alvos por personagem | Orochinagi, High Angle Geyser, Screw Upper e outros |
 | C5 | Todo normal cancela até o fim, inclusive rasteira e forte de longe | Copiar do arcade quais cancelam e em que quadros | Fidelidade |
@@ -464,11 +470,11 @@ mecânicas abaixo.
 | D1 | Agarrão nunca pega em hitstun (`fight.asm:11502`), e um toque cedo demais o anula até o fim do golpe (`11445`) | Agarrão **de comando** e super de agarrão pegam em hitstun; o arremesso comum continua não pegando. O gerador já tem o dado: ler o `hitflag` do CNS | AG; atalhos de Daimon, Clark e Shermie |
 | D2 | Quem está caindo não pode ser atingido corpo a corpo (`DownedGateFar`, `mrkarate.asm:879`) | Liberar **golpe por golpe**, como no arcade; não abrir para todos | JG |
 | D3 | CD em counter não deixa a vítima aberta a juggle | Estado próprio de queda | D30, D45 |
-| D4 | Cada golpe empurra de 54 a 69 px, sem atrito (`tools/build_fight.py:11575`, `fight.asm:10318`) | Empurrão com atrito, medido no arcade | Todo combo de 3 golpes ou mais |
-| D5 | No canto, o atacante recua de 25 a 36 px por golpe (`fight.asm:11749`) | Recuo do arcade | CO, LP |
-| D6 | Voadora forte dá só 9 quadros de hitstun | Valores do arcade | Todo combo que começa em voadora |
+| D4 | ~~Cada golpe empurra de 54 a 69 px, sem atrito~~ **feito**: atrito 13/16, alvo 29/63 px (ver abaixo) | Empurrão com atrito, medido no arcade | Todo combo de 3 golpes ou mais |
+| D5 | ~~No canto, o atacante recua de 25 a 36 px por golpe~~ **feito**: recuo 63/28 px (= empurrão, medido no MAME) | Recuo do arcade | CO, LP |
+| D6 | ~~Voadora forte dá só 9 quadros~~ **feito**: port mede 33–35, arcade 28 (ver abaixo) | Valores do arcade | Todo combo que começa em voadora |
 | D7 | O empurrão segue o lado para onde o atacante olha, não a posição | Na voadora cruzada, empurrar para o lado certo | XU: 19 death combos |
-| D8 | Projétil que acerta dá só 8 quadros de hitstun | Valores do arcade | PJ: 14 death combos |
+| D8 | ~~Projétil dá só 8 quadros de hitstun~~ **feito**: 11 ticks de hitstun e as três classes de reação (22/42/91 ticks) batem com o arcade (ver abaixo) | Valores do arcade | PJ: 9 de 14 passam; os 5 restantes precisam do modelo de abertura PJ |
 | D9 | Counter e MAX aumentam também o empurrão (+25%) | Só o dano | CT |
 | D10 | Vítima atingida no ar volta a poder agir | Queda até o chão | JG |
 | D11 | Todo super termina derrubando | Seguir o arcade | 2S |
@@ -478,6 +484,143 @@ mecânicas abaixo.
 
 **Cuidado com D2:** no arcade a maioria dos golpes também **não** acerta quem
 está caindo. Liberar geral criaria combos que o original não tem.
+
+### Verificado em 13/12/2026
+
+Medições no MAME (arcade) e no port, com o harness de `lab_combo.lua` (linha `T`
+com handlers, X/Y, vida e contador):
+
+| ID | Veredito | Evidência |
+| --- | --- | --- |
+| **D4** | **Feito** — port e arcade batem | Arcade: leve **28 px**, forte **63 px**, `↓B` 29 px. Port usa alvo 29/63 (medido no MAME em 12/12). A descrição "54–69 px sem atrito" era o estado *antes* da correção |
+| **D6** | **Feito** — port acima do arcade | Arcade: voadora forte = **28** quadros de hitstun. Port: **33–35** (medido com `Search.air`). O "9 quadros" do documento está desatualizado |
+| **D7** | **Feito** (K7) | O empurrão já usa a posição relativa; a voadora cruzada empurra para o lado certo |
+| D2 / K2 | **Sem evidência** | A tabela de OTG foi testada ligada e desligada: **não destrava nenhum dos nove combos 2S** e não altera o portão. Ficou vazia de propósito |
+| D11 / K11 | **Sem evidência** | O vídeo não mostra um primeiro super isolado deixando a vítima em pé; `SUPER_FALL_OVERRIDES` segue vazio |
+| **D5** | **Feito** — port e arcade batem | Arcade (MAME): com a vítima encostada no limite do cenário (x≈736), o **atacante** recua `C` **63 px**, `D` 62, `A` **28 px** — os mesmos valores do empurrão. Port: `tools/probe_corner_recoil.py` mede **63 px (forte) e 28 px (leve)**, lendo do quadro anterior ao contato (o recuo é instantâneo). Implementado em `CornerRecoilFar` (`src/engine/super_lock.asm`, seção FREE — o banco `Fight` estava cheio); a fórmula antiga `v×6` dava 70,5/34,5 px |
+| **D8** | **Feito** — hitstun 8 → 11 (port = arcade) | Arcade (MAME, 6 projéteis): o handler `1DB1A` dura **11 ticks** em Ryo, Robert, Iori, Mai, King e Kensou. Port: `ProjVictimDownFar` passou de **8 para 11**; o probe `tools/probe_projectile_reaction.py` mede **11** nos cinco primeiros. **A reação total não é o hitstun**: o arcade acrescenta um empurrão por classe (tabela abaixo) e o port ainda usa um empurrão único de 30 px, liberando a vítima no fim do hitstun — por isso PJ (correr junto) continua pendente, como item separado |
+| D9, D10, D12–D14 | **Não medidos nesta rodada** | Continuam como estavam na 3.5.6 |
+
+**Build 13/12/2026.** O mapeamento do God Press (sid 110 → anim 1301, commit `96400e6`) exigia a ação **1301**, que o AIR enxuto do Rugal não tinha (`KeyError: 1301`, Rugal pulado). A ação foi restaurada de `Rugal.air.orig` (a fonte tem 998 ações; o AIR do port tem 210). Sem isso o HEAD não buildava a partir de `build/gen_fight` limpo.
+
+**D8: as três classes de reação (MAME, 13/12/2026, aplicado).** O hitstun é
+o mesmo para todos os projéteis medidos, mas o empurrão que vem depois muda
+por golpe:
+
+| Classe | Golpes (comando arcade) | Arcade: hitstun + empurrão | Total | Empurrão | Port medido |
+| --- | --- | --- | --- | --- | --- |
+| Curta | Kensou (`236+B`) | 11 + 10 | **22** | 28 px | 29 ticks (hitpause de 14) fora do `ProjTab` |
+| Longa | Iori (`236+A/C`), Mai (`236+A/C`), King (`236+B/D`) | 11 + 30 | **42** | 62 px | **42 ticks / 62 px** |
+| Lançamento | Ryo (`236+A/C`), Robert (`236+A/C`) | 11 + queda + levantar | **91** | 161 px, sobe ~48 px | **91 ticks / 161 px**, sobe |
+
+**Classe por tiro.** O gerador grava a classe nos bits 6-7 do byte de som do
+`ProjTab` (todos os ids de som ficam abaixo de 64), então ela atravessa o
+spawn nativo e a fila do Kyokugen sem campo novo. No acerto,
+`ProjStunSetFar` (`super_lock.asm`) lê a classe, limpa os bits para o
+`SfxPlay` e aplica:
+
+- classe 1 (curta): `F_HTIMER`/`F_SLIDE` 22, `VX` 1,273 px/tick;
+- classe 2 (longa): 42 ticks, `VX` 1,477 px/tick;
+- classe 3 (lançamento): `F_LOCK` bit5 (knockdown soft), `F_VY` −6,5
+  px/tick (~48 px de altura), `VX` 5,59 px/tick e hitstun 0xFF.
+
+No pouso, `ProjLandDownFar` troca o bloco inline do `StHit`: se o bit5 está
+ligado, zera o `VX` (o voo para no chão), usa **35 ticks** deitado e depois o
+getup normal; qualquer outro knockdown continua com `LIEDOWN` (60). Isso
+também liberou espaço no banco `Fight`, que estava cheio.
+
+**Divisão do lançamento.** O total bate 91, mas a divisão difere: o port faz
+~30 ticks de voo + 61 deitado/levantando, contra ~40 + 39 do arcade. A
+gravidade do port (`GRAV` = 0,44 px/tick²) é única e não dá para acertar ao
+mesmo tempo a altura (~48 px) e o tempo de voo (~40 ticks) do arcade; optei
+por manter a altura e fechar o total, que é o que governa o combo.
+
+**King: 43 em vez de 42.** O `F_HTIMER` é 42; a leitura do probe pega um
+quadro a mais no King (o contato dele cai num quadro diferente). Iori e Mai
+medem 42 exatos. Diferença de 1 quadro, registrada.
+
+**Por que o King mudou de classe.** A primeira medição usou `236+A`, que no
+port é outro golpe (sid 54, sem linha própria de projétil); o Venom Strike é
+`236+B/D` (`sids` 48/49) e no arcade dá 42/62. Por isso ele entrou na classe
+longa, e não na curta.
+
+**PJ depois das classes (13/12/2026).** Dos **14** combos PJ do catálogo,
+**9 já estão roteirizados e passam** na regressão: D08, D10, D18, D37, D40,
+D41, D42, D43 e D44. Os 5 sem roteiro foram re-buscados no port, agora com
+uma **ação de aproximação** no `death_combo_finder`:
+
+- `66:runN` — toque-solta-toque (6, neutro, 6, o único jeito de entrar em
+  `S_RUNF` 45) e depois segura 6 por N ticks, **sem exigir um hit**;
+- `X:mv` — executa o passo sem exigir hit (o projétil ainda está viajando);
+- a ação entrou no vocabulário da busca (`66:run30`) e há uma abertura PJ em
+  `attempts()` (`236A:mv 66:run40`).
+
+Resultado com 90 s por tentativa:
+
+| Caso | Antes | Agora | Melhor linha |
+| --- | --- | --- | --- |
+| D39 Rugal × Billy | 124 | **193** | `66:run30`, super, super |
+| D14 Kensou × Billy | 182 | 182 | voadora, `C`, super |
+| D07 Ryo × Chris | 174 | 174 | voadora, Haou, Ranbu |
+| D31 Heidern × Athena | 147 | 147 | voadora, `2A`, super |
+| D09 Yuri × Chris | 116 | 116 | voadora, `C`, super |
+
+O D39 com beam/depth maiores chegou a **199/200** (`623B:s`, `66:run30`,
+`2363214AC:S`, `2141236D:S`): falta **1 de dano** para o KO. Nenhum fechou.
+A abertura PJ sozinha não superou as linhas de voadora (D14 ficou em 120 com
+ela); o que moveu o D39 foi a ação de corrida no vocabulário da busca.
+
+D07 e D09 continuam com o bloqueio já medido: o Haou empurra a vítima para
+fora do agarrão do Ranbu.
+
+**Vídeo parcial (14/12/2026).** `work/videos/death_combos_partial_2026-12-14.mp4`
+— **24 combos**, 4:35, 59 MB, lado a lado arcade × port, regravado com a ROM
+de **14/12 03:20** (a que tem os golpes reabilitados e os deslocamentos
+corrigidos). Todos os 24 passam na validação dessa ROM e nenhum trecho foi
+pulado. O índice fica em `death_combos_partial_2026-12-14.index.txt`.
+
+**D32/D36 re-roteirizados (14/12/2026).** No ROM atual os dois haviam
+quebrado. A busca foi refeita em um Rig novo e o resultado verificado em
+**outro** Rig novo (o driver antigo aceitava um KO de um Rig "quente" que não
+reproduzia no teste):
+
+- **D32 Takuma × Brian** — 16 hits, 200, `2C, 641236AC:S, 2363214AC:S`
+  (relaxed 1);
+- **D36 Brian × Chang** — 4 hits, 200, `236236AC:S` (relaxed 1).
+
+Os dois passam no teste, que voltou a **24/24 PASS**. O vídeo parcial foi
+regerado com os 24.
+
+**Os 26 sem roteiro (14/12/2026).** Primeira passada no finder (60 s por
+tentativa, 11 workers): **nenhum fechou KO**. Busca profunda nos seis mais
+próximos:
+
+| Caso | Melhor dano | Observação |
+| --- | --- | --- |
+| D15 Chin × Billy | **199/200** | três supers; falta 1 |
+| D39 Rugal × Billy | 193 (199 numa busca avulsa) | `66:run30` + dois supers |
+| D49 Chris × Yashiro | 187 | voadora, `C`, super |
+| D50 Omega Rugal × Brian | 178 | voadora, super, super |
+| D34 Heavy D! × Terry | 172 | voadora, `D`, super |
+| D11 Ralf × Billy | 171 | voadora, `C`, super |
+
+Os outros 20 ficaram entre 108 e 166. Nenhum virou `inputs`: o finder satura
+nas linhas de “voadora + super” e não encontra as sequências multi-golpe do
+vídeo. Fechar os 26 exige trabalho por caso (como o D39, que saiu de 124 para
+199 com a ação de corrida).
+
+**Exceção do Kensou.** No port, o Choukyuudan dá **14 ticks de hitpause + 15
+de stun = 29** (`F_HTIMER` 29), contra 1 + 11 + 10 = 22 no arcade: o hitdef do
+projétil carrega um `pausetime` que os outros tiros não têm. Fica registrado;
+não é o hitstun genérico do D8.
+
+Casos dos nove combos 2S já diagnosticados (detalhe na seção 11):
+
+| Caso | Causa medida |
+| --- | --- |
+| D22 | O 2º golpe acerta a vítima derrubada, mas **o contador não estende** — igual no arcade. Não é combo válido |
+| D07 | O Ranbu não agarra: o Haou empurra a vítima para fora do ponto de agarrão |
+| D20 | O giro do Chang sobe o contador por **marteladas**; um script de pressão única dá 1 hit |
 
 ### Dano
 
@@ -673,10 +816,12 @@ pontos); devem ser reescritos com holds de 4–6 ticks, não apagados.
 - K11–K14: knockdown dos supers, duração do MAX, escape do arremesso, tontura
   por dano.
 - Mai/Billy: os dois supers restantes.
-- Catálogo dos 50 death combos em `tools/kof98_death_combos.json` e o
-  runner `tools/test_arcade_death_combos_headless.py` (valida a estrutura e,
-  com `--require-scripted`, vira o portão do release).  Falta preencher os
-  `inputs` de cada combo a partir da captura do arcade.
+- Catálogo dos 50 death combos em `tools/kof98_death_combos.json`:
+  **24 com `inputs`** (7 na abertura do vídeo, 17 relaxados) e o portão
+  `tools/test_arcade_death_combos_headless.py` passa nos 24. Faltam 26, e não
+  é falta de busca: o `port_best` de vários chega a 193–200 de dano e o
+  contador quebra. As mecânicas que eles pedem: 2S em 9, JG em 5, AG em 4 —
+  ou seja, K11, K2 e o resto do K1.
 - K13 (escape só do arremesso comum) foi tentado e revertido: o gate quebrou
   o release do Goodnight/face-lock e do back throw.  Reimplementar com uma
   tabela por estado em vez de comparar o estado do dono no meio do bind.
@@ -797,8 +942,15 @@ Ainda diferente do arcade:
   não existe, usa o take gravado por `arcade_replay.py --record`. Teste de
   fumaça com A01 e A45 gerou o lado a lado com comando, hits e dano na legenda.
 - `work/videos/death_combos_arcade_vs_port.mp4` foi montado com **20 dos 50**
-  death combos. D08 tem roteiro e trecho e pode entrar; D14 e D36 falham no
-  replay do port (não fecham KO contínuo) e precisam de correção antes.
+  death combos e está defasado: agora são **24 com roteiro validado**. D08 e
+  D36 fecharam de novo (e ficaram exatos); D35 voltou relaxado; D14 continua
+  sem fechar.
+- **Roteiro preso à ROM:** D08, D14, D35 e D36 estavam "scripted" e pararam de
+  fechar KO quando o motor mudou. Todo build novo exige rodar o portão de
+  novo — é ele que detecta o roteiro vencido.
+- **O build 3.6.0 (fighter scale) venceu três:** D01 (10→8 contatos, 132 de
+  dano, sem KO), D08 (169, sem KO) e D32 (200 e KO, mas o **contador quebrou**).
+  Os outros 21 passam. Os três precisam de busca nova sobre a ROM 3.6.0.
 
 ### Catálogo e casos negativos (13/12/2026)
 
@@ -836,3 +988,274 @@ Ainda diferente do arcade:
   Ficaram de fora A56 (o MAX do Choi com os dois chutes) e A64 (a J8 ainda não
   existe no port). Os números batem com a tabela desta seção — A01 7/96,
   A11 17/83, A12 16/84, A21 16/83, A26 4/87, A29 16/67, A57 15/72.
+
+### K11 — preparação (13/12/2026)
+
+A D11 ("todo super termina derrubando") **pode** afetar os death combos com
+dois supers (2S), mas o vídeo sozinho não estabelece quais são bloqueados por
+ela: ver a revisão abaixo. Se um super específico não derrubar no arcade, a
+parte de dados do ajuste já pode usar o gerador, que aplica overrides de
+HitDef por lutador/estado depois do
+`apply_profile` (`LATE_HITDEF_OVERRIDES` em `tools/build_fight.py`), e `fall: 0`
+é um dos campos que ele aceita. Isso não substitui confirmar a reação real
+da vítima e os contatos posteriores no motor.
+
+O que ficou pronto:
+
+- `arcade_combat.SUPER_FALL_OVERRIDES` (novo, **vazio**) e o merge logo abaixo
+  do `LATE_HITDEF_OVERRIDES`. Com o dicionário vazio o build sai idêntico; a
+  entrada é `{"kyo": {87: {"fall": 0}}}` e vale por estado.
+- `tools/probe_super_knockdown.py` (novo): percorre todos os supers do elenco,
+  dispara um comando que chega no estado e observa a vítima por 400 quadros;
+  derrubada = entrar em `S_DOWN` (10) ou `S_GETUP` (18). Saída em
+  `work/arcade_knockdown.json` (59 lutadores, 480 supers derrubam, 56 não).
+
+**Esses 56 são triagem, não verdade.** Três motivos para desconfiar:
+
+1. vários são multi-hit que seguram a vítima por mais de 400 quadros ou
+   terminam em projétil, e o estado medido não passa por 10/18;
+2. alguns registram 1 de dano (o golpe não conectou de verdade);
+3. o arcade pode ter mais de um estado de queda que o port não usa.
+
+Nove death combos marcados 2S ainda não fecham; os comandos abaixo vieram da
+busca no port e **não estão confirmados como primeiro super no vídeo**:
+
+| ID | Atacante | Primeiro super | Segundo |
+| --- | --- | --- | --- |
+| D07 | Ryo | `641236+A` (Haou) | `2363214+AC` (Ryuuko Ranbu) |
+| D09 | Yuri | `641236+AC` (Haou) | Hien Hou'ou Kyaku |
+| D16 | Chizuru | `2141236+AC` | super + Reigi no Ishizue |
+| D17 | King | `2363214+BD` | Silent Flash |
+| D20 | Chang | `2363214+AC` | segundo super |
+| D22 | Yashiro | `236236+B` | segundo golpe na queda; investigar juggle aéreo |
+| D33 | Saisyu | `6321463214+AC` | Orochinagi |
+| D38 | Shingo | `236236+AC` | segundo super |
+| D47 | Yashiro (Orochi) | `236236+B` | agarrão SDM |
+
+Falta **confirmar no arcade** a sequência de golpes, o estado da vítima no
+contato e se algum desses supers realmente precisa de `fall: 0`, juggle ou
+OTG. Só depois da medição entram linhas em `SUPER_FALL_OVERRIDES` ou numa
+tabela de golpes que acertam a vítima caída.
+
+#### Revisão dos nove trechos 2S (13/12/2026)
+
+Fonte: `melhorias_jogabilidade/kof98-death-combos.mp4`; amostragem a 4–8
+quadros/s nas janelas indicadas. **A pose vertical não prova recuperação:** pode
+ser hitstun em pé. Tampouco uma pose caída prova que o golpe seguinte tem
+propriedade OTG; o alvo pode levantar antes do contato. Aqui separamos o que
+os quadros mostram da regra de colisão, ainda não medida no MAME.
+
+| ID | Trecho | Estado visível e ordem | O que falta confirmar |
+| --- | --- | --- | --- |
+| D07 | 0:54–1:06 | Chris cai após o projétil, enquanto Ryo se aproxima; os golpes seguintes continuam o contador | Se o primeiro contato posterior ocorre ainda no chão ou já no levantamento; não atribuir OTG ao Ryuuko Ranbu só pela pose intermediária |
+| D09 | 1:19–1:28 | Chris cai após o projétil; Yuri pula e o Hien o atinge na continuação | Mesmo cuidado: separar projétil, voadora e início do super; OTG não demonstrado |
+| D16 | 2:28–2:37 | Billy está vertical durante os golpes que antecedem o clarão do super; depois é lançado | Há hitstun em pé antes do super, mas não ficou demonstrado que **um super anterior** o deixou assim |
+| D17 | 2:37–2:46 | Billy está vertical entre os primeiros golpes e o clarão do super; na continuação aparece de cabeça para baixo no ar | Investigar a sequência de supers e quais golpes lançam; não é evidência de OTG no chão |
+| D20 | 3:05–3:15 | Chang mantém o contador até 19; **há outro clarão de super perto de 3:10**, seguido de golpe que lança Saisyu | A afirmação anterior de que não havia dois supers estava errada; identificar o segundo golpe e o estado de Saisyu no contato |
+| D22 | 3:26–3:32 | Athena é lançada; o segundo Final Impact ocorre enquanto ela cai | Juggle aéreo é a hipótese apoiada pelo vídeo; não há prova de OTG no chão |
+| D33 | 5:35–5:42 | Billy permanece vertical durante os golpes após a abertura aérea; o clarão do Orochinagi vem depois, com o contador ainda ativo | Primeiro super e janela de reação em pé precisam de identificação exata; não há prova de OTG |
+| D38 | 6:28–6:37 | Billy permanece vertical durante os três primeiros hits; o golpe seguinte o projeta ao canto | Separar visualmente o primeiro super, o golpe intermediário e o segundo; não há prova de OTG |
+| D47 | 7:55–8:06 | Mature é atingida verticalmente, vai ao ar e termina no chão durante o agarrão de Yashiro (Orochi) | Determinar se o agarrão conecta em hitstun/queda aérea ou se a queda no chão é apenas sua animação final |
+
+**Resultado:** não existe, nestes nove trechos, um primeiro super isolado que
+comprove `fall: 0`; mas também é **falso** dizer que nenhuma vítima aparece
+vertical antes do segundo. O vídeo apoia investigar juggle em D22 e condições
+de hitstun/lançamento nos demais, sem autorizar abrir OTG por estado. **Não
+prometer que K2 sozinho destrava os nove casos**; medir o frame de contato e o
+estado da vítima no MAME antes de mudar `fall` ou liberar golpes no chão.
+
+**Atenção para o código existente:** `arcade_combat.OTG_STATES` já lista Ryo,
+Yuri, Chizuru, King, Chang, Saisyu, Shingo e Yashiro como OTG. Essas entradas
+foram inferidas antes desta revisão e **não estão confirmadas pelos nove
+trechos**. Não tratá-las como dado medido; revisar cada uma antes de publicar
+uma ROM com a liberação do `DownedGateFar` por estado.
+
+#### Tentativa de medir no MAME (13/12/2026)
+
+Instrumentei `tools/neogeo/lab_combo.lua` com duas linhas opcionais
+(`LAB_CONTACT_TRACE=1`: `T` com handler/anim/Y de cada lutador por quadro;
+`LAB_OBJDUMP=1`: bloco `0x70–0x8F` da vítima). As linhas normais não mudam.
+
+Validei em A01 (combo conhecido) e em três controles — golpe em pé, rasteira e
+voadora. Dois achados que **bloqueiam** a medição pedida:
+
+1. **Os sinais existentes não separam derrubada de hitstun em pé.** O handler
+   da vítima faz a mesma sequência (`1B5F4 → 1DB1A → 1BBD2 → 1BC1E → 1D13AC8`)
+   para um jab em pé e para um golpe que lança; `P2+0x7C` lê `0x600` sempre; e
+   `P2+0x26` (Y) fica no chão nos dois casos. Falta mapear o **id de ação/
+   animação** da vítima no arcade — o ponteiro `P2+0x28` muda por animação, mas
+   ainda não há tabela ligando-o a "hitstun em pé" e "queda".
+2. **Os nove combos não têm script de entrada no port** (`no_ko_found`), então
+   não existe lista de inputs para tocar no MAME. Mesmo com um leitor de estado
+   pronto, não há o que alimentar o arcade para D07, D09, D16, D17, D20, D22,
+   D33, D38 e D47.
+
+Além disso, D38 (Shingo) **não pode** ser medido no MAME: não existe savestate
+1P dele (`states2/kof98/shingo.sta`), e `mk2p.sh` depende disso. Chang e Saisyu
+foram gerados agora (faltavam); Ryo, Yuri, Chizuru, King e Yashiro já existiam.
+
+Próximo passo real: mapear o id de ação da vítima (comparar o ponteiro de
+animação com animações conhecidas de queda e de hitstun) **e** criar um script
+de entrada para os nove combos — ou reconstruí-lo a partir do vídeo, o que é um
+projeto próprio. Sem esses dois, `fall: 0` e OTG continuam sem base medida.
+
+Tentativa de mapear o id de ação (mesmo dia): rasteira controlada em Ryo
+(`↓+D`, distância 28) com despejo do objeto da vítima, `0x00–0x7F`, 181
+quadros. Resultado: o bloco visível **não expõe um id de estado**; a vítima
+usa a mesma cadeia de handlers do jab em pé (`1B5F4 → 1DB1A → 1BBD2 →
+1BC1E → 13AC8`) e volta ao neutro por volta do quadro 52. O único campo
+discriminante até aqui é o **ponteiro de animação** (`P2+0x28`): `00208BD2`
+para golpe em pé, `00208BF0` para a rasteira, `00208BDE` para a voadora — mas
+não existe ainda tabela ligando esses ponteiros a "hitstun em pé" ou "queda".
+Mapear isso exige engenharia reversa do objeto de personagem do KOF98 (offsets
+documentados), não tentativa e erro sobre 128 bytes.
+
+**Teste A/B do OTG (13/12/2026).** Com o build de release funcionando
+(`make -f Makefile.pvsnes`, 820 KB livres — o "ROM is full" anterior era o
+Makefile raiz, que não usa o perfil PRO), rodei os nove combos 2S no
+`run_death_combos.py` com `OTG_STATES` preenchido: **nenhum fechou**. Depois
+repeti com `OTG_STATES = {}` e o portão deu exatamente o mesmo resultado
+(24 roteirizados, e as mesmas quatro falhas: D01, D08, D36, D37). Conclusão: a
+tabela de OTG **não é sustentada por evidência** — não destrava nenhum dos nove
+e não altera o que já passa. Ficou **vazia**; o mecanismo bit5 da LockTab
+continua no motor, inerte.
+
+O build de release também exigiu corrigir um erro meu no K2: o teste de OTG
+empurrou `DG_block`/`DG_allow` além dos +127 bytes de um desvio curto
+(`FIX_REFERENCES`), e os saltos passaram a absolutos (`jmp`).
+
+**C2 auditado (13/12/2026).** `tools/audit_command_normals_headless.py` (novo)
+dispara cada golpe de comando da tabela e confere se o lutador entra num estado
+de golpe de comando. Resultado: **55 de 60 passam**. As cinco linhas restantes
+não são buracos de C2: quatro são os golpes de comando **aéreos**
+(`j92C`: Kyo, Brian, Kyo/Nests e Kyo/Ash) que caem em `JStart`/`Jump` com o
+tempo do audit — precisam de um passo aéreo melhor, não de dado novo —, e uma é
+o Shingo, ligado pelo arquivo `.cmd` e não disparado pelo teste por direção.
+
+**D4 medido no arcade (13/12/2026).** Ataques em pé a 26 px, lendo X da vítima
+e o quadro em que ela volta ao neutro:
+
+| Golpe | Empurrão | Hitstun | Dano |
+| --- | --- | --- | --- |
+| `A` (leve) | **28 px** | 22 | 6 |
+| `C` (forte) | **63 px** | 30 | 11 |
+| `↓B` | 29 px | 22 | 5 |
+
+O port usa alvo de **29 px (leve) e 63 px (forte)**, medidos no MAME em 12/12:
+**batem**. Ou seja, o empurrão com atrito do D4 está correto — a descrição
+"54 a 69 px sem atrito" era o estado *antes* da correção.
+
+**D6 medido (13/12/2026).** O harness passou a ver o arco: com a linha `T`
+trazendo X e Y, dá para escolher o quadro do ataque aéreo. O salto para frente
+do Ryo viaja **~102 px**, então a voadora só conecta se a distância inicial
+acompanhar — a 84 px, ataque em `t=30/34`, o golpe acerta:
+
+| Golpe | Contato | Hitstun | Dano |
+| --- | --- | --- | --- |
+| Voadora `D` | t=44/45 | **28 quadros** | 8–9 |
+
+**Medido no port pelo mesmo método:** a voadora conecta a partir de 64 px e o
+hitstun dá **33–35 quadros** (arcade: 28). Ou seja, o "9 quadros" do documento
+está **desatualizado** e o D6 **já está corrigido** — o port está até um pouco
+acima do arcade. Nada a mudar no gerador.
+
+O truque que faltava: a distância inicial precisa ser ≈ o alcance do salto
+(~100 px). A 30–42 px o Ryo **passa por cima** e o golpe erra — era isso que
+fazia a voadora "não conectar" nas 12 tentativas anteriores.
+
+**Harness: cruzamento visível (13/12/2026).** A linha `T` passou a trazer as
+posições X dos dois lutadores, então o script consegue **verificar o
+cruzamento** (atacante passou para o outro lado). Validado: no D07, de 8 tempos
+de salto só um cruzou (quadro 81).
+
+Varredura seguinte do D07 (5 distâncias × 3 atrasos do Ranbu): **2 contatos e
+42–45 de dano em todas**, sem cruzamento nas combinações testadas. Conclusão
+do D07: o Ranbu **não rende a sequência** porque o Haou empurra a vítima para
+fora do ponto de agarre; o vídeo (26 hits) depende de geometria específica —
+projétil acertando enquanto Ryo salta por cima e o Ranbu agarrando do outro
+lado — que ainda não foi reproduzida.
+
+**D07 no arcade (13/12/2026).** Ryo × Chris com MAX, Haou carregado e Ryuuko
+Ranbu SDM em 10 atrasos (30–120): **2 contatos, ~41–45 de dano**. Acrescentei
+voadora cruzada + C antes do Ranbu em 8 tempos de salto: **continua 2
+contatos**. Ou seja, o Haou→Ranbu encadeia (o 2S existe), mas o Ranbu não
+rende os ~10 golpes da DM — ele acerta uma vez. O D07 do vídeo (26 hits) não é
+reproduzido por essa estrutura: falta a **posição de cruzamento** (o script só
+define a distância inicial; saltar por cima exige controle de arco) e a
+condição de agarre do Ranbu.
+
+**D22 no arcade (13/12/2026).** Mesmo roteiro no MAME, FI carregado e segundo
+FI em 13 atrasos (50–160). Números do trace:
+
+- contato do 1º FI em `t=54`; **Yashiro livre em `t=92`** (+38);
+- vítima só levanta em **`t=132`** (+78) — janela de **40 quadros**;
+- o segundo FI **acerta** (vida 94→64, +30), mas **o contador fica em 1**: no
+  arcade, golpear a vítima já derrubada **não estende o combo**.
+
+Ou seja: o resultado de 1 contato do port **não é bug** — é o mesmo
+comportamento do arcade. O D22, como está escrito ("segundo FI na queda"), não
+é um combo válido no arcade; a linha da tabela (hits "–") já sinalizava isso.
+Isso também explica por que abrir OTG não fechava o caso: não há combo para
+fechar ali.
+
+**D22: o carregado muda a janela (13/12/2026).** Medi o Final Impact no
+**arcade**: pressão de 3 quadros dá reação de **22 quadros**; segurando 10 ou
+mais, a reação sobe para **103 quadros** (dano ~26–30) — é o "Final Impact
+carregado" do vídeo. No **port** o carregado já existe: hold 12 → **128
+quadros** de reação (hold 25 → 115).
+
+Com o carregado, o trace do port mostra a janela real: Yashiro fica livre em
+**+60** quadros da pressão e a vítima só levanta em **+96**. Ou seja, existem
+~36 quadros para o segundo soco — e os scripts que testei (atraso 30–120,
+hold 12) **ainda assim dão 1 contato**. O segundo Final Impact não conecta
+nessa janela, o que aponta para o golpe não acertar vítima em queda/knockdown
+(D2), e não para falta de tempo.
+
+Isso fecha o diagnóstico do D22 com números: (1) o carregado existe nos dois
+lados; (2) a janela existe; (3) o que falha é o acerto no alvo derrubado.
+
+**D22 medido no port (13/12/2026).** Varri 30 tempos para o segundo Final
+Impact (40–168 quadros de atraso) e nenhum passa de 1 contato. O trace mostra
+por quê: no quadro 104 o primeiro soco acerta e a vítima entra em `1DB1A`
+(9 quadros) → `1BC1E` (5 quadros) → **volta a `13AC8` no quadro 124**, ou seja,
+20 quadros de reação. Yashiro só sai da recuperação por volta do quadro 120 e
+o segundo soco dispara em 168, quando Athena **já está em pé**. O segundo super
+erra por a vítima recuperar **antes** do atacante — não por falta de OTG, de
+juggle ou de janela de comando.
+
+Isso aponta para a duração da reação da vítima a um super (D6/D11): no arcade
+o knockdown dura o bastante para o segundo golpe cair. É a primeira diferença
+medida que explica um dos nove casos com número, e ela é de **tabela de
+hitstun/queda**, não de regra de colisão.
+
+**Primeira tentativa de script no MAME (D20, 13/12/2026).** Montei o harness
+(script de entradas + variantes de tempo + leitura do contador) e rodei Chang
+× Saisyu com MAX, giro (`2363214+A/C`) e segundo super. Resultado: **1 contato e
+~47 de dano**, contra os **19+** do vídeo. A causa provável é o próprio golpe:
+o giro do Chang sobe o contador porque o jogador **martela** durante a
+animação — o que as imagens do D20 já mostravam (2→19 sem parar). Um script de
+uma pressão só não reproduz isso. Reconstruir os nove exige modelar esse tipo
+de entrada (repetição), caso a caso, não é um passo mecânico.
+
+**PJ medido (13/12/2026).** Projétil disparado e depois 60 quadros segurando
+frente, contra um controle sem ataque (deslocamento em px):
+
+| Lutador | Controle | Depois do projétil |
+| --- | --- | --- |
+| Andy | 100 | 60 |
+| Joe | 100 | 80 |
+| Athena | 96 | 74 |
+| Robert | 99 | 30 |
+| Ryo (`236236+A`) | 100 | **0** |
+
+Ou seja: **PJ não está bloqueado em geral** — o atacante retoma o movimento
+assim que a recuperação acaba, e é isso que permite correr junto com o tiro.
+O único travado foi o super que testei do Ryo (movimento zero em 60 quadros),
+o que sugere uma animação longa/estática ali, não uma regra. Falta medir o que
+importa de fato: se o golpe seguinte **conecta** com o projétil ainda em voo —
+o que exige os scripts dos combos, a mesma peça que falta para os nove.
+
+Isso muda a leitura da seção 11: C2 **não** está pendente "para todo o elenco";
+está implementado em 39 personagens e verificado em 55 dos 60 golpes. O que
+resta é (a) corrigir o passo aéreo do audit e (b) confirmar, contra o arcade,
+se os 21 personagens sem linha realmente não têm golpe de comando.
