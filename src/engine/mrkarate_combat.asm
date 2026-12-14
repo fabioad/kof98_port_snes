@@ -121,6 +121,30 @@ MkCombatEnterFar:
     rep #$30
     .ACCU 16
     .INDEX 16
+    ; Orochi's Oomiwa (sids 85/86 and the MAX 59) turns the stage white for
+    ; the duration of the move.  A = sid, X = fofs.
+    pha
+    cmp #59.w
+    beq OWE_check
+    cmp #85.w
+    beq OWE_check
+    cmp #86.w
+    bne OWE_done
+OWE_check:
+    ldx fofs
+    sep #$20
+    .ACCU 8
+    lda FP+F_CHAR,x
+    cmp #OROCHI_ID.b
+    bne OWE_restore8
+    lda #72
+    sta.l WHITEFX
+    sta.l WHITEFX_TOTAL
+OWE_restore8:
+    rep #$20
+    .ACCU 16
+OWE_done:
+    pla
     ldx fofs
     jsr MkIsFighter
     bcs +

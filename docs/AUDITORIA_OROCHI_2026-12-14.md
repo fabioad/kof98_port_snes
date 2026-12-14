@@ -68,3 +68,18 @@ os estados 1101/1170; **MAX Oomiwa 3050** entrou no slot 59 (`QQCF_AB`).
   (sprites de pele escura/cabelo branco); o clone anterior do Yashiro base
   foi removido.
 - Nada foi compilado nesta etapa, conforme pedido.
+
+
+## Oomiwa full-screen (14/12/2026)
+
+O Oomiwa (sids 85/86 e o MAX 59) ganhou:
+
+- caixa de ataque de tela cheia nos clipes 3000/3050 (`air_box_add`
+  -128..127), para conectar em qualquer lugar;
+- fundo branco temporário (`WHITEFX`, 72 ticks) aplicado por color math
+  somente nas camadas de BG, com fade-in/out de 8 ticks na tabela
+  `WhiteFadeTab`;
+- `ResetSuperFx` zera `WHITEFX` em transições de round/tela, e o contador
+  desce a cada frame apresentado, então o branco não fica preso.
+
+O gatilho está em `MkCombatEnterFar` (sids 85/86/59 + `OROCHI_ID`).

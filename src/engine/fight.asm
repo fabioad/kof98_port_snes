@@ -660,6 +660,8 @@
 .DEFINE SUPERFX     $7E51F0             ; super flash/dim frames remaining
 .DEFINE SUPERFX_MODE $7E51F1             ; 0 off, 1 white flash, 2 darken
 .DEFINE SUPERFX_BLUE $7E51F8             ; 1 = MAX aura: blue flash + blue dim
+.DEFINE WHITEFX      $7E51FA             ; Orochi Oomiwa white-screen ticks
+.DEFINE WHITEFX_TOTAL $7E51FB            ; initial WHITEFX value (fade math)
 .DEFINE JA_QUOTE_READY $7E4EC7          ; Japanese glyph cache already uploaded
 .DEFINE CINE_TIMER  $7E51F2             ; cinematic black-screen ticks
 .DEFINE CINE_ACTIVE $7E51F3             ; 1 while the saved backdrop is black
@@ -20427,6 +20429,7 @@ ResetSuperFx:                           ; clear a leftover flash/dim color math
     lda #0
     sta.l SUPERFX
     sta.l SUPERFX_MODE
+    sta.l WHITEFX
     sta.l CGWSEL
     sta.l CGADSUB
     stz.b winvoice                      ; also drop any deferred winner voice
@@ -21265,10 +21268,12 @@ SFA_set:
     tya
     sta.l CGADSUB
     ply
+    jsl OrochiWhiteApplyFar
     rts
 SFA_off:
     lda #0
     sta.l CGADSUB
+    jsl OrochiWhiteApplyFar
     rts
 
 ; PVSnesLib presentation tail: advance the effect, apply it, turn the

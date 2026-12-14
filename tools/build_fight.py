@@ -5306,6 +5306,13 @@ if "orochiyashiro" in CHARS:
 # child-HitDef slots at the child state instead of the empty root.
 if "orochi" in CHARS:
     _orc = CHARS["orochi"]
+    # Oomiwa is a full-screen command grab: the source Clsn1 is only 55 px
+    # wide.  Give the active clips a screen-wide attack box so the move
+    # connects anywhere, matching the hand-raise super.
+    _orc.setdefault("air_box_add", {}).update({
+        3000: (-128, -127, 127, 0),
+        3050: (-128, -127, 127, 0),
+    })
     _orc.setdefault("projs", {}).update({
         48: (0x0000, 10, 4), 49: (0x0400, 12, 4),
         50: (0x0300, 12, 4),
