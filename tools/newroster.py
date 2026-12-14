@@ -1637,3 +1637,12 @@ NEW_CHARS['orochi'] = {
     'cmd_priority': ['HCBHCB_XY', 'QQCF_XY', 'QQCF_AB', 'QQCF_X', 'QQCF_A', 'QQCF_B', 'QCF_B', 'QCF_A'],
     'cmd_labels': {48: 'HARAE', 49: 'UTSUSHIIWAI S', 50: 'UTSUSHIIWAI W', 51: 'TADASU', 52: 'UKEI W', 53: 'UKEI S', 54: 'HONOSUSORI P W', 55: 'HONOSUSORI P S', 56: 'HONOSUSORI K W', 57: 'HONOSUSORI K S', 58: 'IWATO', 59: 'MAX OOMIWA', 85: 'OOMIWA W', 86: 'OOMIWA S', 87: 'MAROKARE', 88: 'MAX MAROKARE', 89: 'YOMOTSU', 67: 'BLOWBACK', 69: 'DODGE', 94: 'ROLL BACK', 95: 'ROLL FWD'},
 }
+
+# --- Orochi voice banks -----------------------------------------------------
+# The packages keep their .snd outside the merged CNS directory, so the
+# automatic "first .snd beside the CNS" lookup found nothing for Orochi and
+# Orochi Shermie.  Pin every one of the four explicitly.
+NEW_CHARS['orochi']['snd'] = 'assets/characters/Orochi/Etc/Orochi.snd'
+NEW_CHARS['orochichris']['snd'] = 'assets/characters/Orochi-Chris/chris.snd'
+NEW_CHARS['orochishermie']['snd'] = 'assets/characters/Orochi-Shermie/files/shermie.snd'
+NEW_CHARS['orochiyashiro']['snd'] = 'assets/characters/Orochi-Yashiro/OrochiYASHIRO.snd'
