@@ -16550,25 +16550,32 @@ SPARK_SLOTS = ([192 + 2 * k for k in range(8)] +
 # anim label -> (SFF path, AIR path, action, downscale, frame indices).
 # Kyo-N.cns uses s6001 for regular HitDefs; this generic impact is shared by
 # every fighter.  Guard and character-specific Explods retain their sources.
-# The source adds three at s6001: +3 for a normal hit during MAX, and the
-# s6002/s6005 family for super hits.  SparkSuper/SparkMax use the single
-# burst frame of 6002/6004 (the sparse tail is left out to keep both pages
-# inside the 16-cell VRAM budget); a MAX super uses SparkSuper, the bigger
-# of the two.  The engine indexes this table by position, so keep the order:
+# One 64-tile page (16 16x16 cells) holds every impact spark plus the first
+# explod, so the four clips split a fixed budget:  hit 4 + guard 1 + super 6
+# + max 4 + bottle 1 = 16.  The super and MAX impacts are the two the player
+# reads as "big hit", so they get the size:
+#   * hit  : the widest source burst (6001.5, 47x47 -> 24x24) held for two
+#            source ticks.  The 3-frame strobe cost 11 cells and left the
+#            super/MAX at half size.
+#   * super: s6002's 11-tick burst at full size (31x36) instead of half
+#            (16x18): what the player sees for the whole hit.
+#   * MAX  : s6004 (what the source picks while in MAX, sparkno +3) at full
+#            size, 22x28 instead of 11x14.
+# The engine indexes this table by position, so keep the order:
 # 0 Hit, 1 Guard, 2 Super, 3 Max (SPARK_ANIM_* in fight.asm).
 SPARK_ANIMS = {
     "SparkHit":   ("assets/characters/Kyo-KOF98/Kyo.sff",
                    "assets/characters/Kyo-KOF98/Kyo.air",
-                   6001, 2, [2, 3, 5]),
+                   6001, 2, [5, 5]),
     "SparkGuard": ("assets/data/fightfx.sff",
                    "assets/data/fightfx.air",
                    40, 3, [3]),
     "SparkSuper": ("assets/characters/Kyo-KOF98/Kyo.sff",
                    "assets/characters/Kyo-KOF98/Kyo.air",
-                   6002, 2, [0]),
+                   6002, 1, [0]),
     "SparkMax":   ("assets/characters/Kyo-KOF98/Kyo.sff",
                    "assets/characters/Kyo-KOF98/Kyo.air",
-                   6004, 2, [0]),
+                   6004, 1, [0]),
 }
 
 # Explod effects compiled from the char SFFs: the intro's flying wood pieces.
