@@ -4433,8 +4433,15 @@ if "takuma" in CHARS:
     # run; spawn them from the root state's release element instead.
     PROJECTILE_RELEASE.setdefault("takuma", {}).update(
         {109: 6, 110: 6, 111: 2,
-         # 3003 elem 3 / 3023 elem 14 = the source helper spawn.
-         68: 2, 103: 13})
+         # 3003 elem 3 / 3023 elem 3 = the source helper spawn.  The MAX
+         # finisher fires three of them.
+         68: 2, 103: 3})
+    # The MAX (Ryuuko Ranbu) closes with THREE Haoh Shikou Kens: source 3023
+    # spawns helper 3055 on elements 3, 8 and 14.  The native engine has no
+    # helpers, so the first shot leaves on the release element above and the
+    # other two repeat at the source spacing (ActTab op24 = ProjRepeat).
+    POST_CAL_ACT_OVERRIDE.setdefault("takuma", {}).update({
+        3023: [(7, 24, 0, 0), (13, 24, 0, 0)]})
     POST_CAL_PROJS.setdefault("takuma", {}).update({
         109: (0x0600, 14, 0x0A),
         110: (0x0600, 18, 0x0A),
