@@ -1504,3 +1504,17 @@ quadro a quadro) antes de aceitar a linha adaptada.
 
 A queda dos melhores valores do D49 (187 → 181) e do D34 (172 → 123) em relação
 à medição anterior é efeito das escalas novas, que encurtaram as caixas.
+
+### D39: teto de 193 e por que o golpe extra não vale (14/12/2026)
+
+Terceira investida no D39 (Rugal × Billy), na ROM de 19:04:
+
+| Tentativa | Resultado |
+| --- | --- |
+| 40 sequências `j9D` + super (todos os 8 supers do Rugal, com/sem normal), counter None e C | nenhuma chega a **190** |
+| busca de 700 s a partir de `66:run30`, counter None e C | **193** nas duas |
+| antepor um leve à linha de 193 | 200 e KO no tail, mas **verify falha**: o contador reinicia — o golpe de entrada não faz parte do combo |
+
+Ou seja: os 7 de dano que faltam não saem de emendar golpe. A linha de corrida +
+dois supers (`2363214AC:S, 2141236D:S`) é a melhor forma válida, e para no 193.
+O D39 continua **sem roteiro**, com o teto medido e registrado.
