@@ -1392,3 +1392,28 @@ aéreo erra por ~4 px. Segurando a direção durante o pulo, os golpes conectam
 (95 de dano, sem KO) — o script precisa manter a direção até o salto, como o
 "j9" do arcade. **Não alterei o script** para não inventar entrada; fica para
 re-script/validação com o finder.
+
+### Vídeo parcial regravado com as escalas novas (14/12/2026 17:18)
+
+Gravação refeita na ROM de **17:02** (build com as escalas de personagem
+ajustadas; `.msu` de 112,4 MB) e com bateria limpa, para o lado do port sair na
+escala arcade e não herdar o `FIGHTER SCALE = SNES` que os testes deixam salvo:
+
+```
+work/videos/death_combos_partial_2026-12-14.mp4
+3:58.5  1280x480  60 fps  54,1 MB  21 combos
+```
+
+Três roteiros **não validaram** nessa ROM e ficaram fora do vídeo (o gerador
+pula o combo em vez de gravar um trecho quebrado):
+
+| Combo | Partida | Resultado medido |
+| --- | --- | --- |
+| D05 | Terry × Chizuru | 0 hits, 0 de dano — a direção é solta no quadro 6 e o port só sai do pré-salto no 9; segurando RIGHT no pulo conecta 95 |
+| D28 | Iori × Billy | 2 hits, 36 de dano |
+| D37 | Kyo × Athena | 3 hits, 133 de dano |
+
+D28 e D37 passavam na ROM anterior (16:18) — a mudança de escala mexeu nas
+distâncias/caixas dessas partidas. Os três precisam de re-roteiro com o finder e
+verificação em Rig novo antes de voltarem ao vídeo. O índice de tempos foi
+regravado junto (`death_combos_partial_2026-12-14.index.txt`, 21 linhas).
