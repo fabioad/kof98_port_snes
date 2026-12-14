@@ -4511,14 +4511,137 @@
    "sequence_pt": "Voadora cruzada; ↓B em cadeia; chute; Rugal Execution? SDM",
    "hits": "14",
    "mechanics": "XU CF",
-   "inputs": null,
-   "status": "no_ko_found",
-   "port_best": {
-    "damage": 178,
+   "inputs": {
+    "attacker": "omegarugal",
+    "victim": "brian",
     "steps": [
      "j9D",
-     "236236C:S",
-     "6236236D:S"
+     "2624R:S",
+     "236236B:S"
+    ],
+    "frames": [
+     [
+      [
+       4,
+       7
+      ],
+      6
+     ],
+     [
+      [],
+      22
+     ],
+     [
+      [
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      10
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       7
+      ],
+      3
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       6
+      ],
+      1
+     ],
+     [
+      [
+       11,
+       6
+      ],
+      3
+     ],
+     [
+      [],
+      42
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       7
+      ],
+      3
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       7
+      ],
+      3
+     ]
+    ],
+    "finder": {
+     "gap": 84,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    },
+    "relaxed": 1,
+    "note": "busca na ROM de 19:04; a abertura e o resto sao os do port"
+   },
+   "status": "scripted",
+   "port_best": {
+    "damage": 200,
+    "hits": 4,
+    "steps": [
+     "j9D",
+     "2624R:S",
+     "236236B:S"
     ],
     "setup": {
      "gap": 84,

@@ -1481,3 +1481,26 @@ work/videos/death_combos_partial_2026-12-14.mp4
 O trecho do D15 mostra a diferença na tela: o HUD do arcade marca "RUSH 4
 HITS" e o do port fecha em **43 hits KO (adaptado), 200 de dano** — está
 rotulado e justificado acima. Índice regravado com 25 linhas.
+
+### Rodada D39/D49/D50/D34/D11 (14/12/2026)
+
+Duas passadas de busca na ROM de **19:04**, uma de 420 s com o setup que cada
+combo já usava e outra de 900 s enviesada pela abertura do arcade (`j9D`):
+
+| Combo | 420 s | 900 s | Resultado |
+| --- | --- | --- | --- |
+| D50 Omega Rugal × Brian | 114 | **200, KO** | **fechado**: `j9D, 2624R:S, 236236B:S` — 4 hits (relaxed 1) |
+| D39 Rugal × Billy | 193 | 193 | sem KO, falta 7 |
+| D49 Chris (Orochi) × Yashiro | 129 | 181 | sem KO, falta 19 |
+| D11 Ralf × Billy | 162 | 174 | sem KO, falta 26 |
+| D34 Heavy D! × Terry | 123 | 123 | sem KO, falta 77 |
+
+O D50 foi verificado em Rig novo e de novo a partir do catálogo (4 hits, 200,
+KO). Os outros quatro **não fecham** com busca cega: o port satura nas linhas
+de voadora + super, como já acontecia com o D15 antes de achar o encadeamento
+de supers. Fechar cada um vai exigir trabalho por caso — o D15 consumiu uma
+tarde inteira (setup, counter, MAX, power, hp1, normal intermediário e espera
+quadro a quadro) antes de aceitar a linha adaptada.
+
+A queda dos melhores valores do D49 (187 → 181) e do D34 (172 → 123) em relação
+à medição anterior é efeito das escalas novas, que encurtaram as caixas.
