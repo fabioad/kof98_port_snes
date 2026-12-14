@@ -5282,6 +5282,18 @@ if "choi" in CHARS:
         (65, 2405, 2901),      # Ultimate Storm launcher
     ])
     _choi = POST_CAL_TWEAKS.setdefault("choi", {})
+    # Every source special travels forward through a VelSet, and the importer
+    # reads those expressions as 0: Choi kicked in place (Tatsumaki
+    # 2.5 px/tick, Hishou/Tatsumaki strong 4/6, the dive kicks 5.5/-5 and the
+    # Houou Kyaku dash 8).  StateVel applies them on entry; velset_sids marks
+    # FlagsTab b12 so StSpecial stops pinning F_VX to zero.
+    _choi.setdefault("state_vel", {}).update({
+        48: (2.5, 0), 49: (2.5, 0),        # 1500/1510
+        52: (4, 0), 53: (6, 0),            # 1400/1410
+        94: (-5, 0), 95: (5.5, 0),         # 4010/4000 dive kicks
+        114: (8, 0),                       # 3201 Houou Kyaku dash
+    })
+    _choi.setdefault("velset_sids", []).extend([48, 49, 52, 53, 94, 95, 114])
     _choi.setdefault("slice_damage", {}).update({
         87: 13, 107: 25, 108: 30, 109: 20, 110: 20,
         111: 15, 112: 0, 113: 12, 114: 0,
@@ -5494,6 +5506,17 @@ if "shermie" in CHARS:
     POST_CAL_ACT_OVERRIDE.setdefault("shermie", {}).update({
         8100: [(0x80 | t, 24, 0, 0) for t in (42, 51, 60, 69)]})
     _sher = POST_CAL_TWEAKS.setdefault("shermie", {})
+    # Her throws are the slowest in the roster: single held poses of 18..49
+    # ticks in the middle of the grapple (8100 has a 49-tick still, 8030/8080
+    # hold 21/28, the Carnival 23+10, the 8050 clip 22).  The source spends
+    # those holds on the victim flail, which the native engine plays through
+    # the held-victim state, so on screen they read as a dead pause.  Cap the
+    # throw-family clips at 6 ticks per pose: only frames longer than 6
+    # change, everything else keeps the authored timing.
+    _sher.setdefault("tick_cap", {}).update({
+        _s: 6 for _s in (74, 54, 55, 60, 61, 85, 86, 110,
+                         113, 114, 115, 116, 117, 118,
+                         63, 64, 66, 103, 104, 105)})
     # The source charges these command supers with an expression
     # (poweradd = IfElse(Life <= 150, 0, -1000)), which the plain-int parser
     # cannot read.  They sit in special slots (110/113/114), so the 85-89
