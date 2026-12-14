@@ -2981,6 +2981,15 @@ if "kyo" in CHARS:
     _kyo["act_override"] = dict(_kyo.get("act_override", {}))
     _kyo["act_override"][3005] = [
         (0x80 | t, 18, 1, 0) for t in (25, 35, 45, 55)]
+    # The source lunges with the flame: VelSet x = 9 on elements 5..8 of
+    # 3005 (the helper inherits it and flies forward).  The extractor read
+    # that expression as 0, so the flame stayed on Kyo's feet and the super
+    # whiffed past ~60 px.  The port's clip (3026) has the flame from frame 2
+    # and the hit on frame 6, so slide frames 2..5 -- 17 ticks at 9 px =
+    # ~150 px, the arcade dash.
+    _kyo["act_override"][3005] += [
+        (2, 5, 9, 0),
+        (6, 5, 0, 0)]
     _kyo["tail_ticks"] = dict(_kyo.get("tail_ticks", {}))
     _kyo["tail_ticks"][3026] = 80
     # 3305 (108-Shiki '99) extracts as a 2-point source row; give the
@@ -3617,8 +3626,10 @@ for _k in ("kyo", "kyonests", "kyoash"):
         # Five sequential contacts (the engine's stationary-pillar tail,
         # PTS_kyo in mrkarate_combat.asm), so the wave keeps burning on
         # screen instead of vanishing with the first contact.  The ProjTab
-        # byte is the damage per contact.
-        60: (0x0000, 14, 0, 0x0A),      # weak/strong/MAX swing: 70
+        # byte is the damage per contact.  The wave also travels: the arcade
+        # Orochinagi sweeps forward, and a shot pinned to the caster's feet
+        # only reached ~60 px (the super whiffed at mid screen).
+        60: (0x0300, 14, 0, 0x0A),      # weak/strong/MAX swing: 70
         121: (0x0000, 4, 0, 0x0A),      # MAX Mushiki finisher flame
     })
     for _tab in (_kc.get("hitdef_from_state", {}),
