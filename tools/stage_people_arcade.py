@@ -48,7 +48,7 @@ def rgba_layer(stage, name, layer, t, x0, x1, y0=0, y1=224):
     a = raw.astype(np.float32)
     a[..., :3] *= a[..., 3:4] / 255
     a = np.asarray(Image.fromarray(a.astype(np.uint8), "RGBA").resize(
-        (512, 224), Image.Resampling.LANCZOS)).copy()
+        (512, 224), Image.Resampling.BOX)).copy()
     alpha = a[..., 3].copy()
     rgb = np.divide(a[..., :3].astype(np.float32), alpha[..., None] / 255,
                     out=np.zeros((224, 512, 3), np.float32),
@@ -237,12 +237,17 @@ def main():
             ys, xs = slice(ty * 8, ty * 8 + 8), slice(tx * 8, tx * 8 + 8)
             if i == 0:
                 continue
-            # The source old clip includes non-person changes, but painted
-            # people replace any pixels inside their opaque silhouettes.
-            p = int(final_idx[ty * 8, tx * 8]) // 15
+            # Grupo de paleta escolhido pelo conteudo da celula naquele
+            # estado (antes era o pixel do canto do tile estatico, o que
+            # jogava a pessoa num grupo sem as cores dela).
             lab = sr.srgb_to_oklab(rgb[ys, xs])
-            dist = ((lab.reshape(-1, 1, 3) - plab[p][None]) ** 2).sum(-1)
-            arr[ys, xs] = p * 15 + dist.argmin(-1).reshape(8, 8)
+            best = None
+            for p in range(3):
+                dist = ((lab.reshape(-1, 1, 3) - plab[p][None]) ** 2).sum(-1)
+                cost = dist.min(1).sum()
+                if best is None or cost < best[0]:
+                    best = (cost, p, dist.argmin(1))
+            arr[ys, xs] = best[1] * 15 + best[2].reshape(8, 8)
         states.append(arr)
 
     # Preserve the other clips byte for byte. Rebuild this clip in its own
