@@ -12,6 +12,10 @@ name = "QQCF_XY"
 command = ~D, DF, F, D, DF, F, x+y
 
 [Command]
+name = "QQCF_AB"
+command = ~D, DF, F, D, DF, F, a+b
+
+[Command]
 name = "QQCF_X"
 command = ~D, DF, F, D, DF, F, x
 
@@ -206,6 +210,13 @@ trigger1 = ctrl
 type = ChangeState
 value = 3150
 triggerall = command = "QQCF_XY"
+triggerall = statetype != A
+trigger1 = ctrl
+
+[State -1, special_59]
+type = ChangeState
+value = 3050
+triggerall = command = "QQCF_AB"
 triggerall = statetype != A
 trigger1 = ctrl
 
