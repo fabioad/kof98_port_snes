@@ -345,7 +345,7 @@ trigger1 = ctrl
 
 [State -1, sys_69]
 type = ChangeState
-value = 100
+value = 19969
 triggerall = command = "ESQ_L"
 triggerall = statetype = S
 triggerall = command != "holdfwd"

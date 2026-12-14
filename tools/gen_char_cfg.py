@@ -1221,8 +1221,8 @@ SYS_STATES = {
     "yuki":     (None, None, None, 910),
     # Orochi forms: the source packages use their own numbering.
     "orochi":         (2200, 2250, 2200, 2050),
-    "orochishermie":  (2100, 2150, 2100, 350),
-    "orochiyashiro":  (100, 105, 100, 500),
+    "orochishermie":  (100, 105, 361, 300),
+    "orochiyashiro":  (100, 105, None, 500),
     "orochichris":    (900, 950, 900, 370),
 }
 
@@ -1232,6 +1232,9 @@ SYS_STATES = {
 SYS_ANIM_FALLBACK = {
     "chizuru": {95: 100, 94: 105, 69: 100},  # run / back hop / run
     "yuki":    {95: 100, 94: 105, 69: 105},  # run / back hop / back hop
+    # Yashiro 2K2 has no neutral-dodge clip; the back-hop reads as the
+    # stationary evade while the forward/back slots use the run/backdash.
+    "orochiyashiro": {69: 105},
 }
 # english -1 names that pin down a slot (fallback for non-ikaruga cmds)
 SYS_NAMES = {

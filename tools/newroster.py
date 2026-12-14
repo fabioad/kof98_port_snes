@@ -1646,3 +1646,54 @@ NEW_CHARS['orochi']['snd'] = 'assets/characters/Orochi/Etc/Orochi.snd'
 NEW_CHARS['orochichris']['snd'] = 'assets/characters/Orochi-Chris/chris.snd'
 NEW_CHARS['orochishermie']['snd'] = 'assets/characters/Orochi-Shermie/files/shermie.snd'
 NEW_CHARS['orochiyashiro']['snd'] = 'assets/characters/Orochi-Yashiro/OrochiYASHIRO.snd'
+
+NEW_CHARS['orochishermie'] = {
+    'sff': 'assets/characters/Orochi-Shermie/files/Shermie.sff',
+    'air': 'assets/characters/Orochi-Shermie/coding/Shermie.air',
+    'cns': 'assets/characters/Orochi-Shermie/Orochish_SNES.cns',
+    'cmd': 'assets/characters/Orochi-Shermie/Orochish_SNES.cmd',
+    'buttons': {'x':16384,'y':64,'a':32768,'b':128,'c':32,'z':16},
+    'anims': {0:0,1:20,2:21,3:11,4:41,5:200,6:210,7:230,8:320,9:5000,10:5050,11:5300,12:10,13:12,14:40,15:42,16:43,17:47,18:5120,19:400,20:410,21:430,22:47,23:600,24:610,25:630,26:650,27:130,28:131,29:132,30:150,31:5000,32:5000,33:5000,34:5010,35:5010,36:5010,37:5020,38:5020,39:5020,40:5030,41:5110,42:150,43:150,44:152,45:100,46:105,47:196,48:1600,49:1650,50:1800,51:1850,52:1700,53:1740,54:1750,55:1760,56:1300,57:1300,58:3500,59:3500,60:3000,61:237,62:47,63:47,64:47,65:47,66:47,67:300,68:47,69:361,70:5020,71:5030,72:5050,73:5050,74:800,75:800,76:47,77:47,78:47,79:47,80:47,81:47,82:47,83:47,84:47,85:3100,86:3100,87:3100,88:3100,89:3200,90:186,91:170,92:193,93:5070,94:105,95:100,96:47,97:47},
+    'moves': {5:200,6:210,7:230,8:240,19:400,20:410,21:430,23:600,24:610,25:630,26:650,45:100,46:105,47:195,48:1000,49:1050,50:1800,51:1850,52:1700,53:1701,54:1702,55:1703,56:1300,57:1300,58:3010,59:3010,60:3100,61:250,67:300,69:361,74:800,75:800,76:5000,77:5050,85:3000,86:3002,87:3001,88:3003,89:3200,90:181,91:170,92:191,94:105,95:100},
+    'coord_scale': 1,
+    'char_scale': 0.81,
+    'damage_scale': 2.0,
+    'msu': True,
+    'display': 'O.SHERMIE',
+    'hidden': True,
+    'calibration_profile': 'kof98_fluida',
+    'cmd_priority': ['QQCF_XY', 'QQCF_X', 'QQCF_Y', 'QQCF_A', 'QQCF_B', 'FDBF_AB', 'FDBF_A', 'FDBF_B', 'HCF_Y', 'HCF_B', 'HCF_X', 'HCF_A'],
+    'cmd_labels': {48: 'FLASH W', 49: 'FLASH S', 50: 'TORNADO W', 51: 'TORNADO S', 52: 'SPARK W', 53: 'SPARK A', 54: 'SPARK S', 55: 'SPARK B', 56: 'TRAP SHOT W', 57: 'TRAP SHOT S', 58: 'SUPLEX W', 59: 'SUPLEX S', 60: 'SUPER PLEX', 61: 'F+A', 85: 'LIGHTNING W', 86: 'LIGHTNING S', 87: 'LIGHTNING A', 88: 'LIGHTNING B', 89: 'GIANT ELEC', 67: 'BLOWBACK', 69: 'DODGE', 94: 'ROLL BACK', 95: 'ROLL FWD'},
+}
+
+NEW_CHARS['orochiyashiro'] = {
+    'sff': 'assets/characters/Orochi-Yashiro/OrochiYASHIRO.sff',
+    'air': 'assets/characters/Orochi-Yashiro/OrochiYASHIRO.air',
+    'cns': 'assets/characters/Orochi-Yashiro/Orochiya_SNES.cns',
+    'cmd': 'assets/characters/Orochi-Yashiro/Orochiya_SNES.cmd',
+    'buttons': {'x':16384,'y':64,'a':32768,'b':128,'c':32,'z':16},
+    'anims': {0:0,1:20,2:21,3:11,4:41,5:200,6:210,7:230,8:220,9:5000,10:5050,11:5300,12:10,13:12,14:40,15:42,16:43,17:47,18:5120,19:400,20:410,21:430,22:420,23:600,24:610,25:630,26:620,27:130,28:131,29:132,30:150,31:5000,32:5000,33:5000,34:5010,35:5010,36:5010,37:5020,38:5020,39:5020,40:5030,41:5110,42:150,43:150,44:152,45:100,46:105,47:15,48:1000,49:1600,50:1650,51:1200,52:1200,53:20000,54:20001,55:1400,56:11000,57:11000,58:40000,59:30000,60:6666,61:47,62:47,63:47,64:47,65:47,66:47,67:500,68:47,69:105,70:5020,71:5030,72:5050,73:5050,74:700,75:705,76:47,77:47,78:47,79:47,80:47,81:47,82:47,83:47,84:47,85:3000,86:10000,87:15000,88:15000,89:6666,90:181,91:170,92:191,93:5070,94:105,95:100,96:47,97:47},
+    'moves': {5:200,6:210,7:230,8:220,19:400,20:410,21:430,22:420,23:600,24:610,25:630,26:620,45:100,46:105,47:195,48:1000,49:1600,50:1650,51:1200,52:1250,53:20000,54:20001,55:1400,56:11000,57:12000,58:40000,59:30000,60:6666,67:500,69:19969,74:700,75:705,76:5000,77:5050,85:3000,86:10000,87:15000,88:16000,89:50000,90:181,91:170,92:191,94:105,95:100},
+    'coord_scale': 1,
+    'char_scale': 0.81,
+    'damage_scale': 2.0,
+    'msu': True,
+    'display': 'O.YASHIRO',
+    'hidden': True,
+    'calibration_profile': 'kof98_fluida',
+    'cmd_priority': ['QQCB_X', 'QQCB_Y', 'QQCB_A', 'QQCB_B', 'QQCF_X', 'QQCF_Y', 'QQCF_A', 'QQCF_B', 'FBF_X', 'HCF_X', 'HCF_Y', 'HCF_A'],
+    'cmd_labels': {48: 'HCF X', 49: 'HCF Y', 50: 'HCF A', 51: 'QCB X', 52: 'QCB B', 53: 'QCB Y', 54: 'QCB A', 55: 'FBF X', 56: 'DFDF Y', 57: 'DFDF A', 58: 'DBDB A', 59: 'DBDB Y', 60: 'Y+Z', 85: 'DBDB X', 86: 'DBDB B', 87: 'DFDF X', 88: 'DFDF B', 89: 'XYZ', 67: 'BLOWBACK', 69: 'DODGE', 94: 'ROLL BACK', 95: 'ROLL FWD'},
+}
+
+# A regenerated config replaces the whole dict, so pin the voice banks and
+# the Orochi Shermie palette again after the generated entries.
+NEW_CHARS['orochishermie']['snd'] = 'assets/characters/Orochi-Shermie/files/shermie.snd'
+NEW_CHARS['orochishermie']['palette_bank'] = 16
+NEW_CHARS['orochishermie']['palette_recolor'] = {
+    241: (184, 16, 8), 243: (144, 56, 48), 254: (112, 0, 8),
+    242: (200, 112, 104), 244: (248, 176, 160), 245: (248, 216, 208),
+    246: (192, 96, 64), 247: (144, 56, 24),
+    248: (232, 144, 96), 249: (248, 176, 128), 250: (248, 200, 152),
+    251: (60, 30, 100), 252: (40, 20, 70), 253: (255, 255, 255),
+}
+NEW_CHARS['orochiyashiro']['snd'] = 'assets/characters/Orochi-Yashiro/OrochiYASHIRO.snd'
