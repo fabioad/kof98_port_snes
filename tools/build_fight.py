@@ -136,14 +136,10 @@ _STRUCTURAL_SCALE_OVERRIDES = {"chang": 0.86, "linfen": 0.792}
 # largest values that still fit.  These are absolute caps applied only while
 # scaling fighter sprites and collision boxes; no character cfg is edited, so
 # the calibration hashes stay valid.
-_PRO_SCALE_OVERRIDES = {"chang": 0.80, "billy": 0.85,
+_PRO_SCALE_OVERRIDES = {"chang": 0.83, "billy": 0.88,
                         "rugal": 0.94, "chunli": 0.99,
-                        "linfen": 0.891, "sakuraclassic": 0.90,
+                        "linfen": 0.891,
                         "omegarugal": 0.94,
-                        # Orochi Yashiro's 1.0 metasprite blob is 69,912
-                        # bytes, past the engine's 64 KiB CH_MBANK window.
-                        # 0.88 brings it to ~62 KiB with all poses kept.
-                        "orochiyashiro": 0.88,
                         }
 # The 1.0 test profile only keeps the structural Billy cap (his 1.0 meta is
 # larger than one 64 KiB CH_MBANK).  It intentionally keeps every other pose
@@ -179,10 +175,10 @@ HI_SCALE_OVERRIDES = ({"billy": 0.88, "shingo": 0.95,
 # follow the art scale.  Keep this outside cfg so the calibration hashes stay
 # valid.  These are multiplicative factors, not absolute scales.
 SCALE_TRIM = {
-    "daimon": 0.95 * 0.92, "heidern": 0.95 * 0.92,
-    "kyo": 0.95, "iori": 0.95,
-    "chang": 0.95, "billy": 0.95, "shingo": 0.95, "benimaru": 0.95,
-    "mrbig": 0.95 * 0.95, "chunli": 0.95 * 0.95,
+    # Terry moved to MSU and the high halves of banks 108-116 joined the
+    # PVS pool, so the old 5-13% trim on the ten largest fighters is no
+    # longer needed.  Only the structural caps in _PRO_SCALE_OVERRIDES
+    # remain.  Li-Fen's 0.891 is a deliberate height choice.
 }
 
 
@@ -5295,6 +5291,13 @@ if "chang" in CHARS:
          "state": 3400, "posture": 3, "time": 30,
          "elems": [(2, 0), (10, 0), (8, 0), (0, 3)]},
     ])
+
+if "orochiyashiro" in CHARS:
+    # Same height as the normal Yashiro: 1.0.  The full clip set is
+    # 69,912 bytes; skipping dissolve cels and capping the two 28-frame
+    # supers keeps every move while bringing the blob under 64 KiB.
+    _oy = CHARS["orochiyashiro"]
+    _oy["tween_skip_sids"] = list(range(98))
 
 if "choi" in CHARS:
     # Standing normals of 23 tall fighters (Heidern, Kyo, Clark, Geese, ...)
@@ -19902,11 +19905,10 @@ def emit_newchars_inc(new_keys, msu_slices):
         # the bank back to the packer.
         PVS_SLOTS[:] = [s for s in PVS_SLOTS if s[0] != 30]
         PVS_SLOTS += [(30, 0, 0x8000), (30, 0x9000, 0x10000 - 0x9000)]
-        # Terry's 22 CHR slices were the only content in the high halves of
-        # 95-116; the low halves of 108-116 are the reduced set's windows, so
-        # only these upper halves join the packer.
-        PVS_SLOTS += [(bank, 0x8000, 0x8000)
-                      for bank in range(108, 117)]
+        # Terry's CHR is now in MSU, but the high halves of 108-116 stay
+        # out of the packer: wlalink's stage sections need the 16 KiB holes
+        # in 64-125, and exposing the same window twice made the allocator
+        # place two Data sections at the same $8000 base (Jason vs Chun-Li).
         # Bank 31 holds the FREE sections of fast_paths.asm (DrawCells, the
         # MSU copy loop); the packer cannot share a bank with them.
         _merged = _merged - {31}

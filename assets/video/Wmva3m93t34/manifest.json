@@ -22,11 +22,11 @@
   "msu": {
     "file": "kof98-snes.msu",
     "embedded": true,
-    "offset": 95420416,
-    "offset_hex": "0x5B00000",
+    "offset": 100597760,
+    "offset_hex": "0x5FF0000",
     "size": 10861728,
     "sha256": "62f4f3dfd10a20bf31b7acb527123bdc55be2ae7ceea22744831905fd7559ddb",
-    "layout_crc": "0x2897",
+    "layout_crc": "0x4074",
     "note": "same .msu file as the game data; no second runtime file"
   },
   "m1vid": {

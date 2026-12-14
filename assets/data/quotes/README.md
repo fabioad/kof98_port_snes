@@ -121,3 +121,15 @@ family story, the programmer, the Linux professional, and the woman who
 called him out.  Translations are free adaptations; the Japanese build shows
 only the first quote (the Vega story) because the 8x8 kana cache has room for
 one line set.
+
+### Orochi, Orochi Chris, Orochi Shermie and Orochi Yashiro
+
+Sources (SNK Wiki): [Orochi/Quotes](https://snk.fandom.com/wiki/Orochi/Quotes),
+[Orochi Chris/Quotes](https://snk.fandom.com/wiki/Orochi_Chris/Quotes),
+[Orochi Shermie/Quotes](https://snk.fandom.com/wiki/Orochi_Shermie/Quotes) and
+[Orochi Yashiro/Quotes](https://snk.fandom.com/wiki/Orochi_Yashiro/Quotes).
+The four slots blend KOF '97/'98 and KOF 2002/2002 UM battle and win lines;
+the originals are Japanese, so the English rows follow the wiki translations
+and the Portuguese/Spanish/French rows are free adaptations kept inside the
+two 30-column HUD rows.  The Japanese rows are kana-only and use the same
+lines from the wiki (the HUD shows the first one, as for every fighter).

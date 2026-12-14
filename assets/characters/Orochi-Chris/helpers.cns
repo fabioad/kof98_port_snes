@@ -1,0 +1,706 @@
+;--------------------------------------------------------------------
+;パワーゲージとMAXゲージ
+;
+;var(1)		:ストック判定
+;var(2)		:赤ゲージ起動判定カウンタ
+;var(3)		;特殊ドライブorネオマ終了のラグ
+;
+;fvar(10)	:ゲージ量
+;fvar(11)	:MAXゲージ量
+;
+[Statedef 8888]
+type = S
+sprpriority = 1
+velset = 0,0
+anim = 11111
+
+;===================
+; 枠
+;===================
+[state 8888, ゲージ枠消去]
+type = RemoveExplod
+triggerall = NumExplod(8888)
+trigger1 = RoundState != 2
+id = 8888
+ignorehitpause = 1
+
+[State 8888, 枠 - 1P側]
+type = Explod
+trigger1 = !NumExplod(8888)
+trigger1 = roundstate = 2
+trigger1 = teamside = 1	;1P側
+anim = 8888
+id = 8888
+pos = -10+root,var(7),215+root,var(8)
+bindtime = 9999999
+pausemovetime = 9999999
+postype = back
+ownpal = 1
+sprpriority = 97
+ignorehitpause = 1
+
+[State 8888, 枠 - 2P側]
+type = Explod
+trigger1 = !NumExplod(8888)
+trigger1 = roundstate = 2
+trigger1 = teamside = 2	;2P側
+anim = 8888
+id = 8888
+pos = -10+root,var(7),215+root,var(8)
+bindtime = 9999999
+pausemovetime = 9999999
+postype = back
+ownpal = 1
+sprpriority = 97
+ignorehitpause = 1
+
+;======================
+; ゲージ画像表示
+;======================
+[state 8888, ゲージ本体消去]
+type = RemoveExplod
+trigger1 = NumExplod(20061)
+trigger2 = NumExplod(20061)
+trigger2 = RoundState != 2
+trigger3 = NumExplod(20061)
+trigger3 = power >= 5000
+id = 20061
+ignorehitpause = 1
+
+[state 8888, 文字「MAXIMUM」消去]
+type = RemoveExplod
+triggerall = NumExplod(20102)
+trigger1 = RoundState != 2
+trigger2 = power < 5000
+id = 20102
+ignorehitpause = 1
+
+[state 8888, ゲージ本体 - 1P側（1～4ゲージ用）]
+type = Explod
+trigger1 = roundstate = 2
+trigger1 = teamside = 1	;1P側
+trigger1 = power < 5000
+anim = ifelse(root,power<1000,20070,ifelse((root,power=[1000,1999]),20071,ifelse((root,power=[2000,2999]),20072,ifelse((root,power=[3000,3999]),20073,20074))))
+id = 20061
+pos = -10+root,var(7),215+root,var(8)
+postype = left
+bindtime = 99999999999
+pausemovetime = 9999999
+ownpal = 1
+sprpriority = 98
+ignorehitpause = 1
+
+[state 8888, ゲージ本体 - 2P側（1～4ゲージ用）]
+type = Explod
+trigger1 = roundstate = 2
+trigger1 = teamside = 2	;2P側
+trigger1 = power < 5000
+anim = ifelse(root,power<1000,20070,ifelse((root,power=[1000,1999]),20071,ifelse((root,power=[2000,2999]),20072,ifelse((root,power=[3000,3999]),20073,20074))))
+id = 20061
+pos = 150+root,var(7),215+root,var(8)
+postype = back
+facing = -1
+bindtime = 99999999999
+pausemovetime = 9999999
+ownpal = 1
+sprpriority = 98
+ignorehitpause = 1
+
+[state 8888, 文字「MAXIMUM」 - 1P側]
+type = Explod
+trigger1 = !NumExplod(20102)
+trigger1 = roundstate = 2
+trigger1 = teamside = 1	;1P側
+trigger1 = power >= 5000
+anim = 20075
+id = 20102
+pos = -10+root,var(7),215+root,var(8)
+postype = left
+bindtime = 99999999999
+removetime = 9999999999
+supermovetime = 9999999
+pausemovetime = 9999999
+ownpal = 1
+sprpriority = 99
+ignorehitpause = 1
+
+[state 8888, 文字「MAXIMUM」 - 2P側]
+type = Explod
+trigger1 = !NumExplod(20102)
+trigger1 = roundstate = 2
+trigger1 = teamside = 2	;2P側
+trigger1 = power >= 5000
+anim = 20075
+id = 20102
+pos = 150+root,var(7),215+root,var(8)
+postype = back
+bindtime = 99999999999
+removetime = 9999999999
+supermovetime = 9999999
+pausemovetime = 9999999
+ownpal = 1
+facing = -1
+sprpriority = 99
+ignorehitpause = 1
+
+[state 8888, ゲージ増加 - 1P側]
+type = ModifyExplod
+trigger1 = NumExplod(20061)
+trigger1 = teamside = 1	;1P側
+id = 20061
+pos = 38+root,var(7),215+root,var(8)
+postype = left
+scale = root,power * 0.001 - floor(root,power*0.001),1.0
+ignorehitpause = 1
+
+[state 8888, ゲージ増加 - 2P側]
+type = ModifyExplod
+trigger1 = NumExplod(20061)
+trigger1 = teamside = 2	;2P側
+id = 20061
+pos = 38+root,var(7),215+root,var(8)
+postype = back
+scale = root,power * 0.001 - floor(root,power*0.001),1.0
+ignorehitpause = 1
+
+;======================
+; 数字画像表示
+;======================
+[state 8888, 数字消去]
+type = RemoveExplod
+trigger1 = NumExplod(20060)
+id = 20060
+ignorehitpause = 1
+
+[state 8888, 数字 - 1P側]
+type = Explod
+trigger1 = roundstate = 2
+trigger1 = teamside = 1	;1P側
+anim = 20060 + floor(root,power*0.001)
+id = 20060
+pos = -28+root,var(7),215+root,var(8)
+postype = back
+bindtime = 99999999999
+pausemovetime = 9999999
+ownpal = 1
+sprpriority = 98
+ignorehitpause = 1
+
+[state 8888, 数字 - 2P側]
+type = Explod
+trigger1 = roundstate = 2
+trigger1 = teamside = 2	;2P側
+anim = 20060 + floor(root,power*0.001)
+id = 20060
+pos = 67+root,var(7),215+root,var(8)
+postype = back
+bindtime = 99999999999
+pausemovetime = 9999999
+facing = -1
+ownpal = 1
+sprpriority = 98
+ignorehitpause = 1
+
+
+;===================
+; 赤ゲージ処理
+;===================
+[state 8888, 赤ゲージ消去]
+type = RemoveExplod
+trigger1 = NumExplod(20076)
+trigger1 = roundstate != 2
+id = 20076
+ignorehitpause = 1
+
+[state 8888, 赤ゲージ - 1P側]
+type = Explod
+triggerall = power != 5000
+triggerall = roundstate = 2
+triggerall = !(root,stateno = 0 && root,ctrl=0)
+triggerall = teamside = 1	;1P側
+Trigger1 = (root,Power-root,Power%1000)>(Var(2)-Var(2)%1000)
+anim = 20076
+id = 20076
+pos = 38+root,var(7),215+root,var(8)
+postype = left
+bindtime = 99999999999
+pausemovetime = 9999999
+supermovetime = 9999999
+ownpal = 1
+sprpriority = 98
+ignorehitpause = 1
+
+[state 8888, 赤ゲージ - 2P側]
+type = Explod
+triggerall = power != 5000
+triggerall = roundstate = 2
+triggerall = !(root,stateno = 0 && root,ctrl=0)
+triggerall = teamside = 2	;2P側
+Trigger1 = (root,Power-root,Power%1000)>(Var(2)-Var(2)%1000)
+anim = 20076
+id = 20076
+pos = 38+root,var(7),215+root,var(8)
+postype = back
+bindtime = 99999999999
+pausemovetime = 9999999
+supermovetime = 9999999
+ownpal = 1
+sprpriority = 98
+ignorehitpause = 1
+
+[state 8888, 赤ゲージ起動判定フラグ]
+Type = VarSet
+Trigger1 = 1
+var(2) = root,Power
+ignorehitpause = 1
+
+;======================
+; MAXゲージ表示
+;======================
+[state 8888, MAXゲージ枠消去]
+type = RemoveExplod
+trigger1 = NumExplod(20080)
+trigger1 = !root,fvar(32)
+trigger2 = RoundState != 2
+id = 20080
+ignorehitpause = 1
+
+[state 8888, MAXゲージ枠消去（消滅時の点滅アニメ）]
+type = RemoveExplod
+trigger1 = NumExplod(20084)
+trigger1 = RoundState != 2
+id = 20084
+ignorehitpause = 1
+
+[state 8888, MAXゲージ枠 - 1P側]
+type = Explod
+trigger1 = !NumExplod(20080)
+trigger1 = roundstate = 2
+trigger1 = teamside = 1	;1P側
+trigger1 = root,fvar(32)
+anim = 20080
+id = 20080
+pos = 9+root,var(7),207+root,var(8)
+postype = back
+bindtime = 99999999999
+pausemovetime = 9999999
+ownpal = 1
+sprpriority = 96
+ignorehitpause = 1
+
+[state 8888, MAXゲージ枠 - 2P側]
+type = Explod
+trigger1 = !NumExplod(20080)
+trigger1 = roundstate = 2
+trigger1 = teamside = 2	;2P側
+trigger1 = root,fvar(32)
+anim = 20081
+id = 20080
+pos = 133+root,var(7),207+root,var(8)
+postype = back
+bindtime = 99999999999
+pausemovetime = 9999999
+ownpal = 1
+sprpriority = 96
+ignorehitpause = 1
+
+[state 8888, MAXゲージ枠 - 消滅時の点滅アニメ - 1P側]
+type = Explod
+trigger1 = !NumExplod(20084)
+trigger1 = roundstate = 2
+trigger1 = teamside = 1	;1P側
+trigger1 = root,fvar(32) > 0
+trigger1 = root,fvar(32) <= 0.2
+anim = 20084
+id = 20084
+pos = 9+root,var(7),207+root,var(8)
+postype = back
+bindtime = 99999999999
+pausemovetime = 9999999
+ownpal = 1
+sprpriority = 96
+ignorehitpause = 1
+
+[state 8888, MAXゲージ枠 - 消滅時の点滅アニメ - 2P側]
+type = Explod
+trigger1 = !NumExplod(20084)
+trigger1 = roundstate = 2
+trigger1 = teamside = 2	;2P側
+trigger1 = root,fvar(32) > 0
+trigger1 = root,fvar(32) <= 0.2
+anim = 20085
+id = 20084
+pos = 133+root,var(7),207+root,var(8)
+postype = back
+bindtime = 99999999999
+pausemovetime = 9999999
+ownpal = 1
+sprpriority = 96
+ignorehitpause = 1
+
+[state 8888, MAXゲージ本体消去]
+type = RemoveExplod
+trigger1 = NumExplod(20082)
+trigger2 = RoundState != 2
+id = 20082
+ignorehitpause = 1
+
+[state 8888, MAXゲージ本体 - 1P側]
+type = Explod
+trigger1 = roundstate = 2
+trigger1 = teamside = 1	;1P側
+trigger1 = root,fvar(32) <= 100.0
+anim = 20082
+id = 20082
+pos = 9+root,var(7),207+root,var(8)
+postype = back
+bindtime = 99999999999
+pausemovetime = 9999999
+scale = 0.5,0.5
+ownpal = 0
+sprpriority = 97
+ignorehitpause = 1
+
+[state 8888, MAXゲージ本体 - 2P側]
+type = Explod
+trigger1 = roundstate = 2
+trigger1 = teamside = 2	;2P側
+trigger1 = root,fvar(32) <= 100.0
+anim = 20082
+id = 20082
+pos = 9+root,var(7),207+root,var(8)
+postype = back
+bindtime = 99999999999
+pausemovetime = 9999999
+scale = 0.5,0.5
+ownpal = 0
+sprpriority = 97
+ignorehitpause = 1
+
+[State 8888, 30%割の灰色化]
+type = PalFX
+trigger1 = root,fvar(32) > 0
+trigger1 = root,fvar(32) <= 30.0
+time = 1
+add = 0,0,0
+color = floor(256*(0/500.0))
+ignorehitpause = 1
+
+[State 8888, クイックMAX時の白点滅]
+type = PalFX
+trigger1 = root,var(35) = 2
+trigger1 = root,fvar(32) > 30.0
+trigger1 = timemod = 4,0
+time = 2
+add = 144,144,144
+ignorehitpause = 1
+
+[state 8888, MAXゲージ本体（赤点滅） - 1P側]
+type = Explod
+trigger1 = !NumExplod(20083)
+trigger1 = roundstate = 2
+trigger1 = teamside = 1	;1P側
+trigger1 = root,fvar(32) > 0
+trigger1 = root,fvar(32) <= 30.0
+anim = 20083
+id = 20083
+pos = 9+root,var(7),207+root,var(8)
+postype = back
+bindtime = 99999999999
+pausemovetime = 9999999
+removetime = 4
+scale = 0.5,0.5
+ownpal = 1
+sprpriority = 98
+ignorehitpause = 1
+
+[state 8888, MAXゲージ本体（赤点滅） - 2P側]
+type = Explod
+trigger1 = !NumExplod(20083)
+trigger1 = roundstate = 2
+trigger1 = teamside = 2	;2P側
+trigger1 = root,fvar(32) > 0
+trigger1 = root,fvar(32) <= 30.0
+anim = 20083
+id = 20083
+pos = 9+root,var(7),207+root,var(8)
+postype = back
+bindtime = 99999999999
+pausemovetime = 9999999
+scale = 0.5,0.5
+ownpal = 1
+sprpriority = 98
+ignorehitpause = 1
+
+[state 8888, ゲージ減少]
+type = ModifyExplod
+trigger1 = NumExplod(20082)
+id = 20082
+pos = ifelse(teamside=1,57+root,var(7),58+root,var(7)),207+root,var(8)
+postype = back
+scale = root,fvar(32)*0.01,1.0
+ignorehitpause = 1
+
+[state 8888, ゲージ減少（赤点滅用）]
+type = ModifyExplod
+trigger1 = NumExplod(20083)
+id = 20083
+pos = ifelse(teamside=1,57+root,var(7),58+root,var(7)),207+root,var(8)
+postype = back
+scale = root,fvar(32)*0.01,1.0
+ignorehitpause = 1
+
+[State 8888,消去]
+type = destroyself
+trigger1 = roundstate = 0
+
+;---------------------------------------------------------------------------
+; たいようをいるほのお攻撃ヘルパー
+[Statedef 1001]
+type = S
+anim = 11111
+sprpriority = 2
+
+[State 118, 炎音]
+type = PlaySnd
+trigger1 = time = 0
+trigger2 = time = 10
+trigger3 = time = 20
+value = 4, 7
+ignorehitpause = 1
+
+;1撃目
+[State 1005, 1]
+type = Projectile
+trigger1 = time = 0
+projID = 1001
+projanim = 1001
+projhitanim = -1
+projcancelanim = -1
+projremove = 0
+projremovetime = 19
+projremanim = -1
+velocity = 0, 0
+offset = 100,0
+attr = S, SA
+damage = 40,11
+animtype = Hard
+hitflag = MA
+guardflag = MA
+pausetime = 0,10
+guard.pausetime = 0, 8
+sparkno = s20021
+guard.sparkno = s20025
+sparkxy = 0, -42
+hitsound = s4,1
+guardsound = s4,1
+ground.type = High
+ground.slidetime = 12
+ground.hittime = 12
+ground.velocity = -6
+air.velocity = -1.3,-12
+air.fall = 1
+fall.recover = 0
+Palfx.time       = 20
+palfx.add = 50,0,170
+palfx.sinadd = 60,60,50,10
+palfx.color = 0
+palfx.invertall = 1
+yaccel = .53
+persistent = 0
+
+;2撃目
+[State 1005, 1]
+type = Projectile
+trigger1 = time = 10
+projID = 1001
+projanim = 1001
+projhitanim = -1
+projcancelanim = -1
+projremove = 0
+projremovetime = 19
+projremanim = -1
+velocity = 0, 0
+offset = 140,0
+attr = S, SA
+damage = 40,11
+animtype = Hard
+hitflag = MA
+guardflag = MA
+pausetime = 0,10
+guard.pausetime = 0, 8
+sparkno = s20021
+guard.sparkno = s20025
+sparkxy = 0, -42
+hitsound = s4,1
+guardsound = s4,1
+ground.type = High
+ground.slidetime = 12
+ground.hittime = 12
+ground.velocity = -6
+air.velocity = -2.3,-7
+air.fall = 1
+fall.recovertime = 33
+Palfx.time       = 20
+palfx.add = 50,0,170
+palfx.sinadd = 60,60,50,10
+palfx.color = 0
+palfx.invertall = 1
+yaccel = .53
+persistent = 0
+
+;3撃目
+[State 1005, 1]
+type = Projectile
+trigger1 = time = 20
+projID = 1001
+projanim = 1001
+projhitanim = -1
+projcancelanim = -1
+projremove = 0
+projremovetime = 19
+projremanim = -1
+velocity = 0, 0
+offset = 180,0
+attr = S, SA
+damage = 40,11
+animtype = Hard
+hitflag = MA
+guardflag = MA
+pausetime = 0,12
+guard.pausetime = 0, 10
+sparkno = s20021
+guard.sparkno = s20025
+sparkxy = 0, -42
+hitsound = s4,1
+guardsound = s4,1
+ground.type = High
+ground.slidetime = 11
+ground.hittime = 11
+ground.velocity = -6
+air.velocity = -2.3,-7
+air.fall = 1
+fall.recovertime = 33
+Palfx.time       = 26
+palfx.add = 50,0,170
+palfx.sinadd = 60,60,50,10
+palfx.color = 0
+palfx.invertall = 1
+yaccel = .53
+persistent = 0
+
+[State 3910, 0]
+type = DestroySelf
+trigger1 = time = 70
+trigger2 = root,stateno = 1000 && root,time = 10 ;たいよう弱
+trigger3 = root,stateno = 1010 && root,time = 30 ;たいよう強
+
+;---------------------------------------------------------------------------
+; さなぎをやぶりちょうはまう全画面攻撃判定ヘルパー
+[Statedef 3910]
+type = S
+movetype = A
+anim = 3910
+sprpriority = -10
+
+[State 3910, 判定]
+type = HitDef
+trigger1 = AnimElem = 1
+trigger2 = AnimElem = 3
+trigger3 = AnimElem = 5
+trigger4 = AnimElem = 7
+trigger5 = AnimElem = 9
+trigger6 = AnimElem = 11
+trigger7 = AnimElem = 13
+attr = S, HP
+damage = 91, 11
+animtype = Light
+guardflag = M
+hitflag = MAF
+priority = 2, Hit
+pausetime = 1, ifelse(p2statetype!=A,11,1)
+guard.pausetime = 1, 10
+sparkno = -1
+sparkxy = -22+(random%50), -33+(random%60)
+guard.sparkxy = 0,-45
+guard.sparkno = s20025
+hitsound = S0, 1
+guardsound = S1,1
+ground.type = High
+ground.slidetime = 12
+ground.hittime = 12
+ground.velocity = 0
+airguard.velocity = -2,-.8
+air.type = High
+air.velocity = -2.5,-3.5
+air.hittime = 12
+air.fall = 1
+yaccel = .49
+fall.recover = 0
+
+[State 3910, 判定ラスト]
+type = HitDef
+trigger1 = AnimElem = 15
+attr = S, HA
+damage = 70, 4
+animtype = Light
+guardflag = M
+hitflag = MAF
+priority = 2, Hit
+pausetime = 1, 1
+guard.pausetime = 1, 12
+sparkno = -1
+sparkxy = 0,-33
+guard.sparkxy = 0,-45
+guard.sparkno = s20025
+hitsound = S0, 1
+guardsound = S1,1
+ground.type = High
+ground.slidetime = 12
+ground.hittime = 12
+ground.velocity = -5,-11
+guard.velocity = 0
+airguard.velocity = -2,-.8
+air.type = High
+air.velocity = -5,-10
+air.hittime = 12
+fall = 1
+fall.recovertime = 30
+yaccel = .56
+
+[State 1000, ヒットエフェクト]
+type = Explod
+triggerall = movehit
+trigger1 = AnimElem = 1
+trigger2 = AnimElem = 3
+trigger3 = AnimElem = 5
+trigger4 = AnimElem = 7
+trigger5 = AnimElem = 9
+trigger6 = AnimElem = 11
+trigger7 = AnimElem = 13
+trigger8 = AnimElem = 15
+Anim = 20022
+id = 20022
+bindtime = 1
+pos = enemy,const(size.mid.pos.x), enemy,const(size.mid.pos.y) + 12
+postype = p2
+ownpal = 1
+gethitremove = 1
+sprpriority = 6
+ignorehitpause = 1
+
+[State 3910, スローフラグ設定]
+type = parentvarset
+trigger1 = AnimElem = 15
+trigger1 = !root,var(2)
+trigger1 = movehit && p2movetype = H && p2statetype = A
+trigger1 = hitshakeover = 1
+var(2) = 1
+
+[State 3910, 0]
+type = DestroySelf
+trigger1 = animtime = 0
+trigger2 = root,movetype = H
+trigger3 = roundstate != 2
+trigger4 = root,stateno = 5020 && root,time = 1
+

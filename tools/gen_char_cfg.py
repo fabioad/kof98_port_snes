@@ -932,6 +932,191 @@ OVERRIDES.update({
             69: "DODGE", 94: "ROLL BACK", 95: "ROLL FWD",
         }},
     },
+    # ------------------------------------------------------------------
+    # Orochi forms (KOF '97/'98/'2002UM).  These packages use their own
+    # state numbering and command syntax, so every special is wired by
+    # hand.  Each form keeps the moves the SNES engine can host; duplicate
+    # MAX cuts that share a state and input are folded into one slot.
+    # ------------------------------------------------------------------
+    "orochi": {
+        "no_auto_specials": True,
+        "specials": [
+            (48, 1000, "QCF_X", "~D, DF, F, x"),       # Harae
+            (49, 1110, "QCF_Y", "~D, DF, F, y"),       # Utsushiiwai (strong)
+            (50, 1100, "QCF_A", "~D, DF, F, a"),       # Utsushiiwai (weak)
+            (51, 1150, "QCF_B", "~D, DF, F, b"),       # Tadasu
+            (52, 1050, "DP_A", "~F, D, DF, a"),        # Ukei weak
+            (53, 1060, "DP_B", "~F, D, DF, b"),        # Ukei strong
+            (54, 1200, "QCB_X", "~D, DB, B, x"),       # Honosusori punch weak
+            (55, 1210, "QCB_Y", "~D, DB, B, y"),       # Honosusori punch strong
+            (56, 1205, "QCB_A", "~D, DB, B, a"),       # Honosusori kick weak
+            (57, 1215, "QCB_B", "~D, DB, B, b"),       # Honosusori kick strong
+            (58, 850, "HCF_B", "~B, D, DF, F, b"),     # Iwato command grab
+            (85, 3000, "QQCF_A", "~D, DF, F, D, DF, F, a"),  # Oomiwa weak
+            (86, 3000, "QQCF_B", "~D, DF, F, D, DF, F, b"),  # Oomiwa strong
+            (87, 3100, "QQCF_X", "~D, DF, F, D, DF, F, x"),  # Marokare
+            (88, 3150, "QQCF_XY", "~D, DF, F, D, DF, F, x+y"),  # MAX
+            (89, 3200, "HCBHCB_XY",
+             "F, DF, D, DB, B, F, DF, D, DB, B, x+y"),  # Yomotsu
+        ],
+        "moves": {47: 195, 67: 2050, 74: 800, 75: 800,
+                  45: 100, 46: 105, 96: 2000},
+        "cfg": {
+            "hidden": True,
+            "calibration_profile": "kof98_fluida",
+            "cmd_priority": ["HCBHCB_XY", "QQCF_XY", "QQCF_X",
+                             "QQCF_A", "QQCF_B", "QCF_B", "QCF_A"],
+            "cmd_labels": {
+                48: "HARAE", 49: "UTSUSHIIWAI S", 50: "UTSUSHIIWAI W",
+                51: "TADASU", 52: "UKEI W", 53: "UKEI S",
+                54: "HONOSUSORI P W", 55: "HONOSUSORI P S",
+                56: "HONOSUSORI K W", 57: "HONOSUSORI K S",
+                58: "IWATO",
+                85: "OOMIWA W", 86: "OOMIWA S",
+                87: "MAROKARE", 88: "MAX MAROKARE", 89: "YOMOTSU",
+                67: "BLOWBACK", 69: "DODGE",
+                94: "ROLL BACK", 95: "ROLL FWD",
+            },
+        },
+    },
+    "orochishermie": {
+        "no_auto_specials": True,
+        "specials": [
+            (48, 1000, "QCB_X", "~D, DB, B, x"),       # Flash weak
+            (49, 1050, "QCB_Y", "~D, DB, B, y"),       # Flash strong
+            (50, 1800, "QCB_A", "~D, DB, B, a"),       # Tornado weak
+            (51, 1850, "QCB_B", "~D, DB, B, b"),       # Tornado strong
+            (52, 1700, "HCF_X", "~B, DB, D, DF, F, x"),  # Spark punch weak
+            (53, 1701, "HCF_A", "~B, DB, D, DF, F, a"),  # Spark kick weak
+            (54, 1702, "HCF_Y", "~B, DB, D, DF, F, y"),  # Spark punch strong
+            (55, 1703, "HCF_B", "~B, DB, D, DF, F, b"),  # Spark kick strong
+            (56, 1300, "DP_A", "~F, D, DF, a"),        # Trap Shot weak
+            (57, 1300, "DP_B", "~F, D, DF, b"),        # Trap Shot strong
+            (58, 3010, "FDBF_A", "~F, D, B, F, a"),    # Suplex
+            (59, 3010, "FDBF_B", "~F, D, B, F, b"),
+            (60, 3100, "FDBF_AB", "~F, D, B, F, a+b"), # Superplex
+            (61, 250, "F_A", "F, a"),                  # command normal
+            (85, 3000, "QQCF_X", "~D, DF, F, D, DF, F, x"),
+            (86, 3002, "QQCF_Y", "~D, DF, F, D, DF, F, y"),
+            (87, 3001, "QQCF_A", "~D, DF, F, D, DF, F, a"),
+            (88, 3003, "QQCF_B", "~D, DF, F, D, DF, F, b"),
+            (89, 3200, "QQCF_XY", "~D, DF, F, D, DF, F, x+y"),
+        ],
+        "moves": {47: 195, 67: 300, 74: 800, 75: 800,
+                  45: 100, 46: 105},
+        "cfg": {
+            "hidden": True,
+            "calibration_profile": "kof98_fluida",
+            "cmd_priority": ["QQCF_XY", "QQCF_X", "QQCF_Y", "QQCF_A",
+                             "QQCF_B", "FDBF_AB", "FDBF_A", "FDBF_B",
+                             "HCF_Y", "HCF_B", "HCF_X", "HCF_A"],
+            "cmd_labels": {
+                48: "FLASH W", 49: "FLASH S",
+                50: "TORNADO W", 51: "TORNADO S",
+                52: "SPARK W", 53: "SPARK A",
+                54: "SPARK S", 55: "SPARK B",
+                56: "TRAP SHOT W", 57: "TRAP SHOT S",
+                58: "SUPLEX W", 59: "SUPLEX S", 60: "SUPER PLEX",
+                61: "F+A",
+                85: "LIGHTNING W", 86: "LIGHTNING S",
+                87: "LIGHTNING A", 88: "LIGHTNING B",
+                89: "GIANT ELEC",
+                67: "BLOWBACK", 69: "DODGE",
+                94: "ROLL BACK", 95: "ROLL FWD",
+            },
+        },
+    },
+    "orochiyashiro": {
+        "no_auto_specials": True,
+        "specials": [
+            (48, 1000, "HCF_X", "~B, D, F, x"),
+            (49, 1600, "HCF_Y", "~B, D, F, y"),
+            (50, 1650, "HCF_A", "~B, D, F, a"),
+            (51, 1200, "QCB_X", "~D, B, x"),
+            (52, 1250, "QCB_B", "~D, B, z"),
+            (53, 20000, "QCB_Y", "~D, B, y"),
+            (54, 20001, "QCB_A", "~D, B, a"),
+            (55, 1400, "FBF_X", "~F, B, F, x"),
+            (56, 11000, "QQCF_Y", "~D, F, D, F, y"),
+            (57, 12000, "QQCF_A", "~D, F, D, F, a"),
+            (58, 40000, "QQCB_A", "~D, B, D, B, a"),
+            (59, 30000, "QQCB_Y", "~D, B, D, B, y"),
+            (60, 6666, "YZ", "x+y"),
+            (85, 3000, "QQCB_X", "~D, B, D, B, x"),
+            (86, 10000, "QQCB_B", "~D, B, D, B, z"),
+            (87, 15000, "QQCF_X", "~D, F, D, F, x"),
+            (88, 16000, "QQCF_B", "~D, F, D, F, z"),
+            (89, 50000, "XYZ", "x+y+z"),
+        ],
+        "normals": {
+            ("s", "x"): 200, ("s", "y"): 210, ("s", "a"): 230, ("s", "b"): 220,
+            ("c", "x"): 400, ("c", "y"): 410, ("c", "a"): 430, ("c", "b"): 420,
+            ("a", "x"): 600, ("a", "y"): 610, ("a", "a"): 630, ("a", "b"): 620,
+        },
+        "moves": {47: 195, 67: 500, 74: 700, 75: 705,
+                  45: 100, 46: 105},
+        "cfg": {
+            "hidden": True,
+            "calibration_profile": "kof98_fluida",
+            "cmd_priority": ["QQCB_X", "QQCB_Y", "QQCB_A", "QQCB_B",
+                             "QQCF_X", "QQCF_Y", "QQCF_A", "QQCF_B",
+                             "FBF_X", "HCF_X", "HCF_Y", "HCF_A"],
+            "cmd_labels": {
+                48: "HCF X", 49: "HCF Y", 50: "HCF A",
+                51: "QCB X", 52: "QCB B", 53: "QCB Y", 54: "QCB A",
+                55: "FBF X",
+                56: "DFDF Y", 57: "DFDF A", 58: "DBDB A", 59: "DBDB Y",
+                60: "Y+Z",
+                85: "DBDB X", 86: "DBDB B", 87: "DFDF X", 88: "DFDF B",
+                89: "XYZ",
+                67: "BLOWBACK", 69: "DODGE",
+                94: "ROLL BACK", 95: "ROLL FWD",
+            },
+        },
+    },
+    "orochichris": {
+        "no_auto_specials": True,
+        "specials": [
+            (48, 1000, "QCF_X", "~D, DF, F, x"),       # Sun flame weak
+            (49, 1010, "QCF_Y", "~D, DF, F, y"),       # Sun flame strong
+            (50, 1200, "DP_X", "~F, D, DF, x"),        # Moon flame weak
+            (51, 1210, "DP_Y", "~F, D, DF, y"),        # Moon flame strong
+            (52, 1300, "QCB_X", "~D, DB, B, x"),       # Mirror flame weak
+            (53, 1310, "QCB_Y", "~D, DB, B, y"),       # Mirror flame strong
+            (54, 1100, "HCF_A", "~B, D, DF, F, a"),    # Lion flame weak
+            (55, 1100, "HCF_B", "~B, D, DF, F, b"),    # Lion flame strong
+            (56, 350, "F_X", "F, x"),                  # command normal
+            (58, 360, "F_A", "F, a"),
+            (59, 390, "SLIDE", "D, DF, F, a"),          # sliding kick
+            (85, 2000, "QQCF_X", "~D, DF, F, D, DF, F, x"),  # Earth flame
+            (86, 2000, "QQCF_Y", "~D, DF, F, D, DF, F, y"),
+            (87, 2300, "QCBHCF_X",
+             "~D, DB, B, D, DF, F, x"),                # Dark Orochinagi
+            (88, 2350, "QCBHCF_XY",
+             "~D, DB, B, D, DF, F, x+y"),              # MAX Dark Orochinagi
+            (89, 4000, "DD_XY", "D, D, x+y"),           # sacred treasure
+        ],
+        "moves": {47: 195, 67: 370, 74: 850, 75: 850,
+                  45: 100, 46: 105, 96: 3360},
+        "cfg": {
+            "hidden": True,
+            "calibration_profile": "kof98_fluida",
+            "cmd_priority": ["QCBHCF_XY", "QCBHCF_X", "QQCF_X", "QQCF_Y",
+                             "QCF_X", "QCF_Y"],
+            "cmd_labels": {
+                48: "SUN FLAME W", 49: "SUN FLAME S",
+                50: "MOON FLAME W", 51: "MOON FLAME S",
+                52: "MIRROR FLAME W", 53: "MIRROR FLAME S",
+                54: "LION FLAME W", 55: "LION FLAME S",
+                56: "F+X", 58: "F+A", 59: "SLIDE",
+                85: "EARTH FLAME W", 86: "EARTH FLAME S",
+                87: "DARK OROCHINAGI", 88: "MAX DARK OROCHI",
+                89: "SACRED TREASURE",
+                67: "BLOWBACK", 69: "DODGE",
+                94: "ROLL BACK", 95: "ROLL FWD",
+            },
+        },
+    },
 })
 
 # sel-id order after the existing 15 (0..13 + hidden OmegaRugal=14).
@@ -975,6 +1160,10 @@ ROSTER = [
     ("jason",    "Jason",           "Jason.def",          "JASON"),
     ("john",     "John-KOF98",      "John-KOF98.def",     "JOHN"),
     ("lucia",    "Lucia",           "Lucia.def",          "LUCIA"),
+    ("orochichris",    "Orochi-Chris",    "Chris.def",             "O.CHRIS"),
+    ("orochishermie",  "Orochi-Shermie",  "Shermie_Kofe.def",      "O.SHERMIE"),
+    ("orochiyashiro",  "Yashiro-KOF98",   "OrochiYashiro.def",      "O.YASHIRO"),
+    ("orochi",         "Orochi",          "KOF2002UM-Orochi(Player).def", "OROCHI"),
 ]
 
 BUTTONS = {"x": 0x4000, "y": 0x0040, "a": 0x8000, "b": 0x0080,
@@ -1029,6 +1218,11 @@ SYS_STATES = {
     # her run/back-hop clips.
     "duckking": (700, 701, None, 250),
     "yuki":     (None, None, None, 910),
+    # Orochi forms: the source packages use their own numbering.
+    "orochi":         (2200, 2250, 2200, 2050),
+    "orochishermie":  (2100, 2150, 2100, 350),
+    "orochiyashiro":  (100, 105, 100, 500),
+    "orochichris":    (900, 950, 900, 370),
 }
 
 # Fallback animations for slots the source does not implement.  The state
@@ -1085,12 +1279,14 @@ def read_def(path):
     for line in txt.splitlines():
         m = re.match(r"\s*([A-Za-z0-9]+)\s*=\s*(.+?)\s*$", line)
         if m and not line.lstrip().startswith("["):
-            slots[m.group(1).upper()] = m.group(2).split(";")[0].strip()
+            slots[m.group(1).upper()] = (
+                m.group(2).split(";")[0].strip().replace("\\", "/"))
     m = re.search(r"localcoord\s*=\s*(\d+)", txt, re.I)
     return slots, (int(m.group(1)) if m else 320)
 
 
 def find_state_file(cdir, fn):
+    fn = fn.replace("\\", "/")
     for cand in (cdir, KOF98DATA):
         p = os.path.join(cand, fn)
         if os.path.exists(p):
@@ -1278,7 +1474,7 @@ def parse_cmdfile(path):
         e["cmds"] = set()
         st = 0
         for t in e["triggers"]:
-            e["cmds"].update(re.findall(r'command\s*=\s*"([^"]+)"', t))
+            e["cmds"].update(re.findall(r'command\s*=\s*"([^"]+)"', t, re.I))
             for op, s in re.findall(r'statetype\s*(!=|=)\s*([SCA])\b', t):
                 bit = {"s": 1, "c": 2, "a": 4}[s.lower()]
                 st |= bit if op == "=" else (7 & ~bit)
@@ -1617,30 +1813,31 @@ def gen_char(key, cdir_name, defname, display):
 
     # specials fill 48..66 in pairs (weak=sid, strong=sid+1); sid 67 is the
     # reserved CD slot.  Skip groups whose states are already wired.
-    sid = 48
-    for mkey, st, weak, strong, _both in special_pairs:
-        if sid > 66:
-            break
-        vals = [v for v in (weak, strong) if v]
-        if vals and all(v[2] in wired.values() for v in vals):
-            continue
-        wrote = False
-        for val, tag in ((weak, 0), (strong, 1)):
-            if val is None or sid + tag > 66:
+    if not ov.get("no_auto_specials"):
+        sid = 48
+        for mkey, st, weak, strong, _both in special_pairs:
+            if sid > 66:
+                break
+            vals = [v for v in (weak, strong) if v]
+            if vals and all(v[2] in wired.values() for v in vals):
                 continue
-            _t, mstr, v, _s, _n = val
-            wire_motion(sid + tag, v, mstr, st)
-            wrote = True
-        if wrote:
-            sid += 2
-    # supers: first group -> 85=weak, 86=strong, 87=MAX; second -> 88/89 w/s
-    for gi, (mkey, st, weak, strong, both) in enumerate(supers[:2]):
-        sbase = 85 if gi == 0 else 88
-        for val, tag in ((weak, 0), (strong, 1), (both, 2)):
-            if val is None or sbase + tag > 89:
-                continue
-            _t, mstr, v, _s, _n = val
-            wire_motion(sbase + tag, v, mstr, st)
+            wrote = False
+            for val, tag in ((weak, 0), (strong, 1)):
+                if val is None or sid + tag > 66:
+                    continue
+                _t, mstr, v, _s, _n = val
+                wire_motion(sid + tag, v, mstr, st)
+                wrote = True
+            if wrote:
+                sid += 2
+        # supers: first group -> 85=weak, 86=strong, 87=MAX; second -> 88/89 w/s
+        for gi, (mkey, st, weak, strong, both) in enumerate(supers[:2]):
+            sbase = 85 if gi == 0 else 88
+            for val, tag in ((weak, 0), (strong, 1), (both, 2)):
+                if val is None or sbase + tag > 89:
+                    continue
+                _t, mstr, v, _s, _n = val
+                wire_motion(sbase + tag, v, mstr, st)
 
     # ---- manual overrides -------------------------------------------------
     for spec in ov.get("specials", []):

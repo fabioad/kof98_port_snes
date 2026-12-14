@@ -117,6 +117,13 @@ ROSTER = [
     # Sakura clássica (id 59): roupa original do KOF98.  L+R na célula da
     # Sakura (a padrão usa a roupa SFV); usa a célula 46 para o cursor.
     (_nsff("sakuraclassic"),         46, True),
+    # Formas Orochi (KOF '97/'98/'2002UM): L na célula de Chris, Shermie e
+    # Yashiro; L+R na célula do Chris seleciona o Orochi.  Sem ícone próprio,
+    # todos usam a célula da forma base para o cursor.
+    (_nsff("orochichris"),           29, True),
+    (_nsff("orochishermie"),         28, True),
+    (_nsff("orochiyashiro"),         27, True),
+    (_nsff("orochi"),                29, True),
 ]
 
 if os.environ.get("KOF_BASE4"):        # 8 MiB fallback: original roster

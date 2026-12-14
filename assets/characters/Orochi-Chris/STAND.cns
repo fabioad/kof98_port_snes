@@ -1,0 +1,724 @@
+
+[Statedef -2]
+
+[STate -2, MAX2　流れる背景-上段1番目【初回】]
+type = Explod
+trigger1 = stateno = 3300
+trigger1 = time = 1
+anim = 4400
+id = 4400
+pos = 0,0
+postype = back
+bindtime = 9999
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+pausemovetime = 999
+sprpriority = -3
+ignorehitpause = 1
+
+[STate -2, MAX2　流れる背景-上段2番目【初回】]
+type = Explod
+trigger1 = stateno = 3300
+trigger1 = time = 1
+anim = 4401
+id = 4401
+pos = 0,0
+postype = back
+bindtime = 9999
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+pausemovetime = 999
+sprpriority = -3
+ignorehitpause = 1
+
+[STate -2, MAX2　流れる背景-上段3番目【初回】]
+type = Explod
+trigger1 = stateno = 3300
+trigger1 = time = 1
+anim = 4402
+id = 4402
+pos = 0,0
+postype = back
+bindtime = 9999
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+pausemovetime = 999
+sprpriority = -3
+ignorehitpause = 1
+
+[STate -2, MAX2　流れる背景-下段1番目【初回】]
+type = Explod
+trigger1 = stateno = 3300
+trigger1 = time = 1
+anim = 4403
+id = 4403
+pos = 0,0
+postype = back
+bindtime = 9999
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+pausemovetime = 999
+sprpriority = -3
+ignorehitpause = 1
+
+[STate -2, MAX2　流れる背景-下段2番目【初回】]
+type = Explod
+trigger1 = stateno = 3300
+trigger1 = time = 1
+anim = 4404
+id = 4404
+pos = 0,0
+postype = back
+bindtime = 9999
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+pausemovetime = 999
+sprpriority = -3
+ignorehitpause = 1
+
+[STate -2, MAX2　流れる背景-下段3番目【初回】]
+type = Explod
+trigger1 = stateno = 3300
+trigger1 = time = 1
+anim = 4405
+id = 4405
+pos = 0,0
+postype = back
+bindtime = 9999
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+pausemovetime = 999
+sprpriority = -3
+ignorehitpause = 1
+
+[STate -2, MAX2　流れる背景-下段4番目【初回】]
+type = Explod
+trigger1 = stateno = 3300
+trigger1 = time = 1
+anim = 4406
+id = 4406
+pos = 0,0
+postype = back
+bindtime = 9999
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+pausemovetime = 999
+sprpriority = -3
+ignorehitpause = 1
+
+[STate -2, MAX2　流れる背景-上段1番目]
+type = Explod
+trigger1 = stateno = 3300
+trigger1 = timemod = 6,1
+anim = 4400
+id = 4400
+pos = -320,0
+postype = back
+bindtime = 9999
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+pausemovetime = 999
+sprpriority = -3
+ignorehitpause = 1
+
+[STate -2, MAX2　流れる背景-上段2番目]
+type = Explod
+trigger1 = stateno = 3300
+trigger1 = timemod = 6,1
+anim = 4401
+id = 4401
+pos = -320,0
+postype = back
+bindtime = 9999
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+pausemovetime = 999
+sprpriority = -3
+ignorehitpause = 1
+
+[STate -2, MAX2　流れる背景-上段3番目]
+type = Explod
+trigger1 = stateno = 3300
+trigger1 = timemod = 6,1
+anim = 4402
+id = 4402
+pos = -320,0
+postype = back
+bindtime = 9999
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+pausemovetime = 999
+sprpriority = -3
+ignorehitpause = 1
+
+[STate -2, MAX2　流れる背景-下段1番目]
+type = Explod
+trigger1 = stateno = 3300
+trigger1 = timemod = 6,1
+anim = 4403
+id = 4403
+pos = -320,0
+postype = back
+bindtime = 9999
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+pausemovetime = 999
+sprpriority = -3
+ignorehitpause = 1
+
+[STate -2, MAX2　流れる背景-下段2番目]
+type = Explod
+trigger1 = stateno = 3300
+trigger1 = timemod = 6,1
+anim = 4404
+id = 4404
+pos = -320,0
+postype = back
+bindtime = 9999
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+pausemovetime = 999
+sprpriority = -3
+ignorehitpause = 1
+
+[STate -2, MAX2　流れる背景-下段3番目]
+type = Explod
+trigger1 = stateno = 3300
+trigger1 = timemod = 6,1
+anim = 4405
+id = 4405
+pos = -320,0
+postype = back
+bindtime = 9999
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+pausemovetime = 999
+sprpriority = -3
+ignorehitpause = 1
+
+[STate -2, MAX2　流れる背景-下段4番目]
+type = Explod
+trigger1 = stateno = 3300
+trigger1 = timemod = 6,1
+anim = 4406
+id = 4406
+pos = -320,0
+postype = back
+bindtime = 9999
+ownpal = 1
+removeongethit = 1
+supermovetime = 999
+pausemovetime = 999
+sprpriority = -3
+ignorehitpause = 1
+
+[STate -2, MAX2　流れる背景-上段1番目消去]
+type = RemoveExplod
+trigger1 = NumExplod(4407)
+id = 4400
+[STate -2, MAX2　流れる背景-上段2番目消去]
+type = RemoveExplod
+trigger1 = NumExplod(4407)
+id = 4401
+[STate -2, MAX2　流れる背景-上段3番目消去]
+type = RemoveExplod
+trigger1 = NumExplod(4407)
+id = 4402
+[STate -2, MAX2　流れる背景-下段1番目消去]
+type = RemoveExplod
+trigger1 = NumExplod(4407)
+id = 4403
+[STate -2, MAX2　流れる背景-下段2番目消去]
+type = RemoveExplod
+trigger1 = NumExplod(4407)
+id = 4404
+[STate -2, MAX2　流れる背景-下段3番目消去]
+type = RemoveExplod
+trigger1 = NumExplod(4407)
+id = 4405
+[STate -2, MAX2　流れる背景-下段4番目消去]
+type = RemoveExplod
+trigger1 = NumExplod(4407)
+id = 4406
+
+[STate -2, MAX2　流れる背景-ラスト画面割れ]
+type = Explod
+trigger1 = !NumExplod(4407)
+trigger1 = stateno = 3300
+trigger1 = animtime = -1
+anim = 4407
+id = 4407
+pos = 0,0
+postype = back
+bindtime = 9999
+ownpal = 1
+supermovetime = 999
+pausemovetime = 999
+sprpriority = -2
+ignorehitpause = 1
+
+;=============================================================================
+;  パワーゲージ
+;=============================================================================
+[State 3350, パワーゲージX軸の位置補正]
+type = VarSet
+trigger1 = 1
+var(7) = 0
+ignorehitpause = 1
+
+[State 3350, パワーゲージY軸の位置補正]
+type = VarSet
+trigger1 = 1
+var(8) = -40
+ignorehitpause = 1
+
+[State -2, パワーゲージ]
+type = Helper
+trigger1 = !NumHelper(8888)
+id = 8888
+stateno = 8888
+pos = 0,0
+postype = back
+ownpal = 1
+pausemovetime = 9999999
+supermovetime = 9999999
+ignorehitpause = 1
+
+[State 3350, MAX発動フラグ減算]
+type = VarAdd
+trigger1 = fvar(32)
+fvar(32) = -0.1
+ignorehitpause = 1
+
+[State 3350, MAX発動フラグOFF]
+type = VarSet
+trigger1 = fvar(32) <= 0.1
+trigger2 = fvar(32)
+trigger2 = stateno = [2000,4000]	;超必使用時
+trigger2 = stateno != [3350,3360]
+trigger2 = stateno != 3300
+trigger2 = movetype != H
+fvar(32) = 0
+ignorehitpause = 1
+
+[State -2, MAX発動時の点滅]
+type = PalFX
+trigger1 = fvar(32)
+trigger1 = gametime % 2 = 0
+time = 1
+add = 99,99,0
+ignorehitpause = 1
+
+;=============================================================================
+; 相手落下中通常攻撃ヒット判定
+; 葵花浮かせ→立ち弱→立ち弱→立ち弱→立ち弱・・・とかの抑制
+;=============================================================================
+[State -2, 相手落下中通常攻撃ヒット判定クリア]
+type = VarSet
+triggerall = var(36)
+trigger1 = p2movetype != H
+trigger2 = p2statetype = L
+trigger3 = movetype = H		;フェール
+trigger4 = statetype = L	;フェール
+var(36) = 0
+ignorehitpause = 1
+
+[State -2, 相手落下中通常攻撃ヒット判定ON]
+type = VarSet
+triggerall = !var(36)
+trigger1 = stateno < 1000 && movehit
+trigger1 = p2movetype = H
+trigger1 = p2statetype = A
+trigger1 = enemynear,gethitvar(fall)
+trigger2 = stateno = 1201 && movehit	;鬼焼き上昇
+trigger2 = p2movetype = H
+var(36) = 1
+ignorehitpause = 1
+
+;=============================================================================
+; ステート引きこまれ時の食らい画像ダミーヘルパー
+;=============================================================================
+[State -2, オロチ覚醒中、ステート引きこまれ判定 ON]
+type = VarSet
+triggerall = !var(9)
+triggerall = !gethitvar(guarded)
+trigger1 = movetype = H && stateno < 5000 ;通常やられでない場合
+var(9) = 1
+ignorehitpause = 1
+
+[State -2, オロチ覚醒中、ステート引きこまれ判定 クリア]
+type = VarSet
+triggerall = var(9)
+trigger1 = movetype = H && stateno >= 5000 ;通常やられ
+var(9) = 0
+ignorehitpause = 1
+
+[State -2, 本体がクリス画像になるので透明化]
+type = null;AssertSpecial
+trigger1 = var(9)
+flag = Invisible
+ignorehitpause = 1
+
+[State -2, ヘルパー]
+type = null;Helper
+trigger1 = !Numhelper(10000)
+trigger1 = var(9)
+stateno = 10000
+id = 10000
+name = "Orochi_Helper"
+pos = 0,0
+postype = p1
+ownpal = 0
+ignorehitpause = 1
+
+;=============================================================================
+;	デバッグ表示
+;=============================================================================
+[State -2, DisplaytoClipBoard]
+type = DisplayToClipBoard
+trigger1 = 1
+text ="		Var(9) = %d       "
+params =	var(9)
+supermovetime = 9999999
+pausemovetime = 9999999
+
+;=============================================================================
+;  炎ヒット時ヒットスロー処理
+;=============================================================================
+[State -2, ごうかヒット時スロー]
+type = varset
+trigger1 = ProjHitTime(20014) = 1 ;だいちをくらうごうか
+trigger1 = var(2) = 0
+trigger2 = ProjHitTime(20041) = 1 ;だいちをこがすごうか
+trigger2 = var(2) = 0
+var(2) = 1
+
+[State -2, ごうかヒット時スロー解除]
+type = varset
+triggerall = var(2) = 1
+trigger1 = ProjHitTime(20014) >= 15 ;だいちをくらうごうか
+trigger2 = time = 1
+trigger2 = stateno = 3901
+trigger3 = ProjHitTime(20041) >= 15 ;だいちをこがすごうか
+var(2) = 0
+
+[State -2, さなぎをやぶりちょうはまうスロー解除]
+type = varset
+triggerall = var(2) = 1
+trigger1 = stateno = 4001 && animelemtime(10) >= 0
+var(2) = 0
+
+[State -2, スロー解除の汎用設定（攻撃食らった時とか）]
+type = varset
+triggerall = var(2) = 1
+trigger1 = movetype = H
+trigger2 = statetype = L
+var(2) = 0
+
+[State -2, 炎ヒット時スロー処理]
+type = Pause
+trigger1 = NumHelper(1001)
+trigger1 = var(1)=1
+trigger1 = gametime%2
+trigger2 = var(2)=1
+time = 1
+movetime = 0
+
+;=============================================================================
+;  たいようをいるほのおヒット時爆発パック
+;=============================================================================
+[State 1000, ヒット時爆発パック１]
+type = Explod
+trigger1 = ProjHitTime(1001) = 1
+Anim = 20027
+id = 20027
+bindtime = 1
+pos = 7+(random%40)+(enemy,const(size.mid.pos.x)), -20+(random%60)+(enemy,const(size.mid.pos.y))
+postype = p2
+ownpal = 1
+gethitremove = 1
+sprpriority = 3
+persistent = 0
+ignorehitpause = 1
+
+[State 1000, ヒット時爆発パック３]
+type = Explod
+trigger1 = ProjHitTime(1001) = 1
+trigger2 = ProjHitTime(1001) = 15
+Anim = 20029
+id = 20029
+bindtime = 1
+pos = 13+(random%50)+(enemy,const(size.mid.pos.x)), -4+(random%60)+(enemy,const(size.head.pos.y))
+postype = p2
+ownpal = 1
+gethitremove = 1
+sprpriority = 4
+persistent = 2
+ignorehitpause = 1
+
+[State 1000, ヒット時爆発パック４]
+type = Explod
+trigger1 = ProjHitTime(1001) = 10
+trigger2 = ProjHitTime(1001) = 15
+trigger3 = ProjHitTime(1001) = 20
+trigger4 = ProjHitTime(1001) = 25
+trigger5 = ProjHitTime(1001) = 30
+trigger6 = ProjHitTime(1001) = 33
+Anim = 20030
+id = 20030
+bindtime = 1
+pos = -23+(random%50)+(enemy,const(size.mid.pos.x)), -4+(random%60)+(enemy,const(size.head.pos.y))
+postype = p2
+ownpal = 1
+gethitremove = 1
+sprpriority = 4
+persistent = 2
+ignorehitpause = 1
+
+;=============================================================================
+;  だいちをはらうごうかヒット時爆発パック
+;=============================================================================
+[State 1000, ごうかヒット時フラッシュ]
+type = EnvColor
+trigger1 = ProjHitTime(20014) = 1
+trigger2 = ProjHitTime(20041) = 1
+time = 2
+value = 255,255,255
+under = 1
+ignorehitpause = 1
+
+[State 1000, ごうかヒット時爆発パック１]
+type = Explod
+trigger1 = ProjHitTime(20014) = 1
+trigger2 = ProjHitTime(20041) = 1
+Anim = 20027
+id = 20027
+bindtime = 1
+pos = (enemy,const(size.mid.pos.x)), (enemy,const(size.mid.pos.y))
+postype = p2
+ownpal = 1
+gethitremove = 1
+sprpriority = 2
+persistent = 0
+ignorehitpause = 1
+
+[State 1000, ごうかヒット時爆発パック１]
+type = Explod
+trigger1 = ProjHitTime(20014) = 1
+trigger2 = ProjHitTime(20041) = 1
+Anim = 20027
+id = 20027
+bindtime = 1
+pos = (enemy,const(size.mid.pos.x)), (enemy,const(size.head.pos.y))
+postype = p2
+ownpal = 1
+gethitremove = 1
+sprpriority = 2
+persistent = 0
+ignorehitpause = 1
+
+[State 1000, ごうかヒット時爆発パック１]
+type = Explod
+trigger1 = ProjHitTime(20014) = 1
+trigger2 = ProjHitTime(20041) = 1
+Anim = 20027
+id = 20027
+bindtime = 1
+pos = -22+(enemy,const(size.mid.pos.x)), (enemy,const(size.mid.pos.y))
+postype = p2
+ownpal = 1
+gethitremove = 1
+sprpriority = 2
+persistent = 0
+ignorehitpause = 1
+
+[State 1000, ごうかヒット時爆発パック２]
+type = Explod
+trigger1 = ProjHitTime(20014) = 1 ;だいちをくらうごうか
+trigger2 = ProjHitTime(20014) = 2
+trigger3 = ProjHitTime(20014) = 3
+trigger4 = ProjHitTime(20041) = 1 ;だいちをこがすごうか
+trigger5 = ProjHitTime(20041) = 2
+trigger6 = ProjHitTime(20041) = 3
+Anim = 20028
+id = 20028
+bindtime = 1
+pos = -10+(random%70)+(enemy,const(size.mid.pos.x)), -10+(random%60)+(enemy,const(size.mid.pos.y))
+postype = p2
+ownpal = 1
+gethitremove = 1
+sprpriority = 2
+persistent = 0
+ignorehitpause = 1
+
+[State 1000, ごうかヒット時爆発パック２]
+type = Explod
+trigger1 = ProjHitTime(20014) = 5 ;だいちをくらうごうか
+trigger2 = ProjHitTime(20014) = 9
+trigger3 = ProjHitTime(20014) = 11
+trigger4 = ProjHitTime(20041) = 5 ;だいちをこがすごうか
+trigger5 = ProjHitTime(20041) = 9
+trigger6 = ProjHitTime(20041) = 11
+Anim = 20028
+id = 20028
+bindtime = 1
+pos = -10+(random%70)+(enemy,const(size.mid.pos.x)), 10+(random%60)+(enemy,const(size.head.pos.y))
+postype = p2
+ownpal = 1
+gethitremove = 1
+sprpriority = 2
+persistent = 0
+ignorehitpause = 1
+
+[State 1000, ごうかヒット時爆発パック３]
+type = Explod
+trigger1 = ProjHitTime(20014) = 1 ;だいちをくらうごうか
+trigger2 = ProjHitTime(20014) = 2
+trigger3 = ProjHitTime(20014) = 3
+trigger4 = ProjHitTime(20041) = 1 ;だいちをこがすごうか
+trigger5 = ProjHitTime(20041) = 2
+trigger6 = ProjHitTime(20041) = 3
+Anim = 20029
+id = 20029
+bindtime = 1
+pos = 11+(random%70)+(enemy,const(size.mid.pos.x)), -44+(random%60)+(enemy,const(size.mid.pos.y))
+postype = p2
+ownpal = 1
+gethitremove = 1
+sprpriority = 3
+persistent = 0
+ignorehitpause = 1
+
+[State 1000, ごうかヒット時爆発パック３]
+type = Explod
+trigger1 = ProjHitTime(20014) = 5 ;だいちをはらうごうか
+trigger2 = ProjHitTime(20014) = 9
+trigger3 = ProjHitTime(20014) = 11
+trigger4 = ProjHitTime(20041) = 5 ;だいちをくらうごうか
+trigger5 = ProjHitTime(20041) = 9
+trigger6 = ProjHitTime(20041) = 11
+Anim = 20029
+id = 20029
+bindtime = 1
+pos = -10+(random%70)+(enemy,const(size.mid.pos.x)), 10+(random%60)+(enemy,const(size.head.pos.y))
+postype = p2
+ownpal = 1
+gethitremove = 1
+sprpriority = 3
+persistent = 0
+ignorehitpause = 1
+
+
+;=============================================================================
+;  Explod or RemoveExplod群（Explodの消去や描画）
+;=============================================================================
+[State -2, イントロ時の炎消去1]
+type = RemoveExplod
+trigger1 = stateno != 191
+id = 20002
+
+[State -2, イントロ時の炎消去2]
+type = RemoveExplod
+trigger1 = stateno != 191
+id = 20003
+
+[State -2, 立ちアニメ時の炎消去1]
+type = RemoveExplod
+trigger1 = stateno != 0
+trigger1 = stateno != 191
+trigger2 = anim = 5
+id = 2
+ignorehit\pause = 1
+
+[State -2, 勝利時、ライトニングカーテン消去]
+type = RemoveExplod
+trigger1 = win
+id = 20016
+
+[State -2, だいちをはらうごうか炎エフェクト消去]
+type = RemoveExplod
+trigger1 = NumProjID(20014) = 0
+id = 20012
+
+[State 1000, 鳳凰飛翔エフェクト消去]
+type = RemoveExplod
+trigger1 = stateno = 2201 && time = 42
+trigger1 = NumExplod(20031)
+trigger2 = NumExplod(20032)
+id = 20031
+ignorehitpause = 1
+
+[State 1000, 鳳凰落下エフェクト消去]
+type = RemoveExplod
+trigger1 = stateno = 2203
+id = 20032
+
+
+;=============================================================================
+;  サウンド関連
+;=============================================================================
+[State -2, ダッシュ音消去]
+type = StopSnd
+trigger1 = stateno != 100
+channel = 1
+
+[State -2, さなぎをやぶりちょうはまう効果音ストップ]
+type = StopSnd
+trigger1 = movetype = H
+channel = 2
+
+[State -2, 挑発ボイス消去]
+type = StopSnd
+trigger1 = stateno != 195
+channel = 3
+
+;=============================================================================
+;  フラグ関連
+;=============================================================================
+[State -2, ししキャン判定クリア]
+type = VarSet
+trigger1 = var(6) = 1
+trigger1 = stateno != [1200,1201]
+var(6) = 0
+
+[State 1100, 立ち強キックランダム分岐フラグ設定]
+type = VarRandom
+trigger1 = roundstate = 2
+Trigger1=time%2
+v = 4
+range = 0,1
+
+;=============================================================================
+; ランダム変数生成
+;=============================================================================
+[State -2, ランダム]
+type = VarRandom
+trigger1 = 1
+Trigger1=time%2
+v = 0
+range = 1,10
+ignorehitpause = 1
+
+;=============================================================================
+; Statedef -3開始
+;=============================================================================
+[Statedef -3]
+
+[State -3, 画面端での飛び越え防止]
+type = Width
+trigger1 = FrontEdgeDist < 8 && MoveType != H
+edge = 3,
+

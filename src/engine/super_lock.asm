@@ -19,7 +19,8 @@
 ; Every entry point is far (JSL) and restores the caller's P register.
 
 .BASE $00
-.BANK 119 SLOT 0
+; FREE: let the linker place it where the bank has room (bank 119
+; collided with the SNES FX windows once the cancel gate moved here).
 .SECTION "SuperLock" FREE
 
 ; A(16) = fighter offset -> LockTab row of its current state:

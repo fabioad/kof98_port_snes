@@ -1,0 +1,1149 @@
+
+[Defaults]
+command.time = 15
+command.buffer.time = 1
+
+
+;-| AIﾌﾗｸﾞ用 |--------------------------------------------------------
+
+[Command]
+name = "AI0"
+command = a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a
+time = 0
+[Command]
+name = "AI1"
+command = b,b,b,b,b,b,b,b,b,b,b,b,b,b,b,b,b,b,b
+time = 0
+[Command]
+name = "AI2"
+command = c,c,c,c,c,c,c,c,c,c,c,c,c,c,c,c,c,c,c
+time = 0
+[Command]
+name = "AI3"
+command = x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x
+time = 0
+[Command]
+name = "AI4"
+command = y,y,y,y,y,y,y,y,y,y,y,y,y,y,y,y,y,y,y
+time = 0
+[Command]
+name = "AI5"
+command = z,z,z,z,z,z,z,z,z,z,z,z,z,z,z,z,z,z,z
+time = 0
+[Command]
+name = "AI6"
+command = s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s
+time = 0
+[Command]
+name = "AI7"
+command = F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F
+time = 0
+[Command]
+name = "AI8"
+command = D,D,D,D,D,D,D,D,D,D,D,D,D,D,D,D,D,D,D
+time = 0
+[Command]
+name = "AI9"
+command = B,B,B,B,B,B,B,B,B,B,B,B,B,B,B,B,B,B,B
+time = 0
+[Command]
+name = "AI10"
+command = U,U,U,U,U,U,U,U,U,U,U,U,U,U,U,U,U,U,U
+time = 0
+[Command]
+name = "AI11"
+command = a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a
+time = 0
+[Command]
+name = "AI12"
+command = c,c,c,c,c,c,c,c,c,c,c,c,c,c,c,c,c,c,c
+time = 0
+[Command]
+name = "AI13"
+command = x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x
+time = 0
+[Command]
+name = "AI14"
+command = y,y,y,y,y,y,y,y,y,y,y,y,y,y,y,y,y,y,y
+time = 0
+[Command]
+name = "AI15"
+command = z,z,z,z,z,z,z,z,z,z,z,z,z,z,z,z,z,z,z
+time = 0
+[Command]
+name = "AI16"
+command = s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s
+time = 0
+[Command]
+name = "AI17"
+command = a,B,c,x,y,z,s,B,D,F,U,a,b,c,x,y,z,s,s
+time = 0
+[Command]
+name = "AI18"
+command = a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a
+time = 0
+[Command]
+name = "AI19"
+command = b,b,b,b,b,b,b,b,b,b,b,b,b,b,b,b,b,b,b
+time = 0
+[Command]
+name = "AI20"
+command = c,c,c,c,c,c,c,c,c,c,c,c,c,c,c,c,c,c,c
+time = 0
+[Command]
+name = "AI21"
+command = x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x
+time = 0
+[Command]
+name = "AI22"
+command = y,y,y,y,y,y,y,y,y,y,y,y,y,y,y,y,y,y,y
+time = 0
+[Command]
+name = "AI23"
+command = z,z,z,z,z,z,z,z,z,z,z,z,z,z,z,z,z,z,z
+time = 0
+[Command]
+name = "AI24"
+command = s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s
+time = 0
+[Command]
+name = "AI25"
+command = F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F,F
+time = 0
+[Command]
+name = "AI26"
+command = D,D,D,D,D,D,D,D,D,D,D,D,D,D,D,D,D,D,D
+time = 0
+[Command]
+name = "AI27"
+command = B,B,B,B,B,B,B,B,B,B,B,B,B,B,B,B,B,B,B
+time = 0
+[Command]
+name = "AI28"
+command = U,U,U,U,U,U,U,U,U,U,U,U,U,U,U,U,U,U,U
+time = 0
+[Command]
+name = "AI29"
+command = a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a
+time = 0
+[Command]
+name = "AI30"
+command = c,c,c,c,c,c,c,c,c,c,c,c,c,c,c,c,c,c,c
+time = 0
+[Command]
+name = "AI31"
+command = x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x
+time = 0
+[Command]
+name = "AI32"
+command = y,y,y,y,y,y,y,y,y,y,y,y,y,y,y,y,y,y,y
+time = 0
+[Command]
+name = "AI33"
+command = z,z,z,z,z,z,z,z,z,z,z,z,z,z,z,z,z,z,z
+time = 0
+[Command]
+name = "AI34"
+command = s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s,s
+time = 0
+[Command]
+name = "AI35"
+command = z,z,z,z,z,z,z,z,z,z,z,z,z,z,z,z,z,z,z
+time = 0
+[Command]
+name = "AI36"
+command = z,z,z,z,z,z,a,a,a,z,z,z,z,z,z,z,z,z,z
+time = 0
+[Command]
+name = "AI37"
+command = z,a,a,a,a,a,a,a,a,a,a,a,a,a,a,a,z,z,z
+time = 0
+[Command]
+name = "AI38"
+command = z,z,z,z,z,a,a,a,z,z,z,z,z,a,a,a,z,z,z
+time = 0
+[Command]
+name = "AI39"
+command = z,z,z,z,z,a,a,a,z,z,z,z,z,z,a,a,z,z,z
+time = 0
+[Command]
+name = "AI40"
+command = z,z,z,z,a,a,a,z,z,z,z,a,z,z,a,a,z,z,z
+time = 0
+[Command]
+name = "AI41"
+command = z,z,z,a,z,z,z,z,z,z,z,z,z,a,a,z,z,z,z
+time = 0
+[Command]
+name = "AI42"
+command = z,z,z,z,z,z,z,z,z,z,z,z,z,z,z,z,z,z,z
+time = 0
+[Command]
+name = "AI43"
+command = z,z,z,z,z,z,z,z,z,z,z,z,z,z,z,z,a,a,z
+time = 0
+[Command]
+name = "AI44"
+command = z,z,a,a,a,a,z,z,z,z,z,z,z,z,z,a,a,a,z
+time = 0
+[Command]
+name = "AI45"
+command = z,z,z,z,z,z,a,a,z,z,z,z,z,a,a,a,a,z,z
+time = 0
+[Command]
+name = "AI46"
+command = z,z,z,z,z,z,z,z,a,a,a,a,a,a,z,z,z,z,z
+time = 0
+[Command]
+name = "AI47"
+command = z,z,z,a,a,a,a,z,z,z,z,z,z,z,z,z,z,z,z
+time = 0
+[Command]
+name = "AI48"
+command = z,z,z,z,z,a,a,a,z,z,z,a,a,a,z,z,a,z,a
+time = 0
+[Command]
+name = "AI49"
+command = z,z,z,z,a,a,a,z,z,z,z,z,a,a,a,z,z,z,z
+time = 0
+[Command]
+name = "AI50"
+command = z,z,z,a,a,z,z,z,z,z,z,z,z,z,a,a,z,z,z
+time = 0
+
+;-| 超必殺技 |--------------------------------------------------------
+[Command]
+name = "さなぎをやぶりちょうはまう"
+command = b,y,D,b
+time = 35
+[Command]
+name = "さなぎをやぶりちょうはまう"
+command = c
+time = 35
+
+[Command]
+name = "オロチ覚醒"
+command = b,y,B,b
+time = 35
+
+[Command]
+name = "MAX暗黒大蛇薙ぎ"
+command = ~D,DB,B,D,DF,F, x+y
+time = 23
+
+[Command]
+name = "暗黒大蛇薙ぎ"
+command = ~D,DB,B,D,DF,F, x
+time = 23
+[Command]
+name = "暗黒大蛇薙ぎ"
+command = ~D,DB,B,D,DF,F, y
+time = 23
+
+[Command]
+name = "だいちをくらうごうか"
+command = ~D,DF,F,D,DF,F, x
+time = 23
+[Command]
+name = "だいちをくらうごうか"
+command = ~D,DF,F,D,DF,F, y
+time = 23
+
+
+
+;-| 必殺技 |------------------------------------------------------
+[Command]
+name = "回避"
+command = x+a
+time = 5
+
+[Command]
+name = "つきをつむほのお・弱"
+command = ~F,D,DF, x
+time = 12
+
+[Command]
+name = "つきをつむほのお・強"
+command = ~F,D,DF, y
+time = 12
+
+[Command]
+name = "ししをかむほのお"
+command = ~B,D,DF,F, a
+
+[Command]
+name = "ししをかむほのお"
+command = ~B,D,DF,F, b
+
+[Command]
+name = "たいようをいるほのお・弱"
+command = ~D,DF,F, x
+
+[Command]
+name = "たいようをいるほのお・強"
+command = ~D,DF,F, y
+
+[Command]
+name = "かがみをほふるほのお・弱"
+command = ~D,DB,B, x
+
+[Command]
+name = "かがみをほふるほのお・強"
+command = ~D,DB,B, y
+
+;-| 2回押し |-----------------------------------------------------------
+[Command]
+name = "FF"
+command = F, F
+time = 13
+
+[Command]
+name = "BB"
+command = B, B
+time = 13
+
+[Command]
+name = "連打1"
+command = x,x
+time = 5
+[Command]
+name = "連打1"
+command = a,a
+time = 5
+[Command]
+name = "連打2"
+command = x,x,x
+time = 8
+[Command]
+name = "連打2"
+command = a,a,a
+time = 8
+
+[Command]
+name = "longjump"
+command = ~D, $U
+time = 5
+
+[Command]
+name = "longjump"
+command = D, $U
+time = 17
+
+;-| 2,3ボタン同時押し |-----------------------------------------------
+[Command]
+name = "recovery"
+command = x+a
+time = 1
+
+;-| 方向とボタン |---------------------------------------------------------
+[Command]
+name = "down_a"
+command = /$D,a
+time = 1
+
+[Command]
+name = "down_b"
+command = /$D,b
+time = 1
+
+[Command]
+name = "mode1"
+command = /$B,s
+time = 1
+
+[Command]
+name = "mode2"
+command = /$F,s
+time = 1
+
+;-| ワンボタン |---------------------------------------------------------
+[Command]
+name = "a"
+command = a
+time = 1
+
+[Command]
+name = "b"
+command = b
+time = 1
+
+[Command]
+name = "c"
+command = c
+time = 1
+
+[Command]
+name = "x"
+command = x
+time = 1
+
+[Command]
+name = "y"
+command = y
+time = 1
+
+[Command]
+name = "z"
+command = z
+time = 1
+
+[Command]
+name = "start"
+command = s
+time = 1
+
+[command]
+name="fwd"
+command = F
+time=1
+[command]
+name="back"
+command = B
+time=1
+[command]
+name="up"
+command = U
+time=1
+[command]
+name="down"
+command = D
+time=1
+;-| 押しっぱなし |--------------------------------------------------------------
+[Command]
+name = "holdfwd"
+command = /$F
+time = 1
+
+[Command]
+name = "holdback"
+command = /$B
+time = 1
+
+[Command]
+name = "holdup"
+command = /$U
+time = 1
+
+[Command]
+name = "holddown"
+command = /$D
+time = 1
+
+[Command]
+name = "hold_x"
+command = /x
+time = 1
+
+[Command]
+name = "hold_a"
+command = /a
+time = 1
+
+[Command]
+name = "hold_y"
+command = /y
+time = 1
+
+[Command]
+name = "hold_b"
+command = /b
+time = 1
+
+[Command]
+name = "hold_z"
+command = /z
+time = 1
+
+[Command]
+name = "hold_c"
+command = /c
+time = 1
+
+
+;==================================================================================================
+[Statedef -1]
+
+;==================================================================================================
+;MAX2
+;==================================================================================================
+[State -1, オロチ覚醒]
+type = null;ChangeState
+value = 5000
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = power >= 3000
+triggerall = statetype != A
+triggerall = command = "オロチ覚醒"
+trigger1 = ctrl
+
+[State -1, さなぎをやぶりちょうはまう]
+type = ChangeState
+value = 4000
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = power >= 3000
+triggerall = statetype != A
+triggerall = command = "さなぎをやぶりちょうはまう"
+trigger1 = ctrl
+trigger2 = stateno = 200 && animelemtime(4) >= 1 ;立ち弱パンチ
+trigger3 = stateno = 210 && animelemtime(4) >= 1 ;近立ち弱キック
+trigger4 = stateno = 230 && animelemtime(6) >= 1 ;近立ち強パンチ
+trigger5 = stateno = 250 && animelemtime(3) >= 1 ;近立ち強キック
+trigger6 = stateno = 270 && animelemtime(4) >= 1 ;しゃがみ弱パンチ
+trigger7 = stateno = 290 && animelemtime(4) >= 1 ;しゃがみ強パンチ
+trigger8 = stateno = 300 && animelemtime(7) >= 1 ;しゃがみ強キック
+trigger9 = stateno = 350 && movecontact	;ふてんのみかど
+trigger10 = stateno = 251 && movecontact ;近立ち強キック - 2
+trigger11 = stateno = 370 && animelemtime(5) >= 1 ;立ちふっ飛ばし
+trigger12 = stateno = 1200 && movecontact	;どこキャン（弱月から）
+trigger12 = animelemtime(4) >= 0
+trigger12 = fvar(32)
+trigger13 = stateno = 1210 && movecontact	;どこキャン（強月から）
+trigger13 = animelemtime(4) >= 0
+trigger13 = fvar(32)
+trigger14 = stateno = 1100 && movecontact	;どこキャン（四肢から）
+trigger14 = animelemtime(12) >= 1
+trigger14 = fvar(32)
+
+;==================================================================================================
+;超必
+;==================================================================================================
+[State -1,MAX暗黒大蛇薙ぎ]
+type = ChangeState
+value = 2350
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = power >= 2000
+triggerall = statetype != A
+triggerall = command = "MAX暗黒大蛇薙ぎ"
+trigger1 = ctrl
+trigger2 = stateno = 200 && animelemtime(4) >= 1 ;立ち弱パンチ
+trigger3 = stateno = 210 && animelemtime(4) >= 1 ;近立ち弱キック
+trigger4 = stateno = 230 && animelemtime(6) >= 1 ;近立ち強パンチ
+trigger5 = stateno = 250 && animelemtime(3) >= 1 ;近立ち強キック
+trigger6 = stateno = 270 && animelemtime(4) >= 1 ;しゃがみ弱パンチ
+trigger7 = stateno = 290 && animelemtime(4) >= 1 ;しゃがみ強パンチ
+trigger8 = stateno = 300 && animelemtime(7) >= 1 ;しゃがみ強キック
+trigger9 = stateno = 350 && movecontact	;ふてんのみかど
+trigger10 = stateno = 1101
+trigger10 = time >= 70 && time <= 77 ;ししをかむほのお追撃(ししキャン)
+trigger11 = stateno = 251 && movecontact ;近立ち強キック - 2
+trigger12 = stateno = 370 && animelemtime(5) >= 1 ;立ちふっ飛ばし
+trigger13 = stateno = 1200 && movecontact	;どこキャン（弱月から）
+trigger13 = animelemtime(4) >= 0
+trigger13 = fvar(32)
+trigger14 = stateno = 1210 && movecontact	;どこキャン（強月から）
+trigger14 = animelemtime(4) >= 0
+trigger14 = fvar(32)
+trigger15 = stateno = 1100 && movecontact	;どこキャン（四肢から）
+trigger15 = animelemtime(12) >= 1
+trigger15 = fvar(32)
+
+[State -1,暗黒大蛇薙ぎ・弱]
+type = ChangeState
+value = 2300
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = power >= 1000
+triggerall = statetype != A
+triggerall = command = "暗黒大蛇薙ぎ"
+trigger1 = ctrl
+trigger2 = stateno = 200 && animelemtime(4) >= 1 ;立ち弱パンチ
+trigger3 = stateno = 210 && animelemtime(4) >= 1 ;近立ち弱キック
+trigger4 = stateno = 230 && animelemtime(6) >= 1 ;近立ち強パンチ
+trigger5 = stateno = 250 && animelemtime(3) >= 1 ;近立ち強キック
+trigger6 = stateno = 270 && animelemtime(4) >= 1 ;しゃがみ弱パンチ
+trigger7 = stateno = 290 && animelemtime(4) >= 1 ;しゃがみ強パンチ
+trigger8 = stateno = 300 && animelemtime(7) >= 1 ;しゃがみ強キック
+trigger9 = stateno = 350 && movecontact	;ふてんのみかど
+trigger10 = stateno = 1101
+trigger10 = time >= 70 && time <= 77 ;ししをかむほのお追撃(ししキャン)
+trigger11 = stateno = 251 && movecontact ;近立ち強キック - 2
+trigger12 = stateno = 370 && animelemtime(5) >= 1 ;立ちふっ飛ばし
+trigger13 = stateno = 1200 && movecontact	;どこキャン（弱月から）
+trigger13 = animelemtime(4) >= 0
+trigger13 = fvar(32)
+trigger14 = stateno = 1210 && movecontact	;どこキャン（強月から）
+trigger14 = animelemtime(4) >= 0
+trigger14 = fvar(32)
+trigger15 = stateno = 1100 && movecontact	;どこキャン（四肢から）
+trigger15 = animelemtime(12) >= 1
+trigger15 = fvar(32)
+
+[State -1,だいちをくらうごうか]
+type = ChangeState
+value = 2000
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = NumProjID(20014) = 0
+triggerall = power >= 1000
+triggerall = statetype != A
+triggerall = command = "だいちをくらうごうか"
+trigger1 = ctrl
+trigger2 = stateno = 200 && animelemtime(4) >= 1 ;立ち弱パンチ
+trigger3 = stateno = 210 && animelemtime(4) >= 1 ;近立ち弱キック
+trigger4 = stateno = 230 && animelemtime(6) >= 1 ;近立ち強パンチ
+trigger5 = stateno = 250 && animelemtime(3) >= 1 ;近立ち強キック
+trigger6 = stateno = 270 && animelemtime(4) >= 1 ;しゃがみ弱パンチ
+trigger7 = stateno = 290 && animelemtime(4) >= 1 ;しゃがみ強パンチ
+trigger8 = stateno = 300 && animelemtime(7) >= 1 ;しゃがみ強キック
+trigger9 = stateno = 350 && movecontact	;ふてんのみかど
+trigger10 = stateno = 1101
+trigger10 = time >= 70 && time <= 77 ;ししをかむほのお追撃(ししキャン)
+trigger11 = stateno = 251 && movecontact ;近立ち強キック - 2
+trigger12 = stateno = 370 && animelemtime(5) >= 1 ;立ちふっ飛ばし
+trigger13 = stateno = 1200 && movecontact	;どこキャン（弱月から）
+trigger13 = animelemtime(4) >= 0
+trigger13 = fvar(32)
+trigger14 = stateno = 1210 && movecontact	;どこキャン（強月から）
+trigger14 = animelemtime(4) >= 0
+trigger14 = fvar(32)
+trigger15 = stateno = 1100 && movecontact	;どこキャン（四肢から）
+trigger15 = animelemtime(12) >= 1
+trigger15 = fvar(32)
+
+[STate -1, MAX発動 or クイックMAX発動]
+type = Changestate
+triggerall = command = "a" && command = "y"
+triggerall = Statetype != A
+triggerall = !fvar(32)	;MAX発動中でない場合
+triggerall = power >= 1000
+trigger1 = ctrl
+trigger2 = movecontact
+trigger2 = stateno = [200,480]
+value = 3360
+
+;==================================================================================================
+;必殺技
+;==================================================================================================
+[State -1, つきをつむほのお・弱]
+type = ChangeState
+value = 1200
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype != A
+triggerall = command = "つきをつむほのお・弱"
+trigger1 = ctrl
+trigger2 = stateno = 200 && animelemtime(4) >= 1 ;立ち弱パンチ
+trigger3 = stateno = 210 && animelemtime(4) >= 1 ;近立ち弱キック
+trigger4 = stateno = 230 && animelemtime(6) >= 1 ;近立ち強パンチ
+trigger5 = stateno = 250 && animelemtime(3) >= 1 ;近立ち強キック
+trigger6 = stateno = 270 && animelemtime(4) >= 1 ;しゃがみ弱パンチ
+trigger7 = stateno = 290 && animelemtime(4) >= 1 ;しゃがみ強パンチ
+trigger8 = stateno = 300 && animelemtime(7) >= 1 ;しゃがみ強キック
+trigger9 = stateno = 350 && movecontact	;ふてんのみかど
+trigger10 = stateno = 251 && movecontact ;近立ち強キック - 2
+trigger11 = stateno = 370 && animelemtime(5) >= 1 ;立ちふっ飛ばし
+trigger12 = stateno = 1100 && movecontact	;どこキャン（四肢から）
+trigger12 = animelemtime(12) >= 1
+trigger12 = fvar(32)
+
+[State -1, つきをつむほのお・強]
+type = ChangeState
+value = 1210
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype != A
+triggerall = command = "つきをつむほのお・強"
+trigger1 = ctrl
+trigger2 = stateno = 200 && animelemtime(4) >= 1 ;立ち弱パンチ
+trigger3 = stateno = 210 && animelemtime(4) >= 1 ;近立ち弱キック
+trigger4 = stateno = 230 && animelemtime(6) >= 1 ;近立ち強パンチ
+trigger5 = stateno = 250 && animelemtime(3) >= 1 ;近立ち強キック
+trigger6 = stateno = 270 && animelemtime(4) >= 1 ;しゃがみ弱パンチ
+trigger7 = stateno = 290 && animelemtime(4) >= 1 ;しゃがみ強パンチ
+trigger8 = stateno = 300 && animelemtime(7) >= 1 ;しゃがみ強キック
+trigger9 = stateno = 350 && movecontact	;ふてんのみかど
+trigger10 = stateno = 251 && movecontact ;近立ち強キック - 2
+trigger11 = stateno = 370 && animelemtime(5) >= 1 ;立ちふっ飛ばし
+trigger12 = stateno = 1100 && movecontact	;どこキャン（四肢から）
+trigger12 = animelemtime(12) >= 1
+trigger12 = fvar(32)
+
+[State -1, ししをかむほのお]
+type = ChangeState
+value = 1100
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype != A
+triggerall = p2bodydist X <= 70
+triggerall = p2stateno != [5120,5130]		;起き上がり中
+triggerall = p2stateno != [150,152] ;ガードしている場合はスカる
+triggerall = p2statetype = S || p2statetype = C
+triggerall = command = "ししをかむほのお"
+trigger1 = ctrl
+trigger2 = stateno = 200 && animelemtime(4) >= 1 ;立ち弱パンチ
+trigger3 = stateno = 210 && animelemtime(4) >= 1 ;近立ち弱キック
+trigger4 = stateno = 230 && animelemtime(6) >= 1 ;近立ち強パンチ
+trigger5 = stateno = 250 && animelemtime(3) >= 1 ;近立ち強キック
+trigger6 = stateno = 270 && animelemtime(4) >= 1 ;しゃがみ弱パンチ
+trigger7 = stateno = 290 && animelemtime(4) >= 1 ;しゃがみ強パンチ
+trigger8 = stateno = 300 && animelemtime(7) >= 1 ;しゃがみ強キック
+trigger9 = stateno = 350 && movecontact	;ふてんのみかど
+trigger10 = stateno = 251 && movecontact ;近立ち強キック - 2
+trigger11 = stateno = 370 && animelemtime(5) >= 1 ;立ちふっ飛ばし
+trigger12 = stateno = 1200 && movecontact	;どこキャン（弱月から）
+trigger12 = animelemtime(4) >= 0
+trigger12 = fvar(32)
+trigger13 = stateno = 1210 && movecontact	;どこキャン（強月から）
+trigger13 = animelemtime(4) >= 0
+trigger13 = fvar(32)
+
+[State -1, たいようをいるほのお・弱]
+type = ChangeState
+value = 1000
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype != A
+triggerall = command = "たいようをいるほのお・弱"
+trigger1 = ctrl
+trigger2 = stateno = 200 && animelemtime(4) >= 1 ;立ち弱パンチ
+trigger3 = stateno = 210 && animelemtime(4) >= 1 ;近立ち弱キック
+trigger4 = stateno = 230 && animelemtime(6) >= 1 ;近立ち強パンチ
+trigger5 = stateno = 250 && animelemtime(3) >= 1 ;近立ち強キック
+trigger6 = stateno = 270 && animelemtime(4) >= 1 ;しゃがみ弱パンチ
+trigger7 = stateno = 290 && animelemtime(4) >= 1 ;しゃがみ強パンチ
+trigger8 = stateno = 300 && animelemtime(7) >= 1 ;しゃがみ強キック
+trigger9 = stateno = 350 && movecontact	;ふてんのみかど
+trigger10 = stateno = 1101
+trigger10 = time >= 70 && time <= 77 ;ししをかむほのお追撃(ししキャン)
+trigger11 = stateno = 251 && movecontact ;近立ち強キック - 2
+trigger12 = stateno = 370 && animelemtime(5) >= 1 ;立ちふっ飛ばし
+trigger13 = stateno = 1200 && movecontact	;どこキャン（弱月から）
+trigger13 = animelemtime(4) >= 0
+trigger13 = fvar(32)
+trigger14 = stateno = 1210 && movecontact	;どこキャン（強月から）
+trigger14 = animelemtime(4) >= 0
+trigger14 = fvar(32)
+trigger15 = stateno = 1100 && movecontact	;どこキャン（四肢から）
+trigger15 = animelemtime(12) >= 1
+trigger15 = fvar(32)
+
+[State -1, たいようをいるほのお・強]
+type = ChangeState
+value = 1010
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype != A
+triggerall = command = "たいようをいるほのお・強"
+trigger1 = ctrl
+trigger2 = stateno = 200 && animelemtime(4) >= 1 ;立ち弱パンチ
+trigger3 = stateno = 210 && animelemtime(4) >= 1 ;近立ち弱キック
+trigger4 = stateno = 230 && animelemtime(6) >= 1 ;近立ち強パンチ
+trigger5 = stateno = 250 && animelemtime(3) >= 1 ;近立ち強キック
+trigger6 = stateno = 270 && animelemtime(4) >= 1 ;しゃがみ弱パンチ
+trigger7 = stateno = 290 && animelemtime(4) >= 1 ;しゃがみ強パンチ
+trigger8 = stateno = 300 && animelemtime(7) >= 1 ;しゃがみ強キック
+trigger9 = stateno = 350 && movecontact	;ふてんのみかど
+trigger10 = stateno = 1101
+trigger10 = time >= 70 && time <= 77 ;ししをかむほのお追撃(ししキャン)
+trigger11 = stateno = 251 && movecontact ;近立ち強キック - 2
+trigger12 = stateno = 370 && animelemtime(5) >= 1 ;立ちふっ飛ばし
+trigger13 = stateno = 1200 && movecontact	;どこキャン（弱月から）
+trigger13 = animelemtime(4) >= 0
+trigger13 = fvar(32)
+trigger14 = stateno = 1210 && movecontact	;どこキャン（強月から）
+trigger14 = animelemtime(4) >= 0
+trigger14 = fvar(32)
+trigger15 = stateno = 1100 && movecontact	;どこキャン（四肢から）
+trigger15 = animelemtime(12) >= 1
+trigger15 = fvar(32)
+
+[State -1, かがみをほふるほのお・弱]
+type = ChangeState
+value = 1300
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype != A
+triggerall = command = "かがみをほふるほのお・弱"
+trigger1 = ctrl
+trigger2 = stateno = 200 && animelemtime(4) >= 1 ;立ち弱パンチ
+trigger3 = stateno = 210 && animelemtime(4) >= 1 ;近立ち弱キック
+trigger4 = stateno = 230 && animelemtime(6) >= 1 ;近立ち強パンチ
+trigger5 = stateno = 250 && animelemtime(3) >= 1 ;近立ち強キック
+trigger6 = stateno = 270 && animelemtime(4) >= 1 ;しゃがみ弱パンチ
+trigger7 = stateno = 290 && animelemtime(4) >= 1 ;しゃがみ強パンチ
+trigger8 = stateno = 300 && animelemtime(7) >= 1 ;しゃがみ強キック
+trigger9 = stateno = 350 && movecontact	;ふてんのみかど
+trigger10 = stateno = 1101
+trigger10 = time >= 70 && time <= 77 ;ししをかむほのお追撃(ししキャン)
+trigger11 = stateno = 251 && movecontact ;近立ち強キック - 2
+trigger12 = stateno = 370 && animelemtime(5) >= 1 ;立ちふっ飛ばし
+trigger13 = stateno = 1200 && movecontact	;どこキャン（弱月から）
+trigger13 = animelemtime(4) >= 0
+trigger13 = fvar(32)
+trigger14 = stateno = 1210 && movecontact	;どこキャン（強月から）
+trigger14 = animelemtime(4) >= 0
+trigger14 = fvar(32)
+trigger15 = stateno = 1100 && movecontact	;どこキャン（四肢から）
+trigger15 = animelemtime(12) >= 1
+trigger15 = fvar(32)
+
+[State -1, かがみをほふるほのお・強]
+type = ChangeState
+value = 1310
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype != A
+triggerall = command = "かがみをほふるほのお・強"
+trigger1 = ctrl
+trigger2 = stateno = 200 && animelemtime(4) >= 1 ;立ち弱パンチ
+trigger3 = stateno = 210 && animelemtime(4) >= 1 ;近立ち弱キック
+trigger4 = stateno = 230 && animelemtime(6) >= 1 ;近立ち強パンチ
+trigger5 = stateno = 250 && animelemtime(3) >= 1 ;近立ち強キック
+trigger6 = stateno = 270 && animelemtime(4) >= 1 ;しゃがみ弱パンチ
+trigger7 = stateno = 290 && animelemtime(4) >= 1 ;しゃがみ強パンチ
+trigger8 = stateno = 300 && animelemtime(7) >= 1 ;しゃがみ強キック
+trigger9 = stateno = 350 && movecontact	;ふてんのみかど
+trigger10 = stateno = 1101
+trigger10 = time >= 70 && time <= 77 ;ししをかむほのお追撃(ししキャン)
+trigger11 = stateno = 251 && movecontact ;近立ち強キック - 2
+trigger12 = stateno = 370 && animelemtime(5) >= 1 ;立ちふっ飛ばし
+trigger13 = stateno = 1200 && movecontact	;どこキャン（弱月から）
+trigger13 = animelemtime(4) >= 0
+trigger13 = fvar(32)
+trigger14 = stateno = 1210 && movecontact	;どこキャン（強月から）
+trigger14 = animelemtime(4) >= 0
+trigger14 = fvar(32)
+trigger15 = stateno = 1100 && movecontact	;どこキャン（四肢から）
+trigger15 = animelemtime(12) >= 1
+trigger15 = fvar(32)
+
+;==================================================================================================
+;通常技
+;==================================================================================================
+[State -1, 緊急回避・後方]
+type = ChangeState
+value = 950
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype != A
+triggerall = command = "holdback"
+triggerall = command = "x"
+triggerall = command = "a"
+trigger1 = ctrl
+
+[State -1, 緊急回避・前方]
+type = ChangeState
+value = 900
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype != A
+triggerall = command = "x"
+triggerall = command = "a"
+trigger1 = ctrl
+
+[State -1,ﾀﾞｯｼｭ]
+type = ChangeState
+value = 100
+triggerall = !winko    ;共通トリガ
+triggerall = !IsHelper ;共通トリガ
+triggerall = !var(59)  ;AI OFFの場合
+triggerall = command = "FF"
+trigger1 = ctrl
+trigger1 = statetype = S
+
+[State -1,ﾊﾞｸｽﾃ]
+type = ChangeState
+value = 105
+triggerall = !winko    ;共通トリガ
+triggerall = !IsHelper ;共通トリガ
+triggerall = !var(59)  ;AI OFFの場合
+triggerall = command = "BB"
+trigger1 = ctrl
+trigger1 = statetype = S
+
+[State -1,挑発]
+type = ChangeState
+value = 195
+triggerall = !winko    ;共通トリガ
+triggerall = !IsHelper ;共通トリガ
+triggerall = !var(59)  ;AI OFFの場合
+triggerall = command = "start"
+triggerall = stateno != 195
+trigger1 = ctrl
+trigger1 = statetype != A
+
+[State -1, 立ち吹っ飛ばし]
+type = ChangeState
+value = 370
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype = S
+triggerall = command = "y" && command = "b"
+triggerall = command != "holddown"
+trigger1 = ctrl
+trigger2 = stateno = 100 && time >= 6 ;ダッシュ
+
+[State -1, 立ち吹っ飛ばし（ガーキャン）]
+type = ChangeState
+value = 370
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype = S
+triggerall = power >= 1000
+triggerall = command = "y" && command = "b"
+triggerall = command != "holddown"
+trigger1 = gethitvar(guarded)
+trigger1 = !hitshakeover
+
+[State -1, ジャンプ吹っ飛ばし]
+type = ChangeState
+value = 380
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype = A
+triggerall = command = "y" && command = "b"
+trigger1 = ctrl
+
+[State -1, てんのばつ(C投げ)]
+type = ChangeState
+value = 850
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype != A
+triggerall = p2stateno != [150,152]
+triggerall = p2statetype != A
+triggerall = p2statetype != L
+triggerall = p2movetype != H
+triggerall = stateno != 100
+triggerall = p2bodydist X <= 15
+triggerall = command = "holdfwd" || command = "holdback"
+triggerall = command = "y" || command = "b"
+trigger1 = ctrl
+
+[State -1, スライディング]
+type = ChangeState
+value = 390
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype != A
+triggerall = command = "holdfwd"
+triggerall = command = "holddown"
+triggerall = command = "a"
+trigger1 = ctrl
+trigger2 = stateno = 200 && animelemtime(4) >= 1 ;立ち弱パンチ
+trigger3 = stateno = 210 && animelemtime(4) >= 1 ;近立ち弱キック
+trigger4 = stateno = 230 && animelemtime(6) >= 1 ;近立ち強パンチ
+trigger5 = stateno = 250 && animelemtime(3) >= 1 ;近立ち強キック
+trigger6 = stateno = 270 && animelemtime(4) >= 1 ;しゃがみ弱パンチ
+trigger7 = stateno = 290 && animelemtime(4) >= 1 ;しゃがみ強パンチ
+trigger8 = stateno = 300 && animelemtime(7) >= 1 ;しゃがみ強キック
+
+
+[State -1, せつだんのこと]
+type = ChangeState
+value = 350
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype != A
+triggerall = command = "holdfwd"
+triggerall = command = "x"
+trigger1 = ctrl
+trigger2 = stateno = 200 && animelemtime(4) >= 1 ;立ち弱パンチ
+trigger3 = stateno = 210 && animelemtime(4) >= 1 ;近立ち弱キック
+trigger4 = stateno = 230 && animelemtime(6) >= 1 ;近立ち強パンチ
+trigger5 = stateno = 250 && animelemtime(3) >= 1 ;近立ち強キック
+trigger6 = stateno = 270 && animelemtime(4) >= 1 ;しゃがみ弱パンチ
+trigger7 = stateno = 290 && animelemtime(4) >= 1 ;しゃがみ強パンチ
+trigger8 = stateno = 300 && animelemtime(7) >= 1 ;しゃがみ強キック
+
+[State -1, じゅけいのおに]
+type = ChangeState
+value = 360
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype != A
+triggerall = command = "holdfwd"
+triggerall = command = "a"
+trigger1 = ctrl
+trigger2 = stateno = 200 && animelemtime(4) >= 1 ;立ち弱パンチ
+trigger3 = stateno = 210 && animelemtime(4) >= 1 ;近立ち弱キック
+trigger4 = stateno = 230 && animelemtime(6) >= 1 ;近立ち強パンチ
+trigger5 = stateno = 250 && animelemtime(3) >= 1 ;近立ち強キック
+trigger6 = stateno = 270 && animelemtime(4) >= 1 ;しゃがみ弱パンチ
+trigger7 = stateno = 290 && animelemtime(4) >= 1 ;しゃがみ強パンチ
+trigger8 = stateno = 300 && animelemtime(7) >= 1 ;しゃがみ強キック
+
+[State -1, 立ち弱パンチ]
+type = ChangeState
+value = 200
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype = S
+triggerall = command = "x"
+trigger1 = ctrl
+
+[State -1, 近距離立ち弱キック]
+type = ChangeState
+value = 210
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype = S
+triggerall = P2bodydist X <= 34
+triggerall = command = "a"
+trigger1 = ctrl
+
+[State -1, 遠距離立ち弱キック]
+type = ChangeState
+value = 220
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype = S
+triggerall = command = "a"
+trigger1 = ctrl
+
+[State -1, 近距離立ち強パンチ]
+type = ChangeState
+value = 230
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype = S
+triggerall = P2bodydist X <= 34
+triggerall = command = "y"
+trigger1 = ctrl
+
+[State -1, 遠距離立ち強パンチ]
+type = ChangeState
+value = 240
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype = S
+triggerall = command = "y"
+trigger1 = ctrl
+
+[State -1, 近距離立ち強キック]
+type = ChangeState
+value = 250
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype = S
+triggerall = P2bodydist X <= 34
+triggerall = command = "b"
+trigger1 = ctrl
+
+[State -1, 遠距離立ち強キック]
+type = ChangeState
+value = 260
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype = S
+triggerall = command = "b"
+trigger1 = ctrl
+
+[State -1, しゃがみ弱パンチ]
+type = ChangeState
+value = 270
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype = C
+triggerall = command = "x"
+triggerall = command = "holddown"
+trigger1 = ctrl
+trigger2 = stateno = 270 && animelemtime(6) >= 0
+trigger3 = stateno = 280 && animelemtime(4) >= 0
+
+[State -1, しゃがみ弱キック]
+type = ChangeState
+value = 280
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype = C
+triggerall = command = "a"
+triggerall = command = "holddown"
+trigger1 = ctrl
+trigger2 = stateno = 280 && animelemtime(4) >= 3
+
+[State -1, しゃがみ強パンチ]
+type = ChangeState
+value = 290
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype = C
+triggerall = command = "y"
+triggerall = command = "holddown"
+trigger1 = ctrl
+
+[State -1, しゃがみ強キック]
+type = ChangeState
+value = 300
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype = C
+triggerall = command = "b"
+triggerall = command = "holddown"
+trigger1 = ctrl
+
+[State -1, ジャンプ弱パンチ]
+type = ChangeState
+value = 310
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype = A
+triggerall = command = "x"
+trigger1 = ctrl
+
+[State -1, ジャンプ弱キック]
+type = ChangeState
+value = 320
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype = A
+triggerall = command = "a"
+trigger1 = ctrl
+
+[State -1, ジャンプ強パンチ]
+type = ChangeState
+value = 330
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype = A
+triggerall = command = "y"
+trigger1 = ctrl
+
+[State -1, ジャンプ強キック]
+type = ChangeState
+value = 340
+triggerall = !winko          ;共通トリガ
+triggerall = !IsHelper       ;共通トリガ
+triggerall = !var(59)        ;AI OFFの場合
+triggerall = statetype = A
+triggerall = command = "b"
+trigger1 = ctrl
+
+

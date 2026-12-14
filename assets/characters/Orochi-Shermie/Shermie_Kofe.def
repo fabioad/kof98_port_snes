@@ -1,0 +1,33 @@
+;***************************************************************************;
+;******************* Created in Fighter Factory Ultimate *******************;
+;*******************      http://www.virtualltek.com     *******************;
+;***************************************************************************;
+
+[Info]
+name = "Shermie"
+displayname = "Shermie"
+versiondate = 15,03,2008
+mugenversion = 04,01,2001
+author = "Swipergod"
+pal.defaults = 4
+
+[Files]
+sprite = files\Shermie.sff
+anim = coding\Shermie.air
+sound = files\Shermie.snd
+cmd = coding\king.cmd
+cns = coding\king.cns
+stcommon = common1.cns
+st = coding\king.cns
+st1 = coding\attacks.cns
+st2 = coding\specials.cns
+st3 = coding\hypers.cns
+st4 = coding\misc.cns
+pal1 = pal\Shermie.act
+pal2 = pal\Shermie.act
+pal3 = pal\Shermie.act
+pal4 = pal\Shermieb.act
+
+[Arcade]
+intro.storyboard = 
+ending.storyboard = 

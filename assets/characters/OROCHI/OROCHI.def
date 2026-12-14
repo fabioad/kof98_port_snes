@@ -1,30 +1,39 @@
+; ここにキャラ情報を書いてください
 [Info]
-Name         ="Orochi Sama"
-DisplayName  ="OROCHI"
-VersionDate  =16,10,2008
-MugenVersion =06,14,2003
-Author       ="Zelgadis"
-Pal.Defaults = 1
+name		 = "Orochi"
+displayname	 = "Orochi"
+versiondate	 = 10,23,2020
+mugenversion	 = 11,22,2000
+author		 = "Noobic Cube"
+pal.defaults	 = 1,2,3,4,5,6,7,8,9,10
 
 [Files]
-Cmd      =cmd/Orochi-98-UM.cmd
-Cns      =cns/Orochi-98-UM.cns
-St       =cns/Orochi-98-UM.cns
-StCommon =common1.cns
-Sprite   =sff/Orochi-98-UM.sff
-Anim     =air/Orochi-98-UM.air
-Sound    =snd/Orochi-98-UM.snd
-pal1=act/Orochi-98-UM-Original.act
-st1=cns/Orochi-98-UM-N.cns
-st2=cns/Orochi-98-UM-S.CNS
-st3=cns/Orochi-98-UM-H.CNS
-st4=cns/Orochi-98-UM-2-3.cns
-
-
-
-;---カラーパレット---
-
+sprite		 = Etc/Orochi.sff
+anim		 = Etc/Orochi.air
+sound		 = Etc/Orochi.snd
+cmd		 = Etc/Orochi.cmd
+cns		 = Cns/Orochi.cns
+stcommon		 = Cns/Orochi_Common.cns
+st		 = Cns/Orochi_NA.cns
+st2		 = Cns/Orochi_SA_HA.cns
+st3		 = Cns/-2.cns
+st4		 = _Option.txt
+st5		 = Cns/Orochi_Common.cns
+st6		 = Cns/Orochi_System.cns
+st7		 = Cns/Orochi_Helper.cns
+pal1		 = Act\Orochi_1.act
+pal2		 = Act\Orochi_2.act
+pal3		 = Act\Orochi_3.act
+pal4		 = Act\Orochi_4.act
+pal5		 = Act\Orochi_5.act
+pal6		 = Act\Orochi_6.act
+pal7		 = Act\Orochi_7.act
+pal8		 = Act\Orochi_8.act
+pal9		 = Act\Orochi_9.act
+pal10		 = Act\Orochi_10.act
+pal11		 = Act\Orochi_11.act
+pal12		 = Act\Orochi_12.act
 
 [Arcade]
-intro.storyboard  =
-ending.storyboard =
+;intro.storyboard = 
+;ending.storyboard = 

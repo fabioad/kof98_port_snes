@@ -1,0 +1,3070 @@
+
+;通常技のステート
+
+;---------------------------------------------------------------------------
+;▼近距離立ち弱パンチ▼
+[Statedef 200]
+type    = S                      
+movetype= A                      
+physics = S                                            
+;Commonly-used controllers:
+anim = 200
+juggle = 0
+ctrl = 0                         ;このステート中に他のコマンドを受け付けるか(1で受け付ける)
+sprpriority = 2                  ;表示した絵の重なり具合(2一番前　0通常　-1奥)
+
+[State 200, 0] ;ダメージ値
+type = Null
+trigger1 = Var(57) = [0, 2]
+trigger1 = Var(7) := IfElse(Var(18) = 0, 8, 9)
+trigger2 = Var(57) = [3, 5]
+trigger2 = Var(7) := IfElse(Var(18) = 0, 4, 5)
+
+[State 200, Counter] ;カウンター
+type = Helper
+triggerall = RoundState < 3
+triggerall = Var(18)
+trigger1 = MoveHit = 1
+id = 9990
+helpertype = Normal
+name = "Counter"
+stateno = 8080
+pos = 0, 0
+postype = P1
+ownpal = 0
+supermovetime = 999999
+pausemovetime = 999999
+ignorehitpause = 1
+persistent = 0
+
+[State 200, 2] ;追撃不能
+type = VarSet
+triggerall = P2StateType = A
+trigger1 = MoveHit = 1
+var(8) = IfElse(Var(18) = 0, 1, Var(8))
+ignorehitpause = 1
+persistent = 0
+
+[State 200, 3] ;ガークラ値
+type = VarAdd
+triggerall = Floor((Var(30)%2)/1) = 1
+trigger1 = MoveGuarded = 1
+fvar(18) = 8
+ignorehitpause = 1
+persistent = 0
+
+[State 200, 4] ;ガードクラッシュ
+type = TargetState
+triggerall = NumTarget(200)
+triggerall = Floor((Var(30)%2)/1) = 1
+triggerall = FVar(18) >= 130
+trigger1 = MoveGuarded = 1
+id = 200
+value = 5910
+ignorehitpause = 1
+persistent = 0
+
+[State 200, 5] ;ふっ！
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S10, 0
+channel = 0
+
+[State 200, 6] ;素振り音
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S0, 0
+
+[State 200, 7]
+type = HitDef
+triggerall = !Var(8)
+triggerall = !MoveContact && !MoveReversed
+trigger1 = AnimElemTime(2) >= 0 && AnimElemTime(3) < 0
+attr = S, NA                     ;立ち状態で、通常の攻撃(ｓは立ち、ｎは通常、aは攻撃を表す)
+damage = Floor(IfElse((Var(7)*FVar(1)*FVar(0)) > 8, (Var(7)*FVar(1)*FVar(0)), 8)), 0    ;ダメージ量（左が当たった時、右はガードした時）
+animtype = Light                 ;当てた時の相手のポーズ（light/midium/hard/back）から選択
+guardflag = MA                   ;ガードできる状態（ｍaは全ての状態でガード可能）
+hitflag = MAF                    ;当てる事のできる条件
+priority = 3, Hit                ;攻撃の優先権（0弱い　4通常　7強い
+pausetime = 8, 9                 ;攻撃が当たった時の硬直時間（左が自分、右が相手）
+guard.pausetime = 8, 7	;リョウの弱攻撃硬直は強攻撃と同じ
+sparkno = S4000                      ;ヒットエフェクトのスプライトステート（無ければ0）
+sparkxy = -10, -76               ;ヒットエフェクトを表示する場所（相手の座標で）
+hitsound = S5, 0 +(Random%3)                  ;ヒットした時の音（ｓ*,*にすると自分の音を使う）
+guardsound = S6, 0                ;ガードした時の音（同上）
+ground.type = High               ;相手のくらった場所（High：頭、体, Low：足, Trip：足払い）
+ground.slidetime = 11             ;相手が後にすべる時間
+guard.slidetime = 9
+ground.hittime  = 11             ;コンボが繋がる時間（高くしすぎない事）
+guard.hittime = 9
+guard.ctrltime = 9
+ground.cornerpush.veloff = 0
+yaccel = 0.5
+ground.velocity = -5             ;地上で攻撃をくらった場合の相手の移動状況（ｘとｙで小数点可）
+guard.velocity = -5
+air.type = High                  ;空中で相手がくらった場所（上と同じ）
+air.velocity = -3, -6.25           ;空中で攻撃をくらった場合の相手の移動状況（ｘとｙで小数点可）
+airguard.velocity = -5, 0
+air.hittime = 30                 ;空中でコンボが繋がる時間
+fall.recovertime = 34
+fall.yvelocity = -2
+id = 200
+nochainid = 9998, 9999
+getpower = Floor(8*FVar(3)), Floor(8*FVar(3))
+givepower = 15, 15
+
+[State 200, 8]
+type = StateTypeSet
+trigger1 = AnimElemTime(3) >= 0
+movetype = I
+
+[State 200, 9]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+
+;---------------------------------------------------------------------------
+;▼遠距離立ち弱パンチ▼
+
+[Statedef 205]
+type    = S                      
+movetype= A                      
+physics = S                                            
+;Commonly-used controllers:
+anim = 205
+juggle = 0
+ctrl = 0                         ;このステート中に他のコマンドを受け付けるか(1で受け付ける)
+sprpriority = 2                  ;表示した絵の重なり具合(2一番前　0通常　-1奥)
+
+[State 205, 0] ;ダメージ値
+type = Null
+trigger1 = Var(57) = [0, 2]
+trigger1 = Var(7) := IfElse(Var(18) = 0, 8, 9);
+trigger2 = Var(57) = [3, 5]
+trigger2 = Var(7) := IfElse(Var(18) = 0, 4, 5);
+
+[State 205, Counter] ;カウンター
+type = Helper
+triggerall = RoundState < 3
+triggerall = Var(18)
+trigger1 = MoveHit = 1
+id = 9990
+helpertype = Normal
+name = "Counter"
+stateno = 8080
+pos = 0, 0
+postype = P1
+ownpal = 0
+supermovetime = 999999
+pausemovetime = 999999
+ignorehitpause = 1
+persistent = 0
+
+[State 205, 2] ;追撃不能
+type = VarSet
+triggerall = MoveHit = 1
+trigger1 = P2StateType = A
+var(8) = IfElse(Var(18) = 0, 1, Var(8))
+ignorehitpause = 1
+persistent = 0
+
+[State 205, 3] ;ガークラ値
+type = VarAdd
+triggerall = Floor((Var(30)%2)/1) = 1
+trigger1 = MoveGuarded = 1
+fvar(18) = 8
+ignorehitpause = 1
+persistent = 0
+
+[State 205, 4] ;ガードクラッシュ
+type = TargetState
+triggerall = NumTarget(205)
+triggerall = Floor((Var(30)%2)/1) = 1
+triggerall = FVar(18) >= 130
+trigger1 = MoveGuarded = 1
+id = 205
+value = 5910
+ignorehitpause = 1
+persistent = 0
+
+[State 205, 5] ;ふっ！
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S10, 0
+channel = 0
+
+[State 205, 6] ;素振り音
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S0, 0
+
+[State 205, 7]
+type = HitDef
+triggerall = !Var(8)
+triggerall = !MoveContact && !MoveReversed
+trigger1 = AnimElemTime(3) >= 0 && AnimElemTime(4) < 0
+attr = S, NA
+damage = Floor(IfElse((Var(7)*FVar(1)*FVar(0)) > 8, (Var(7)*FVar(1)*FVar(0)), 8)), 0
+animtype = Light
+guardflag = MA
+hitflag = MAF
+priority = 3, Hit
+pausetime = 8, 9
+guard.pausetime = 8, 7
+sparkno = S4000
+sparkxy = -10, -71
+hitsound = S5, 0 +(Random%3)
+guardsound = S6, 0
+ground.type = High
+ground.slidetime = 11
+guard.slidetime = 9
+ground.hittime  = 11
+guard.hittime = 9
+guard.ctrltime = 9
+yaccel = 0.5
+ground.velocity = -5
+guard.velocity = -5
+ground.cornerpush.veloff = 0
+air.type = High
+air.velocity = -3, -6.25
+airguard.velocity = -5, 0
+air.hittime = 30
+fall.recovertime = 34
+fall.yvelocity = -2
+id = 205
+nochainid = 9998, 9999
+getpower = Floor(8*FVar(3)), Floor(8*FVar(3))
+givepower = 15, 15
+
+[State 205, 8]
+type = StateTypeSet
+trigger1 = AnimElemTime(4) >= 0
+movetype = I
+
+[State 205, 9]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+
+;---------------------------------------------------------------------------
+; ▼近距離立ち強パンチ▼
+[Statedef 210]
+type    = S
+movetype= A
+physics = S
+anim = 210
+sprpriority = 2
+juggle = 0
+ctrl = 0
+
+[State 210, 0] ;ダメージ値
+type = Null
+trigger1 = Var(57) = [0, 2]
+trigger1 = Var(7) := IfElse(Var(18) = 0, 15, 16);
+trigger2 = Var(57) = [3, 5]
+trigger2 = Var(7) := IfElse(Var(18) = 0, 8, 9);
+
+[State 210, Counter] ;カウンター
+type = Helper
+triggerall = RoundState < 3
+triggerall = Var(18)
+trigger1 = MoveHit = 1
+id = 9990
+helpertype = Normal
+name = "Counter"
+stateno = 8080
+pos = 0, 0
+postype = P1
+ownpal = 0
+supermovetime = 999999
+pausemovetime = 999999
+ignorehitpause = 1
+persistent = 0
+
+[State 210, 2] ;追撃不能
+type = VarSet
+triggerall = MoveHit = 1
+trigger1 = P2StateType = A
+var(8) = IfElse(Var(18) = 0, 1, Var(8))
+ignorehitpause = 1
+persistent = 0
+
+[State 210, 3] ;ガークラ値
+type = VarAdd
+triggerall = Floor((Var(30)%2)/1) = 1
+trigger1 = MoveGuarded = 1
+fvar(18) = 12
+ignorehitpause = 1
+persistent = 0
+
+[State 210, 4] ;ガードクラッシュ
+type = TargetState
+triggerall = NumTarget(210)
+triggerall = Floor((Var(30)%2)/1) = 1
+triggerall = FVar(18) >= 130
+trigger1 = MoveGuarded = 1
+id = 210
+value = 5910
+ignorehitpause = 1
+persistent = 0
+
+[State 210, 5] ;ほっ！
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S10, 1
+channel = 0
+
+[State 210, 6] ;素振り音
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S0, 0
+
+[State 210, 7] ;衝撃波
+type = Explod
+trigger1 = AnimElemTime(4) = 0
+id = 4120
+anim = 4120
+pos = 41, -110
+postype = P1
+bindtime = -1
+ownpal = 1
+sprpriority = 3
+removeongethit = 1
+supermovetime = 0
+pausemovetime = 0
+
+[State 210, 8]
+type = HitDef
+triggerall = !Var(8)
+triggerall = !MoveContact && !MoveReversed
+trigger1 = AnimElemTime(4) >= 0 && AnimElemTime(6) < 0
+attr = S, NA
+animtype  = Medium
+damage = Floor(IfElse((Var(7)*FVar(1)*FVar(0)) > 8, (Var(7)*FVar(1)*FVar(0)), 8)), 0
+hitflag = MAF
+guardflag = M
+pausetime = 12, 13
+guard.pausetime = 12, 11
+sparkno = S4001
+sparkxy = -10, -79
+hitsound = S5, 10 +(Random%3)
+guardsound = S6, 0
+ground.type = Low
+ground.slidetime = 19
+guard.slidetime = 17
+ground.hittime  = 19
+guard.hittime = 17
+air.hittime = 30
+guard.ctrltime = 17
+yaccel = 0.5
+ground.velocity = -10
+guard.velocity = -10
+ground.cornerpush.veloff = 0
+air.velocity = -3, -6.25
+fall.recovertime = 38
+fall.yvelocity = -2
+id = 210
+nochainid = 9998, 9999
+getpower = Floor(14*FVar(3)), Floor(14*FVar(3))
+givepower = 15, 15
+
+[State 210, 8]
+type = StateTypeSet
+trigger1 = AnimElemTime(6) >= 0
+movetype = I
+
+[State 210, 9]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+
+;---------------------------------------------------------------------------
+;▼遠距離立ち強パンチ▼
+[Statedef 215]
+type    = S
+movetype= A
+physics = S
+juggle = 0
+anim = 210
+ctrl = 0
+sprpriority = 2
+
+[State 215, 0] ;ダメージ値
+type = Null
+trigger1 = Var(57) = [0, 2]
+trigger1 = Var(7) := IfElse(Var(18) = 0, 15, 16);
+trigger2 = Var(57) = [3, 5]
+trigger2 = Var(7) := IfElse(Var(18) = 0, 8, 9);
+
+[State 215, Counter] ;カウンター
+type = Helper
+triggerall = RoundState < 3
+triggerall = Var(18)
+trigger1 = MoveHit = 1
+id = 9990
+helpertype = Normal
+name = "Counter"
+stateno = 8080
+pos = 0, 0
+postype = P1
+ownpal = 0
+supermovetime = 999999
+pausemovetime = 999999
+ignorehitpause = 1
+persistent = 0
+
+[State 215, 2] ;追撃不能
+type = VarSet
+triggerall = MoveHit = 1
+trigger1 = P2StateType = A
+var(8) = IfElse(Var(18) = 0, 1, Var(8))
+ignorehitpause = 1
+persistent = 0
+
+[State 215, 3] ;ガークラ値
+type = VarAdd
+triggerall = Floor((Var(30)%2)/1) = 1
+trigger1 = MoveGuarded = 1
+fvar(18) = 13
+ignorehitpause = 1
+persistent = 0
+
+[State 215, 4] ;ガードクラッシュ
+type = TargetState
+triggerall = NumTarget(215)
+triggerall = Floor((Var(30)%2)/1) = 1
+triggerall = FVar(18) >= 130
+trigger1 = MoveGuarded = 1
+id = 215
+value = 5910
+ignorehitpause = 1
+persistent = 0
+
+[State 215, 5] ;ほっ！
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S10, 1
+channel = 0
+
+[State 215, 6] ;素振り音
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S0, 0
+
+[State 215, 7]
+type = HitDef
+triggerall = Var(8) = 0
+triggerall = !MoveContact && !MoveReversed
+trigger1 = AnimElemTime(4) >= 0 && AnimElemTime(5) < 0
+attr = S, NA
+animtype  = Medium
+damage = Floor(IfElse((Var(7)*FVar(1)*FVar(0)) > 8, (Var(7)*FVar(1)*FVar(0)), 8)), 0
+hitflag = MAF
+guardflag = MA
+priority = 5, Hit
+pausetime = 12, 13
+guard.pausetime = 12, 11
+sparkno = S4001
+sparkxy = -10, -80
+hitsound = S5, 10 +(Random%3)
+guardsound = S6, 0
+ground.type = High
+ground.slidetime = 19
+guard.slidetime = 10
+ground.hittime  = 19
+guard.hittime = 17
+air.hittime = 30
+guard.ctrltime = 17
+yaccel = 0.5
+ground.velocity = -10
+guard.velocity = -10
+ground.cornerpush.veloff = 0
+air.velocity = -3, -6.25
+airguard.velocity = -5, 0
+fall.recovertime = 38
+fall.yvelocity = -2
+id = 215
+nochainid = 9998, 9999
+getpower = Floor(14*FVar(3)), Floor(14*FVar(3))
+givepower = 15, 15
+
+[State 215, 8]
+type = StateTypeSet
+trigger1 = AnimElemTime(5) >= 0
+movetype = I
+
+[State 215, 9]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+
+;---------------------------------------------------------------------------
+;▼近距離立ち弱キック▼
+[Statedef 230]
+type    = S
+movetype= A
+physics = S
+juggle = 0
+ctrl = 0
+anim = 230
+sprpriority = 2
+
+[State 230, 0] ;ダメージ値
+type = Null
+trigger1 = Var(57) = [0, 2]
+trigger1 = Var(7) := IfElse(Var(18) = 0, 6, 7);
+trigger2 = Var(57) = [3, 5]
+trigger2 = Var(7) := IfElse(Var(18) = 0, 3, 4);
+
+[State 230, Counter] ;カウンター
+type = Helper
+triggerall = RoundState < 3
+triggerall = Var(18)
+trigger1 = MoveHit = 1
+id = 9990
+helpertype = Normal
+name = "Counter"
+stateno = 8080
+pos = 0, 0
+postype = P1
+ownpal = 0
+supermovetime = 999999
+pausemovetime = 999999
+ignorehitpause = 1
+persistent = 0
+
+[State 230, 2] ;追撃不能
+type = VarSet
+triggerall = MoveHit = 1
+trigger1 = P2StateType = A
+var(8) = IfElse(Var(18) = 0, 1, Var(8))
+ignorehitpause = 1
+persistent = 0
+
+[State 230, 3] ;ガークラ値
+type = VarAdd
+triggerall = Floor((Var(30)%2)/1) = 1
+trigger1 = MoveGuarded = 1
+fvar(18) = 6
+ignorehitpause = 1
+persistent = 0
+
+[State 230, 4] ;ガードクラッシュ
+type = TargetState
+triggerall = NumTarget(230)
+triggerall = Floor((Var(30)%2)/1) = 1
+triggerall = FVar(18) >= 130
+trigger1 = MoveGuarded = 1
+id = 230
+value = 5910
+ignorehitpause = 1
+persistent = 0
+
+[State 230, 5] ;ふっ！
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S10, 0
+channel = 0
+
+[State 230, 6] ;素振り音
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S0, 1
+
+[State 230, 7]
+type = HitDef
+triggerall = !Var(8)
+triggerall = !MoveContact && !MoveReversed
+trigger1 = AnimElemTime(3) >= 0 && AnimElemTime(4) < 0
+attr = S, NA
+animtype  = Light
+damage = Floor(IfElse((Var(7)*FVar(1)*FVar(0)) > 8, (Var(7)*FVar(1)*FVar(0)), 8)), 0
+hitflag = MAF
+guardflag = MA
+pausetime = 8, 9
+guard.pausetime = 8, 7
+sparkno = S4000
+sparkxy = -10, -80
+hitsound = S5, 3 +(Random%3)
+guardsound = S6, 0
+ground.type = Low
+ground.slidetime = 11
+guard.slidetime = 9
+ground.hittime  = 11
+guard.hittime = 9
+air.hittime = 30
+ground.velocity = -5
+guard.velocity = -5
+air.velocity = -3, -6.25
+airguard.velocity = -5, 0
+ground.cornerpush.veloff = 0
+yaccel = 0.5
+fall.recovertime = 34
+fall.yvelocity = -2
+id = 230
+nochainid = 9998, 9999
+getpower = Floor(8*FVar(3)), Floor(8*FVar(3))
+givepower = 15, 15
+
+[State 230, 8]
+type = StateTypeSet
+trigger1 = AnimElemTime(4) >= 0
+movetype = I
+
+[State 230, 9]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+
+;---------------------------------------------------------------------------
+;▼遠距離立ち弱キック▼
+[Statedef 235]
+type    = S
+movetype= A
+physics = S
+juggle = 0
+ctrl = 0
+anim = 230
+sprpriority = 2
+
+[State 235, 0] ;ダメージ値
+type = Null
+trigger1 = Var(57) = [0, 2]
+trigger1 = Var(7) := IfElse(Var(18) = 0, 6, 7);
+trigger2 = Var(57) = [3, 5]
+trigger2 = Var(7) := IfElse(Var(18) = 0, 3, 4);
+
+[State 235, Counter] ;カウンター
+type = Helper
+triggerall = RoundState < 3
+triggerall = Var(18)
+trigger1 = MoveHit = 1
+id = 9990
+helpertype = Normal
+name = "Counter"
+stateno = 8080
+pos = 0, 0
+postype = P1
+ownpal = 0
+supermovetime = 999999
+pausemovetime = 999999
+ignorehitpause = 1
+persistent = 0
+
+[State 235, 2] ;追撃不能
+type = VarSet
+triggerall = MoveHit = 1
+trigger1 = P2StateType = A
+var(8) = IfElse(Var(18) = 0, 1, Var(8))
+ignorehitpause = 1
+persistent = 0
+
+[State 235, 3] ;ガークラ値
+type = VarAdd
+triggerall = Floor((Var(30)%2)/1) = 1
+trigger1 = MoveGuarded = 1
+fvar(18) = 6
+ignorehitpause = 1
+persistent = 0
+
+[State 235, 4] ;ガードクラッシュ
+type = TargetState
+triggerall = NumTarget(235)
+triggerall = Floor((Var(30)%2)/1) = 1
+triggerall = FVar(18) >= 130
+trigger1 = MoveGuarded = 1
+id = 235
+value = 5910
+ignorehitpause = 1
+persistent = 0
+
+[State 235, 5] ;ふっ！
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S10, 0
+channel = 0
+
+[State 235, 6] ;素振り音
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S0, 1
+
+[State 235, 7]
+type = HitDef
+triggerall = !Var(8)
+triggerall = !MoveContact && !MoveReversed
+trigger1 = AnimElemTime(3) >= 0 && AnimElemTime(4) < 0
+attr = S, NA
+animtype  = Light
+air.animtype = Light
+damage = Floor(IfElse((Var(7)*FVar(1)*FVar(0)) > 8, (Var(7)*FVar(1)*FVar(0)), 8)), 0
+hitflag = MAF
+guardflag = MA
+pausetime = 8, 9
+guard.pausetime = 8, 7
+sparkno = S4000
+sparkxy = -10, -80
+hitsound = S5, 3 +(Random%3)
+guardsound = S6, 0
+ground.type = Low
+ground.slidetime = 11
+guard.slidetime = 9
+ground.hittime  = 11
+guard.hittime = 9
+air.hittime = 30
+ground.velocity = -5
+guard.velocity = -5
+air.velocity = -3, -6.25
+airguard.velocity = -5, 0
+ground.cornerpush.veloff = 0
+yaccel = 0.5
+fall.recovertime = 34
+fall.yvelocity = -2
+id = 235
+nochainid = 9998, 9999
+getpower = Floor(8*FVar(3)), Floor(8*FVar(3))
+givepower = 15, 15
+
+[State 235, 8]
+type = StateTypeSet
+trigger1 = AnimElemTime(4) >= 0
+movetype = I
+
+[State 235, 9]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+
+;---------------------------------------------------------------------------
+;▼近距離立ち強キック▼
+[Statedef 240]
+type = S
+movetype = A
+physics = S
+juggle = 0
+anim = 240
+ctrl = 0
+sprpriority = 2
+
+[State 240, 0] ;ダメージ値
+type = Null
+trigger1 = Var(57) = [0, 2]
+trigger1 = Var(7) := IfElse(Var(18) = 0, 14, 15);
+trigger2 = Var(57) = [3, 5]
+trigger2 = Var(7) := IfElse(Var(18) = 0, 6, 7);
+
+[State 240, Counter] ;カウンター
+type = Helper
+triggerall = RoundState < 3
+triggerall = Var(18)
+trigger1 = MoveHit = 1
+id = 9990
+helpertype = Normal
+name = "Counter"
+stateno = 8080
+pos = 0, 0
+postype = P1
+ownpal = 0
+supermovetime = 999999
+pausemovetime = 999999
+ignorehitpause = 1
+persistent = 0
+
+[State 240, 2] ;追撃不能
+type = VarSet
+triggerall = MoveHit = 1
+trigger1 = P2StateType = A
+var(8) = IfElse(Var(18) = 0, 1, Var(8))
+ignorehitpause = 1
+persistent = 0
+
+[State 240, 3] ;ガークラ値
+type = VarAdd
+triggerall = Floor((Var(30)%2)/1) = 1
+trigger1 = MoveGuarded = 1
+fvar(18) = 17
+ignorehitpause = 1
+persistent = 0
+
+[State 240, 4] ;ガードクラッシュ
+type = TargetState
+triggerall = NumTarget(240)
+triggerall = Floor((Var(30)%2)/1) = 1
+triggerall = FVar(18) >= 130
+trigger1 = MoveGuarded = 1
+id = 240
+value = 5910
+ignorehitpause = 1
+persistent = 0
+
+[State 240, 5] ;ほっ！
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S10, 1
+channel = 0
+
+[State 240, 6] ;素振り音
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S0, 1
+
+[State 240, 7]
+type = HitDef
+triggerall = !Var(8)
+triggerall = !MoveContact && !MoveReversed
+trigger1 = AnimElemTime(4) >= 0 && AnimElemTime(5) < 0
+attr = S, NA
+animtype  = Medium
+air.animtype = Medium
+damage = Floor(IfElse((Var(7)*FVar(1)*FVar(0)) > 8, (Var(7)*FVar(1)*FVar(0)), 8)), 0
+hitflag = MAF
+guardflag = MA
+pausetime = 12, 13
+guard.pausetime = 12, 11
+sparkno = S4001
+sparkxy = -10, -41
+hitsound = S5, 13 +(Random%3)
+guardsound = S6, 0
+ground.type = Low
+ground.slidetime = 19
+guard.slidetime = 17
+ground.hittime  = 19
+guard.hittime = 17
+air.hittime = 30
+yaccel = 0.5
+ground.velocity = -10
+guard.velocity = -10
+air.velocity = -3, -6.25
+airguard.velocity = -5, 0
+ground.cornerpush.veloff = 0
+fall.recovertime = 38
+fall.yvelocity = -2
+id = 240
+nochainid = 9998, 9999
+getpower = Floor(14*FVar(3)), Floor(14*FVar(3))
+givepower = 15, 15
+
+[State 240, 8]
+type = StateTypeSet
+trigger1 = AnimElemTime(5) >= 0
+movetype = I
+
+[State 240, 9]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+
+;---------------------------------------------------------------------------
+;▼遠距離立ち強キック▼
+[Statedef 245]
+type = S
+movetype = A
+physics = S
+anim = 245
+juggle = 0
+ctrl = 0
+sprpriority = 2
+
+[State 245, 0] ;ダメージ値
+type = Null
+trigger1 = Var(57) = [0, 2]
+trigger1 = Var(7) := IfElse(Var(18) = 0, 11, 13) ;
+trigger2 = Var(57) = [3, 5]
+trigger2 = Var(7) := 11
+
+[State 245, Counter] ;カウンター
+type = Helper
+triggerall = RoundState < 3
+triggerall = Var(18)
+trigger1 = MoveHit = 1
+id = 9990
+helpertype = Normal
+name = "Counter"
+stateno = 8080
+pos = 0, 0
+postype = P1
+ownpal = 0
+supermovetime = 999999
+pausemovetime = 999999
+ignorehitpause = 1
+persistent = 0
+
+[State 245, 2] ;追撃不能
+type = VarSet
+triggerall = MoveHit = 1
+trigger1 = P2StateType = A
+var(8) = IfElse(Var(18) = 0, 1, Var(8))
+ignorehitpause = 1
+persistent = 0
+
+[State 245, 4] ;ガークラ値
+type = VarAdd
+triggerall = Floor((Var(30)%2)/1) = 1
+trigger1 = MoveGuarded = 1
+fvar(18) = 19
+ignorehitpause = 1
+persistent = 0
+
+[State 245, 5] ;ガードクラッシュ
+type = TargetState
+triggerall = NumTarget(245)
+triggerall = Floor((Var(30)%2)/1) = 1
+triggerall = FVar(18) >= 130
+trigger1 = MoveGuarded = 1
+id = 245
+value = 5910
+ignorehitpause = 1
+persistent = 0
+
+[State 245, 6] ;ほっ！
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S10, 1
+channel = 0
+
+[State 245, 7] ;素振り音
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S0, 1
+channel = 0
+
+[State 245, 8]
+type = HitDef
+triggerall = !Var(8)
+triggerall = !MoveContact && !MoveReversed
+trigger1 = AnimElemTime(5) >= 0 && AnimElemTime(6) < 0
+attr = S, NA
+animtype  = Medium
+air.animtype = Medium
+damage = Floor(IfElse((Var(7)*FVar(1)*FVar(0)) > 8, (Var(7)*FVar(1)*FVar(0)), 8)), 0
+hitflag = MAF
+guardflag = HA
+pausetime = 12, 13
+guard.pausetime = 12, 11
+sparkno = S4001
+sparkxy = -10, -91
+hitsound = S5, 13 +(Random%3)
+guardsound = S6, 0
+ground.type = Low
+ground.slidetime = 19
+guard.slidetime = 17
+ground.hittime  = 19
+guard.hittime = 17
+air.hittime = 30
+gyard.ctrltime = 17
+yaccel = 0.5
+ground.velocity = -10
+guard.velocity = -10
+air.velocity = -3, -6.25
+airguard.velocity = -5, 0
+ground.cornerpush.veloff = 0
+fall.recovertime = 38
+fall.yvelocity = -2
+id = 245
+nochainid = 9998, 9999
+getpower = Floor(14*FVar(3)), Floor(14*FVar(3))
+givepower = 15, 15
+
+[State 245, 9]
+type = StateTypeSet
+trigger1 = AnimElemTime(6) >= 0
+movetype = I
+
+[State 245, 10]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+
+;---------------------------------------------------------------------------
+;▼しゃがみ弱パンチ▼
+;     これも通常の攻撃とはあまり変わらないが、変わった点といえばpriority（優先順位）
+;     が３になっている事です。
+;     これによって他の大抵の攻撃よりも優先権が下がる事になり相手と攻撃がかち合った
+;     時は負けてしまいます。
+[Statedef 400]
+type = C
+movetype = A
+physics = C
+juggle = 0
+ctrl = 0
+anim = 400
+sprpriority = 2
+
+[State 400, 0] ;ダメージ値
+type = Null
+trigger1 = Var(57) = [0, 2]
+trigger1 = Var(7) := IfElse(Var(18) = 0, 8, 9);
+trigger2 = Var(57) = [3, 5]
+trigger2 = Var(7) := IfElse(Var(18) = 0, 3, 4);
+
+[State 400, Counter] ;カウンター
+type = Helper
+triggerall = RoundState < 3
+triggerall = Var(18)
+trigger1 = MoveHit = 1
+id = 9990
+helpertype = Normal
+name = "Counter"
+stateno = 8080
+pos = 0, 0
+postype = P1
+ownpal = 0
+supermovetime = 999999
+pausemovetime = 999999
+ignorehitpause = 1
+persistent = 0
+
+[State 400, 2] ;追撃不能
+type = VarSet
+triggerall = MoveHit = 1
+trigger1 = P2StateType = A
+var(8) = IfElse(Var(18) = 0, 1, Var(8))
+ignorehitpause = 1
+persistent = 0
+
+[State 400, 3] ;ガークラ値
+type = VarAdd
+triggerall = Floor((Var(30)%2)/1) = 1
+trigger1 = MoveGuarded = 1
+fvar(18) = 6
+ignorehitpause = 1
+persistent = 0
+
+[State 400, 4] ;ガードクラッシュ
+type = TargetState
+triggerall = NumTarget(400)
+triggerall = Floor((Var(30)%2)/1) = 1
+triggerall = FVar(18) >= 130
+trigger1 = MoveGuarded = 1
+id = 400
+value = 5910
+ignorehitpause = 1
+persistent = 0
+
+[State 400, 5] ;ふっ！
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S10, 0
+channel = 0
+
+[State 400, 6] ;素振り音
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S0, 0
+
+[State 400, 7]
+type = HitDef
+triggerall = !Var(8)
+triggerall = !MoveContact && !MoveReversed
+trigger1 = AnimElemTime(2) >= 0 && AnimElemTime(4) < 0
+attr = C, NA
+damage = Floor(IfElse((Var(7)*FVar(1)*FVar(0)) > 8, (Var(7)*FVar(1)*FVar(0)), 8)), 0
+priority  = 3
+animtype  = Light
+air.animtype = Light
+hitflag = MAF
+guardflag = M
+pausetime = 8, 9
+guard.pausetime = 8, 7
+sparkno = S4000
+sparkxy = -10, -42
+hitsound = S5, 0 +(Random%3)
+guardsound = S6, 0
+ground.type = Low
+ground.slidetime = 11
+guard.slidetime = 9
+ground.hittime  = 11
+guard.hittime = 9
+guard.ctrltime = 9
+yaccel = 0.5
+ground.velocity = -5
+guard.velocity = -5
+air.velocity = -3, -6.25
+airguard.velocity = -5, 0
+air.hittime = 30
+ground.cornerpush.veloff = 0
+fall.recovertime = 34
+fall.yvelocity = -2
+id = 400
+nochainid = 9998, 9999
+getpower = Floor(8*FVar(3)), Floor(8*FVar(3))
+givepower = 15, 15
+
+[State 400, 8]
+type = StateTypeSet
+trigger1 = AnimElemTime(4) >= 0
+movetype = I
+
+[State 400, 9]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 11
+ctrl = 1
+
+
+;---------------------------------------------------------------------------
+;▼しゃがみ強パンチ▼
+; CNS difficulty: easy
+; 　    これはパンチが二回当たるようになっています。
+;       攻撃を２回当てるには２個のHitDefを書く必要があります
+;       一発目の攻撃のHitDefにはguardflagが「M」（middle＝中段ガード）
+;       にセットされているので、相手は空中でガードできません。二発目
+;       の攻撃のguardflagは「MA」（middle+air＝中段＋空中ガード）で、
+;       地上、空中でもガードすることができます。
+;       ちなみに一つに統合する事もできますが、内容を変えたい時はやはり２個書くのが
+;       いいと思います
+[Statedef 410]
+type    = C
+movetype= A
+physics = C
+juggle = 0
+ctrl = 0
+anim = 410
+sprpriority = 2
+
+[State 410, 0] ;ダメージ値
+type = Null
+trigger1 = Var(57) = [0, 2]
+trigger1 = Var(7) := IfElse(Var(18) = 0, 12, 13) ;
+trigger2 = Var(57) = [3, 5]
+trigger2 = Var(7) := IfElse(Var(18) = 0, 7, 8) ;
+
+[State 410, Counter] ;カウンター
+type = Helper
+triggerall = RoundState < 3
+triggerall = Var(18)
+trigger1 = MoveHit = 1
+id = 9990
+helpertype = Normal
+name = "Counter"
+stateno = 8080
+pos = 0, 0
+postype = P1
+ownpal = 0
+supermovetime = 999999
+pausemovetime = 999999
+ignorehitpause = 1
+persistent = 0
+
+[State 410, 2] ;追撃不能
+type = VarSet
+triggerall = MoveHit = 1
+trigger1 = P2StateType = A
+var(8) = IfElse(Var(18) = 0, 1, Var(8))
+ignorehitpause = 1
+persistent = 0
+
+[State 410, 3] ;ガークラ値
+type = VarAdd
+triggerall = Floor((Var(30)%2)/1) = 1
+trigger1 = MoveGuarded = 1
+fvar(18) = 20
+ignorehitpause = 1
+persistent = 0
+
+[State 410, 4] ;ガードクラッシュ
+type = TargetState
+triggerall = NumTarget(410)
+triggerall = Floor((Var(30)%2)/1) = 1
+triggerall = FVar(18) >= 130
+trigger1 = MoveGuarded = 1
+id = 410
+value = 5910
+ignorehitpause = 1
+persistent = 0
+
+[State 410, 5] ;ほっ！
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S10, 1
+channel = 0
+
+[State 410, 6] ;素振り音
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S0, 0
+
+[State 410, 7]
+type = HitDef
+triggerall = !Var(8)
+triggerall = !MoveContact && !MoveReversed
+trigger1 = AnimElemTime(3) >= 0 && AnimElemTime(5) < 0
+attr = C, NA
+damage = Floor(IfElse((Var(7)*FVar(1)*FVar(0)) > 8, (Var(7)*FVar(1)*FVar(0)), 8)), 0
+animtype = Medium
+air.animtype = Medium
+hitflag = MAF
+guardflag = MA
+pausetime = 12, 13
+guard.pausetime = 12, 11
+sparkno = S4001
+sparkxy = -10, IfElse(AnimElemTime(3) >= 0, -125, -77)
+hitsound = S5, 10 +(Random%3)
+guardsound = S6, 0
+ground.type = Low
+ground.slidetime = 19
+guard.slidetime = 17
+ground.hittime  = 19
+guard.hittime = 17
+guard.ctrltime = 17
+ground.velocity = -10
+guard.velocity = -10
+air.velocity = -3, -6.25
+airguard.velocity = -5, 0
+air.hittime = 30
+ground.cornerpush.veloff = 0
+yaccel = 0.5
+fall.recovertime = 38
+fall.yvelocity = -2
+id = 410
+nochainid = 9998, 9999
+getpower = Floor(14*FVar(3)), Floor(14*FVar(3))
+givepower = 15, 15
+
+[State 410, 8]
+type = StateTypeSet
+trigger1 = AnimElemTime(5) >= 0
+movetype = I
+
+[State 410, 9]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 11
+ctrl = 1
+
+
+;---------------------------------------------------------------------------
+;▼しゃがみ弱キック▼
+[Statedef 430]
+type = C
+movetype = A
+physics = C
+juggle = 0
+ctrl = 0
+anim = 430
+sprpriority = 2
+
+[State 430, 0] ;ダメージ値
+type = Null
+trigger1 = Var(57) = [0, 2]
+trigger1 = Var(7) := IfElse(Var(18) = 0, 6, 7) ;
+trigger2 = Var(57) = [3, 5]
+trigger2 = Var(7) := IfElse(Var(18) = 0, 2, 3) ;
+
+[State 430, Counter] ;カウンター
+type = Helper
+triggerall = RoundState < 3
+triggerall = Var(18)
+trigger1 = MoveHit = 1
+id = 9990
+helpertype = Normal
+name = "Counter"
+stateno = 8080
+pos = 0, 0
+postype = P1
+ownpal = 0
+supermovetime = 999999
+pausemovetime = 999999
+ignorehitpause = 1
+persistent = 0
+
+[State 430, 2] ;追撃不能
+type = VarSet
+triggerall = MoveHit = 1
+trigger1 = P2StateType = A
+var(8) = IfElse(Var(18) = 0, 1, Var(8))
+ignorehitpause = 1
+persistent = 0
+
+[State 430, 3] ;ガークラ値
+type = VarAdd
+triggerall = Floor((Var(30)%2)/1) = 1
+trigger1 = MoveGuarded = 1
+fvar(18) = 5
+ignorehitpause = 1
+persistent = 0
+
+[State 430, 4] ;ガードクラッシュ
+type = TargetState
+triggerall = NumTarget(430)
+triggerall = Floor((Var(30)%2)/1) = 1
+triggerall = FVar(18) >= 130
+trigger1 = MoveGuarded = 1
+id = 430
+value = 5910
+ignorehitpause = 1
+persistent = 0
+
+[State 430, 5] ;ふっ！
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S10, 0
+channel = 0
+
+[State 430, 6] ;素振り音
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S0, 1
+
+[State 430, 7]
+type = HitDef
+triggerall = !Var(8)
+triggerall = !MoveContact && !MoveReversed
+trigger1 = AnimElemTime(2) >= 0 && AnimElemTime(3) < 0
+attr = C, NA
+damage = Floor(IfElse((Var(7)*FVar(1)*FVar(0)) > 8, (Var(7)*FVar(1)*FVar(0)), 8)), 0
+animtype  = Light
+air.animtype = Light
+hitflag = MAF
+guardflag = L
+pausetime = 8, 9
+guard.pausetime = 8, 7
+sparkno = S4000
+sparkxy = -10, -9
+hitsound = S5, 3 +(Random%3)
+guardsound = S6, 0
+ground.type = Low
+ground.slidetime = 11
+guard.slidetime = 9
+ground.hittime  = 11
+guard.hittime = 9
+guard.ctrltime = 9
+airguard.ctrltime = 9
+ground.velocity = -5
+guard.velocity = -5
+air.velocity = -3, -6.25
+airguard.velocity = -5, 0
+air.hittime = 30
+ground.cornerpush.veloff = 0
+airguard.ctrltime = 9
+fall.recovertime = 34
+fall.yvelocity = -2
+yaccel = 0.5
+down.velocity = -5,0
+down.hittime = 20
+id = 430
+nochainid = 9998, 9999
+getpower = Floor(8*FVar(3)), Floor(8*FVar(3))
+givepower = 15, 15
+
+[State 430, 8]
+type = StateTypeSet
+trigger1 = AnimElemTime(3) >= 0
+movetype = I
+
+[State 430, 9]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 11
+ctrl = 1
+
+
+;---------------------------------------------------------------------------
+;▼しゃがみ強キック▼
+;
+;これは足払いの効果を出すためにground.typeがTripになっています。
+;それ以外は特にありません。
+[Statedef 440]
+type = C
+movetype = A
+physics = C
+anim = 440
+juggle = 0
+ctrl = 0
+sprpriority = 2
+
+[State 440, 0] ;ダメージ値
+type = Null
+trigger1 = Var(57) = [0, 2]
+trigger1 = Var(7) := IfElse(Var(18) = 0, 15, 16) ;
+trigger2 = Var(57) = [3, 5]
+trigger2 = Var(7) := IfElse(Var(18) = 0, 9, 10) ;
+
+[State 440, Counter] ;カウンター
+type = Helper
+triggerall = RoundState < 3
+triggerall = Var(18)
+trigger1 = MoveHit = 1
+id = 9990
+helpertype = Normal
+name = "Counter"
+stateno = 8080
+pos = 0, 0
+postype = P1
+ownpal = 0
+supermovetime = 999999
+pausemovetime = 999999
+ignorehitpause = 1
+persistent = 0
+
+[State 440, 2] ;追撃不能
+type = VarSet
+triggerall = MoveHit = 1
+trigger1 = P2StateType = A
+var(8) = 1
+ignorehitpause = 1
+persistent = 0
+
+[State 440, 3] ;ガークラ値
+type = VarAdd
+triggerall = Floor((Var(30)%2)/1) = 1
+trigger1 = MoveGuarded = 1
+fvar(18) = 20
+ignorehitpause = 1
+persistent = 0
+
+[State 440, 4] ;ガードクラッシュ
+type = TargetState
+triggerall = NumTarget(440)
+triggerall = Floor((Var(30)%2)/1) = 1
+triggerall = FVar(18) >= 130
+trigger1 = MoveGuarded = 1
+id = 440
+value = 5910
+ignorehitpause = 1
+persistent = 0
+
+[State 440, 5] ;ほっ！
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S10, 1
+channel = 0
+
+[State 440, 6] ;素振り音
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S0, 1
+
+[State 440, 7]
+type = Width
+trigger1 = AnimElemTime(2) >= 0 && AnimElemTime(3) < 0
+trigger2 = AnimElemTime(6) >= 0 && AnimElemTime(7) < 0
+edge = 25, 0
+player = 25, 0
+
+[State 440, 8]
+type = Width
+trigger1 = AnimElemTime(3) >= 0 && AnimElemTime(6) < 0
+edge = 70, 0
+player = 70, 0
+
+[State 440, 9]
+type = HitDef
+triggerall = !Var(8)
+triggerall = !MoveContact && !MoveReversed
+trigger1 = AnimElemTime(3) >= 0 && AnimElemTime(5) < 0
+attr = C, NA
+damage = Floor(IfElse((Var(7)*FVar(1)*FVar(0)) > 8, (Var(7)*FVar(1)*FVar(0)), 8)), 0
+hitflag = MAF
+guardflag = LA
+animtype = Medium
+air.animtype = Medium
+pausetime = 11,13
+guard.pausetime = 12, 11
+sparkno = S4001
+sparkxy = -10, -19
+hitsound = S5, 13 +(Random%3)
+guardsound = S6, 0
+ground.type = Trip
+air.type = Low
+ground.slidetime = 19
+guard.slidetime = 17
+ground.hittime  = 19
+guard.hittime = 17
+guard.ctrltime = 17
+yaccel = 0.5
+ground.velocity = -2, -7.5
+guard.velocity = -10
+air.velocity = -5, -7.5
+air.hittime = IfElse(Var(18) = 0, 30, 999999)
+airguard.velocity = -5, 0
+ground.cornerpush.veloff = 0
+fall = 1
+fall.recovertime = 38
+fall.yvelocity = -2
+id = 440
+nochainid = 9998, 9999
+getpower = Floor(14*FVar(3)), Floor(14*FVar(3))
+givepower = 15, 15
+
+[State 440, 10]
+type = StateTypeSet
+trigger1 = AnimElemTime(5) >= 0
+movetype = I
+
+[State 440, 11]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 11
+ctrl = 1
+
+
+;---------------------------------------------------------------------------
+;▼垂直空中弱パンチ▼
+[Statedef 600]
+type    = A
+movetype= A
+physics = A
+juggle = 0
+ctrl = 0
+anim = 600
+sprpriority = 2
+
+[State 600, 0] ;ダメージ値
+type = Null
+trigger1 = Var(57) = [0, 2]
+trigger1 = Var(7) := IfElse(Var(18) = 0, 8, 9) ;
+trigger2 = Var(57) = [3, 5]
+trigger2 = Var(7) := IfElse(Var(18) = 0, 3, 4) ;
+
+[State 600, Counter] ;カウンター
+type = Helper
+triggerall = RoundState < 3
+triggerall = Var(18)
+trigger1 = MoveHit = 1
+id = 9990
+helpertype = Normal
+name = "Counter"
+stateno = 8080
+pos = 0, 0
+postype = P1
+ownpal = 0
+supermovetime = 999999
+pausemovetime = 999999
+ignorehitpause = 1
+persistent = 0
+
+[State 600, 2] ;追撃不能
+type = VarSet
+triggerall = MoveHit = 1
+trigger1 = P2StateType = A
+var(8) = IfElse(Var(18) = 0, 1, Var(8))
+ignorehitpause = 1
+persistent = 0
+
+[State 600, 3] ;ガークラ値
+type = VarAdd
+triggerall = Floor((Var(30)%2)/1) = 1
+trigger1 = MoveGuarded = 1
+fvar(18) = IfElse(Var(0) = 1, 6, 7)
+ignorehitpause = 1
+persistent = 0
+
+[State 600, 4] ;ガードクラッシュ
+type = TargetState
+triggerall = NumTarget(600)
+triggerall = Floor((Var(30)%2)/1) = 1
+triggerall = FVar(18) >= 130
+trigger1 = MoveGuarded = 1
+id = 600
+value = 5910
+ignorehitpause = 1
+persistent = 0
+
+[State 600, 5] ;素振り音
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S0, 0
+
+[State 600, 6] ;ふっ！
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S10, 0
+channel = 0
+
+[State 600, 7]
+type = HitDef
+triggerall = !Var(8)
+triggerall = !MoveContact && !MoveReversed
+trigger1 = AnimElemTime(2) >= 0 && AnimElemTime(3) < 0
+attr = A, NA
+damage = Floor(IfElse((Var(7)*FVar(1)*FVar(0)) > 8, (Var(7)*FVar(1)*FVar(0)), 8)), 0
+guardflag = HA
+animtype = Light
+air.animtype = Light
+priority = 3
+pausetime = 8, 9
+guard.pausetime = 8, 7
+sparkno = S4000
+sparkxy = -10, -52
+hitsound = S5, 0 +(Random%3)
+guardsound = S6, 0
+ground.type = High
+ground.slidetime = 11
+guard.slidetime = 9
+ground.hittime  = 11
+guard.hittime = 9
+air.hittime = 30
+ground.velocity = -5
+guard.velocity = -5
+air.velocity = -3, -6.25
+airguard.velocity = -5, 0
+ground.cornerpush.veloff = 0
+yaccel = 0.5
+guard.ctrltime = 9
+fall.recovertime = 34
+fall.yvelocity = -2
+id = 600
+nochainid = 9998, 9999
+getpower = Floor(8*FVar(3)), Floor(8*FVar(3))
+givepower = 15, 15
+
+[State 600, 8]
+type = AttackDist
+triggerall = Var(0) = [1, 2]
+trigger1 = AnimElemTime(3) >= 0
+value = 0
+
+[State 600, 9]
+type = StateTypeSet
+triggerall = Var(0) != [1, 2]
+trigger1 = AnimElemTime(3) >= 0
+movetype = I
+
+
+;---------------------------------------------------------------------------
+;▼斜め空中弱パンチ▼
+[Statedef 605]
+type    = A
+movetype= A
+physics = A
+juggle = 0
+ctrl = 0
+anim = 605
+sprpriority = 2
+
+[State 605, 0] ;ダメージ値
+type = Null
+trigger1 = Var(57) = [0, 2]
+trigger1 = Var(7) := IfElse(Var(18) = 0, 8, 9) ;
+trigger2 = Var(57) = [3, 5]
+trigger2 = Var(7) := IfElse(Var(18) = 0, 3, 4) ;
+
+[State 605, Counter] ;カウンター
+type = Helper
+triggerall = RoundState < 3
+triggerall = Var(18)
+trigger1 = MoveHit = 1
+id = 9990
+helpertype = Normal
+name = "Counter"
+stateno = 8080
+pos = 0, 0
+postype = P1
+ownpal = 0
+supermovetime = 999999
+pausemovetime = 999999
+ignorehitpause = 1
+persistent = 0
+
+[State 605, 2] ;追撃不能
+type = VarSet
+triggerall = MoveHit = 1
+trigger1 = P2StateType = A
+var(8) = IfElse(Var(18) = 0, 1, Var(8))
+ignorehitpause = 1
+persistent = 0
+
+[State 605, 3] ;ガークラ値
+type = VarAdd
+triggerall = Floor((Var(30)%2)/1) = 1
+trigger1 = MoveGuarded = 1
+fvar(18) = IfElse(Var(0) = 1, 6, 7)
+ignorehitpause = 1
+persistent = 0
+
+[State 605, 4] ;ガードクラッシュ
+type = TargetState
+triggerall = NumTarget(605)
+triggerall = Floor((Var(30)%2)/1) = 1
+triggerall = FVar(18) >= 130
+trigger1 = MoveGuarded = 1
+id = 600
+value = 5910
+ignorehitpause = 1
+persistent = 0
+
+[State 605, 5] ;ふっ！
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S10, 0
+channel = 0
+
+[State 605, 6] ;素振り音1
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S0, 0
+
+[State 605, 7]
+type = HitDef
+triggerall = !Var(8)
+triggerall = !MoveContact && !MoveReversed
+trigger1 = AnimElemTime(2) >= 0 && AnimElemTime(3) < 0
+attr = A, NA
+damage = Floor(IfElse((Var(7)*FVar(1)*FVar(0)) > 8, (Var(7)*FVar(1)*FVar(0)), 8)), 0
+guardflag = HA
+animtype = Light
+air.animtype = Light
+priority = 3
+pausetime = 8, 9
+guard.pausetime = 8, 7
+sparkno = S4000
+sparkxy = -10, -69
+hitsound = S5, 0 +(Random%3)
+guardsound = S6, 0
+ground.type = High
+ground.slidetime = 11
+guard.slidetime = 9
+ground.hittime  = 11
+guard.hittime = 9
+ground.velocity = -5
+guard.velocity = -5
+air.hittime = 30
+air.velocity = -3, -6.25
+airguard.velocity = -5, 0
+ground.cornerpush.veloff = 0
+yaccel = 0.5
+guard.ctrltime = 9
+fall.recovertime = 34
+fall.yvelocity = -2
+id = 605
+nochainid = 9998, 9999
+getpower = Floor(8*FVar(3)), Floor(8*FVar(3))
+givepower = 15, 15
+
+[State 605, 8]
+type = AttackDist
+triggerall = Var(0) = [1, 2]
+trigger1 = AnimElemTime(3) >= 0
+value = 0
+
+[State 605, 9]
+type = StateTypeSet
+triggerall = Var(0) != [1, 2]
+trigger1 = AnimElemTime(3) >= 0
+movetype = I
+
+
+;---------------------------------------------------------------------------
+;▼垂直空中強パンチ▼
+[Statedef 610]
+type = A
+movetype = A
+physics = A
+juggle = 0
+ctrl = 0
+anim = 610
+sprpriority = 2
+
+[State 610, 0] ;ダメージ値
+type = Null
+trigger1 = Var(57) = [0, 2]
+trigger1 = Var(7) := IfElse(Var(18) = 0, 13, 14) ;
+trigger2 = Var(57) = [3, 5]
+trigger2 = Var(7) := IfElse(Var(18) = 0, 6, 7) ;
+
+[State 610, Counter] ;カウンター
+type = Helper
+triggerall = RoundState < 3
+triggerall = Var(18)
+trigger1 = MoveHit = 1
+id = 9990
+helpertype = Normal
+name = "Counter"
+stateno = 8080
+pos = 0, 0
+postype = P1
+ownpal = 0
+supermovetime = 999999
+pausemovetime = 999999
+ignorehitpause = 1
+persistent = 0
+
+[State 610, 2] ;追撃不能
+type = VarSet
+triggerall = MoveHit = 1
+trigger1 = P2StateType = A
+var(8) = IfElse(Var(18) = 0, 1, Var(8))
+ignorehitpause = 1
+persistent = 0
+
+[State 610, 3] ;ガークラ値
+type = VarAdd
+triggerall = Floor((Var(30)%2)/1) = 1
+trigger1 = MoveGuarded = 1
+fvar(18) = IfElse(Var(0) = 1, 14, 13)
+ignorehitpause = 1
+persistent = 0
+
+[State 610, 4] ;ガードクラッシュ
+type = TargetState
+triggerall = NumTarget(610)
+triggerall = Floor((Var(30)%2)/1) = 1
+triggerall = FVar(18) >= 130
+trigger1 = MoveGuarded = 1
+id = 610
+value = 5910
+ignorehitpause = 1
+persistent = 0
+
+[State 610, 5] ;ほっ！
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S10, 1
+channel = 0
+
+[State 610, 6] ;素振り音
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S0, 0
+
+[State 610, 7]
+type = HitDef
+triggerall = !Var(8)
+triggerall = !MoveContact && !MoveReversed
+trigger1 = AnimElemTime(3) >= 0 && AnimElemTime(4) < 0
+attr = A, NA
+damage = Floor(IfElse((Var(7)*FVar(1)*FVar(0)) > 8, (Var(7)*FVar(1)*FVar(0)), 8)), 0
+guardflag = HA
+animtype = Medium
+air.animtype = Medium
+priority = 4
+pausetime = 12, 13
+guard.pausetime = 12, 11
+sparkno = S4001
+sparkxy = -10, -83
+hitsound = S5, 10 +(Random%3)
+guardsound = S6, 0
+animtype = Med
+ground.type = High
+ground.slidetime = 11
+guard.slidetime = 17
+ground.hittime  = 11
+guard.hittime = 17
+ground.velocity = -10
+guard.velocity = -10
+air.hittime = 30
+air.velocity = -3, -6.25
+airguard.velocity = -5, 0
+ground.cornerpush.veloff = 0
+yaccel = 0.5
+guard.ctrltime = 17
+fall.recovertime = 38
+fall.yvelocity = -2
+id = 610
+nochainid = 9998, 9999
+getpower = Floor(14*FVar(3)), Floor(14*FVar(3))
+givepower = 15, 15
+
+[State 610, 8]
+type = AttackDist
+triggerall = Var(0) = [1, 2]
+trigger1 = AnimElemTime(4) >= 0
+value = 0
+
+[State 610, 9]
+type = StateTypeSet
+triggerall = Var(0) != [1, 2]
+trigger1 = AnimElemTime(4) >= 0
+movetype = I
+
+
+;---------------------------------------------------------------------------
+;▼斜め空中強パンチ▼
+[Statedef 615]
+type = A
+movetype = A
+physics = A
+juggle = 0
+ctrl = 0
+anim = 615
+sprpriority = 2
+
+[State 615, 0] ;ダメージ値
+type = Null
+trigger1 = Var(57) = [0, 2]
+trigger1 = Var(7) := IfElse(Var(18) = 0, 13, 14) ;
+trigger2 = Var(57) = [3, 5]
+trigger2 = Var(7) := IfElse(Var(18) = 0, 6, 7) ;
+
+[State 615, Counter] ;カウンター
+type = Helper
+triggerall = RoundState < 3
+triggerall = Var(18)
+trigger1 = MoveHit = 1
+id = 9990
+helpertype = Normal
+name = "Counter"
+stateno = 8080
+pos = 0, 0
+postype = P1
+ownpal = 0
+supermovetime = 999999
+pausemovetime = 999999
+ignorehitpause = 1
+persistent = 0
+
+[State 615, 2] ;追撃不能
+type = VarSet
+triggerall = MoveHit = 1
+trigger1 = P2StateType = A
+var(8) = IfElse(Var(18) = 0, 1, Var(8))
+ignorehitpause = 1
+persistent = 0
+
+[State 615, 3] ;ガークラ値
+type = VarAdd
+triggerall = Floor((Var(30)%2)/1) = 1
+trigger1 = MoveGuarded = 1
+fvar(18) = IfElse(Var(0) = 1, 14, 13)
+ignorehitpause = 1
+persistent = 0
+
+[State 615, 4] ;ガードクラッシュ
+type = TargetState
+triggerall = NumTarget(615)
+triggerall = Floor((Var(30)%2)/1) = 1
+triggerall = FVar(18) >= 130
+trigger1 = MoveGuarded = 1
+id = 615
+value = 5910
+ignorehitpause = 1
+persistent = 0
+
+[State 615, 5] ;ほっ！
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S10, 1
+channel = 0
+
+[State 615, 6] ;素振り音
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S0, 0
+
+[State 615, 7]
+type = HitDef
+triggerall = !Var(8)
+triggerall = !MoveContact && !MoveReversed
+trigger1 = AnimElemTime(3) >= 0 && AnimElemTime(4) < 0
+attr = A, NA
+damage = Floor(IfElse((Var(7)*FVar(1)*FVar(0)) > 8, (Var(7)*FVar(1)*FVar(0)), 8)), 0
+guardflag = HA
+animtype = Medium
+air.animtype = Medium
+priority = 4
+pausetime = 12, 13
+guard.pausetime = 12, 11
+sparkno = S4001
+sparkxy = -10, -47
+hitsound = S5, 10 +(Random%3)
+guardsound = S6, 0
+animtype = Med
+ground.type = High
+ground.slidetime = 11
+guard.slidetime = 17
+ground.hittime  = 11
+guard.hittime = 17
+ground.velocity = -10
+guard.velocity = -10
+air.velocity = -3, -6.25
+airguard.velocity = -5, 0
+ground.cornerpush.veloff = 0
+air.hittime = 30
+yaccel = 0.5
+guard.ctrltime = 17
+fall.recovertime = 38
+fall.yvelocity = -2
+id = 615
+nochainid = 9998, 9999
+getpower = Floor(14*FVar(3)), Floor(14*FVar(3))
+givepower = 15, 15
+
+[State 615, 8]
+type = AttackDist
+triggerall = Var(0) = [1, 2]
+trigger1 = AnimElemTime(3) >= 0
+value = 0
+
+[State 615, 9]
+type = StateTypeSet
+triggerall = Var(0) != [1, 2]
+trigger1 = AnimElemTime(3) >= 0
+movetype = I
+
+
+;---------------------------------------------------------------------------
+;▼垂直空中弱キック▼
+[Statedef 630]
+type = A
+movetype = A
+physics = A
+juggle = 0
+ctrl = 0
+anim = 630
+sprpriority = 2
+
+[State 630, 0] ;ダメージ値
+type = Null
+trigger1 = Var(57) = [0, 2]
+trigger1 = Var(7) := IfElse(Var(18) = 0, 8, 9) ;
+trigger2 = Var(57) = [3, 5]
+trigger2 = Var(7) := IfElse(Var(18) = 0, 3, 4) ;
+
+[State 630, Counter] ;カウンター
+type = Helper
+triggerall = RoundState < 3
+triggerall = Var(18)
+trigger1 = MoveHit = 1
+id = 9990
+helpertype = Normal
+name = "Counter"
+stateno = 8080
+pos = 0, 0
+postype = P1
+ownpal = 0
+supermovetime = 999999
+pausemovetime = 999999
+ignorehitpause = 1
+persistent = 0
+
+[State 630, 2] ;追撃不能
+type = VarSet
+triggerall = MoveHit = 1
+trigger1 = P2StateType = A
+var(8) = IfElse(Var(18) = 0, 1, Var(8))
+ignorehitpause = 1
+persistent = 0
+
+[State 630, 3] ;ガークラ値
+type = VarAdd
+triggerall = Floor((Var(30)%2)/1) = 1
+trigger1 = MoveGuarded = 1
+fvar(18) = IfElse(Var(0) = 1, 5, 4)
+ignorehitpause = 1
+persistent = 0
+
+[State 630, 4] ;ガードクラッシュ
+type = TargetState
+triggerall = NumTarget(630)
+triggerall = Floor((Var(30)%2)/1) = 1
+triggerall = FVar(18) >= 130
+trigger1 = MoveGuarded = 1
+id = 630
+value = 5910
+ignorehitpause = 1
+persistent = 0
+
+[State 630, 5] ;ふっ！
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S10, 0
+channel = 0
+
+[State 630, 6] ;素振り音
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S0, 1
+
+[State 630, 7]
+type = HitDef
+triggerall = !Var(8)
+triggerall = !MoveContact && !MoveReversed
+trigger1 = AnimElemTime(2) >= 0 && AnimElemTime(3) < 0
+attr = A, NA
+damage = Floor(IfElse((Var(7)*FVar(1)*FVar(0)) > 8, (Var(7)*FVar(1)*FVar(0)), 8)), 0
+guardflag = HA
+animtype = Light
+air.animtype = Light
+priority = 3
+pausetime = 8, 9
+guard.pausetime = 8, 7
+sparkno = S4000
+sparkxy = -5, -42
+hitsound = S5, 3 +(Random%3)
+guardsound = S6, 0
+ground.type = High
+ground.slidetime = 11
+guard.slidetime = 9
+ground.hittime  = 11
+guard.hittime = 9
+ground.velocity = -5
+guard.velocity = -5
+air.velocity = -3, -6.25
+airguard.velocity = -5, 0
+ground.cornerpush.veloff = 0
+air.hittime = 30
+yaccel = 0.5
+guard.ctrltime = 9
+fall.recovertime = 34
+fall.yvelocity = -2
+id = 630
+nochainid = 9998, 9999
+getpower = Floor(8*FVar(3)), Floor(8*FVar(3))
+givepower = 15, 15
+
+[State 630, 8]
+type = AttackDist
+triggerall = Var(0) = [1, 2]
+trigger1 = AnimElemTime(3) >= 0
+value = 0
+
+[State 630, 9]
+type = StateTypeSet
+triggerall = Var(0) != [1, 2]
+trigger1 = AnimElemTime(3) >= 0
+movetype = I
+
+
+;---------------------------------------------------------------------------
+;▼斜め空中弱キック▼
+[Statedef 635]
+type = A
+movetype = A
+physics = A
+juggle = 0
+ctrl = 0
+anim = 635
+sprpriority = 2
+
+[State 635, 0] ;ダメージ値
+type = Null
+trigger1 = Var(57) = [0, 2]
+trigger1 = Var(7) := IfElse(Var(18) = 0, 8, 9) ;
+trigger2 = Var(57) = [3, 5]
+trigger2 = Var(7) := IfElse(Var(18) = 0, 3, 4) ;
+
+[State 635, Counter] ;カウンター
+type = Helper
+triggerall = RoundState < 3
+triggerall = Var(18)
+trigger1 = MoveHit = 1
+id = 9990
+helpertype = Normal
+name = "Counter"
+stateno = 8080
+pos = 0, 0
+postype = P1
+ownpal = 0
+supermovetime = 999999
+pausemovetime = 999999
+ignorehitpause = 1
+persistent = 0
+
+[State 635, 2] ;追撃不能
+type = VarSet
+triggerall = MoveHit = 1
+trigger1 = P2StateType = A
+var(8) = IfElse(Var(18) = 0, 1, Var(8))
+ignorehitpause = 1
+persistent = 0
+
+[State 635, 3] ;ガークラ値
+type = VarAdd
+triggerall = Floor((Var(30)%2)/1) = 1
+trigger1 = MoveGuarded = 1
+fvar(18) = IfElse(Var(0) = 1, 5, 4)
+ignorehitpause = 1
+persistent = 0
+
+[State 635, 4] ;ガードクラッシュ
+type = TargetState
+triggerall = NumTarget(635)
+triggerall = Floor((Var(30)%2)/1) = 1
+triggerall = FVar(18) >= 130
+trigger1 = MoveGuarded = 1
+id = 635
+value = 5910
+ignorehitpause = 1
+persistent = 0
+
+[State 635, 5] ;ふっ！
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S10, 0
+channel = 0
+
+[State 635, 6] ;素振り音
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S0, 1
+
+[State 635, 7]
+type = HitDef
+triggerall = !Var(8)
+triggerall = !MoveContact && !MoveReversed
+trigger1 = AnimElemTime(3) >= 0 && AnimElemTime(4) < 0
+attr = A, NA
+damage = Floor(IfElse((Var(7)*FVar(1)*FVar(0)) > 8, (Var(7)*FVar(1)*FVar(0)), 8)), 0
+guardflag = HA
+animtype = Light
+priority = 3
+pausetime = 8, 9
+guard.pausetime = 8, 7
+sparkno = S4000
+sparkxy = -10, -63
+hitsound = S5, 3 +(Random%3)
+guardsound = S6, 0
+ground.type = High
+ground.slidetime = 11
+guard.slidetime = 9
+ground.hittime  = 11
+guard.hittime = 9
+ground.velocity = -5
+guard.velocity = -5
+air.hittime = 30
+air.velocity = -3, -6.25
+airguard.velocity = -5, 0
+ground.cornerpush.veloff = 0
+yaccel = 0.5
+guard.ctrltime = 9
+fall.recovertime = 34
+fall.yvelocity = -2
+id = 635
+nochainid = 9998, 9999
+getpower = Floor(8*FVar(3)), Floor(8*FVar(3))
+givepower = 15, 15
+
+[State 635, 8]
+type = AttackDist
+triggerall = Var(0) = [1, 2]
+trigger1 = AnimElemTime(4) >= 0
+value = 0
+
+[State 635, 9]
+type = StateTypeSet
+triggerall = Var(0) != [1, 2]
+trigger1 = AnimElemTime(4) >= 0
+movetype = I
+
+
+;---------------------------------------------------------------------------
+;▼斜め空中強キック▼
+[Statedef 640]
+type = A
+movetype = A
+physics = A
+juggle = 0
+ctrl = 0
+anim = 640
+sprpriority = 2
+
+[State 640, 0] ;ダメージ値
+type = Null
+trigger1 = Var(57) = [0, 2]
+trigger1 = Var(7) := IfElse(Var(18) = 0, 13, 14) ;
+trigger2 = Var(57) = [3, 5]
+trigger2 = Var(7) := IfElse(Var(18) = 0, 6, 7) ;
+
+[State 640, Counter] ;カウンター
+type = Helper
+triggerall = RoundState < 3
+triggerall = Var(18)
+trigger1 = MoveHit = 1
+id = 9990
+helpertype = Normal
+name = "Counter"
+stateno = 8080
+pos = 0, 0
+postype = P1
+ownpal = 0
+supermovetime = 999999
+pausemovetime = 999999
+ignorehitpause = 1
+persistent = 0
+
+[State 640, 2] ;追撃不能
+type = VarSet
+triggerall = MoveHit = 1
+trigger1 = P2StateType = A
+var(8) = IfElse(Var(18) = 0, 1, Var(8))
+ignorehitpause = 1
+persistent = 0
+
+[State 640, 3] ;ガークラ値
+type = VarAdd
+triggerall = Floor((Var(30)%2)/1) = 1
+trigger1 = MoveGuarded = 1
+fvar(18) = IfElse(Var(0) = 1, 14, IfElse(Vel X = 0, 15, 13))
+ignorehitpause = 1
+persistent = 0
+
+[State 640, 4] ;ガードクラッシュ
+type = TargetState
+triggerall = NumTarget(640)
+triggerall = Floor((Var(30)%2)/1) = 1
+triggerall = FVar(18) >= 130
+trigger1 = MoveGuarded = 1
+id = 640
+value = 5910
+ignorehitpause = 1
+persistent = 0
+
+[State 640, 5] ;ほっ！
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S10, 1
+channel = 0
+
+[State 640, 6] ;素振り音
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S0, 1
+
+[State 640, 7]
+type = HitDef
+triggerall = !Var(8)
+triggerall = !MoveContact && !MoveReversed
+trigger1 = AnimElemTime(3) >= 0 && AnimElemTime(4) < 0
+attr = A, NA
+damage = Floor(IfElse((Var(7)*FVar(1)*FVar(0)) > 8, (Var(7)*FVar(1)*FVar(0)), 8)), 0
+guardflag = HA
+animtype = Medium
+air.animtype = Medium
+priority = 4
+pausetime = 12, 13
+guard.pausetime = 12, 11
+sparkno = S4001
+sparkxy = -10, -49
+hitsound = S5, 13 +(Random%3)
+guardsound = S6, 0
+animtype = Medium
+ground.type = High
+ground.slidetime = 9
+guard.slidetime = 17
+ground.hittime  = 11
+guard.hittime = 17
+ground.velocity = -10
+guard.velocity = -10
+air.velocity = -3, -6.25
+airguard.velocity = -5, 0
+ground.cornerpush.veloff = 0
+air.hittime = 30
+yaccel = 0.5
+guard.ctrltime = 17
+fall.recovertime = 38
+fall.yvelocity = -2
+id = 640
+nochainid = 9998, 9999
+getpower = Floor(14*FVar(3)), Floor(14*FVar(3))
+givepower = 15, 15
+
+[State 640, 8]
+type = AttackDist
+triggerall = Var(0) = [1, 2]
+trigger1 = AnimElemTime(4) >= 0
+value = 0
+
+[State 640, 8]
+type = StateTypeSet
+triggerall = Var(0) != [1, 2]
+trigger1 = AnimElemTime(4) >= 0
+movetype = I
+
+
+;---------------------------------------------------------------------------
+;▼垂直空中強キック▼
+[Statedef 645]
+type = A
+movetype = A
+physics = A
+juggle = 0
+ctrl = 0
+anim = 645
+sprpriority = 2
+
+[State 645, 0] ;ダメージ値
+type = Null
+trigger1 = Var(57) = [0, 2]
+trigger1 = Var(7) := IfElse(Var(18) = 0, 13, 14) ;
+trigger2 = Var(57) = [3, 5]
+trigger2 = Var(7) := IfElse(Var(18) = 0, 6, 7) ;
+
+[State 645, Counter] ;カウンター
+type = Helper
+triggerall = RoundState < 3
+triggerall = Var(18)
+trigger1 = MoveHit = 1
+id = 9990
+helpertype = Normal
+name = "Counter"
+stateno = 8080
+pos = 0, 0
+postype = P1
+ownpal = 0
+supermovetime = 999999
+pausemovetime = 999999
+ignorehitpause = 1
+persistent = 0
+
+[State 645, 2] ;追撃不能
+type = VarSet
+triggerall = MoveHit = 1
+trigger1 = P2StateType = A
+var(8) = IfElse(Var(18) = 0, 1, Var(8))
+ignorehitpause = 1
+persistent = 0
+
+[State 645, 3] ;ガークラ値
+type = VarAdd
+triggerall = Floor((Var(30)%2)/1) = 1
+trigger1 = MoveGuarded = 1
+fvar(18) = IfElse(Var(0) = 1, 14, IfElse(Vel X = 0, 15, 13))
+ignorehitpause = 1
+persistent = 0
+
+[State 645, 4] ;ガードクラッシュ
+type = TargetState
+triggerall = NumTarget(645)
+triggerall = Floor((Var(30)%2)/1) = 1
+triggerall = FVar(18) >= 130
+trigger1 = MoveGuarded = 1
+id = 645
+value = 5910
+ignorehitpause = 1
+persistent = 0
+
+[State 645, 5] ;ほっ！
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S10, 1
+channel = 0
+
+[State 645, 6] ;素振り音
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S0, 1
+
+[State 645, 7]
+type = HitDef
+triggerall = !Var(8)
+triggerall = !MoveContact && !MoveReversed
+trigger1 = AnimElemTime(2) >= 0 && AnimElemTime(3) < 0
+attr = A, NA
+damage = Floor(IfElse((Var(7)*FVar(1)*FVar(0)) > 8, (Var(7)*FVar(1)*FVar(0)), 8)), 0
+guardflag = HA
+priority = 4
+pausetime = 12, 13
+guard.pausetime = 12, 11
+sparkno = S4001
+sparkxy = -10, -44
+hitsound = S5, 13 +(Random%3)
+guardsound = S6, 0
+animtype = Medium
+air.animtype = Medium
+ground.type = High
+ground.slidetime = 11
+guard.slidetime = 17
+ground.hittime  = 11
+guard.hittime = 17
+ground.velocity = -10
+guard.velocity = -10
+air.velocity = -3, -6.25
+airguard.velocity = -5, 0
+ground.cornerpush.veloff = 0
+air.hittime = 30
+yaccel = 0.5
+guard.ctrltime = 17
+fall.recovertime = 38
+fall.yvelocity = -2
+id = 645
+nochainid = 9998, 9999
+getpower = Floor(14*FVar(3)), Floor(14*FVar(3))
+givepower = 15, 15
+
+[State 645, 8]
+type = AttackDist
+triggerall = Var(0) = [1, 2]
+trigger1 = AnimElemTime(3) >= 0
+value = 0
+
+[State 645, 9]
+type = StateTypeSet
+triggerall = Var(0) != [1, 2]
+trigger1 = AnimElemTime(3) >= 0
+movetype = I
+
+
+;---------------------------------------------------------------------------
+;▼門客人 掴み動作▼
+
+[Statedef 800]
+type = S
+movetype = A
+physics = S
+anim = 800
+sprpriority = 2
+ctrl = 0
+velset = 0, 0
+
+[State 800, 0]
+type = HitDef
+triggerall = !Var(8)
+Trigger1 = Time = 0
+attr = S, NT          ;ｓ：立ち　ｎ：通常　ｔ：投げ
+hitflag = M-          ;コンボの途中から投げが入らないよう設定してある
+priority = 1, Miss    ;１は優先順位が低いので技がでないかミスするという設定
+guard.dist = 0
+sparkno = S4010
+sparkxy = -10, -50          ;-をつければスパークエフェクトは無い
+sprpriority = 1       ;２Ｐより上にカンフーマンが表示される
+p1stateno = 810       ;投げが成功した場合の移動する１Ｐのステート
+p1facing = 1
+p2facing = 1
+fall = 1              ;落ちる力を２Ｐにかけるか
+fall.recover = 0
+fall.yvelocity = -2
+id = 800
+numhits = 0
+
+[State 810, 1]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+
+;---------------------------------------------------------------------------
+;▼門客人 掴み成立▼
+
+[Statedef 810]
+type = S
+movetype = A
+physics = S
+anim = 810
+ctrl = 0
+velset = 0, 0
+sprpriority = 2
+poweradd = 0
+
+[State 810, 0] ;ダメージ値
+type = Null
+trigger1 = Var(57) = [0, 2]
+trigger1 = Var(7) := 13
+trigger2 = Var(57) = [3, 5]
+trigger2 = Var(7) := 10
+
+[State 810, 1]
+type = NotHitBy
+trigger1 = 1
+value = SCA, NA, SA, HA, NP, SP, HP, NT, ST, HT
+ignorehitpause = 1
+
+[State 810, 2]
+type = PlayerPush
+trigger1 = 1
+value = 0
+ignorehitpause = 1
+
+[State 810, 3]
+type = TargetDrop
+trigger1 = NumTarget(800) > 0
+excludeid = 800
+keepone = 1
+
+[State 810, 4]
+type = TargetState
+triggerall = NumTarget(800) > 0
+trigger1 = Time = 0
+id = 800
+value = 820
+
+[State 810, 5]
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S1, 0
+
+[State 810, 6]
+type = Width
+triggerall = NumTarget(800) > 0
+trigger1 = AnimElemTime(1) >= 0 && AnimElemTime(5) < 0
+edge = 60, 0
+ignorehitpause = 1
+
+[State 810, 7]
+type = TargetBind
+triggerall = NumTarget(800) > 0
+trigger1 = AnimElemTime(1) >= 0 && AnimElemTime(2) < 0
+id = 800
+pos = 50, 0
+
+[State 860, 8] ;投げ抜け成立
+type = ChangeState
+triggerall = Var(57) = [3, 5]
+triggerall = AnimElemTime(2) < 0
+triggerall = NumTarget(800) = 1
+triggerall = Target(800), Command = "y"
+triggerall = Target(800), Command != "holdup"
+trigger1 = Target(800), Command = "holdfwd"
+trigger2 = Target(800), Command = "holdback"
+trigger3 = Target(800), Command = "holddown"
+value = 5945
+ctrl = 0
+
+[State 810, 9]
+type = TargetBind
+trigger1 = NumTarget(800)
+trigger1 = AnimElemTime(2) >= 0 && AnimElemTime(2) < 6
+id = 800
+pos = 50, -10
+
+[State 810, 10]
+type = TargetBind
+triggerall = NumTarget(800) > 0
+trigger1 = AnimElemTime(2) >= 6 && AnimElemTime(3) < 0
+id = 800
+pos = 50, -20
+
+[State 810, 12]
+type = TargetBind
+triggerall = NumTarget(800) > 0
+trigger1 = AnimElemTime(3) >= 0 && AnimElemTime(3) < 6
+id = 800
+pos = 50, -30
+
+[State 810, 13]
+type = TargetBind
+triggerall = NumTarget(800) > 0
+trigger1 = AnimElemTime(3) >= 6 && AnimElemTime(4) < 0
+id = 800
+pos = 50, -40
+
+[State 810, 14]
+type = TargetBind
+triggerall = NumTarget(800) > 0
+trigger1 = AnimElemTime(4) >= 0 && AnimElemTime(5) < 0
+id = 800
+pos = 50, -50
+
+[State 810, 15] ;ヒットエフェクト
+type = Explod
+triggerall = NumTarget(800) > 0
+trigger1 = AnimElemTime(5) = 0
+anim = 4017
+id = 61
+pos = 50, -120
+postype = P1
+sprpriority = 7
+ownpal = 1
+supermovetime = 0
+pausemovetime = 0
+ignorehitpause = 1
+persistent = 0
+
+[State 810, 16] ;ヒットサウンド
+type = PlaySnd
+triggerall = NumTarget(800) > 0
+trigger1 = AnimElemTime(5) = 0
+value = S5, 31
+
+[State 810, 17]
+type = TargetLifeAdd
+triggerall = NumTarget(800) > 0
+trigger1 = AnimElemTime(5) = 0
+id = 800
+value = Ceil(-Var(7)*FVar(0)*(Const(Data.Attack)*0.01))
+
+[State 810, 18]
+type = TargetState
+triggerall = NumTarget(800)
+trigger1 = AnimElemTime(5) = 0
+id = 800
+value = 821
+
+[State 810, 19]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+
+;---------------------------------------------------------------------------
+;▼門客人 掴まれた相手1▼
+
+[Statedef 820]
+type = S
+movetype = H
+physics = N
+velset = 0, 0
+sprpriority = 1
+ctrl = 0
+
+[State 820, 0]
+type = SelfState
+trigger1 = PrevStateNo = [150, 159]
+value = PrevStateNo
+ignorehitpause = 1
+
+[State 820, 1]
+type = NotHitBy
+trigger1 = 1
+value = SCA, NA, SA, HA, NP, SP, HP, NT, ST, HT
+ignorehitpause = 1
+
+[State 820, 2]
+type = PlayerPush
+trigger1 = 1
+value = 0
+
+[State 820, 3]
+type = ChangeAnim2
+trigger1 = Time = 0
+value = 820
+
+[State 820, 4]
+type = ScreenBound
+trigger1 = 1
+movecamera = 1, 0
+
+[State 820, 5]
+type = StateTypeSet
+trigger1 = AnimElemTime(2) = 0
+statetype = A
+physics = N
+
+[State 820, 9]
+type = SelfState
+trigger1 = Time >= 600
+value = 5100
+
+
+;---------------------------------------------------------------------------
+;▼門客人 掴まれた相手2▼
+
+[Statedef 821]
+type = A
+movetype = H
+physics = N
+sprpriority = 1
+velset = 0, 0
+ctrl = 0
+
+[State 821, 0]
+type = VelAdd
+trigger1 = 1
+y = 0.5
+
+[State 821, 1]
+type = ChangeAnim
+trigger1 = Time = 0
+value = 5030
+
+[State 821, 2]
+type = VelSet
+trigger1 = Time = 0
+x = -5
+y = -7.5
+
+[State 821, 2]
+type = ChangeAnim
+trigger1 = Anim != 5050
+trigger1 = Vel Y > 0
+value = 5050
+
+[State 821, 3]
+type = SelfState
+triggerall = Command = "recovery"
+trigger1 = Vel Y > 0
+trigger1 = Pos Y >= 0
+value = 5210
+
+[State 821, 4]
+type = SelfState
+trigger1 = Vel Y > 0
+trigger1 = Pos Y >= 20
+value = 5100
+
+
+;---------------------------------------------------------------------------
+;▼磐 掴み動作▼
+;     
+;     投げのステートは少し複雑ですが順序良くならべればなんてことありません。
+;     800：投げの発生と失敗した時
+;     810：投げが成功した時の自分の動き
+;     820：投げが成功した瞬間の相手の状態
+;     821：投げが成功した時の相手の飛んでいく状態
+;     とこんな具合です、投げは自分の他に相手の分も記述しなくてはなりません
+;     でもそれだけです。
+
+[Statedef 850]
+type    = S
+movetype= A
+physics = S
+juggle = 0
+ctrl = 0
+anim = 850
+sprpriority = 2
+velset = 0, 0
+
+[State 850, 0]
+type = VarSet
+trigger1 = Time = 0
+var(6) = 0
+
+[State 850, 1]
+type = VarSet
+triggerall = Time = 0
+trigger1 = Var(59) = 0 && Command = "holdback"
+trigger2 = Var(59) > 0 && Random % 2 = 0
+var(6) = 1
+
+[State 850, 2]
+type = HitDef
+triggerall = !Var(8)
+Trigger1 = Time = 0
+attr = S, NT          ;ｓ：立ち　ｎ：通常　ｔ：投げ
+hitflag = M-          ;コンボの途中から投げが入らないよう設定してある
+priority = 1, Miss    ;１は優先順位が低いので技がでないかミスするという設定
+guard.dist = 0
+sparkno = S4010
+sparkxy = -10, -50          ;-をつければスパークエフェクトは無い
+sprpriority = 1       ;２Ｐより上にカンフーマンが表示される
+p1facing = 1
+p2facing = 1          ;？
+p1stateno = 860       ;投げが成功した場合の移動する１Ｐのステート
+fall = 1              ;落ちる力を２Ｐにかけるか
+fall.yvelocity = -2
+id = 850
+numhits = 0
+
+[State 850, 3]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+
+;---------------------------------------------------------------------------
+;▼磐 掴み成立▼
+;     このステートでは相手を設定した場所に固定した後、相手を飛ばしています
+;     ここで相手の動きを制御しているのはtype = TargetBindというステートです
+;     これを一定時間事にやっていくと綺麗に投げ飛ばされているように見えます。
+;     そしてここにはHitDefが無いのでダメージはtype = TargetLifeAddで
+;     ダメージを減らしています
+
+[Statedef 860]
+type    = S
+movetype= A
+physics = S
+anim = 860
+ctrl = 0
+sprpriority = 2
+poweradd = 0
+
+[State 860, 0] ;ダメージ値
+type = Null
+trigger1 = Var(57) = [0, 2]
+trigger1 = Var(7) := 13
+trigger2 = Var(57) = [3, 5]
+trigger2 = Var(7) := 10
+
+[State 860, 1]
+type = NotHitBy
+trigger1 = 1
+value = SCA, NA, SA, HA, NP, SP, HP, NT, ST, HT
+ignorehitpause = 1
+
+[State 860, 2]
+type = PlayerPush
+trigger1 = 1
+value = 0
+ignorehitpause = 1
+
+[State 860, 3]
+type = TargetDrop
+trigger1 = Time = 0
+excludeid = 850
+keepone = 1
+
+[State 860, 4]
+type = TargetState
+triggerall = NumTarget(850) > 0
+trigger1 = Time = 0
+id = 850
+value = 870
+
+[State 860, 5] ;がしっ
+type = PlaySnd
+trigger1 = AnimElemTime(1) = 0
+value = S1, 0
+
+[State 860, 6]
+type = Width
+trigger1 = AnimElemTime(1) >= 0 && AnimElemTime(13) < 0
+edge = 60, 0
+ignorehitpause = 1
+
+[State 860, 7]
+type = TargetBind
+triggerall = NumTarget(850) > 0
+trigger1 = AnimElemTime(1) >= 0 && AnimElemTime(13) < 0
+id = 850
+pos = 50, 0
+
+[State 860, 8] ;投げ抜け成立
+type = ChangeState
+triggerall = Var(57) = [3, 5]
+triggerall = AnimElemTime(2) < 0
+triggerall = NumTarget(850) = 1
+triggerall = Target(850), Command = "b"
+triggerall = Target(850), Command != "holdup"
+trigger1 = Target(850), Command = "holdfwd"
+trigger2 = Target(850), Command = "holdback"
+trigger3 = Target(850), Command = "holddown"
+value = 5945
+ctrl = 0
+
+[State 860, 9]
+type = EnvShake
+trigger1 = AnimElemTime(13) = 0
+time = 20
+freq = 120
+ampl = 15
+
+[State 860, 10] ;ヒットサウンド
+type = PlaySnd
+triggerall = NumTarget(850) > 0
+trigger1 = AnimElemTime(13) = 0
+value = S5, 20
+
+[State 860, 11]
+type = TargetLifeAdd
+triggerall = NumTarget(850) > 0
+trigger1 = AnimElemTime(13) = 0
+id = 850
+value = Ceil(-Var(7)*FVar(0)*(Const(Data.Attack)*0.01))
+
+[State 860, 12]
+type = TargetState
+triggerall = NumTarget(850) > 0
+trigger1 = AnimElemTime(13) = 0
+id = 850
+value = 871
+
+[State 860, 13]
+type = PosAdd
+trigger1 = AnimElemTime(13) = 0
+x = 100
+
+[State 860, 14]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+
+;---------------------------------------------------------------------------
+;▼磐 掴まれた相手1▼
+; 
+;     ここは投げられた瞬間の相手のステートです
+;     たいしたことは書いてありませんがtypeがAになっている事です。
+;     相手が投げれて空中にいる事を設定して次の821ステートに移動します
+
+[Statedef 870]
+type = S
+movetype = H
+physics = N
+velset = 0, 0
+sprpriority = 1
+
+[State 870, 0]
+type = SelfState
+trigger1 = PrevStateNo = [150, 159]
+value = PrevStateNo
+ignorehitpause = 1
+
+[State 870, 1]
+type = NotHitBy
+trigger1 = 1
+value = SCA, NA, SA, HA, NP, SP, HP, NT, ST, HT
+ignorehitpause = 1
+
+[State 870, 2]
+type = PlayerPush
+trigger1 = 1
+value = 0
+
+[State 870, 3]
+type = ScreenBound
+trigger1 = 1
+movecamera = 1, 0
+
+[State 870, 4]
+type = ChangeAnim2
+Trigger1 = Time = 0
+value = 870
+
+[State 870, 5]
+type = SelfState
+trigger1 = Time >= 120
+value = 5100
+
+
+;---------------------------------------------------------------------------
+;▼磐 掴まれた相手2▼
+; 
+[Statedef 871]
+type = A
+movetype = H
+physics = N
+sprpriority = 1
+
+[State 870, 0]
+type = ChangeAnim
+trigger1 = Time = 0
+value = IfElse(SelfAnimExist(5052), 5052, 5030)
+
+[State 870, 1]
+type = VelAdd
+trigger1 = 1
+y = 0.5
+
+[State 870, 2]
+type = VelSet
+trigger1 = Time = 0
+x = 11.25
+y = -10
+
+[State 821, 3]
+type = SelfState
+triggerall = Command = "recovery"
+trigger1 = Vel Y > 0
+trigger1 = Pos Y >= 0
+value = 5210
+
+[State 821, 3]
+type = SelfState
+trigger1 = Vel Y > 0
+trigger1 = Pos Y >= 20
+value = 5100
+
+
+;---------------------------------------------------------------------------
+; ここから下に新しいステートを書くと分かりやすくていいと思います
+;---------------------------------------------------------------------------
+
+;---------------------------------------------------------------------------
+; ここは-2のステートを書いてください、ヘルパー関係です
+;---------------------------------------------------------------------------
+
+;---------------------------------------------------------------------------
+; ここから下は-3のステートを書いてください、ここに書いたものはゲーム中
+; に条件が成立すればいつでも開始するステートです。
+;---------------------------------------------------------------------------
+

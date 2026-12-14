@@ -1,0 +1,30 @@
+
+[Info]
+name ="Chris"
+displayname ="Chris"
+versiondate = 1.0
+mugenversion = 1.0
+author = "41"
+;localcoord = 320,240
+localcoord = 360, 200
+
+
+[Files]
+cmd     =chris_cmd.cns
+stcommon =common1.cns
+sprite  =chris.sff
+anim    =chris.air
+cns     =chris.cns
+sound   =chris.snd
+st      =chris.cns
+st1     =helpers.cns
+st2     =STAND.cns
+;st3     =Orochi.cns
+
+[Palette Keymap]
+x = 2
+y = 1
+z = 2
+a = 1
+b = 2
+c = 1

@@ -1,0 +1,37 @@
+;------------------------------------------------------------------------------
+; ステート取られた時のオロチダミー
+; ステ取られてanimelem2とかでアニメ指定された場合、本体を透明化して
+; ここのヘルパーにてオロチ画像を透明化した本体（クリス画像）の上に表示する
+;
+[Statedef 10000]
+type = A
+sprpriority = 1
+anim = 11111; ブランク
+velset = 0,0
+ctrl = 0
+
+[State 10000, 無敵]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+ignorehitpause = 1
+
+[State 10000, 必ず本体に固定]
+type = BindToRoot
+trigger1 = 1
+pos = 0,0
+ignorehitpause = 1
+
+[State 10000, アニメをクリスと同期させる（ChangeAnim2されていない場合はこれで対応できる）]
+type = ChangeAnim
+trigger1 = animexist(root,anim + 10000)
+value = root,anim + 10000 ; 食らいアニメ番号＋10000でオロチ画像
+elem = root,animelemno(0)
+ignorehitpause = 1
+
+[State 10000, ダミーヘルパー終了（相手のステートを抜けた場合）]
+type = DestroySelf
+trigger1 = root,movetype != H
+trigger2 = !root,var(9)
+trigger3 = movetype = H && stateno >= 5000 ;通常やられ
+

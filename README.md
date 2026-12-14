@@ -29,7 +29,8 @@ próprio em **65816 + PVSnesLib**, com assets convertidos de pacotes MUGEN/KOF
 ### O que você vai encontrar
 
 - **50 entradas de lutador**, incluindo o elenco de KOF '98, convidados e
-  formas ocultas.
+  formas ocultas, mais as **4 formas Orochi** (Orochi, Orochi Chris, Orochi
+  Shermie e Orochi Yashiro).
 - **10 cenários** convertidos para o SNES.
 - **6 modos de jogo**, além da demonstração automática e das opções.
 - Sistema de **power gauge**, MAX, supers, SDM e Quick SDM.
@@ -49,7 +50,7 @@ próprio em **65816 + PVSnesLib**, com assets convertidos de pacotes MUGEN/KOF
 
 | Item | Valor |
 | --- | --- |
-| Lutadores | **50 entradas** (48 do elenco-base + Kyo Nests e Kyo Ash) |
+| Lutadores | **54 entradas** (50 do elenco-base + 4 formas Orochi) |
 | Cenários | **10** |
 | Modos | **6**: Single Play, Single VS, Team Play, Team VS, Survivor e Practice |
 | Rounds | Melhor de 3 (duas vitórias) |
@@ -67,6 +68,7 @@ O elenco reúne a família KOF '98 e alguns convidados especiais:
   Yamazaki, Blue Mary, Billy, Lucky, Heavy D!, Brian, Geese, Krauser, Mr. Big,
   Eiji, Saisyu, Heidern, Takuma, Clark, Ralf, Leona, Mature, Vice, Benimaru,
   Daimon, Rugal e Omega Rugal.
+- **Formas Orochi:** Orochi, Orochi Chris, Orochi Shermie e Orochi Yashiro.
 - **Convidados:** Ryu, Ken, Chun-Li, Sakura e Vega.
 - **Variantes de Kyo:** Kyo Nests e Kyo Ash.
 
@@ -74,8 +76,15 @@ Formas ocultas:
 
 - **Omega Rugal:** segure **L+R** na célula do Rugal.
 - **Kyo Nests / Kyo Ash:** use **L** ou **R** na célula do Kyo.
+- **Orochi Chris / Orochi Shermie / Orochi Yashiro:** segure **L** na célula
+  do Chris, da Shermie ou do Yashiro.
+- **Orochi:** segure **L+R** na célula do Chris.
 - O Rugal normal depende do CHR streamado do MSU-1; sem o arquivo, a célula
-  mostra Omega Rugal e o Rugal normal fica indisponível.
+  mostra Omega Rugal e o Rugal normal fica indisponível. As formas Orochi
+  também exigem o `.msu`.
+- Nas campanhas **SINGLE PLAY**, **TEAM PLAY** e **SURVIVOR**, as formas
+  Orochi aparecem na **antepenúltima** luta (um dos três; no Team Play, o
+  trio inteiro) e o **Orochi** na **penúltima**.
 
 ### Sistemas de jogo
 
@@ -116,7 +125,7 @@ Formas ocultas:
 
 Com o arquivo `kof98-snes.msu` ao lado da ROM:
 
-- Todas as **50 entradas** ficam disponíveis.
+- Todas as **54 entradas** ficam disponíveis.
 - Os tiles de personagem são streamados do MSU-1.
 - As vozes streamadas e o final do Survivor (13 stills) funcionam.
 - O attract demo pode sortear o roster completo.
@@ -331,7 +340,7 @@ emulator).
 
 | Item | Value |
 | --- | --- |
-| Fighters | **50 entries** (48 base roster + Kyo Nests and Kyo Ash) |
+| Fighters | **54 entries** (50 base roster + 4 Orochi forms) |
 | Stages | **10** |
 | Modes | **6**: Single Play, Single VS, Team Play, Team VS, Survivor and Practice |
 | Rounds | Best of 3 (first to two wins) |
@@ -349,6 +358,7 @@ The roster brings together the KOF '98 family and a few special guests:
   Yamazaki, Blue Mary, Billy, Lucky, Heavy D!, Brian, Geese, Krauser, Mr. Big,
   Eiji, Saisyu, Heidern, Takuma, Clark, Ralf, Leona, Mature, Vice, Benimaru,
   Daimon, Rugal and Omega Rugal.
+- **Orochi forms:** Orochi, Orochi Chris, Orochi Shermie and Orochi Yashiro.
 - **Guests:** Ryu, Ken, Chun-Li, Sakura and Vega.
 - **Kyo variants:** Kyo Nests and Kyo Ash.
 - **Li-Fen (Lin Fen):** Chun-Li's adopted younger sister, a hidden alternate
@@ -360,8 +370,15 @@ Hidden forms:
 - **Omega Rugal:** hold **L+R** on Rugal's cell.
 - **Kyo Nests / Kyo Ash:** press **L** or **R** on Kyo's cell.
 - **Li-Fen:** hold **L+R** on Chun-Li's cell.
+- **Orochi Chris / Orochi Shermie / Orochi Yashiro:** hold **L** on Chris,
+  Shermie or Yashiro's cell.
+- **Orochi:** hold **L+R** on Chris's cell.
 - Regular Rugal requires streamed MSU-1 CHR; without the data file the cell
-  shows Omega Rugal and regular Rugal is unavailable.
+  shows Omega Rugal and regular Rugal is unavailable. The Orochi forms also
+  require the `.msu`.
+- In **SINGLE PLAY**, **TEAM PLAY** and **SURVIVOR**, the Orochi forms appear
+  in the **antepenultimate** fight (one of the trio; the whole trio in Team
+  Play) and **Orochi** in the **penultimate** fight.
 
 ### Game systems
 
@@ -402,7 +419,7 @@ Hidden forms:
 
 With `kof98-snes.msu` next to the ROM:
 
-- All **50 entries** are available.
+- All **54 entries** are available.
 - Character tiles are streamed from the MSU-1 file.
 - Streamed voices and the 13-still Survivor ending work.
 - The attract demo can pick from the full roster.

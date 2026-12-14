@@ -91,6 +91,11 @@ HIDDEN = {
     "kyonests": (3, ("L",), "L sobre o Kyo"),
     "kyoash": (3, ("R",), "R sobre o Kyo"),
     "mrkarate": (10, ("L", "R"), "L+R sobre o Robert"),
+    # Orochi forms: L on the member cell; L+R on Chris picks Orochi.
+    "orochichris": (29, ("L",), "L sobre o Chris"),
+    "orochishermie": (28, ("L",), "L sobre a Shermie"),
+    "orochiyashiro": (27, ("L",), "L sobre o Yashiro"),
+    "orochi": (29, ("L", "R"), "L+R sobre o Chris"),
 }
 
 DISPLAY = {
@@ -110,6 +115,8 @@ DISPLAY = {
     "ryu": "Ryu", "ken": "Ken", "chunli": "Chun-Li", "sakura": "Sakura",
     "kasumi": "Kasumi", "duckking": "Duck King", "yuki": "Yuki",
     "kyonests": "Kyo Nests", "kyoash": "Kyo Ash", "mrkarate": "Mr. Karate",
+    "orochichris": "Orochi Chris", "orochishermie": "Orochi Shermie",
+    "orochiyashiro": "Orochi Yashiro", "orochi": "Orochi",
 }
 
 # Apelidos aceitos além do nome canônico e do nome exibido.
@@ -168,6 +175,10 @@ ALIASES = {
     "kyonests": ("kyo nests", "nests kyo", "kyo ex", "kyo 99"),
     "kyoash": ("kyo ash", "ash kyo", "kyo 2003"),
     "mrkarate": ("mr karate", "mister karate", "senhor karate", "karate"),
+    "orochichris": ("orochi chris", "chris orochi", "o chris"),
+    "orochishermie": ("orochi shermie", "shermie orochi", "o shermie"),
+    "orochiyashiro": ("orochi yashiro", "yashiro orochi", "o yashiro"),
+    "orochi": ("orochi", "orochi sama", "o grande orochi"),
 }
 
 

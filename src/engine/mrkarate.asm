@@ -21,6 +21,7 @@ MkResetFar:
 ; the side is latched so the round sanitizer can tell a real pick apart from
 ; a form the CPU was never allowed to choose.
 MkSelectFar:
+MKSEL_chunli_start:
     ; Li-Fen (Lin Fen): L+R held while picking Chun-Li selects the hidden
     ; 18-year-old alternate.  Her tiles stream from MSU-1, so without the
     ; data file the plain Chun-Li pick stands; CPU/attract picks never get
@@ -1133,13 +1134,17 @@ DownedGateFar:
 +   ldx vofs
     lda FP+F_GRAB,x
     and #$00FF.w
-    bne DG_block
-    ; A counter-hit CD leaves the falling victim open until the body lands.
+    beq +
+    jmp DG_block
++   ; A counter-hit CD leaves the falling victim open until the body lands.
+    ; (Absolute jumps above: the OTG test below pushed DG_block/DG_allow
+    ; past the +127-byte range of a short branch.)
     lda FP+F_JUGOPEN,x
     and #$00FF.w
     beq +
     lda FP+F_Y,x
-    bne DG_allow
+    beq +
+    jmp DG_allow
 +   lda FP+F_STATE,x
     and #$00FF.w
     cmp #S_DOWN.w
@@ -1149,18 +1154,31 @@ DownedGateFar:
     ; Grounded downed victim (y=0): a true OTG.  Iori's rush (87) and the
     ; Saku Tsumakushi pickup (88) must reach a body lying on the floor, or
     ; the arcade sequence (knock down -> pick up -> launch) can never run:
-    ; the body stands up long before the pickup's active frame.
+    ; the body stands up long before the pickup's active frame.  K2 opens the
+    ; same window per move: LockTab bit5 marks the sids the arcade lets start
+    ; from the floor (tools/arcade_combat.py, OTG_STATES).
     ldx aofs
     lda FP+F_CHAR,x
     cmp #CharIori.w
-    bne DG_block
+    bne DG_otg_bit
     lda FP+F_STATE,x
     and #$00FF.w
     cmp #87.w
-    beq DG_allow
+    beq DG_otg_allow
     cmp #88.w
-    beq DG_allow
-    bra DG_block
+    beq DG_otg_allow
+DG_otg_bit:
+    lda aofs
+    jsl SuperLockRowFar
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    and #$0020.w
+    beq DG_otg_block
+DG_otg_allow:
+    jmp DG_allow                          ; absolute: the OTG test pushed the
+DG_otg_block:                             ; short branches past +127 bytes
+    jmp DG_block
 DG_down_air:
     ldx aofs
     lda FP+F_CHAR,x

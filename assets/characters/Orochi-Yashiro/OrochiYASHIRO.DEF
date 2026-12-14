@@ -1,0 +1,29 @@
+[Info]
+name="OrochiYASHIRO"
+DisplayName="OrochiYASHIRO"
+
+[Files]
+cmd=OrochiYASHIRO.cmd
+cns=OrochiYASHIRO.cns
+st=OrochiYASHIRO.cns
+st1=OrochiYASHIRO1.cns
+stcommon=common1.cns
+sprite=OrochiYASHIRO.sff
+anim=OrochiYASHIRO.air
+sound=OrochiYASHIRO.snd
+pal1=OrochiYASHIRO1.ACT
+pal2=OrochiYASHIRO2.ACT
+pal3=OrochiYASHIRO3.ACT
+pal4=OrochiYASHIRO4.ACT
+pal5=OrochiYASHIRO5.ACT
+pal6=OrochiYASHIRO6.ACT
+pal7=OrochiYASHIRO7.ACT
+pal8=OrochiYASHIRO8.ACT
+pal9=OrochiYASHIRO9.ACT
+pal10=OrochiYASHIRO10.ACT
+pal11=OrochiYASHIRO11.ACT
+pal12=OrochiYASHIRO12.ACT
+
+[Arcade]
+intro.storyboard = D:\MUGEN\extrastuff\add-ons\Intros&Endings\kof98intro/kof98intro.def
+;ending.storyboard = ending.def

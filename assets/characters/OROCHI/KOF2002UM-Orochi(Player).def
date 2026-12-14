@@ -1,0 +1,39 @@
+; Ç±Ç±Ç…ÉLÉÉÉâèÓïÒÇèëÇ¢ÇƒÇ≠ÇæÇ≥Ç¢
+[Info]
+name		 = "Orochi(Player)"
+displayname	 = "Orochi(Player)"
+versiondate	 = 10,23,2020
+mugenversion	 = 11,22,2000
+author		 = "Noobic Cube"
+pal.defaults	 = 1,2,3,4,5,6,7,8,9,10
+
+[Files]
+sprite		 = Etc/Orochi.sff
+anim		 = Etc/Orochi.air
+sound		 = Etc/Orochi.snd
+cmd		 = Etc/Orochi.cmd
+cns		 = Cns/Orochi(Player).cns
+stcommon		 = Cns/Orochi_Common.cns
+st		 = Cns/Orochi_NA.cns
+st2		 = Cns/Orochi_SA_HA.cns
+st3		 = Cns/-2.cns
+st4		 = _Option.txt
+st5		 = Cns/Orochi_Common.cns
+st6		 = Cns/Orochi_System.cns
+st7		 = Cns/Orochi_Helper.cns
+pal1		 = Act\Orochi_13.act
+pal2		 = Act\Orochi_14.act
+pal3		 = Act\Orochi_15.act
+pal4		 = Act\Orochi_16.act
+pal5		 = Act\Orochi_17.act
+pal6		 = Act\Orochi_18.act
+pal7		 = Act\Orochi_19.act
+pal8		 = Act\Orochi_20.act
+pal9		 = Act\Orochi_21.act
+pal10		 = Act\Orochi_22.act
+pal11		 = Act\Orochi_23.act
+pal12		 = Act\Orochi_24.act
+
+[Arcade]
+;intro.storyboard = 
+;ending.storyboard = 
