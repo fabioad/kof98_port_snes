@@ -3363,6 +3363,7 @@ MsuTitleEnterBridge:
 
 .ENDS
 
+.IFNDEF PVSNESLIB
 ; ---------------------------------------------------------------------------
 ;  Orochi campaign/selection + white-screen helpers (bank 125 tail)
 ;  The Fight bank and FightMenuTail are both full; $6F00-$8000 is reserved
@@ -3660,3 +3661,5 @@ WhiteFadeTab:
     .db 0,4,8,12,16,20,24,28
 
 .ENDS
+.ENDIF
+

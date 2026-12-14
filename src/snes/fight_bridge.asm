@@ -1036,4 +1036,56 @@ OrochiPickNear:
     sta.b scr5
 +   rts
 
+; ---------------------------------------------------------------------------
+;  Orochi Oomiwa: full white stage background, 8-tick fades.
+;  WHITEFX is set by MkCombatEnterFar when Orochi enters sids 85/86/59.
+; ---------------------------------------------------------------------------
+OrochiWhiteApplyFar:
+    php
+    sep #$20
+    .ACCU 8
+    .INDEX 8
+    lda.l WHITEFX
+    beq OWA_done
+    dec a
+    sta.l WHITEFX
+    beq OWA_done
+    cmp #8
+    bcc OWA_fadeout
+    lda.l WHITEFX_TOTAL
+    sec
+    sbc.l WHITEFX
+    cmp #8
+    bcs OWA_full
+    tay
+    lda.l WhiteFadeTab,y
+    bra OWA_set
+OWA_fadeout:
+    tay
+    lda.l WhiteFadeTab,y
+    bra OWA_set
+OWA_full:
+    lda #31
+OWA_set:
+    pha
+    ora #$20
+    sta.l COLDATA
+    pla
+    pha
+    ora #$40
+    sta.l COLDATA
+    pla
+    ora #$80
+    sta.l COLDATA
+    lda #$23
+    sta.l CGADSUB
+    lda #0
+    sta.l CGWSEL
+OWA_done:
+    plp
+    rtl
+
+WhiteFadeTab:
+    .db 0,4,8,12,16,20,24,28
+
 .ENDS
