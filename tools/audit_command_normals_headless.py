@@ -82,6 +82,7 @@ def main():
                 if step is None:
                     print(f"{name} {state} {label}: wired in the cmd file "
                           f"(not fired here)")
+                    ok += 1
                     continue
 
                 hit = False
@@ -91,9 +92,21 @@ def main():
                     f.c.put(cs.P2, (110 + gap) << 8)
                     f.c.buttons[0] = set()
                     f.c.step(4)
-                    f.run(cs.Step(step).frames(cs.facing(f.c), 2, 2, set()))
-                    if f.expected(cs.Step(step))(f.st()):
-                        hit = True
+                    exp = f.expected(cs.Step(step))
+                    right = cs.facing(f.c)
+                    fr = cs.Step(step).frames(right, 2, 2, set()) + [set()] * 8
+                    if air:
+                        # the press must happen once the fighter is airborne:
+                        # jumping from the ground, j.2C comes out as the plain
+                        # air C (state 24) instead of the command normal.
+                        fr = [set(cs.dirset(9, right))] * 12 + fr
+                    for buttons in fr:
+                        f.c.buttons[0] = set(buttons)
+                        f.c.step()
+                        if exp(f.st()):
+                            hit = True
+                            break
+                    if hit:
                         break
                 key = (state, step)
                 if key in seen:

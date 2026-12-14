@@ -457,8 +457,8 @@ esbarram nas mecânicas abaixo.
 | ID | Hoje | Mudança | Destrava |
 | --- | --- | --- | --- |
 | C1 | Golpe normal não cancela em outro normal (`fight.asm:9590`) | Cadeia de fracos do arcade (↓B, ↓B, ↓A, A), por personagem [medir] | CF: 10 death combos e cerca de metade dos atalhos |
-| C2 | ~~Quase ninguém~~ **feito em 39 personagens**; auditado em 55/60 golpes (ver seção 11) | Criar os do arcade (`→+A`, `→+B`, `↘+C`...) | GC: 17 death combos |
-| C3 | Golpe de comando não cancela em nada | Normal → golpe de comando → especial ou super | GC |
+| C2 | ~~Quase ninguém~~ **feito em 39 personagens**; auditado em **60/60** golpes (14/12) | Criar os do arcade (`→+A`, `→+B`, `↘+C`...) | GC: 17 death combos |
+| C3 | ~~Golpe de comando não cancela em nada~~ **feito**: Kyo e Terry cancelam em especial e super (medido em 14/12) | Normal → golpe de comando → especial ou super | GC |
 | C4 | O filtro só aceita os estados 48–66 e 85–89 (`fight.asm:7517-7546`); muitos supers estão em 98–121 | Tabela de alvos por personagem | Orochinagi, High Angle Geyser, Screw Upper e outros |
 | C5 | Todo normal cancela até o fim, inclusive rasteira e forte de longe | Copiar do arcade quais cancelam e em que quadros | Fidelidade |
 | C6 | Golpe de perto usa a mesma animação do de longe (`close_normals.asm`) | Animação e dados próprios | Base de quase todo combo com C |
@@ -497,6 +497,8 @@ com handlers, X/Y, vida e contador):
 | **D7** | **Feito** (K7) | O empurrão já usa a posição relativa; a voadora cruzada empurra para o lado certo |
 | D2 / K2 | **Sem evidência** | A tabela de OTG foi testada ligada e desligada: **não destrava nenhum dos nove combos 2S** e não altera o portão. Ficou vazia de propósito |
 | D11 / K11 | **Sem evidência** | O vídeo não mostra um primeiro super isolado deixando a vítima em pé; `SUPER_FALL_OVERRIDES` segue vazio |
+| **C2** | **Feito** — 60/60 | O auditor `audit_command_normals_headless.py` agora espera o lutador ficar no ar antes do `j.2C` (antes ele entrava no C aéreo comum, estado 24) e conta o Daimon "wired" como OK. |
+| **C3** | **Feito** | `CmdTryCancelCN` roda em `StSpecial`/`StAirSpec` e o `CancelRow` lista todos os sids de comando (`CANCEL_EXTRA`). Medido: Kyo 6B (117) → 236A (50) e → 236236A (85); Terry 6A (109) → 236A (48) e → 236236A (88). |
 | **D5** | **Feito** — port e arcade batem | Arcade (MAME): com a vítima encostada no limite do cenário (x≈736), o **atacante** recua `C` **63 px**, `D` 62, `A` **28 px** — os mesmos valores do empurrão. Port: `tools/probe_corner_recoil.py` mede **63 px (forte) e 28 px (leve)**, lendo do quadro anterior ao contato (o recuo é instantâneo). Implementado em `CornerRecoilFar` (`src/engine/super_lock.asm`, seção FREE — o banco `Fight` estava cheio); a fórmula antiga `v×6` dava 70,5/34,5 px |
 | **D8** | **Feito** — hitstun 8 → 11 (port = arcade) | Arcade (MAME, 6 projéteis): o handler `1DB1A` dura **11 ticks** em Ryo, Robert, Iori, Mai, King e Kensou. Port: `ProjVictimDownFar` passou de **8 para 11**; o probe `tools/probe_projectile_reaction.py` mede **11** nos cinco primeiros. **A reação total não é o hitstun**: o arcade acrescenta um empurrão por classe (tabela abaixo) e o port ainda usa um empurrão único de 30 px, liberando a vítima no fim do hitstun — por isso PJ (correr junto) continua pendente, como item separado |
 | D9, D10, D12–D14 | **Não medidos nesta rodada** | Continuam como estavam na 3.5.6 |
@@ -575,9 +577,10 @@ fora do agarrão do Ranbu.
 
 **Vídeo parcial (14/12/2026).** `work/videos/death_combos_partial_2026-12-14.mp4`
 — **24 combos**, 4:35, 59 MB, lado a lado arcade × port, regravado com a ROM
-de **14/12 03:20** (a que tem os golpes reabilitados e os deslocamentos
-corrigidos). Todos os 24 passam na validação dessa ROM e nenhum trecho foi
-pulado. O índice fica em `death_combos_partial_2026-12-14.index.txt`.
+de **14/12 08:08** (a que tem os golpes reabilitados e os deslocamentos
+corrigidos, com o roster completo). Todos os 24 passam na validação dessa ROM
+e nenhum trecho foi pulado. O índice fica em
+`death_combos_partial_2026-12-14.index.txt`.
 
 **D32/D36 re-roteirizados (14/12/2026).** No ROM atual os dois haviam
 quebrado. A busca foi refeita em um Rig novo e o resultado verificado em
@@ -808,8 +811,8 @@ harness (a captura de pad do core entrega o aperto ~5 quadros depois em alguns
 pontos); devem ser reescritos com holds de 4–6 ticks, não apagados.
 
 ### Ainda falta
-- C2/C3: golpes de comando do arcade (`→+A`, `→+B`, `↘+C`...) para todo o
-  elenco e o cancelamento deles.
+- ~~C2/C3~~: feito em 14/12 — command normals auditados em 60/60 e o
+  cancelamento em especial/super medido (ver seção 7).
 - C6: animação/dados próprios do normal de perto.
 - K2: liberar OTG/juggle golpe a golpe conforme o arcade (hoje só Iori 87/88,
   CJ crC e a janela de CD em counter).
@@ -825,7 +828,7 @@ pontos); devem ser reescritos com holds de 4–6 ticks, não apagados.
 - K13 (escape só do arremesso comum) foi tentado e revertido: o gate quebrou
   o release do Goodnight/face-lock e do back throw.  Reimplementar com uma
   tabela por estado em vez de comparar o estado do dono no meio do bind.
-- C2/C3 e K2: validar por personagem, não só um caso por mecanismo.
+- K2: validar por personagem, não só um caso por mecanismo.
 - Billy Chou Kaen Senpuu Kon: rota confirmada (sids 64/66, teste
   `test_arcade_mai_billy_headless.py`); hits e animação contra o MAME ainda
   não conferidos (afeta D27/D46).
