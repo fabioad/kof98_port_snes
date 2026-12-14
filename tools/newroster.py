@@ -1591,6 +1591,13 @@ NEW_CHARS['orochishermie'] = {
     'cmd_priority': ['QQCF_XY', 'QQCF_X', 'QQCF_Y', 'QQCF_A', 'QQCF_B', 'FDBF_AB', 'FDBF_A', 'FDBF_B', 'HCF_Y', 'HCF_B', 'HCF_X', 'HCF_A'],
     'cmd_labels': {48: 'FLASH W', 49: 'FLASH S', 50: 'TORNADO W', 51: 'TORNADO S', 52: 'SPARK W', 53: 'SPARK A', 54: 'SPARK S', 55: 'SPARK B', 56: 'TRAP SHOT W', 57: 'TRAP SHOT S', 58: 'SUPLEX W', 59: 'SUPLEX S', 60: 'SUPER PLEX', 61: 'F+A', 85: 'LIGHTNING W', 86: 'LIGHTNING S', 87: 'LIGHTNING A', 88: 'LIGHTNING B', 89: 'GIANT ELEC', 67: 'BLOWBACK', 69: 'DODGE', 94: 'ROLL BACK', 95: 'ROLL FWD'},
     'palette_bank': 16,
+    'palette_recolor': {
+        241: (184, 16, 8), 243: (144, 56, 48), 254: (112, 0, 8),
+        242: (200, 112, 104), 244: (248, 176, 160), 245: (248, 216, 208),
+        246: (192, 96, 64), 247: (144, 56, 24),
+        248: (232, 144, 96), 249: (248, 176, 128), 250: (248, 200, 152),
+        251: (60, 30, 100), 252: (40, 20, 70), 253: (255, 255, 255),
+    },
 }
 
 NEW_CHARS['orochiyashiro'] = {
