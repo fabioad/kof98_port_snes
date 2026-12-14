@@ -764,10 +764,12 @@ Serve para retomar o trabalho sem refazer o que foi validado.
 - J1: a direção final precisa estar segurada no botão (ou solta há menos de
   5 ticks); quebrar de propósito entrega o normal e mantém o movimento no
   anel para o super seguinte.
-- J2: comandos de super do arcade aplicados; 81 de 84 supers disparam super.
-  Faltam Mai (Hou'ou no Mai, 214214+A/C), Billy (Chou Kaen Senpuu Kon,
-  2363214+A/C) e a variante aérea da Athena — esta última já foi adicionada
-  (QCFx2+B/D aéreo, `ARCADE_COMMANDS["athena"]`).
+- J2: comandos de super do arcade aplicados; **Mai e Billy também disparam**
+  (teste `test_arcade_mai_billy_headless.py`): Mai `214214+A` = sid 50
+  (6 hits/66) e Billy `2363214+A` = sids 64/66 (1 hit/10). A medição no MAME
+  (14/12, com o pin de meter `1081E8=A0 1081EA=40 10821F=8` e toques de 2
+  quadros) mostra que a super real do Billy é a cadeia **3100** (6 hits/42
+  em 103 HP ≈ 82/200) e a do Mai é 5 hits/29 (≈56/200).
 - O matcher aceita diagonais como os dois cardeais (rolar F,DF,D,DB,B completa
   D,DB,B) e corrigiu dois bugs reais: a checagem do elemento anterior do botão
   lia um word (`ct_ei|ct_j<<8`) e o `Y` ficava apontando para o elemento
@@ -821,7 +823,12 @@ pontos); devem ser reescritos com holds de 4–6 ticks, não apagados.
   CJ crC e a janela de CD em counter).
 - K11–K14: knockdown dos supers, duração do MAX, escape do arremesso, tontura
   por dano.
-- Mai/Billy: os dois supers restantes.
+- Billy: o comando `2363214` aponta para o estado 1800 (sid 64/66, 1 hit);
+  a super do arcade é a cadeia **3100 → 3101 → 3102** (6 hits/42), que usa
+  Explod — o port tem só a raiz (sid 62, dano 0). Falta sintetizar os hits
+  nativos como nas outras supers de 6 golpes.
+- Mai: a Hou'ou no Mai do port faz 6 hits/66; o arcade faz 5 hits/29 em
+  103 HP (≈56/200). Ajustar o dano (e o hit extra).
 - Catálogo dos 50 death combos em `tools/kof98_death_combos.json`:
   **24 com `inputs`** (7 na abertura do vídeo, 17 relaxados) e o portão
   `tools/test_arcade_death_combos_headless.py` passa nos 24. Faltam 26, e não
