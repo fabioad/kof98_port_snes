@@ -14,8 +14,24 @@ from pathlib import Path
 STRIKES = {
  'iori': {3200: ((3200,3210),32)},
  'shingo': {3050: ((3050,3051),48),3150: ((3150,),42)},
- 'rugal': {},
+ # Rugal's Double Tomahawk (1100/1110) and Vanishing Rush (1600/1610) keep
+ # the attack in a follow-up state; the port mapped only the wind-up, whose
+ # clip has no Clsn1, so both specials were hitless.  Flatten the source
+ # chains (their actions were restored from Rugal.air.orig).
+ # 1601/1611 are invisible hit elements (sprite -1), so the rush poses come
+ # straight from 1602; the synthesized box covers the contact.
+ 'rugal': {1100:((1100,1101,1102),20),1110:((1110,1111,1102),24),
+           1600:((1600,1602),24),1610:((1610,1602),28)},
  'omegarugal': {1025:((1025,1026,1030),20),2800:((2800,2801,2803),42),
+               # Dark Genocide (DP + kick): the source rush chains
+               # 1000 -> 1001 -> 1002 -> 1003 (strong 1005 -> 1006 -> 1007 ->
+               # 1008).  Only the wind-up state had a sid, so the follow-up
+               # contacts were dropped and the move ended on its first pose.
+               1000:((1000,1001,1002,1003),50),
+               1005:((1005,1006,1007,1008),56),
+               # Vanishing Rush weak: the contact lives in 1021 (the strong
+               # 1025 was already flattened with that same state).
+               1020:((1020,1021,1030),18),
                3000:((3000,),40),6000:((6000,),48)},
  'saisyu': {1200:((1200,1201),18),1210:((1210,1211),22),3150:((3150,3160,3165),48)},
  'heidern': {3010:((3010,3011),38),3050:((3050,3051),48),
@@ -86,6 +102,10 @@ GRABS = {
            3250:(3250,(3251,3203),48),3150:(3150,(3152,3153,3154,3105),48)},
  'omegarugal': {1070:(1071,(1074,1075,1076),38),1085:(1086,(1074,1075,1076),42),
                 1090:(1091,(1094,1095,1096),48),2400:(2401,(2402,2403),38),
+                # Rugal Execution (RE): 2301 is the grab (p2stateno 2304),
+                # 2302 binds the victim and drains life while the rush clip
+                # plays and 2303 is the arms-crossed finish.
+                2300:(2301,(2302,2303),38),
                 2600:(2600,(2601,),24),2700:(2700,(2701,),30)},
  'heidern': {1300:(1300,(1310,1311,1312),24)},
  'daimon': {1200:(1200,(1210,),26),1300:(1300,(1310,),26),

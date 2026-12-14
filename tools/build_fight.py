@@ -4048,20 +4048,14 @@ if "rugal" in CHARS:
     _rug.setdefault("air_synth", {}).update({1702: 1400})
     _rug.setdefault("projectile_air", {}).update({1704: [(1700, 0, 6)]})
 
-# Omega Rugal: Gravity shot (7100) and RE (8000).  Both source states exist
-# in the pack; 8000's victim state 8001 does not, so it is approximated as a
-# normal knockdown.  The character shares Rugal's select cell in the headless
-# roster (cell 37), so these rows are build-verified only.
+# Omega Rugal: Gravity shot (7100), the RE fling (8000/8005) and the air
+# dive.  Rugal Execution lives in 2300 (see remaining_specials.GRABS); 8000's
+# victim state 8001 does not exist in the pack, so the fling is approximated
+# as a normal knockdown.  The character shares Rugal's select cell in the
+# headless roster (cell 37), so these rows are build-verified only.
 if "omegarugal" in CHARS:
     POST_CAL_REACTIVATED.setdefault("omegarugal", []).extend([
         (82, 7100, 1358),      # Gravity shot
-        # Multi-state specials: the root states carry no HitDef; the attack
-        # lives in the follow-up states.  Without them in the move map the
-        # compiled ChangeState chain was dropped and the move froze on a
-        # box-less clip.  Vanishing Rush 1020 -> 1021, Gigantic Press
-        # 1070 -> 1071 -> 1072/1073 (source anims).
-        (113, 1021, 1021), (114, 1071, 1041),
-        (115, 1072, 1042), (116, 1073, 1043),
         # Real source clips: RE rush/finisher (AIR 8000/8005) and the
         # Gravity Smash air dive (AIR 1032).  The EX-only moves were removed
         # from the normal-mode move set so these fit the ROM meta budget.
@@ -4113,7 +4107,6 @@ if "omegarugal" in CHARS:
 
     _orug.setdefault("extra_trans", []).extend([
         (52, 107, 0, 0), (53, 108, 0, 0),   # Gravity Smash air phase
-        (64, 109, 0, 0),                    # RE -> RE2
         (48, 110, 0, 0), (49, 111, 0, 0),   # dark dash air phases
     ])
     # The source rush crosses the whole screen before its frame-18 hitbox;
@@ -4126,23 +4119,20 @@ if "omegarugal" in CHARS:
         (95, 1010, 1010), (94, 1011, 1009), (69, 720, 1009)])
     _orug["wire_dash"] = True
     _orug.setdefault("cmd_priority", []).extend(
-        ["ESQ_F", "ESQ_B", "ESQ_L", "RE_RUSH", "GRAVITY_SHOT"])
+        ["ESQ_F", "ESQ_B", "ESQ_L", "RE2", "GRAVITY_SHOT"])
     _orug.setdefault("cmd_extra", []).extend([{
         "name": "GRAVITY_SHOT", "label": "GRAVITY SHOT",
         "state": 7100, "posture": 3, "time": 22,
         "elems": [(2, 0), (6, 0), (4, 0), (0, 32)],
     }, {
-        "name": "RE_RUSH", "label": "RE",
-        # The source entrance (1050) has no port sid; the rush itself is
-        # mstate 8000 (sid 83) and chains to the 8005 finisher.
-        "state": 8000, "posture": 3, "time": 35,
-        # Source: ~D, F, D, F, x.  It was wired as a quarter circle, which
-        # collided with the Gravity Smash QCF and never fired at all.
-        "elems": [(2, 0), (4, 0), (2, 0), (4, 0), (0, 32)],
-    }, {
+        # Rugal Execution itself comes from ARCADE_COMMANDS (QCF x2 +
+        # punch -> sid 64/state 2300) and from the source's own
+        # "~D, F, D, F, x" row in the CMD, so no extra rule is needed.  The
+        # source's second input (~D, F, D, F, y) picks the heavy fling
+        # (8000) instead; it had no rule at all and sid 83/112 were dead.
         "name": "RE2", "label": "RE2",
-        "state": 2310, "posture": 3, "time": 22,
-        "elems": [(2, 0), (10, 0), (8, 0), (0, 1)],
+        "state": 8000, "posture": 3, "time": 35,
+        "elems": [(2, 0), (4, 0), (2, 0), (4, 0), (0, 2)],
     }])
 
 # ---------------------------------------------------------------------------
