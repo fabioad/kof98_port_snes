@@ -3629,11 +3629,11 @@ OrochiWhiteApplyFar:
     cmp #8
     bcs OWA_full
     tay
-    lda.w WhiteFadeTab,y
+    lda.l WhiteFadeTab,y
     bra OWA_set
 OWA_fadeout:
     tay
-    lda.w WhiteFadeTab,y
+    lda.l WhiteFadeTab,y
     bra OWA_set
 OWA_full:
     lda #31
