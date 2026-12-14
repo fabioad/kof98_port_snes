@@ -20251,7 +20251,7 @@ def emit_newchars_inc(new_keys, msu_slices):
         snes_meta, snes_gfx = snes_effect_gfx(proj_order)
     snes_rom = snes_plan(proj_size,
                          [(label, len(data)) for label, data in snes_gfx.items()],
-                         PVS_SLOTS)
+                         PVS_SLOTS, proj_org=0)
 
     def _cut(bank, lo, hi):
         """Remove [lo, hi) of ``bank`` from the free list."""
@@ -20389,9 +20389,13 @@ def emit_newchars_inc(new_keys, msu_slices):
     pvs_ai = combined_alloc[("ai",)]
     # The shared projectile descriptor table is small; allocate it after the
     # 64 KiB Chang meta section has claimed the full-window slot.
-    proj_slot = max((slot for slot in free
-                     if proj_size <= slot[2] - pvs_guard),
-                    key=lambda slot: slot[2])
+    _proj_cand = [slot for slot in free
+                  if proj_size <= slot[2] - pvs_guard]
+    # The reduced ProjFxSnes table reuses the global 16-bit descriptor
+    # offsets, so both tables must start at the same org.  Prefer a window
+    # at $0000; nearly every 64 KiB slot qualifies.
+    _proj_zero = [slot for slot in _proj_cand if slot[1] == 0]
+    proj_slot = max(_proj_zero or _proj_cand, key=lambda slot: slot[2])
     pvs_proj = (proj_slot[0], proj_slot[1])
     proj_slot[1] += proj_size + pvs_guard
     proj_slot[2] -= proj_size + pvs_guard
@@ -20663,7 +20667,7 @@ def snes_effect_gfx(proj_order):
     return meta, gfx
 
 
-def snes_plan(proj_size, gfx_sizes, pool=()):
+def snes_plan(proj_size, gfx_sizes, pool=(), proj_org=0):
     """Where every FIGHTER SCALE = SNES section goes.
 
     Returns [(kind, label, bytes, bank, org)].  The same plan reserves ROM in
@@ -20684,13 +20688,15 @@ def snes_plan(proj_size, gfx_sizes, pool=()):
                    for b, lo, hi in pool if b == w[0])
 
     # ProjFxSnes first: its address must not depend on the table packing.
-    cand = [w for w in free if w[2] - w[1] >= proj_size]
+    cand = [w for w in free
+            if w[1] <= proj_org and proj_org + proj_size <= w[2]]
     if not cand:
         raise SystemExit(f"FIGHTER SCALE: no ROM window for ProjFxSnes "
-                         f"({proj_size} bytes); extend snes_windows()")
-    slot = min(cand, key=lambda w: pool_cost(w) > 0)
-    plan.append(("proj", "ProjFxSnes", proj_size, slot[0], slot[1]))
-    slot[1] += proj_size
+                         f"({proj_size} bytes at ${proj_org:04X}); "
+                         f"extend snes_windows()")
+    slot = min(cand, key=lambda w: (pool_cost(w) > 0, w[2], w[0]))
+    plan.append(("proj", "ProjFxSnes", proj_size, slot[0], proj_org))
+    slot[1] = proj_org + proj_size
     items = [("meta", n, SNES_SETS[n].blob_size())
              for n in CHARS if n in SNES_SETS]
     # A clip page is always DMAed as 2 KiB, so a 1 KiB page must not end a

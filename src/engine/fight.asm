@@ -21192,7 +21192,7 @@ SFX_bg2_q:
     sta.w SNES_PEND_BG2+1
     lda.w BARS_ON
     beq SFX_pend_set
-    lda #$F6.b
+    lda #$F2.b
     sta.w SNES_PEND_BG2
     lda #$FF.b
     sta.w SNES_PEND_BG2+1
@@ -21207,7 +21207,7 @@ SFX_bg2_now:
     sta.l $00210F
     lda.w BARS_ON
     beq +
-    lda #$F6.b                          ; BG2 portrait scroll -10
+    lda #$F2.b                          ; BG2 portrait scroll -14
     sta.l $002110
     lda #$FF.b
     sta.l $002110
@@ -24103,7 +24103,7 @@ Lbox3Hdma:
     ; top of the combo digits (BG 56-57): the hold is cut at 58, so WIN is
     ; whole and a combo only clips those two blank digit rows.  The old split
     ; at 52 showed just the first two lines of WIN, a dotted line.
-    .db 58,$F6,$FF
+    .db 58,$F2,$FF
     .db 106,$00,$00
     .db 60,$0C,$00
     .db 0
@@ -24113,7 +24113,7 @@ Lbox3Hdma:
 ; the top HUD.  Below the portraits the scroll is 0.
 ; The top holds are split at 127 for the same reason as Lbox3Hdma.
 Lbox2Hdma:
-    .db 56,$F6,$FF
+    .db 56,$F2,$FF
     .db 127,$00,$00
     .db 41,$00,$00
     .db 0
@@ -24773,7 +24773,7 @@ SS_pend_q:
     sta.w SNES_PEND_Y+1
     lda.w BARS_ON
     beq SS_pend_xy
-    lda #$FFF6.w                        ; portrait BG2VOFS = -10
+    lda #$FFF2.w                        ; portrait BG2VOFS = -14
     sta.w SNES_PEND_BG2
     lda #3.b
     bra SS_pend_set
@@ -24800,7 +24800,7 @@ SS_write_regs:
     ; $2110 is BG2VOFS and $2111 is BG3HOFS: a 16-bit store to $2110 also
     ; hits $2111, which put the HUD's horizontal scroll at -256 (the HUD
     ; shook sideways).  Address the two BG2VOFS bytes only.
-    lda #$F6.b
+    lda #$F2.b
     sta.l $002110
     lda #$FF.b
     sta.l $002110
@@ -26038,9 +26038,6 @@ HHNG_snes:
     jsl HHT_vposFar
     cmp #225.b
     bcs HHNG_snes_vbl
-    lda #1
-    sta.w HUD_HDMA
-    sta.w BARS_ON
     rtl
 HHNG_snes_vbl:
     lda.w SNES_PEND                     ; scroll deferred by a late present
