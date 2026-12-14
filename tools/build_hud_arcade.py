@@ -25,7 +25,6 @@ TILE_MAX = 1024
 PRIO = 0x2000
 PAL2 = PRIO | (2 << 10)          # gradient palette (HDMA)
 PAL3 = PRIO | (3 << 10)          # navy / blue / white
-PAL1 = PRIO | (1 << 10)          # SNES POW digit: fixed, no gradient
 
 # BG3 pixel rows of each HDMA band (screen line == BG line, BG3 VOFS = 0).
 TIMER_Y = 8          # rows 1..3, 24 lines
@@ -655,40 +654,66 @@ def build(lb_dir, files, fspr, go_key, ko_key, fnt_v1, sff_imgs, fnt_v2_sff,
         r, g, b = c
         return (b >> 3) << 10 | (g >> 3) << 5 | (r >> 3)
 
-    for ch in range(3):
-        cg = 9 + ch
-        seq = [bgr(l[ch]) for l in lines]
-        out = []
-        pending = []
+    def emit_hdma(out, label, rows, suffix=""):
+        for ch in range(3):
+            cg = 9 + ch
+            seq = [bgr(l[ch]) for l in rows]
+            part_out = []
+            pending = []
 
-        def flush():
-            while pending:
-                part = pending[:127]
-                del pending[:127]
-                body = ",".join(f"{cg},{cg},${v & 255:02X},${v >> 8:02X}"
-                                for v in part)
-                out.append(f"    .db ${0x80 | len(part):02X},{body}\n")
+            def flush():
+                while pending:
+                    part = pending[:127]
+                    del pending[:127]
+                    body = ",".join(f"{cg},{cg},${v & 255:02X},${v >> 8:02X}"
+                                    for v in part)
+                    part_out.append(f"    .db ${0x80 | len(part):02X},{body}\n")
 
-        i = 0
-        while i < len(seq):
-            j = i
-            while j < len(seq) and seq[j] == seq[i] and j - i < 127:
-                j += 1
-            if j - i >= 3:                  # hold: one write, n lines
-                flush()
-                out.append(f"    .db {j - i},{cg},{cg},${seq[i] & 255:02X},"
-                           f"${seq[i] >> 8:02X}\n")
-            else:                           # repeat mode: a write per line
-                pending.extend(seq[i:j])
-            i = j
-        flush()
-        # Extra terminators: a channel re-armed mid-frame (HDMAEN written
-        # after the line-0 init, e.g. snes9x re-activates a finished channel)
-        # resumes right after the last 0 it read.  Without padding it walks
-        # into the next table misaligned and writes colour bytes to CGADD,
-        # scrambling the whole palette.  Each stray re-arm eats one 0 here.
-        inc.append(f"HudHdma{ch + 1}:\n" + "".join(out)
-                   + "    .db 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0\n")
+            i = 0
+            while i < len(seq):
+                j = i
+                while j < len(seq) and seq[j] == seq[i] and j - i < 127:
+                    j += 1
+                if j - i >= 3:              # hold: one write, n lines
+                    flush()
+                    part_out.append(f"    .db {j - i},{cg},{cg},"
+                                    f"${seq[i] & 255:02X},"
+                                    f"${seq[i] >> 8:02X}\n")
+                else:                       # repeat mode: a write per line
+                    pending.extend(seq[i:j])
+                i = j
+            flush()
+            # Extra terminators: a channel re-armed mid-frame (HDMAEN written
+            # after the line-0 init, e.g. snes9x re-activates a finished
+            # channel) resumes right after the last 0 it read.  Without
+            # padding it walks into the next table misaligned and writes
+            # colour bytes to CGADD, scrambling the whole palette.  Each
+            # stray re-arm eats one 0 here.
+            out.append(f"{label}{ch + 1}{suffix}:\n" + "".join(part_out)
+                       + "    .db 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0\n")
+
+    emit_hdma(inc, "HudHdma", lines)
+    # FIGHTER SCALE = SNES moves the HUD: BG3VOFS is -10 for the top band
+    # (BG lines 8..47 show on screen 18..57) and +12 for the bottom band
+    # (BG 184..223 show on 172..211).  The CGRAM gradient is written per
+    # *screen* line, so the arcade table put the timer/POW on the wrong
+    # colours.  The SNES table samples, for each screen line, the colour
+    # authored for the BG line shown there.  lines[] is indexed one line
+    # after its BG line (see the POW block above), hence bg - 1.  It lives
+    # in its own file because bank 46's $E000 window is full; the section
+    # is placed in the bank's free $0000 area.
+    snes_lines = []
+    for screen in range(HDMA_LINES):
+        if screen < 58:
+            bg = screen - 10
+        elif screen < 164:
+            bg = screen
+        else:
+            bg = screen + 12
+        idx = bg - 1
+        snes_lines.append(lines[idx] if 0 <= idx < len(lines) else rest)
+    snes_inc = []
+    emit_hdma(snes_inc, "HudHdma", snes_lines, "Snes")
     # CGRAM 8..11: colour 0 (transparent slot) + the three HDMA colours.
     rest_pal = b"".join(bgr(c).to_bytes(2, 'little') for c in (black,) + rest)
 
@@ -700,17 +725,6 @@ def build(lb_dir, files, fspr, go_key, ko_key, fnt_v1, sff_imgs, fnt_v2_sff,
                f"CDIG_W = ${PAL2 | cdig:04X}\n"
                f"PDIG1_W = ${PAL2 | pdig[0]:04X}\n"
                f"PDIG2_W = ${PAL2 | pdig[1]:04X}\n"
-               # FIGHTER SCALE = SNES shifts the bottom HUD 12 px up, so the
-               # CGRAM gradient (authored per arcade screen line) no longer
-               # crosses the POW box and the digits came out white/olive
-               # instead of blue/cream.  Draw just the POW digits with a
-               # fixed palette (BG3 palette 1 = CGRAM 4..7, unused by the
-               # map) carrying the arcade POW colours.
-               f"PDIG1Snes_W = ${PAL1 | pdig[0]:04X}\n"
-               f"PDIG2Snes_W = ${PAL1 | pdig[1]:04X}\n"
-               f"PowPalSnes: .dw "
-               + ",".join(f"${bgr(c):04X}" for c in
-                          ((0, 0, 0), POW_DARK, POW_BLUE, POW_CREAM)) + "\n"
                f"NAMEI_P1 = ${PAL3:04X}\n"
                f"NAMEI_P2 = ${PAL2:04X}\n")
     inc.append("HudPal2Rest: .dw " + ",".join(
@@ -718,5 +732,8 @@ def build(lb_dir, files, fspr, go_key, ko_key, fnt_v1, sff_imgs, fnt_v2_sff,
     open(os.path.join(out_dir, "hud2.inc"), "w").write(
         "; generated by tools/build_hud_arcade.py -- do not edit\n" +
         "".join(inc))
+    open(os.path.join(out_dir, "hud2_snes.inc"), "w").write(
+        "; generated by tools/build_hud_arcade.py -- do not edit\n" +
+        "".join(snes_inc))
     return {"preview": preview, "lines": lines, "tiles": pool.next - TILE0,
             "rest": rest_pal}

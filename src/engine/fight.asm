@@ -1552,25 +1552,7 @@ PpuInit:
     lda #:HudPal2Rest
     sta scr3
     jsr CgDma
-    ; FIGHTER SCALE = SNES: the bottom HUD moves 12 px up, out of the arcade
-    ; CGRAM gradient band, so palette 2 made the POW digits white/olive
-    ; instead of the arcade blue/cream.  The POW digits use BG3 palette 1
-    ; (CGRAM 4..7, unused by the HUD map) with this fixed palette.
-    lda.w FSC_ON
-    beq +
-    lda #4
-    sta.l CGADD
-    lda #<PowPalSnes
-    sta scr0
-    lda #>PowPalSnes
-    sta scr0+1
-    lda #8
-    sta scr1
-    stz scr1+1
-    lda #:PowPalSnes
-    sta scr3
-    jsr CgDma
-+   lda #160                            ; OBJ palette 2: hit sparks
+    lda #160                            ; OBJ palette 2: hit sparks
     sta.l CGADD
     lda #<SparkPal
     sta scr0
@@ -24094,6 +24076,17 @@ TitleVersionFar:
 
 ; Arcade HUD blocks, lookup tables and gradient tables.  Kept with the tiles
 ; so the FightData bank (which ends at $C700) does not grow.
+; SNES-layout gradient tables.  Bank 46's $E000 window is full, but the
+; bank has 4 KiB free at $0000; the HDMA tables only need their address and
+; bank, not a particular window.
+.BANK 46 SLOT 0
+.BASE $00
+.ORGA $0000
+.SECTION "HudHdmaSnes" FORCE
+.INCLUDE "gen_fight/hud2_snes.inc"
+.ENDS
+.BASE $C0
+
 .BANK 46 SLOT 0
 .ORGA $E000
 .SECTION "HudArcadeData" FORCE
@@ -25962,18 +25955,9 @@ DrawPowerCounters:
 +   tya
     asl
     asl
-    sta scr3
-    lda.w FSC_ON
-    and #$00FF.w
-    beq +
-    lda scr3
-    clc
-    adc #PDIG1Snes_W
-    bra ++
-+   lda scr3
     clc
     adc #PDIG1_W
-++  sta scr3
+    sta scr3
     ldx #((23*32+0)*2).w                 ; inside the cream box (P1)
     jsr PD_draw
     lda FP+F_POWER+FP2OFS
@@ -25988,18 +25972,9 @@ DrawPowerCounters:
 +   tya
     asl
     asl
-    sta scr3
-    lda.w FSC_ON
-    and #$00FF.w
-    beq +
-    lda scr3
-    clc
-    adc #PDIG2Snes_W
-    bra ++
-+   lda scr3
     clc
     adc #PDIG2_W
-++  sta scr3
+    sta scr3
     ldx #((23*32+30)*2).w                ; inside the cream box (P2)
     jsr PD_draw
     rep #$20
@@ -26271,8 +26246,27 @@ HHT_on:
 ; A2A/NTRL are set so a channel that does transfer on its first HBlank is
 ; harmless.  Shared by the ARCADE present and the SNES NMI gate.
 HHT_prime:
+    sep #$20
+    .ACCU 8
+    lda.w FSC_ON
     rep #$20
     .ACCU 16
+    beq HHP_arcade
+    ; SNES: the gradient follows the shifted HUD bands (top +10, bottom -12).
+    lda #HudHdma1Snes.w
+    sta.l $004312
+    ina
+    sta.l $004318
+    lda #HudHdma2Snes.w
+    sta.l $004322
+    ina
+    sta.l $004328
+    lda #HudHdma3Snes.w
+    sta.l $004332
+    ina
+    sta.l $004338
+    bra HHP_banks
+HHP_arcade:
     lda #HudHdma1.w
     sta.l $004312                        ; line-0 init: table start
     ina
@@ -26285,15 +26279,25 @@ HHT_prime:
     sta.l $004332
     ina
     sta.l $004338
+HHP_banks:
     sep #$20
     .ACCU 8
-    lda #:HudHdma1.b
+    lda.w FSC_ON
+    beq +
+    lda #:HudHdma1Snes.b
+    sta.l $004314
+    lda #:HudHdma2Snes.b
+    sta.l $004324
+    lda #:HudHdma3Snes.b
+    sta.l $004334
+    bra ++
++   lda #:HudHdma1.b
     sta.l $004314
     lda #:HudHdma2.b
     sta.l $004324
     lda #:HudHdma3.b
     sta.l $004334
-    lda #$03.b                           ; two bytes to $21 + two to $22
+++  lda #$03.b                           ; two bytes to $21 + two to $22
     sta.l $004310
     sta.l $004320
     sta.l $004330
