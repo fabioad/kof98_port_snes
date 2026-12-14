@@ -52,6 +52,14 @@ deste arquivo).
 
 ## Resultados
 
+> **2026-12-14 — arte redesenhada em Rua japonesa, Coreia, Bazar e Pátio.**
+> Esses quatro cenários não são mais a redução fiel do arcade: receberam arte
+> nova em estilo chapado (SSF2) e, nos três citados com †, pessoas e locomotiva
+> recortadas do próprio `.sff` do arcade. Por isso as colunas de RMSE contra a
+> fonte deixam de valer para eles (marcadas com "—"); o limite de 512 tiles,
+> as paletas 3×15, o pool de 160 e o `verify_v2` continuam valendo. Detalhes em
+> `docs/STAGES_REDESIGN_SSF2_IA_2026-12-14.md`.
+
 Erros em OKLab contra a fonte do arcade já reduzida à mesma geometria.
 "Só paleta" é o limite sem orçamento de tiles (cada pixel na cor mais próxima
 das 45): mostra quanto do erro vem do limite de 512 tiles.
@@ -59,15 +67,15 @@ das 45): mostra quanto do erro vem do limite de 512 tiles.
 | Cenário | Tiles estáticos | Tiles de pool | Clips | RMSE pixel | RMSE borrado | Só paleta (borrado) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | China | 512 | 160 | 1 | 0.070 | 0.027 | 0.017 |
-| Rua japonesa | 511 | 160 | 7 | 0.080 | 0.033 | 0.021 |
+| Rua japonesa † | 479 | 160 | 7 | — | — | — |
 | Templo japonês | 512 | 160 | 5 | 0.056 | 0.023 | 0.013 |
-| Coreia | 511 | 156 | 3 | 0.092 | 0.037 | 0.024 |
-| Bazar (Oriente Médio) | 512 | 160 | 3 | 0.083 | 0.033 | 0.020 |
+| Coreia † | 502 | 156 | 3 | — | — | — |
+| Bazar (Oriente Médio) † | 492 | 160 | 3 | — | — | — |
 | Rugal | 511 | 160 | 1 | 0.063 | 0.021 | 0.010 |
 | Espanha | 463 | 141 | 1 | 0.048 | 0.016 | 0.012 |
 | Porto | 507 | 160 | 3 | 0.053 | 0.024 | 0.018 |
 | Porto B (vermelho) | 506 | 160 | 3 | 0.054 | 0.024 | 0.017 |
-| Pátio ferroviário | 511 | 160 | 3 | 0.094 | 0.032 | 0.017 |
+| Pátio ferroviário † | 490 | 160 | 3 | — | — | — |
 
 Total de tiles de pool somados: 1577. Cada cenário usa no máximo 160.
 
