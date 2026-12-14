@@ -2643,26 +2643,32 @@ if "ryo" in CHARS:
 
 if "robert" in CHARS:
     _robert = CHARS["robert"]
-    # 85 = flurry 3105, 86 = finish 3107 (source numbers the MAX variant
-    # 3120/3125, which the diet keeps out of the ROM).
-    _robert["moves"].update({85: 3105, 86: 3107})
-    _robert["anims"].update({85: 3105, 86: 3107})
+    # 85/86 = the Hien Shippuu Kyaku entrances (3100/3110: the dash with the
+    # first HitDef), which the CMD used to skip -- both buttons jumped
+    # straight to the flurry, so the super had no start-up and weak/strong
+    # played the same clip.  3105 (flurry) and 3107 (finisher) moved to
+    # 115/116 and are reached by the source ChangeState on contact.
+    _robert["moves"].update({85: 3100, 86: 3110,
+                             115: 3105, 116: 3107})
+    _robert["anims"].update({85: 3100, 86: 3110,
+                             115: 3105, 116: 3107})
     # Sids 85/86 previously hosted the ranbu activations and carried stale
     # Projectile rows (Ryuugeki Ken atlas, 24/30 damage).  They would fire
     # in the middle of the flurry now that those slots are the chase/finish.
     _robert["projs"] = {k: v for k, v in _robert.get("projs", {}).items()
                         if k not in (85, 86)}
     _robert["slice_no_fall"] = sorted(
-        set(_robert.get("slice_no_fall", ())) | {85})
+        set(_robert.get("slice_no_fall", ())) | {115})
     _robert["hitdef_override"] = {
-        85: {"damage": 4, "gvx": 0, "gvy": 0, "gdamage": 1},
-        86: {"damage": 20, "gdamage": 1},
+        115: {"damage": 4, "gvx": 0, "gvy": 0, "gdamage": 1},
+        116: {"damage": 20, "gdamage": 1},
     }
-    _robert["hitdef_by_sid"] = {86: 1}    # 3107 second HitDef = launcher
+    _robert["hitdef_by_sid"] = {116: 1}   # 3107 second HitDef = launcher
     _robert["frame_cap"] = {3107: 8}      # launch pose is the last needed
     _robert.setdefault("extra_trans", []).extend([
-        (85, 86, 0, 0),
-        (86, 0, 1, 0),
+        (85, 115, 0, 0), (86, 115, 0, 0),   # entrada -> flurry
+        (115, 116, 0, 0),
+        (116, 0, 1, 0),
     ])
 
 if "sakura" in CHARS:
