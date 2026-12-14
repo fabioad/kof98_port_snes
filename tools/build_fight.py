@@ -5397,21 +5397,27 @@ if "choi" in CHARS:
         ["SHISSOU", "HOUOU", "HISHOU_S", "SHISSOU_S",
          "ENGETSU_S", "HOUOU_MAX"])
     _choi.setdefault("cmd_extra", []).extend([
+        # The source Choi.cmd charges these: Tatsumaki / Hishou Kuuretsu
+        # are ~48$D,$U + button and Senpuu / Shissou are ~48$B,$F + button.
+        # The old synthetic QCB/QCF/HCF rows made the iconic charge moves
+        # unreachable from the arcade input.  Bit 5 marks the charged
+        # direction, exactly like Vega's ~40B/~40D rows; the matcher then
+        # accepts the hold anywhere in its 240-tick window.
         {"name": "TATSU_W", "label": "TATSUMAKI SHIPPUU ZAN",
-         "state": 1000, "posture": 3, "time": 22,
-         "elems": [(2, 0), (10, 0), (8, 0), (0, 4)]},
+         "state": 1000, "posture": 3, "time": 30,
+         "elems": [(0x22, 0), (1, 1)]},          # ~D, U + x
         {"name": "TATSU_S", "label": "TATSUMAKI SHIPPUU ZAN S",
-         "state": 1010, "posture": 3, "time": 22,
-         "elems": [(2, 0), (10, 0), (8, 0), (0, 8)]},
+         "state": 1010, "posture": 3, "time": 30,
+         "elems": [(0x22, 0), (1, 2)]},          # ~D, U + y
         {"name": "SENPUU", "label": "SENPUU HIEN SHITOTSU",
-         "state": 1100, "posture": 3, "time": 22,
-         "elems": [(2, 0), (6, 0), (4, 0), (0, 12)]},
+         "state": 1100, "posture": 3, "time": 30,
+         "elems": [(0x28, 0), (4, 4)]},          # ~B, F + a
         {"name": "HISHOU", "label": "HISHOU KUURETSU ZAN",
          "state": 1200, "posture": 3, "time": 30,
-         "elems": [(2, 0), (6, 0), (4, 0), (2, 0), (6, 0), (4, 0), (0, 12)]},
+         "elems": [(0x22, 0), (1, 4)]},          # ~D, U + a
         {"name": "SHISSOU", "label": "SHISSOU HISHOU ZAN",
-         "state": 1600, "posture": 3, "time": 22,
-         "elems": [(4, 0), (6, 0), (2, 0), (10, 0), (8, 0), (0, 4)]},
+         "state": 1600, "posture": 3, "time": 30,
+         "elems": [(0x28, 0), (4, 1)]},          # ~B, F + x
         {"name": "STORM", "label": "ULTIMATE STORM",
          "state": 2400, "posture": 3, "time": 30,
          "elems": [(2, 0), (6, 0), (4, 0), (2, 0), (6, 0), (4, 0), (0, 4)]},
@@ -5423,10 +5429,10 @@ if "choi" in CHARS:
          "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0), (0, 12)]},
         {"name": "HISHOU_S", "label": "HISHOU KUURETSU ZAN S",
          "state": 1210, "posture": 3, "time": 30,
-         "elems": [(2, 0), (6, 0), (4, 0), (2, 0), (6, 0), (4, 0), (0, 16)]},
+         "elems": [(0x22, 0), (1, 8)]},          # ~D, U + b
         {"name": "SHISSOU_S", "label": "SHISSOU HISHOU ZAN S",
-         "state": 1610, "posture": 3, "time": 22,
-         "elems": [(4, 0), (6, 0), (2, 0), (10, 0), (8, 0), (0, 16)]},
+         "state": 1610, "posture": 3, "time": 30,
+         "elems": [(0x28, 0), (4, 2)]},          # ~B, F + y
         {"name": "ENGETSU_S", "label": "ZAN EN GETSU RIN S",
          "state": 3110, "posture": 3, "time": 30,
          "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0), (0, 16)]},
