@@ -12660,6 +12660,17 @@ AI_air_ret:
     jmp AI_done
 AI_ok:
     jsr AI_Perceive
+    ; --- arcade: never attack a downed foe --------------------------------
+    ; Close in and keep the space, but do not commit until the victim is on
+    ; its feet again (AI_OPPDOWN covers S_DOWN and S_GETUP).  Jump-ins and
+    ; blowbacks already had this gate; normals, specials, supers, throws and
+    ; the hitstun "punish" did not, so the CPU kept hitting a fighter who
+    ; was still lying on the floor.
+    lda AI_OPPDOWN
+    beq +
+    jsr AI_Move
+    jmp AI_done
++
     ; --- full-screen ground shock: hold back most of the time ------------
     ; The weak Jiraishin reaches the whole stage, so the usual <140 px
     ; ground-threat window never sees it.  Run this before the committed
@@ -12818,22 +12829,45 @@ AI_aa_normal:
     jmp AI_done
 
 AI_ground_threat:
-    ; --- react to an incoming attack -------------------------------------
+    ; --- level-scaled guard read, one per attack --------------------------
+    ; Runs once per think window (after the action timer) and latches the
+    ; read in AI_GSL, the same per-side latch the ground shock uses.  A
+    ; per-frame roll blocked practically every attack from level 4 up;
+    ; AIRateScale turns the 224 base into ~3% at level 1, ~52% at level 6
+    ; and ~77% at level 8 (87% at 9), so the top level still gets opened up.
+    inc.w AI_DBG_THREAT
     lda AI_OPPATT
-    bne +
+    bne AI_guard_threat
+    jsr AI_SideX
+    stz AI_GSL,x                       ; foe is not attacking: clear the read
     jmp AI_no_threat
-+   lda AI_DIST
+AI_guard_threat:
+    lda AI_DIST
     cmp #140
     bcc +
     jmp AI_no_threat
-+   lda AI_AGGR                        ; reaction/aggression, level-scaled
++
+    jsr AI_SideX
+    lda AI_GSL,x
+    bne AI_guard_latched
+    lda #224
     jsr AI_Rate
     sta AI_TMP
     jsr AI_Rand
     cmp AI_TMP
-    bcc +
-    jmp AI_no_threat
-+   inc.w AI_DBG_THREAT
+    bcs +
+    lda #1
+    bra ++
++   lda #2
+++  pha                                ; AI_SideX loads A from AI_SIDE
+    jsr AI_SideX
+    pla
+    sta AI_GSL,x
+AI_guard_latched:
+    cmp #1
+    beq AI_block
+    ; A missed read still leaves the boss counter (he answers the commitment
+    ; instead of only guarding); everyone else keeps playing.
     ; Boss counter preference: Mr. Karate reads the commitment and answers
     ; with his own attack instead of only guarding.  The roll scales with
     ; the effective level, so it is disabled below level 7.
@@ -12852,40 +12886,18 @@ AI_ground_threat:
     inc.w AI_DBG_COUNTER
     jmp AI_no_threat                 ; counter-read: go on offense
 +
-    ; Evade or block: personality mix decides the dodge, defense decides
-    ; the guard.  Level 7+ may read the attack and counter instead.
-    lda AI_MIX
-    jsr AI_Rate
-    lsr a
-    sta AI_TMP
-    jsr AI_Rand
-    cmp AI_TMP
-    bcc AI_evade
-    lda AI_DEF
-    jsr AI_Rate
-    lsr a
-    clc
-    adc AI_TMP
-    sta AI_TMP
-    jsr AI_Rand
-    cmp AI_TMP
-    bcc AI_block
-    lda AI_LVL
-    cmp #7
-    bcc +
-    jmp AI_no_threat                  ; counter-read: go on offense
-+
+    ; A read that chose not to block keeps playing (no counter spam).
+    jmp AI_no_threat
 AI_block:
     inc.w AI_DBG_BLOCK
-    lda AI_LVL
-    cmp #7                              ; crouch guard is a close-range read
+    ; A crouching attack must be blocked low; standing and air attacks use
+    ; the standing guard.
+    lda AI_OPPST
+    cmp #S_CPUNCH
     bcc AI_block_stand
-    lda AI_DIST
-    cmp #80
+    cmp #S_CSKICK+1
     bcs AI_block_stand
-    jsr AI_Rand
-    and #$03                            ; 1 in 4: guess a low attack
-    beq AI_block_crouch
+    bra AI_block_crouch
 AI_block_stand:
     sep #$20
     .ACCU 8
@@ -13114,9 +13126,7 @@ AI_try_blowback:
     jmp AI_offense_next
 AI_blow_air_ok:
     lda AI_OPPDOWN
-    beq AI_blow_down_ok
-    jmp AI_offense_next
-AI_blow_down_ok:
+    bne AI_offense_next
     lda AI_DIST
     cmp #104
     bcc AI_blow_range_ok
@@ -13143,9 +13153,7 @@ AI_try_jumpin:
     jmp AI_offense_next
 AI_jump_air_ok:
     lda AI_OPPDOWN
-    beq AI_jump_down_ok
-    jmp AI_offense_next
-AI_jump_down_ok:
+    bne AI_offense_next
     lda AI_DIST
     cmp #24                            ; point-blank: use a throw/normal
     bcs AI_jump_min_ok
