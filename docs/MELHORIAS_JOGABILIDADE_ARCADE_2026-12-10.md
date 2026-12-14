@@ -1469,3 +1469,15 @@ Rig novo e de novo a partir do catálogo:
 Fica registrado que essa linha **não é a do vídeo do arcade** (que é voadora +
 C + um SDM); é a adaptação do port, com a justificativa acima. O portão dos
 scripted vai de 24 para **25** quando os outros 25 sem roteiro entrarem.
+
+**Vídeo com os 25 (14/12/2026 21:06).** Regravado na ROM de 19:04, bateria
+limpa, nenhum trecho pulado:
+
+```
+work/videos/death_combos_partial_2026-12-14.mp4
+4:47.6  1280x480  60 fps  63,9 MB  25 combos
+```
+
+O trecho do D15 mostra a diferença na tela: o HUD do arcade marca "RUSH 4
+HITS" e o do port fecha em **43 hits KO (adaptado), 200 de dano** — está
+rotulado e justificado acima. Índice regravado com 25 linhas.
