@@ -353,7 +353,7 @@ trigger1 = ctrl
 ;---------------------------------------------------------------------------
 [State -1, Tsumakushi (strong hit)]
 type = ChangeState
-value = 1511
+value = 1510
 triggerall = command = "DP_B"
 triggerall = statetype != A
 trigger1 = ctrl
@@ -361,7 +361,7 @@ trigger1 = ctrl
 ;---------------------------------------------------------------------------
 [State -1, Tsumakushi (weak hit)]
 type = ChangeState
-value = 1501
+value = 1500
 triggerall = command = "DP_A"
 triggerall = statetype != A
 trigger1 = ctrl

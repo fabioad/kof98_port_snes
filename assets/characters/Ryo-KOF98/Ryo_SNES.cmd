@@ -271,14 +271,14 @@ trigger1 = ctrl
 
 [State -1, special_88]
 type = ChangeState
-value = 3120
+value = 3100
 triggerall = command = "MDFDB_db+df+x"
 triggerall = statetype != A
 trigger1 = ctrl
 
 [State -1, special_89]
 type = ChangeState
-value = 3120
+value = 3110
 triggerall = command = "MDFDB_db+df+y"
 triggerall = statetype != A
 trigger1 = ctrl

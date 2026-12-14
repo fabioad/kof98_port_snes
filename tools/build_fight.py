@@ -565,7 +565,7 @@ CHARS = {
                   23: 600, 24: 610, 25: 630, 26: 640,
                   45: 100, 46: 105, 47: 160,
                   48: 1000, 49: 1010, 50: 1100, 51: 1110,
-                  52: 1300, 98: 1301, 53: 310, 54: 1501, 55: 1511,
+                  52: 1300, 98: 1301, 53: 310, 54: 1500, 55: 1510,
                   56: 1305, 57: 1306, 58: 1400, 59: 1400,
                   60: 315, 61: 1200, 62: 1202, 63: 1201, 64: 1212,
                   65: 1300, 66: 1210, 68: 1211,
@@ -2621,24 +2621,27 @@ if "sakura" in CHARS:
 
 if "ryo" in CHARS:
     _ryo = CHARS["ryo"]
-    # 88 = flurry 3120, 89 = finish 3121 (the source activations 3100/3110
-    # were dropped by the ROM diet).
-    _ryo["moves"].update({88: 3120, 89: 3121})
-    _ryo["anims"].update({88: 3120, 89: 3121})
+    # 88/89 = the Haoh Shikou Ken entrances (3100 weak / 3110 strong, each
+    # with its own HitDef).  The CMD used to send both punches straight to
+    # 3120, so the entrance hit was lost and weak/strong played the same
+    # flurry.  3120/3121 (flurry/finisher) moved to 115/116.
+    _ryo["moves"].update({88: 3100, 89: 3110, 115: 3120, 116: 3121})
+    _ryo["anims"].update({88: 3100, 89: 3110, 115: 3120, 116: 3121})
     _ryo["slice_no_fall"] = sorted(set(_ryo.get("slice_no_fall", ()))
-                                   | {88})
+                                   | {115})
     _ryo["hitdef_override"] = {
         # 3120's damage expression divides by fvar(7), so the parser reads
         # 0.  Keep the victim in place between strikes and cap blocked chip.
-        88: {"damage": 4, "gvx": 0, "gvy": 0, "gdamage": 1},
-        89: {"damage": 20, "gdamage": 1},
+        115: {"damage": 4, "gvx": 0, "gvy": 0, "gdamage": 1},
+        116: {"damage": 20, "gdamage": 1},
     }
-    _ryo["hitdef_by_sid"] = {89: 1}       # 3121 second HitDef = launcher
+    _ryo["hitdef_by_sid"] = {116: 1}      # 3121 second HitDef = launcher
     _ryo["frame_cap"] = {3121: 6}         # hold the launch pose, drop the
                                           # 255-tick trailing still
     _ryo.setdefault("extra_trans", []).extend([
-        (88, 89, 0, 0),                   # flurry end -> finish
-        (89, 0, 1, 0),                    # finish lands -> stand
+        (88, 115, 3, 0), (89, 115, 3, 0),  # entrance contact -> flurry
+        (115, 116, 0, 0),                 # flurry end -> finish
+        (116, 0, 1, 0),                   # finish lands -> stand
     ])
 
 if "robert" in CHARS:
@@ -4635,6 +4638,18 @@ if "mai" in CHARS:
     # source landing state, so give it the shared landing recovery row.
     _mai.setdefault("extra_trans", []).extend([
         (111, 112, 0, 0), (112, 17, 1, 0)])
+    # Gekka Botan (state 2070) is a *separate* DM from the Chou Hissatsu
+    # (2000): the ROM diet popped slots 87-89 and never restored it, so the
+    # move was simply absent.  Source input: ~D, DF, F, D, DF, F, ~z
+    # (QCFx2 + AC), so the port matches it with both punches.
+    _mai.setdefault("moves", {})[87] = 2070
+    _mai.setdefault("anims", {})[87] = 2070
+    _mai.setdefault("slice_damage", {})[87] = 30
+    _mai.setdefault("cmd_extra", []).extend([
+        {"name": "GEKKA", "label": "GEKKA BOTAN",
+         "state": 2070, "posture": 3, "time": 30,
+         "elems": [(2, 0), (6, 0), (4, 0), (2, 0), (6, 0), (4, 0), (0, 3)]},
+    ])
     _mai.setdefault("cmd_extra", []).extend([
         {"name": "BACHI_W", "label": "BACHI",
          "state": 1038, "posture": 3, "time": 22,
@@ -6339,7 +6354,11 @@ if "brian" in CHARS:
         (109, 3500, 3600),     # Big Bang Tackle
         (110, 3600, 3600),     # American Final Tackle
     ])
+    # Hien Shippuu Kyaku: the CMD used to enter 3110/3210 (the flurry) and
+    # skip 3100/3200, the dash that starts the super.  87/88 are the
+    # entrances now, 115/116 the flurry, chained at anim end.
     _bri = POST_CAL_TWEAKS.setdefault("brian", {})
+    _bri.setdefault("extra_trans", []).extend([(87, 115, 0, 0), (88, 116, 0, 0)])
     _bri.setdefault("slice_damage", {}).update({
         107: 35, 108: 40, 109: 30, 110: 40})
     _bri.setdefault("hitdef_override", {}).update({
@@ -7374,9 +7393,13 @@ def _late_act(name, values):
 # 1501/1511 states, and the Saku Tsumakushi supers reused 1102/1502.  Point
 # each state at its own source attack clip; the HitDefs were already parsed.
 _wire_followups("iori", [
-    (54, 1501, 1501), (55, 1511, 1511),
+    # The Tsumakushi command enters the source startup (1500/1510); the hit
+    # lives in 1501/1511.  The port jumped straight to the hit, so the DP
+    # lost its start-up pose.  Keep both halves wired and chain at anim end.
+    (54, 1500, 1500), (55, 1510, 1510),
+    (115, 1501, 1501), (116, 1511, 1511),
     (88, 3210, 3210), (89, 3200, 3200),
-])
+], [(54, 115, 0, 0), (55, 116, 0, 0)])
 
 # Shingo: Kakehourin's startup states have no HitDef; 3001/3011/3051 carry
 # the actual uppercut.  The source exits on Time=54, a trigger the generic

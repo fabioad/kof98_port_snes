@@ -287,14 +287,14 @@ trigger1 = ctrl
 
 [State -1, special_87]
 type = ChangeState
-value = 3110
+value = 3100
 triggerall = command = "SUP3"
 triggerall = statetype != A
 trigger1 = ctrl
 
 [State -1, special_88]
 type = ChangeState
-value = 3210
+value = 3200
 triggerall = command = "SUP4"
 triggerall = statetype != A
 trigger1 = ctrl
