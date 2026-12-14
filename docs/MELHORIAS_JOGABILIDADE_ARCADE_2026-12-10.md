@@ -459,9 +459,9 @@ esbarram nas mecânicas abaixo.
 | C1 | Golpe normal não cancela em outro normal (`fight.asm:9590`) | Cadeia de fracos do arcade (↓B, ↓B, ↓A, A), por personagem [medir] | CF: 10 death combos e cerca de metade dos atalhos |
 | C2 | ~~Quase ninguém~~ **feito em 39 personagens**; auditado em **60/60** golpes (14/12) | Criar os do arcade (`→+A`, `→+B`, `↘+C`...) | GC: 17 death combos |
 | C3 | ~~Golpe de comando não cancela em nada~~ **feito**: Kyo e Terry cancelam em especial e super (medido em 14/12) | Normal → golpe de comando → especial ou super | GC |
-| C4 | O filtro só aceita os estados 48–66 e 85–89 (`fight.asm:7517-7546`); muitos supers estão em 98–121 | Tabela de alvos por personagem | Orochinagi, High Angle Geyser, Screw Upper e outros |
-| C5 | Todo normal cancela até o fim, inclusive rasteira e forte de longe | Copiar do arcade quais cancelam e em que quadros | Fidelidade |
-| C6 | Golpe de perto usa a mesma animação do de longe (`close_normals.asm`) | Animação e dados próprios | Base de quase todo combo com C |
+| C4 | ~~O filtro só aceita os estados 48–66 e 85–89~~ **feito**: o scanner aceita **98–121** (`cmp #98 / bcs CMC_take`); a Orochinagi é o sid 98 | Tabela de alvos por personagem | Orochinagi, High Angle Geyser, Screw Upper e outros |
+| C5 | ~~Todo normal cancela até o fim~~ **medido**: a janela abre no contato (`normal_open_elem` = 0); no MAME a **rasteira do Kyo cancela** (2 hits), o **forte de longe não** e o C não cancelou. O port ainda deixa o forte de longe cancelar (sub-item aberto) | Copiar do arcade quais cancelam e em que quadros | Fidelidade |
+| C6 | ~~Golpe de perto usa a mesma animação/dados~~ **dados próprios feitos**: perfil de proximidade ≤40 px a partir dos HitDefs de perto do CNS; a animação/CHR continuam compartilhados (orçamento). Medido: Terry 5C 10 perto vs 23 longe; Ralf 25/27 | Animação e dados próprios | Base de quase todo combo com C |
 
 ### Combate
 
@@ -497,6 +497,9 @@ com handlers, X/Y, vida e contador):
 | **D7** | **Feito** (K7) | O empurrão já usa a posição relativa; a voadora cruzada empurra para o lado certo |
 | D2 / K2 | **Sem evidência** | A tabela de OTG foi testada ligada e desligada: **não destrava nenhum dos nove combos 2S** e não altera o portão. Ficou vazia de propósito |
 | D11 / K11 | **Sem evidência** | O vídeo não mostra um primeiro super isolado deixando a vítima em pé; `SUPER_FALL_OVERRIDES` segue vazio |
+| **C4** | **Feito** | O filtro de alvos do cancelamento aceita 98–121 (Orochinagi = sid 98); a linha antiga descrevia a 3.5.6. |
+| **C5** | **Parcial — medido** | Arcade (MAME, Kyo): rasteira (`2D`) + `236A` = 2 hits/combo 2; forte de longe (`5D` a 90 px) + `236A` = 1 hit, sem handler de especial; `5C` (perto ou longe) não cancelou. O port já bloqueia a rasteira pelo `NO_SPECIAL_CANCEL` (sid 21) mas ainda deixa o **forte de longe** (sid 8) cancelar. Corrigir exige distinguir perto/longe no portão (`CN_PROFILE`), o que mexe em todas as rotas — falta medir os outros personagens antes. |
+| **C6** | **Feito (dados)** — animação compartilhada | `close_normals.asm` aplica o HitDef de perto do CNS quando os origens estão a ≤40 px. Medido no port: Terry 5C **10** (perto) vs **23** (longe); Ralf **25** vs **27**; Yuri **19** vs **21**. A animação/CHR de perto segue compartilhada com a de longe, por orçamento de tiles. |
 | **C2** | **Feito** — 60/60 | O auditor `audit_command_normals_headless.py` agora espera o lutador ficar no ar antes do `j.2C` (antes ele entrava no C aéreo comum, estado 24) e conta o Daimon "wired" como OK. |
 | **C3** | **Feito** | `CmdTryCancelCN` roda em `StSpecial`/`StAirSpec` e o `CancelRow` lista todos os sids de comando (`CANCEL_EXTRA`). Medido: Kyo 6B (117) → 236A (50) e → 236236A (85); Terry 6A (109) → 236A (48) e → 236236A (88). |
 | **D5** | **Feito** — port e arcade batem | Arcade (MAME): com a vítima encostada no limite do cenário (x≈736), o **atacante** recua `C` **63 px**, `D` 62, `A` **28 px** — os mesmos valores do empurrão. Port: `tools/probe_corner_recoil.py` mede **63 px (forte) e 28 px (leve)**, lendo do quadro anterior ao contato (o recuo é instantâneo). Implementado em `CornerRecoilFar` (`src/engine/super_lock.asm`, seção FREE — o banco `Fight` estava cheio); a fórmula antiga `v×6` dava 70,5/34,5 px |
@@ -813,7 +816,7 @@ pontos); devem ser reescritos com holds de 4–6 ticks, não apagados.
 ### Ainda falta
 - ~~C2/C3~~: feito em 14/12 — command normals auditados em 60/60 e o
   cancelamento em especial/super medido (ver seção 7).
-- C6: animação/dados próprios do normal de perto.
+- C6: dados próprios do normal de perto feitos; falta a **animação** própria (hoje compartilhada).
 - K2: liberar OTG/juggle golpe a golpe conforme o arcade (hoje só Iori 87/88,
   CJ crC e a janela de CD em counter).
 - K11–K14: knockdown dos supers, duração do MAX, escape do arremesso, tontura
