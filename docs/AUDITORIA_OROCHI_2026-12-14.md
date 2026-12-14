@@ -44,6 +44,12 @@ os estados 1101/1170; **MAX Oomiwa 3050** entrou no slot 59 (`QQCF_AB`).
 - 85–88 (`3000`–`3003`) — Projectile no estado-raiz, ProjTab zerado;
   `projs` explícito.
 - 89 (`3200`) — 3 Projectiles; `projs` explícito.
+- Visual do projétil: o clipe compartilhado compilava a ação `1610` (um
+  rastro largo do QCB) e todos os tiros — inclusive os supers — saíam como
+  um borrão. Agora compila a ação `1720`, a esfera elétrica do helper 1705
+  (núcleo branco/azul com faíscas laranja), que cabe na página de 16 células
+  e lê como projétil em qualquer golpe. Ver `PROJECTILE_ACTIONS` em
+  `tools/calibration/projectiles.py`.
 - Paleta prateada: corrigida em commit separado (`palette_recolor`), ainda
   sem build de validação.
 - O fogo do idle do Chris é aproximado (`explod_override`), não um aura

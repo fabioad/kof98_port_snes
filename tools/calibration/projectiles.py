@@ -57,6 +57,13 @@ PROJECTILE_ACTIONS = {
     "ralf": 11011,
     # Shermie's thrown shot (state 7200) uses projanim 7220 directly.
     "shermie": 7220,
+    # Orochi Shermie's QCB specials point at projanim 1610, a wide launch
+    # streak that read as a smeared light trail once the shared clip was
+    # reused for every shot.  Her HCF helper (state 1705) carries the actual
+    # electric orb on projanim 1720; compiling that action gives the pool a
+    # round, readable projectile (white/blue core + orange sparks) for all
+    # of her specials and supers.
+    "orochishermie": 1720,
     # Yamazaki's travelling shot helper explods action 3141 for the super;
     # the regular version uses the 1216/1205 wave.
     "yamazaki": 3141,
