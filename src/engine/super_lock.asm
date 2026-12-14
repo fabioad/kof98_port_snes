@@ -719,7 +719,10 @@ ProjLandDownFar:
     lda #35.w                            ; soft: shorter lie before get-up
     bra PLD_have
 PLD_hard:
-    lda #LIEDOWN.w
+    rep #$20
+    .ACCU 16                             ; A is 8-bit on this branch: a .w
+    lda #LIEDOWN.w                       ;   immediate would emit a stray 00
+                                         ;   that the CPU executes as BRK
 PLD_have:
     sep #$20
     .ACCU 8
