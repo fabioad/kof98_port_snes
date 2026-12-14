@@ -21,6 +21,10 @@ Sem hit/projétil no estado-raiz:
 
 Corrigido: `projs` para 48/49/50/54/55/56/57/87/88; 50/51 reativados para
 os estados 1101/1170; **MAX Oomiwa 3050** entrou no slot 59 (`QQCF_AB`).
+Visual: as ações de projétil do pacote (`1120`/`1121`/`3120`/`1220`/`8000`)
+são corpos de helper invisíveis (`-1,0`), então o clipe compilado saía vazio.
+O port agora aponta `projfx_alias` para a Orochi Shermie e usa o orbe da
+ação `1720` (ver `PROJECTILE_FX_ALIAS`).
 
 ## Orochi Chris
 
@@ -63,6 +67,9 @@ os estados 1101/1170; **MAX Oomiwa 3050** entrou no slot 59 (`QQCF_AB`).
   `explod_override` para o efeito.
 - 87/88 (`15000`/`16000`): o dano real está nos helpers 9500/9800; receberam
   linhas explícitas de `projs` (vx=0) para conectar.
+- O pacote não tem nenhum controller `Projectile` (os efeitos são só
+  Explod/helper), então o clipe compilado saía vazio. O port aponta
+  `projfx_alias` para a Orochi Shermie e desenha o orbe da ação `1720`.
 - 75 (`705`) é a fase de arremesso (700 tem o HitDef e p1stateno 705); não
   precisa de hitbox própria.
 

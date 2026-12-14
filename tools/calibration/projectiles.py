@@ -295,6 +295,14 @@ PROJECTILE_FX_ALIAS = {
     "ralf": "terry",        # Galactica shockwave
     "shermie": "athena",    # orb
     "yamazaki": "kyo",      # flame shot
+    # The remaining two Orochi forms ship no drawable projectile action:
+    # Orochi's projanim rows (1120/1121/3120/1220/8000) are invisible helper
+    # bodies, and Orochi Yashiro has no Projectile controller at all (his
+    # shots are Explod-only helpers).  Share Orochi Shermie's compiled action
+    # 1720 orb so their pooled shots draw a real projectile instead of the
+    # empty 1-frame clip the generator used to emit.
+    "orochi": "orochishermie",
+    "orochiyashiro": "orochishermie",
 }
 
 PROJECTILE_SOURCE_PALETTES = {
