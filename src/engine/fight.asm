@@ -24076,16 +24076,15 @@ TitleVersionFar:
 
 ; Arcade HUD blocks, lookup tables and gradient tables.  Kept with the tiles
 ; so the FightData bank (which ends at $C700) does not grow.
-; SNES-layout gradient tables.  Bank 46's $E000 window is full, but the
-; bank has 4 KiB free at $0000; the HDMA tables only need their address and
-; bank, not a particular window.
+; SNES-layout gradient tables.  Bank 46's $E000 window is full; the high
+; half still has 10 KiB free at $98C0-$BFFF.  Keep them in the same HiROM
+; window as the arcade tables (the low half of a $C0+ bank is not ROM on
+; the ExHiROM map, and the HDMA read garbage from there).
 .BANK 46 SLOT 0
-.BASE $00
-.ORGA $0000
+.ORGA $A000
 .SECTION "HudHdmaSnes" FORCE
 .INCLUDE "gen_fight/hud2_snes.inc"
 .ENDS
-.BASE $C0
 
 .BANK 46 SLOT 0
 .ORGA $E000
