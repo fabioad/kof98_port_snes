@@ -3373,6 +3373,13 @@ for _k in ("jason",):
     if _k in CHARS:
         CHARS[_k].setdefault("atk_reach_pad", {}).update({1100: 25})
 
+# Rugal: Genocide Cutter (DP + kick, sids 50/51, AIR 1200/1210) first box
+# reaches x1 = 55 (weak) / 67 (strong) while the strong punch pushes the
+# victim to ~52-58 px, so the classic strong-punch cancel barely whiffed.
+# Pad the front edge to the same 59-75 px band the other DP fixes use.
+if "rugal" in CHARS:
+    CHARS["rugal"].setdefault("atk_reach_pad", {}).update({1200: 8, 1210: 8})
+
 # Category D: Mushiki '96 (3100/3101 and MAX 3150/3151) and the original
 # MAX Mushiki (3250/3251) for Kyo, Nests and Ash.  The three share the CNS
 # and command table; only the AIR/SFF differ.
