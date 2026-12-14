@@ -139,7 +139,12 @@ _STRUCTURAL_SCALE_OVERRIDES = {"chang": 0.86, "linfen": 0.792}
 _PRO_SCALE_OVERRIDES = {"chang": 0.80, "billy": 0.85,
                         "rugal": 0.94, "chunli": 0.99,
                         "linfen": 0.891, "sakuraclassic": 0.90,
-                        "omegarugal": 0.94}
+                        "omegarugal": 0.94,
+                        # Orochi Yashiro's 1.0 metasprite blob is 69,912
+                        # bytes, past the engine's 64 KiB CH_MBANK window.
+                        # 0.88 brings it to ~62 KiB with all poses kept.
+                        "orochiyashiro": 0.88,
+                        }
 # The 1.0 test profile only keeps the structural Billy cap (his 1.0 meta is
 # larger than one 64 KiB CH_MBANK).  It intentionally keeps every other pose
 # at 1.0 so the real-hardware test shows the full-scale art and its limits.
@@ -243,6 +248,11 @@ MSU_BLOBS = {}
 # to the .msu) and its compact metasprites, in sprite-id order.  See
 # tools/fighter_scale.py and src/engine/fighter_scale.asm.
 SNES_SETS = {}      # name -> fighter_scale.Reducer
+# The four Orochi forms get the same reduced (OPTIONS > FIGHTER SCALE = SNES)
+# art as everyone else: in SNES mode a full-size fighter next to the reduced
+# roster looked oversized.  Their CHR streams live in the .msu; only the
+# compact metasprite tables grow the ROM.
+SNES_EXCLUDE = set()
 SNES_SLICES = {}    # name -> 32 KiB slice index in the .msu
 
 # Fixed ROM banks for characters whose CHR stays in the ROM (descriptors in
@@ -6487,6 +6497,11 @@ if "billy" in CHARS:
     _bil = POST_CAL_TWEAKS.setdefault("billy", {})
     _bil.setdefault("slice_damage", {}).update({
         107: 25, 108: 30, 109: 35, 110: 45})
+    # Chou Kaen Senpuu Kon (2363214+x/y = 1800/1850): the source anim 1800 has
+    # four attack elements (4, 75, 76, 77 on the 1-based list); the old import
+    # landed only the first.  Re-arm the HitDef on each, as the arcade does.
+    _bil.setdefault("hit_soft_resets", {}).update({
+        1800: [4, 75, 76, 77], 1850: [4, 75, 76, 77]})
     _bil.setdefault("cmd_priority", []).extend(["MAX2", "HONGREN"])
     # Two SNES .cmd command slots collide with real moves:
     # - 1510 exists only in the conversion; the source BILLY.cmd has no
@@ -14895,7 +14910,7 @@ def build_char(name, cfg, global_pal=None):
     victim_poses = _kept
 
     # FIGHTER SCALE = SNES: the same sprites, in the same id order, reduced.
-    if build_snes_set():
+    if build_snes_set() and name not in SNES_EXCLUDE:
         _red = fighter_scale.Reducer()
         _src, _shift = sprites, spr_shift
         if snes_sprites is not None:
@@ -19559,6 +19574,13 @@ def emit_newchars_inc(new_keys, msu_slices):
           "KYO_BASE_ID = 0\n",
           f"KYO_NESTS_ID = {new_ids.get('kyonests', 0)}\n",
           f"KYO_ASH_ID = {new_ids.get('kyoash', 0)}\n",
+          f"CHRIS_ID = {new_ids.get('chris', 0)}\n",
+          f"SHERMIE_ID = {new_ids.get('shermie', 0)}\n",
+          f"YASHIRO_ID = {new_ids.get('yashiro', 0)}\n",
+          f"OROCHICH_ID = {new_ids.get('orochichris', 255)}\n",
+          f"OROCHISH_ID = {new_ids.get('orochishermie', 255)}\n",
+          f"OROCHIYA_ID = {new_ids.get('orochiyashiro', 255)}\n",
+          f"OROCHI_ID = {new_ids.get('orochi', 255)}\n",
           f"ROBERT_ID = {new_ids.get('robert', 0)}\n",
           f"MRKARATE_ID = {new_ids.get('mrkarate', 255)}\n",
           f"JOHN_ID = {new_ids.get('john', 255)}\n",
@@ -19729,7 +19751,8 @@ def emit_newchars_inc(new_keys, msu_slices):
     # push the table past bank 124's EndData2 tail (the check below).
     _base_pal = {"kasumi", "duckking", "yuki", "kyonests", "kyoash",
                  "jason", "john", "lucia", "cj", "linfen", "ken",
-                 "sakuraclassic"}
+                 "sakuraclassic", "orochichris", "orochishermie",
+                 "orochiyashiro", "orochi"}
     for _k in alt_roster:
         _c = alt_label.get(_k, cap(_k))
         if _k in _base_pal:
@@ -19865,6 +19888,9 @@ def emit_newchars_inc(new_keys, msu_slices):
                    | set(range(27, 43))
                    | set(range(70, 82))
                    | {84, 85, 86, 87}
+                   # Terry's CHR left 95-107 in HI builds; both halves are
+                   # free again, so give the packer whole 64 KiB windows.
+                   | set(range(95, 108))
                    | set(range(114, 118)))
         PVS_SLOTS[:] = [s for s in PVS_SLOTS
                         if not (s[0] in _merged and s[1] == 0
@@ -19876,6 +19902,11 @@ def emit_newchars_inc(new_keys, msu_slices):
         # the bank back to the packer.
         PVS_SLOTS[:] = [s for s in PVS_SLOTS if s[0] != 30]
         PVS_SLOTS += [(30, 0, 0x8000), (30, 0x9000, 0x10000 - 0x9000)]
+        # Terry's 22 CHR slices were the only content in the high halves of
+        # 95-116; the low halves of 108-116 are the reduced set's windows, so
+        # only these upper halves join the packer.
+        PVS_SLOTS += [(bank, 0x8000, 0x8000)
+                      for bank in range(108, 117)]
         # Bank 31 holds the FREE sections of fast_paths.asm (DrawCells, the
         # MSU copy loop); the packer cannot share a bank with them.
         _merged = _merged - {31}
@@ -19946,11 +19977,19 @@ def emit_newchars_inc(new_keys, msu_slices):
     free = [[s[0], s[1], s[2]] for s in PVS_SLOTS]
     # The FIGHTER SCALE = SNES tables own the tails listed in SNES_WINDOWS,
     # and these are fixed sections of src/ that sit inside a packer window.
-    _fixed_rom = [(56, 0, 0x8000), (84, 0x8000, 0x10000), (85, 0, 0x500),
-                  (85, 0x8000, 0x10000), (86, 0x8000, 0x10000),
-                  (87, 0x8000, 0x10000), (117, 0, 0x10000)]
+    _fixed_rom = [(56, 0, 0x8000), (84, 0x8000, 0x10000), (85, 0, 0x500)] + \
+                 [(85, 0x8000, 0x10000), (86, 0x8000, 0x10000),
+                  (87, 0x8000, 0x10000), (117, 0, 0x10000),
+                  (125, 0x6F00, 0x8000),
+                  # 16 KiB holes in 64-125 for build_stages.py's five
+                  # remaining stage sections; each bank keeps 48 KiB.
+                  (70, 0, 0x4000), (71, 0, 0x4000), (72, 0, 0x4000),
+                  (73, 0, 0x4000), (74, 0, 0x4000)]
+    # The FIGHTER SCALE = SNES sections are reserved later, once their exact
+    # placement is known (see snes_plan): reserving every window here cost
+    # the arcade tables two banks the reduced set never needed.
     for _pass in (0,):
-        for _b, _lo, _hi in (snes_windows() if SNES_SETS else []) + _fixed_rom:
+        for _b, _lo, _hi in _fixed_rom:
             for _s in list(free):
                 if _s[0] != _b or _s[1] >= _hi or _s[1] + _s[2] <= _lo:
                     continue
@@ -19961,7 +20000,7 @@ def emit_newchars_inc(new_keys, msu_slices):
                 if _end > _hi:
                     free.append([_b, _hi, _end - _hi])
     # Raw data sections need no alignment; leave a small readable map gap.
-    pvs_guard = 0
+    pvs_guard = 16
     cancel_size = len(CANCEL_NORMAL_SIDS) * len(CANCEL_OPENS)
 
     def _pack(sz_map, base, guard, order, pack_small, rng=None):
@@ -20125,6 +20164,44 @@ def emit_newchars_inc(new_keys, msu_slices):
     open(os.path.join(OUT, "projectiles.inc"), "w").write(
         "".join(proj_inc))
     proj_size = _inc_size("projectiles_meta.inc")
+    # Reserve the reduced set where it will really go, before the small
+    # allocations below fragment those windows.
+    snes_meta, snes_gfx = ([], {})
+    if build_snes_set():
+        snes_meta, snes_gfx = snes_effect_gfx(proj_order)
+    snes_rom = snes_plan(proj_size,
+                         [(label, len(data)) for label, data in snes_gfx.items()],
+                         PVS_SLOTS)
+
+    def _cut(bank, lo, hi):
+        """Remove [lo, hi) of ``bank`` from the free list."""
+        for _s in list(free):
+            if _s[0] != bank or _s[1] >= hi or _s[1] + _s[2] <= lo:
+                continue
+            _end = _s[1] + _s[2]
+            free.remove(_s)
+            if _s[1] < lo:
+                free.append([bank, _s[1], lo - _s[1]])
+            if _end > hi:
+                free.append([bank, hi, _end - hi])
+
+    # The reduced set owns its windows, but only the ranges snes_plan()
+    # actually writes.  Handing the untouched tails back to the packer is
+    # what makes the ROM fit with all 64 fighters: the arcade pool has 50
+    # metasprite blobs over 32,752 bytes and only 46 windows that can hold
+    # one, so the space the reduced tables leave inside their windows is the
+    # difference between a 4-window deficit and a clean pack.
+    for _b, _lo, _hi in snes_windows():
+        _cut(_b, _lo, _hi)
+        _used = sorted((o, o + n) for _k, _l, n, b, o in snes_rom
+                       if b == _b and _lo <= o < _hi)
+        _cur = _lo
+        for _a0, _a1 in _used:
+            if _a0 > _cur:
+                free.append([_b, _cur, _a0 - _cur])
+            _cur = max(_cur, _a1)
+        if _cur < _hi:
+            free.append([_b, _cur, _hi - _cur])
     # The cancel table is small but the Fight bank is already tight; give
     # it the low half of the Fight bank's own ROM window (the map's
     # PVS_SLOTS already proves it free).  A near JSR reaches CancelGate.
@@ -20419,12 +20496,19 @@ def emit_newchars_inc(new_keys, msu_slices):
     b.append(".ENDIF\n")
     b.append('.INCLUDE "gen_fight/projectiles_gfx.inc"\n')
     open(os.path.join(OUT, "newchars_banks.inc"), "w").write("".join(b))
-    emit_fighter_scale(proj_order, pvs_proj[1], proj_size, pvs_bank)
+    emit_fighter_scale(proj_size, pvs_bank, snes_rom, snes_meta, snes_gfx)
 
 
 # ROM windows of the reduced set's tables: (file bank, start, end).  Tails and
 # low halves the PVS packer above does not hand out; wlalink refuses the link
 # if a fixed section ever grows into one of them.
+#
+# Banks 84 and 87 are deliberately absent: their low halves are the only two
+# windows in this list that the arcade table packer also owns, and it needs
+# 39 whole 64 KiB windows for the metas above 32 KiB.  Taking those two left
+# it 37, and the pack failed on an orochichris meta even with 256 KiB of
+# slack.  The reduced tables fit in the remaining ~827 KiB (530,892 bytes of
+# records).
 SNES_WINDOWS = [
     (18, 0x3600, 0x10000), (19, 0x3300, 0x10000),
     # Bank 20's top belongs to build_stage_anim_snes.py: StgAnimSnesI3 opens
@@ -20435,11 +20519,12 @@ SNES_WINDOWS = [
     (88, 0x3600, 0x10000),
     (108, 0, 0x8000), (109, 0, 0x8000), (110, 0, 0x8000), (111, 0, 0x8000),
     (112, 0, 0x8000), (113, 0, 0x8000), (114, 0, 0x8000), (115, 0, 0x8000),
-    (116, 0, 0x10000),
+    (116, 0, 0x8000),
     (22, 0xAC00, 0x10000), (25, 0x4100, 0x8000), (43, 0x7000, 0x10000),
     (45, 0xB800, 0x10000), (49, 0xCA00, 0x10000), (57, 0xC400, 0x10000),
-    (58, 0x4300, 0x9000), (60, 0x5400, 0x9000), (87, 0, 0x8000),
+    (58, 0x4300, 0x9000), (60, 0x5400, 0x9000),
     (117, 0x2000, 0x8000), (119, 0x1800, 0x8000), (123, 0xCC00, 0x10000),
+    (125, 0xDF00, 0x10000),
 ]
 # Windows that start right after a fighter's tables: bank -> (file, base).
 SNES_WINDOW_AFTER = {57: ("leona_spr.inc", 0x8000), 58: ("iori_spr.inc", 0),
@@ -20457,7 +20542,97 @@ def snes_windows():
     return out
 
 
-def emit_fighter_scale(proj_order, proj_org, proj_size, pvs_bank):
+def snes_effect_gfx(proj_order):
+    """Reduced copies of the projectile clips: (meta rows, CHR per label).
+
+    The reducer runs here, before snes_plan(), because a frame's page is
+    1 KiB or 2 KiB depending on how many cells it needs -- only the real
+    output tells the reservation the truth.
+    """
+    meta, gfx = [], {}
+    for k in proj_order:
+        f1, f2 = PROJECTILE_TABLES.get(k), PROJECTILE_TABLES2.get(k)
+        src = open(os.path.join(OUT, "projectiles_meta.inc")).read()
+        m = re.search(rf"^{k}ProjFxTab:.*?(?=^\w+ProjFxTab:|\Z)", src,
+                      re.M | re.S)
+        head = m.group(0).split(f"{k}ProjFxF0:")[0].split(
+            f"{k}ProjFx2F0:")[0]
+        meta.append(re.sub(r"^\w+:", "   ", head, flags=re.M))
+        for tag, frames, blob in (("", f1, PROJECTILE_BLOBS.get(k)),
+                                  ("2", f2, PROJECTILE_BLOBS2.get(k))):
+            if frames is None:
+                continue
+            if any(cells for _t, cells in frames):
+                small, chrs = fighter_scale.reduce_effect(
+                    frames, blob, list(PROJECTILE_PALETTE), SPARK_SLOTS)
+            else:
+                small, chrs = frames, [b"\0" * 32] * len(frames)
+            ofs = 0
+            for (ticks, cells), (_t, old), page in zip(small, frames, chrs):
+                meta.append(f"    .db {ticks},{len(cells)}\n"
+                            f"    .dw {k}SnesFx{tag}Chr+{ofs}\n"
+                            f"    .db :{k}SnesFx{tag}Chr\n")
+                for dx, dy, slot in cells:
+                    meta.append(f"    .db {dx & 0xFF},{dy & 0xFF}\n"
+                                f"    .dw ${SPARK_SLOTS[slot]:04X}\n")
+                pad = 4 * (len(old) - len(cells))
+                if pad:
+                    meta.append("    .db " + ",".join(["0"] * pad) + "\n")
+                ofs += len(page)
+            gfx[f"{k}SnesFx{tag}Chr"] = b"".join(chrs)
+    return meta, gfx
+
+
+def snes_plan(proj_size, gfx_sizes, pool=()):
+    """Where every FIGHTER SCALE = SNES section goes.
+
+    Returns [(kind, label, bytes, bank, org)].  The same plan reserves ROM in
+    the PVS pool and emits snes_banks.inc, so the two cannot disagree about
+    which windows the reduced sets own.  Reserving the whole of
+    ``SNES_WINDOWS`` used to take two 32 KiB banks away from the arcade
+    tables even when the reduced set only needed a corner of them; windows
+    that overlap ``pool`` are therefore used last, and only what a section
+    really writes is reserved.
+    """
+    if not SNES_SETS:
+        return []
+    free = [list(w) for w in snes_windows()]
+    plan = []
+
+    def pool_cost(w):
+        return sum(max(0, min(w[2], hi) - max(w[1], lo))
+                   for b, lo, hi in pool if b == w[0])
+
+    # ProjFxSnes first: its address must not depend on the table packing.
+    cand = [w for w in free if w[2] - w[1] >= proj_size]
+    if not cand:
+        raise SystemExit(f"FIGHTER SCALE: no ROM window for ProjFxSnes "
+                         f"({proj_size} bytes); extend snes_windows()")
+    slot = min(cand, key=lambda w: pool_cost(w) > 0)
+    plan.append(("proj", "ProjFxSnes", proj_size, slot[0], slot[1]))
+    slot[1] += proj_size
+    items = [("meta", n, SNES_SETS[n].blob_size())
+             for n in CHARS if n in SNES_SETS]
+    # A clip page is always DMAed as 2 KiB, so a 1 KiB page must not end a
+    # bank: keep that much slack while choosing the window.
+    items += [("gfx", label, size + 1024) for label, size in gfx_sizes]
+    # Small projectile atlases go first so they fill the short tails; the
+    # large metas then claim the big windows.
+    for kind, label, size in sorted(
+            items, key=lambda i: (i[0] != "gfx", -i[2], i[1])):
+        fit = [w for w in free if w[2] - w[1] >= size]
+        if not fit:
+            raise SystemExit(f"FIGHTER SCALE: no ROM window for {label} "
+                             f"({size} bytes); extend snes_windows()")
+        w = min(fit, key=lambda w: (pool_cost(w) > 0,
+                                    w[2] - w[1], w[0]))
+        used = size - 1024 if kind == "gfx" else size
+        plan.append((kind, label, used, w[0], w[1]))
+        w[1] += used
+    return plan
+
+
+def emit_fighter_scale(proj_size, pvs_bank, plan, meta, gfx):
     """Tables of OPTIONS > FIGHTER SCALE = SNES.
 
     snes_defs.inc   FSC_HAVE / FSC_NROWS
@@ -20493,48 +20668,24 @@ def emit_fighter_scale(proj_order, proj_org, proj_size, pvs_bank):
     for name in CHARS:
         label = {"omegarugal": "OmegaRugal"}.get(
             name, name[0].upper() + name[1:])
-        _gain = (snes_box_gain(char_scale_for(name, CHARS[name]))
-                 if name in SNES_FULL_SCALE else 0)
-        rows.append(f"    .dw Char{label}, {name}SnesOfs\n"
-                    f"    .db :{name}SnesOfs, {_gain}\n"
-                    f"    .dw {SNES_SLICES[name]}\n")
+        if name in SNES_SETS:
+            _gain = (snes_box_gain(char_scale_for(name, CHARS[name]))
+                     if name in SNES_FULL_SCALE else 0)
+            rows.append(f"    .dw Char{label}, {name}SnesOfs\n"
+                        f"    .db :{name}SnesOfs, {_gain}\n"
+                        f"    .dw {SNES_SLICES[name]}\n")
+        else:
+            rows.append(f"    .dw Char{label}, SnesNoArt\n"
+                        f"    .db :SnesNoArt, 0\n"
+                        f"    .dw $FFFF\n")
+    rows.append("SnesNoArt: .dw $FFFF\n")
     write("snes_scale.inc", scale + rows)
 
     # Reduced projectile clips.  ProjFxSnes mirrors ProjFxGlobal byte for
     # byte in layout, at the same address of another bank: every 16-bit
     # pointer (and the engine's compares against clip labels) stays valid
-    # and the only thing that changes at run time is SPK_BANK.
-    meta, gfx = [], {}
-    for k in proj_order:
-        f1, f2 = PROJECTILE_TABLES.get(k), PROJECTILE_TABLES2.get(k)
-        src = open(os.path.join(OUT, "projectiles_meta.inc")).read()
-        m = re.search(rf"^{k}ProjFxTab:.*?(?=^\w+ProjFxTab:|\Z)", src,
-                      re.M | re.S)
-        head = m.group(0).split(f"{k}ProjFxF0:")[0].split(
-            f"{k}ProjFx2F0:")[0]
-        meta.append(re.sub(r"^\w+:", "   ", head, flags=re.M))
-        for tag, frames, blob in (("", f1, PROJECTILE_BLOBS.get(k)),
-                                  ("2", f2, PROJECTILE_BLOBS2.get(k))):
-            if frames is None:
-                continue
-            if any(cells for _t, cells in frames):
-                small, chrs = fighter_scale.reduce_effect(
-                    frames, blob, list(PROJECTILE_PALETTE), SPARK_SLOTS)
-            else:
-                small, chrs = frames, [b"\0" * 32] * len(frames)
-            ofs = 0
-            for (ticks, cells), (_t, old), page in zip(small, frames, chrs):
-                meta.append(f"    .db {ticks},{len(cells)}\n"
-                            f"    .dw {k}SnesFx{tag}Chr+{ofs}\n"
-                            f"    .db :{k}SnesFx{tag}Chr\n")
-                for dx, dy, slot in cells:
-                    meta.append(f"    .db {dx & 0xFF},{dy & 0xFF}\n"
-                                f"    .dw ${SPARK_SLOTS[slot]:04X}\n")
-                pad = 4 * (len(old) - len(cells))
-                if pad:
-                    meta.append("    .db " + ",".join(["0"] * pad) + "\n")
-                ofs += len(page)
-            gfx[f"{k}SnesFx{tag}Chr"] = b"".join(chrs)
+    # and the only thing that changes at run time is SPK_BANK.  The rows and
+    # the CHR come from snes_effect_gfx(), which ran before the ROM plan.
     write("snes_projectiles.inc", meta)
     got = _inc_size("snes_projectiles.inc")
     if got != proj_size:
@@ -20547,43 +20698,32 @@ def emit_fighter_scale(proj_order, proj_org, proj_size, pvs_bank):
         gfx_blob += data
     open(os.path.join(OUT, "snes_projectiles.bin"), "wb").write(gfx_blob)
 
-    # Pack: ProjFxSnes first (its address is fixed), then best fit.
-    free = [list(w) for w in snes_windows()]
-    slot = next(w for w in reversed(free)
-                if w[1] <= proj_org and proj_org + proj_size <= w[2]
-                and proj_org - w[1] < 64)
-    out = [pvs_bank(slot[0]), f".ORGA ${proj_org:04X}\n",
-           '.SECTION "ProjFxSnes" FORCE\n', "ProjFxSnes:\n",
-           '.INCLUDE "gen_fight/snes_projectiles.inc"\n', ".ENDS\n"]
-    slot[1] = proj_org + proj_size
-    items = [("meta", n, SNES_SETS[n].blob_size()) for n in CHARS]
-    # A clip page is always DMAed as 2 KiB, so a 1 KiB page must not end a
-    # bank: keep that much slack after each clip.
-    items += [("gfx", label, len(data) + 1024) for label, data in gfx.items()]
-    for kind, label, size in sorted(items, key=lambda i: (-i[2], i[1])):
-        fit = [w for w in free if w[2] - w[1] >= size]
-        if not fit:
-            raise SystemExit(f"FIGHTER SCALE: no ROM window for {label} "
-                             f"({size} bytes); extend snes_windows()")
-        w = min(fit, key=lambda w: (w[2] - w[1], w[0]))
-        out += [pvs_bank(w[0]), f".ORGA ${w[1]:04X}\n"]
-        if kind == "meta":
+    # Emit exactly where snes_plan() reserved ROM for the PVS pool.
+    out = []
+    for kind, label, size, bank, org in plan:
+        out += [pvs_bank(bank), f".ORGA ${org:04X}\n"]
+        if kind == "proj":
+            out += ['.SECTION "ProjFxSnes" FORCE\n', "ProjFxSnes:\n",
+                    '.INCLUDE "gen_fight/snes_projectiles.inc"\n',
+                    ".ENDS\n"]
+        elif kind == "meta":
             out += [f'.SECTION "{label}SnesMeta" FORCE\n',
-                    fighter_scale.asm_blob(label, SNES_SETS[label].records),
+                    fighter_scale.asm_blob(label, SNES_SETS[label].records,
+                                             SNES_SETS[label].index),
                     ".ENDS\n"]
         else:
+            if size != len(gfx[label]):
+                raise SystemExit(f"FIGHTER SCALE: {label} is {size} bytes, "
+                                 f"reserved {len(gfx[label])}")
             out += [f'.SECTION "{label}" FORCE\n', f"{label}:\n",
                     '    .INCBIN "gen_fight/snes_projectiles.bin" '
                     f"SKIP {gfx_at[label]} READ {len(gfx[label])}\n",
                     ".ENDS\n"]
-            size -= 1024
-        w[1] += size
     write("snes_banks.inc", out)
-    print(f"fighter scale: {len(CHARS)} reduced sets, "
+    print(f"fighter scale: {len(SNES_SETS)} reduced sets, "
           f"{sum(len(r.tiles) for r in SNES_SETS.values())} .msu bytes, "
           f"{sum(r.blob_size() for r in SNES_SETS.values())} table bytes, "
-          f"{len(gfx_blob)} projectile CHR bytes, "
-          f"{sum(w[2] - w[1] for w in free)} bytes of window left")
+          f"{len(gfx_blob)} projectile CHR bytes")
 
 
 def voice_snd_path(name):
@@ -20926,12 +21066,18 @@ def build_chars():
 if __name__ == "__main__":
     if CHAR_SCALE_OVERRIDE is not None:
         # HI: 1.0 metas need ~1 MiB more ROM than the 0.81 layout.  Stream the
-        # five largest ROM CHR sets from MSU-1 to free their banks for packed
-        # tables/metas.  Terry stays in ROM (his poses stream slowly) but
-        # moves to the banks Omega Rugal vacated, away from Takuma's table.
-        for _c in ("iori", "kyo", "shingo", "omegarugal", "benimaru"):
+        # largest ROM CHR sets from MSU-1 to free their banks for packed
+        # tables/metas.  Terry was the last ROM-resident fighter; with him
+        # streamed no CHR lives in the ROM and banks 95-107 are whole again.
+        for _c in ("iori", "kyo", "shingo", "omegarugal", "benimaru",
+                   "terry"):
             if _c in CHARS:
                 MSU_CHR_OVERRIDE.add(_c)
+        # Terry was the last fighter with CHR in the ROM: 22 slices (704 KiB)
+        # in the high halves of banks 95-116.  Moving him to the MSU stream
+        # hands those halves back, and banks 95-107 become whole 64 KiB
+        # windows -- which is what the packer needs, since the 1.0 roster has
+        # 50 metasprites over 32,752 bytes and only 46 windows that fit one.
         if "terry" in CHARS:
             CNAME_BANKS["terry"] = ("Terry", 95, 95, "$8000")
     os.makedirs(OUT, exist_ok=True)
@@ -21042,10 +21188,14 @@ if __name__ == "__main__":
     # FIGHTER SCALE = SNES: the reduced CHR streams go last, so every arcade
     # slice, voice and ending keeps the offset it always had.
     if build_snes_set():
-        missing = [n for n in CHARS if n not in SNES_SETS]
+        missing = [n for n in CHARS
+                   if n not in SNES_SETS and n not in SNES_EXCLUDE]
         if missing:
             raise SystemExit(f"FIGHTER SCALE: no reduced set for {missing}")
         for name in CHARS:
+            if name not in SNES_SETS:
+                SNES_SLICES[name] = 0xFFFF
+                continue
             msu += b"\0" * ((-len(msu)) % 32768)
             SNES_SLICES[name] = len(msu) // 32768
             msu += SNES_SETS[name].tiles

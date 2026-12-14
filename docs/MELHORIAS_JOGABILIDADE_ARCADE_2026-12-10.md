@@ -1272,3 +1272,123 @@ Isso muda a leitura da seção 11: C2 **não** está pendente "para todo o elenc
 está implementado em 39 personagens e verificado em 55 dos 60 golpes. O que
 resta é (a) corrigir o passo aéreo do audit e (b) confirmar, contra o arcade,
 se os 21 personagens sem linha realmente não têm golpe de comando.
+
+### ROM com o elenco inteiro: Terry no MSU (14/12/2026)
+
+Com a escala SNES valendo para os 64 lutadores, o empacotador passou a falhar
+por **geometria**, não por soma de bytes:
+
+| Medida | Valor |
+| --- | --- |
+| Metasprites do arcade com mais de 32.752 B | 50 |
+| Janelas de ROM capazes de receber um deles (≥ 32.784 B) | 46 |
+| Déficit | **4 janelas** |
+
+Um meta de 35 KB não divide um banco de 64 KB com outro de 35 KB, então
+nenhuma ordem de empacotamento resolve isso (simulei 3.000 ordens aleatórias:
+todas param no mesmo ponto). A tabela SNES já estava comprimida em 18,1%
+(647.923 → 530.892 B de registros), então o caminho foi liberar bancos.
+
+O Terry era o **único** lutador com CHR na ROM: 22 fatias de 32 KiB (704 KiB)
+nas metades altas dos bancos 95–116. Movido para o fluxo do `.msu` como os
+outros 63:
+
+* bancos 95–107 viraram janelas inteiras de 64 KiB;
+* as metades altas de 108–116 voltaram ao pool (9 × 32 KiB);
+* janelas grandes subiram de 46 para **68**, com 50 metas para colocar.
+
+Build real (`build_terry_msu3.log`):
+
+```
+PVS pool: need 3810583, free 4737668, slack 927085
+fighter scale: 64 reduced sets, 39333696 .msu bytes, 531153 table bytes, 182752 projectile CHR bytes
+```
+
+Duas correções de infraestrutura foram necessárias no caminho:
+
+1. **Plano de ROM com os tamanhos reais.** A primeira tentativa reservava
+   `32 × quadros` por clipe, mas um quadro reduzido ocupa uma página OBJ de
+   **1 KiB ou 2 KiB** (depende do número de células). O redutor passou a rodar
+   antes do plano (`snes_effect_gfx()`), e o plano usa `len()` do que será
+   realmente gravado.
+2. **`FightMenuTail`** ganhou o gate do demo sem MSU e cresceu 5 bytes; a
+   seção passou a começar em `$70BB` (primeiro byte livre depois de
+   `TeamOrderNear`, `$7040+123`) em vez de `$70C0`.
+
+**Sem o `.msu` o jogo não abre partida.** Como nenhum lutador tem CHR na ROM,
+a tela de seleção virou um mostruário: o cursor anda pelo elenco inteiro, mas
+toda escolha (A, ou L+R na célula do Rugal) é recusada, com o aviso piscando
+
+```
+NO MSU FILE MATCHING ROM CRC / OR NAME FOUND.
+TIP: UNZIP OR PLACE BOTH FILES / IN THE SAME FOLDER.
+THE GAME NEEDS THIS FILE TO RUN.
+```
+
+e o demo atrativo do título não inicia (volta a esperar). Antes o port
+mostrava "ONLY TERRY AVALIABLE" e travava a escolha no Terry.
+
+**Não verificado ainda:** sprites do Terry vindo do `.msu` em partida real
+(streaming), a expansão dos registros SNES comprimidos na ROM e os testes
+headless de seleção/demo sem `.msu` — dependem da ROM que acabou de linkar.
+
+### Duas falhas de endereçamento do bloco Orochi (14/12/2026)
+
+Ao validar a ROM de 64 sets com o Terry no MSU, **qualquer escolha na tela de
+seleção derrubava o jogo** (tela preta; `gs` virava lixo). O caminho da recusa
+(msuok=0) funcionava, o do pick não — e o corte era o `jsl OrochiPickNearFar`
+que o bloco Orochi acrescentou ao `SelLockN`.
+
+**1. Banco errado por causa do `.BASE $C0` herdado.** O bloco em
+`src/snes/fight_bridge.asm` foi escrito em `.BANK 125 SLOT 0 .ORGA $6F00`
+herdando `.BASE $C0` do trecho acima. Nesse build de 8 MiB (ExHiROM):
+
+| Endereço | O que o hardware lê |
+| --- | --- |
+| `$3D:6F04` (o que o linker emitia) | espelho de **WRAM** (`$00-$3D:0000-$7FFF`) |
+| `$7D:6F04` (correto) | ROM em `$7D6F04` |
+
+Prova: com um patch de 1 byte trocando o banco da chamada para `$7D`, o pick
+de Kyo voltou (`lock1=1`, `sel1=0`); com `$3D` o jogo caía. O
+`PoseCatchUpFar`, logo acima no mesmo banco, já usava `.BASE $00` e por isso
+emitia `$7D:7D00` corretamente. Correção: `.BASE $00` antes do `.BANK 125`.
+As três chamadas (`CampOrochiRouteFar`, `OrochiPickNearFar`,
+`SurvOrochiInjectFar`) passaram de `$3D` para `$7D`, com os bytes no mesmo
+lugar da ROM (`$7D6F00`).
+
+**2. SURVIVOR lia a tabela dos Orochi na WRAM.** `SurvOrochiInjectFar` usava
+`lda.w CampOrochiTrio,y`: endereçamento absoluto segue o DBR, que nesse ponto
+é um banco de WRAM, não o da rotina. O resultado era o id **85** entrando na
+lista de oponentes (medido: `SURV_LIST` continha `…,54,85,63,14`).
+Correção: `lda.l` (long), como o `CampOrochiRoute` já fazia.
+
+Depois das duas correções, o pick trava normalmente para Kyo (0), Iori (1),
+Terry (15) e Chun-Li (46), e os testes `test_fighter_scale_headless`,
+`test_billy_moves_headless` e `test_select_nomsu_headless` passam.
+
+**Ainda não verificado:** a rota Orochi do SURVIVOR/CAMPAIGN em partida real
+(ela depende do MSU e agora injeta 60/61/62 e 63 na lista), e o
+`CampOrochiRouteFar` nas confrontações 4 e 5 do SINGLE/TEAM.
+
+### Testes na ROM de 64 sets com Terry no MSU (14/12/2026)
+
+Build final: `PVS pool: need 3810583, free 4737668, slack 927085`;
+`fighter scale: 64 reduced sets`. ROM `kof98-snes.sfc` de 16:18.
+
+| Teste | Resultado |
+| --- | --- |
+| `test_fighter_scale_headless.py` | PASS (salva/carrega, kyo/iori/terry/chang/mai/billy em SNES, pushbox 21,1 px, golpe forte acerta a 24 px e erra a 90 px, **49 poses vivas** batem com o gerador, 4 registros estreitos / 3 largos) |
+| `test_billy_moves_headless.py` | PASS (Kyoushuu 41, Senpuu 39, Sansetsu 39 de dano) |
+| `test_select_nomsu_headless.py` | PASS (cursor anda, A e L+R recusados, sem travar) |
+| `test_attract_demo_headless.py` | PASS (com MSU par (7,8); sem MSU a demo não inicia) |
+| `test_survivor_practice_headless.py` | PASS (lista com 55 entradas e Orochi injetado, progressão, finais, PRACTICE com HP 200/tempo congelado) |
+| `test_arcade_death_combos_headless.py --require-scripted` | **23 de 24** |
+
+**D05 (Terry × Chizuru) falha com 0 contatos.** Medido quadro a quadro: o
+script pressiona `9` (cima+direita) por 6 quadros, mas o port só sai do
+pré-salto no quadro 9 (estado 14 → 15). A direção já foi solta, então o Terry
+não avança no ar: para em **182 px** com a Chizuru em **206 px** e o golpe
+aéreo erra por ~4 px. Segurando a direção durante o pulo, os golpes conectam
+(95 de dano, sem KO) — o script precisa manter a direção até o salto, como o
+"j9" do arcade. **Não alterei o script** para não inventar entrada; fica para
+re-script/validação com o finder.

@@ -759,3 +759,281 @@ MsuChrPageClamp:
 .INCLUDE "engine/super_lock.asm"      ; multi-hit super victim hold (bank 64)
 
 .INCLUDE "engine/thunder.asm"
+
+; ---------------------------------------------------------------------------
+;  Orochi campaign/selection helpers (bank 125 tail)
+;  The Fight bank and FightMenuTail are both full; bank 125's $6F00 tail is
+;  reserved in build_fight.py (_fixed_rom) so the PVS packer never reuses it.
+;  BASE $00, not the inherited BASE $C0: with BASE $C0 the linker resolves
+;  these labels to CPU $3D:6Fxx, and in this 8 MiB ExHiROM map banks
+;  $00-$3D:0000-$7FFF are the WRAM mirror -- the call landed in RAM.  With
+;  BASE $00 the labels are CPU $7D:6Fxx, the real ROM window.
+; ---------------------------------------------------------------------------
+.BASE $00
+.BANK 125 SLOT 0
+.ORGA $6F00
+.SECTION "OrochiCampaignFar" FORCE
+
+CampOrochiRouteFar:
+    jsr CampOrochiRoute
+    rtl
+
+OrochiPickNearFar:
+    jsr OrochiPickNear
+    rtl
+
+; SURVIVOR list injection: antepenultimate = random trio member, penultimate
+; = Orochi.  Called far from SurvBuild.
+SurvOrochiInjectFar:
+    sep #$20
+    .ACCU 8
+    rep #$10
+    .INDEX 16
+    lda.b msuok
+    beq SOI_out
+    lda.w SURV_COUNT
+    cmp #4
+    bcc SOI_out
+    jsr CampOrochiRand
+    tax                                   ; X = 0..2
+    lda.l CampOrochiTrio,x                ; long: DBR here is a WRAM bank, so
+    pha                                   ;   absolute would read $6FE1 = 85
+    lda.w SURV_COUNT                      ;   (and long,Y does not exist)
+    sec
+    sbc.b #3
+    tax
+    pla
+    sta.w SURV_LIST,x
+    lda.w SURV_COUNT
+    sec
+    sbc.b #2
+    tax
+    lda #OROCHI_ID.b
+    sta.w SURV_LIST,x
+SOI_out:
+    rtl
+
+; Moved out of the Fight section (bank 50 was 165 bytes over after the
+; Orochi route landed there).  Same bank, so the near jsr callers in
+; fight.asm keep resolving.
+; ---------------------------------------------------------------------------
+;  Orochi campaign route
+;    SINGLE/TEAM PLAY, confrontation 4 (antepenultimate): one of the Orochi
+;    trio (single) or the whole trio (team).
+;    Confrontation 5 (penultimate): Orochi himself.
+;  SURVIVOR injects the same forms into its shuffled list in SurvBuild.
+;  Hidden forms stream their CHR from MSU-1, so without the data file the
+;  normal route is kept untouched.
+; ---------------------------------------------------------------------------
+CampOrochiRoute:
+    sep #$20
+    .ACCU 8
+    lda.b msuok
+    beq COR_out
+    lda.w G_MODE
+    cmp #1
+    beq COR_mode
+    cmp #2
+    beq COR_mode
+COR_out:
+    rts
+COR_mode:
+    lda.w C_IDX
+    cmp #4
+    beq COR_trio
+    cmp #5
+    beq COR_orochi
+    rts
+
+COR_trio:
+    jsr CampOrochiRand
+    tax
+    lda.l CampOrochiTrio,x
+    sta.b scr0
+    bra COR_place
+COR_orochi:
+    lda #OROCHI_ID.b
+    sta.b scr0
+
+COR_place:
+    lda.w G_MODE
+    cmp #2
+    beq COR_team
+    ; single: replace the CPU side only
+    lda.w C_HUMAN_SIDE
+    bne COR_single_cpu1
+    lda.b scr0
+    sta.b sel2
+    rts
+COR_single_cpu1:
+    lda.b scr0
+    sta.b sel1
+    rts
+
+COR_team:
+    lda.w C_HUMAN_SIDE
+    bne COR_team_cpu1
+    lda.w C_IDX
+    cmp #4
+    beq COR_trio2
+    ; penultimate team: Orochi in the first CPU slot
+    lda.b scr0
+    sta.w T_TEAM2
+    rts
+COR_trio2:
+    jsr CampOrochiRand
+    tax
+    ldy #0
+-   lda.l CampOrochiTrio,x
+    sta.w T_TEAM2,y
+    inx
+    cpx #3
+    bcc +
+    ldx #0
++   iny
+    cpy #3
+    bcc -
+    rts
+COR_team_cpu1:
+    lda.w C_IDX
+    cmp #4
+    beq COR_trio1
+    lda.b scr0
+    sta.w T_TEAM1
+    rts
+COR_trio1:
+    jsr CampOrochiRand
+    tax
+    ldy #0
+-   lda.l CampOrochiTrio,x
+    sta.w T_TEAM1,y
+    inx
+    cpx #3
+    bcc +
+    ldx #0
++   iny
+    cpy #3
+    bcc -
+    rts
+
+; A = random 0..2 (rng ^ frame counter, folded).
+CampOrochiRand:
+    inc.b rng
+    lda.b rng
+    eor.b framecnt
+COR_mod3:
+    cmp #3
+    bcc +
+    sec
+    sbc #3
+    bra COR_mod3
++   rts
+
+CampOrochiTrio:
+    .db OROCHICH_ID, OROCHISH_ID, OROCHIYA_ID
+
+
+; A8 candidate, X16 pad offset -> A = replacement Orochi form, or $FF to keep
+; the base fighter.  Called far from MkSelectFar (bank 122 is full); the
+; hidden forms only exist with the MSU data file and for human picks.
+OrochiPickFar:
+    php
+    sep #$20
+    .ACCU 8
+    rep #$10
+    .INDEX 16
+    phx
+    sta.b scr3
+    lda.b msuok
+    beq OPF_none
+    cpx #0
+    bne OPF_p2
+    lda.b cpu1
+    bra OPF_cpu
+OPF_p2:
+    lda.b cpu2
+OPF_cpu:
+    bne OPF_none
+    lda.b scr3
+    cmp #CHRIS_ID.b
+    beq OPF_chris
+    cmp #SHERMIE_ID.b
+    beq OPF_shermie
+    cmp #YASHIRO_ID.b
+    beq OPF_yashiro
+OPF_none:
+    lda #$FF.b
+OPF_out:
+    plx
+    plp
+    rtl
+
+OPF_chris:
+    rep #$20
+    .ACCU 16
+    lda FP+F_JOY,x
+    and #(JOY_L|JOY_R).w
+    cmp #(JOY_L|JOY_R).w
+    sep #$20
+    .ACCU 8
+    beq OPF_orochi
+    rep #$20
+    .ACCU 16
+    lda FP+F_JOY,x
+    and #JOY_L.w
+    sep #$20
+    .ACCU 8
+    bne OPF_ochris
+    bra OPF_none
+OPF_orochi:
+    lda #OROCHI_ID.b
+    bra OPF_out
+OPF_ochris:
+    lda #OROCHICH_ID.b
+    bra OPF_out
+
+OPF_shermie:
+    rep #$20
+    .ACCU 16
+    lda FP+F_JOY,x
+    and #JOY_L.w
+    sep #$20
+    .ACCU 8
+    bne OPF_oshermie
+    bra OPF_none
+OPF_oshermie:
+    lda #OROCHISH_ID.b
+    bra OPF_out
+
+OPF_yashiro:
+    rep #$20
+    .ACCU 16
+    lda FP+F_JOY,x
+    and #JOY_L.w
+    sep #$20
+    .ACCU 8
+    bne OPF_oyashiro
+    bra OPF_none
+OPF_oyashiro:
+    lda #OROCHIYA_ID.b
+    bra OPF_out
+
+; Near wrapper for the selection hook: X = pad offset from the side byte,
+; A = replacement or $FF.  Updates scr5 directly so the caller only emits a
+; 3-byte jsr (the Fight bank had 27 bytes too many).
+OrochiPickNear:
+    sep #$20
+    .ACCU 8
+    lda.b scr6
+    beq +
+    ldx #FP2OFS.w
+    bra ++
++   ldx #0
+++  lda.b scr5
+    jsl OrochiPickFar
+    cmp #$FF.b
+    beq +
+    sta.b scr5
++   rts
+
+.ENDS

@@ -239,15 +239,26 @@ def pack_sprite(pix, w, h, ax, ay, old_shift=(0, 0)):
         block[:8, :8] = img[hy * 8:hy * 8 + 8, hx * 8:hx * 8 + 8]
         put(s, _tiles(block)[0])
     head = struct.pack("<BB", len(bigs), len(smalls))
-    tail = struct.pack("<Bbb", top, x0 if cells else 0, y0 if cells else 0)
+    # 8x8 cells: one byte each, dx | dy << 4, while both stay inside a
+    # whole 16x16 cell (0..15).  A pose wider than eight cells (some supers)
+    # keeps the explicit 2-byte form; ``top`` needs only 7 of its 8 bits, so
+    # its bit 7 says which form this record uses.
+    wide = any(hx > 15 or hy > 15 for hx, hy in smalls)
+    assert top < 0x80
+    tail = struct.pack("<Bbb", top | (0x80 if wide else 0),
+                       x0 if cells else 0, y0 if cells else 0)
     tail += bytes(cy << 4 | cx for cx, cy, _q in bigs)
-    tail += b"".join(bytes(p) for p in smalls)
+    if wide:
+        tail += b"".join(bytes(p) for p in smalls)
+    else:
+        tail += bytes(hx | hy << 4 for hx, hy in smalls)
     return bytes(page[:top * 32]), (head, tail), lost
 
 
 def expand(rec):
     """Reference decoder (tests): compact record -> engine metasprite."""
     nb, ns, first, top, x0, y0 = struct.unpack_from("<BBHBbb", rec)
+    wide, top = top & 0x80, top & 0x7F
     out = bytearray(struct.pack("<BHH4x", nb + ns, first, top * 32))
     p = 7
     for j in range(nb):
@@ -256,10 +267,14 @@ def expand(rec):
                            (y0 + (c & 0xF0)) & 255, big_tile(j))
     seq = small_tiles(nb)
     for _ in range(ns):
-        out += struct.pack("<BBH", (x0 + rec[p] * 8) & 255,
-                           (y0 + rec[p + 1] * 8) & 255,
+        if wide:
+            hx, hy = rec[p], rec[p + 1]; p += 2
+        else:
+            cell = rec[p]; p += 1
+            hx, hy = cell & 15, cell >> 4
+        out += struct.pack("<BBH", (x0 + hx * 8) & 255,
+                           (y0 + hy * 8) & 255,
                            next(seq) | 0x8000)
-        p += 2
     assert p == len(rec)
     return bytes(out)
 
@@ -269,7 +284,9 @@ class Reducer:
 
     def __init__(self):
         self.tiles = bytearray()
-        self.records = []
+        self.records = []              # unique records only
+        self.index = []                # sprite id -> unique record index
+        self.by_key = {}               # (tiles, head, tail) -> record index
         self.lost = 0
         self.fitted = 0                 # poses drawn below SCALE_X/SCALE_Y
 
@@ -280,33 +297,61 @@ class Reducer:
             pix, w, h, ax, ay = scale_indexed(
                 src, sprite.w, sprite.h, sprite.ax, sprite.ay, pal,
                 SCALE_X * f, SCALE_Y * f)
-            data, rec, lost = pack_sprite(pix, w, h, ax, ay, old_shift)
+            try:
+                data, rec, lost = pack_sprite(pix, w, h, ax, ay, old_shift)
+            except struct.error:
+                # The record keeps the anchor offset in signed bytes, so a
+                # pose that reaches past -128 px above or left of the anchor
+                # cannot be expressed at this factor (Chang's full-size
+                # hold pose lands at -129 by one pixel).  Draw it a little
+                # smaller still, for the same reason as FIT itself.
+                continue
             share = lost / max(1, sum(map(bool, pix)))
             if best is None or share < best[0]:
                 best = share, data, rec, lost
             if share <= FIT_LOSS:
                 break
+        if best is None:
+            raise ValueError(f"pose does not fit any FIT factor: "
+                             f"{sprite.w}x{sprite.h}")
         _share, data, (head, tail), lost = best
+        key = (bytes(data), bytes(head), bytes(tail))
+        hit = self.by_key.get(key)
+        if hit is not None:
+            # Identical geometry and pixels: share one record and its tiles
+            # instead of storing a second copy in the ROM table.
+            self.index.append(hit)
+            return
         self.fitted += f < 1
         # A pose's tiles must not straddle a 32 KiB .msu slice.
         used = len(self.tiles) % 32768
         if used + len(data) > 32768:
             self.tiles += bytes(32768 - used)
+        self.by_key[key] = len(self.records)
         self.records.append(
             head + struct.pack("<H", len(self.tiles) // 32) + tail)
+        self.index.append(len(self.records) - 1)
         self.tiles += data
         self.lost += lost
 
     def blob_size(self):
-        return sum(2 + len(r) for r in self.records)
+        # One 2-byte pointer per sprite id, then the unique records.
+        return 2 * len(self.index) + sum(len(r) for r in self.records)
 
 
-def asm_blob(name, records):
-    """<name>SnesOfs: pointers into the compact records that follow."""
-    out, ofs = [f"{name}SnesOfs:\n"], 0
+def asm_blob(name, records, index=None):
+    """<name>SnesOfs: pointers into the compact records that follow.
+
+    ``index`` maps each sprite id to a unique record; identical poses share
+    one record (and one copy of its tiles)."""
+    offsets, ofs = [], 0
     for r in records:
-        out.append(f"    .dw {name}SnesRec+{ofs}\n")
+        offsets.append(ofs)
         ofs += len(r)
+    ids = range(len(records)) if index is None else index
+    out = [f"{name}SnesOfs:\n"]
+    for i in ids:
+        out.append(f"    .dw {name}SnesRec+{offsets[i]}\n")
     out.append(f"{name}SnesRec:\n")
     for r in records:
         out.append("    .db " + ",".join(f"${b:02X}" for b in r) + "\n")

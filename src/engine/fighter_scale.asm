@@ -93,10 +93,20 @@ SVB_load:
 SVB_done:
     ; Per-side SNES box gain (FscRow fills it once the char is resolved).
     ; Cold WRAM can hold anything, and a zero here means "no correction".
-    stz.w HO_GID
-    stz.w HO_GID+2
-    stz.w HO_SIDE
-    stz.w HO_SIDE+1
+    ; STZ has no long address, and A may arrive 8- or 16-bit (the save path
+    ; returns from ApplyDifficulty with A16), so pin the width or the second
+    ; store of each pair walks into the neighbour byte.
+    sep #$20
+    .ACCU 8
+    lda #0
+    sta.l HO_GID
+    sta.l HO_GID+1
+    sta.l HO_GID+2
+    sta.l HO_GID+3
+    sta.l HO_SIDE
+    sta.l HO_SIDE+1
+    rep #$20
+    .ACCU 16
     jsl FighterScaleApplyFar
     plp
     rtl
@@ -375,13 +385,20 @@ FscBoxFar:
     ; pass.  Ids: 1 = 1.171875 (+1/8 +1/32 +1/64), 2 = 1.25 (+1/4),
     ; 3 = 1.375; 0 keeps the plain 0.878 all other fighters use.
     phy                                 ; BoxDecodeS callers walk with Y
-    ldy.w HO_SIDE
-    lda.w HO_GID,y
+    lda.l HO_SIDE                       ; word: fighter of the box
+    tay
+    tya                                 ; wla-dx has no long,Y: pick the side
+    beq FBX_gid0
+    lda.l HO_GID+2
+    bra FBX_gidhave
+FBX_gid0:
+    lda.l HO_GID
+FBX_gidhave:
     and #$00FF.w
     beq FBX_nogain
     sep #$20
     .ACCU 8
-    sta.w HO_GAINID
+    sta.l HO_GAINID
     rep #$20
     .ACCU 16
     lda scr0
@@ -410,8 +427,8 @@ FBX_out:
 ; the rounding error stays under a pixel.
 FscGrow:
     .ACCU 16
-    sta.w HO_GTMP
-    lda.w HO_GAINID
+    sta.l HO_GTMP
+    lda.l HO_GAINID
     and #$00FF.w
     beq FG_out
     cmp #2.w
@@ -419,46 +436,46 @@ FscGrow:
     cmp #3.w
     beq FG_three8
     ; id 1: +1/8 +1/32 +1/64
-    lda.w HO_GTMP
+    lda.l HO_GTMP
     ldx #3
     jsr FscAsr
-    sta.w HO_GTMP2
-    lda.w HO_GTMP
+    sta.l HO_GTMP2
+    lda.l HO_GTMP
     ldx #5
     jsr FscAsr
     clc
-    adc.w HO_GTMP2
-    sta.w HO_GTMP2
-    lda.w HO_GTMP
+    adc.l HO_GTMP2
+    sta.l HO_GTMP2
+    lda.l HO_GTMP
     ldx #6
     jsr FscAsr
     clc
-    adc.w HO_GTMP2
+    adc.l HO_GTMP2
     clc
-    adc.w HO_GTMP
+    adc.l HO_GTMP
     rts
 FG_quarter:
-    lda.w HO_GTMP
+    lda.l HO_GTMP
     ldx #2
     jsr FscAsr
     clc
-    adc.w HO_GTMP
+    adc.l HO_GTMP
     rts
 FG_three8:
-    lda.w HO_GTMP
+    lda.l HO_GTMP
     ldx #2
     jsr FscAsr
-    sta.w HO_GTMP2
-    lda.w HO_GTMP
+    sta.l HO_GTMP2
+    lda.l HO_GTMP
     ldx #3
     jsr FscAsr
     clc
-    adc.w HO_GTMP2
+    adc.l HO_GTMP2
     clc
-    adc.w HO_GTMP
+    adc.l HO_GTMP
     rts
 FG_out:
-    lda.w HO_GTMP
+    lda.l HO_GTMP
     rts
 
 ; A16 >> X, arithmetic (bit 15 copied in), X >= 1.  Clobbers X only.
@@ -670,11 +687,19 @@ FSR_find:
 FSR_store:
     txa
     sta.w FSC_ROW,y
-    ; SNES box gain: fighters whose reduced set was built from the full-size
-    ; art (Billy, Chang) need 1/char_scale on top of the 0.878 pass.  The id
-    ; comes from SnesCharTab+5 and is consumed by FscGrow.
     cmp #$FFFF.w
     beq FSR_nogain
+    ; Characters excluded from the reduced set carry a $FFFF offset.  Make
+    ; the cached row a sentinel so the shared tail returns C=0 (full art).
+    lda.l SnesCharTab+2,x
+    cmp #$FFFF.w
+    bne +
+    lda #$FFFF.w
+    sta.w FSC_ROW,y
+    bra FSR_nogain
++   ; SNES box gain: fighters whose reduced set was built from the full-size
+    ; art (Billy, Chang) need 1/char_scale on top of the 0.878 pass.  The id
+    ; comes from SnesCharTab+5 and is consumed by FscGrow.
     lda.l SnesCharTab+5,x
     and #$00FF.w
     bra FSR_setgain
@@ -683,7 +708,13 @@ FSR_nogain:
 FSR_setgain:
     sep #$20
     .ACCU 8
-    sta.w HO_GID,y
+    cpy #0                              ; no long,Y: the two sides are +0/+2
+    beq FSR_gid0
+    sta.l HO_GID+2
+    bra FSR_gidend
+FSR_gid0:
+    sta.l HO_GID
+FSR_gidend:
     rep #$20
     .ACCU 16
 FSR_have:
@@ -757,8 +788,8 @@ FPR_expand:
 
 ; Compact record at lptr -> engine metasprite at $7F:scr6.
 ;   +0 16x16 cells  +1 8x8 cells  +2.w first tile  +4 tiles  +5 x0  +6 y0
-;   then one byte per 16x16 cell (cy<<4 | cx, in 16 px), then two per 8x8
-;   cell (hx, hy, in 8 px).  Tile numbers are implied by the order.
+;   then one byte per 16x16 cell (cy<<4 | cx, in 16 px), then one per 8x8
+;   cell (hx | hy<<4, in 8 px).  Tile numbers are implied by the order.
 FscExpand:
     .ACCU 16
     .INDEX 16
@@ -779,12 +810,21 @@ FscExpand:
     ldy #4
     lda [lptr],y
     and #$00FF.w
+    pha
+    and #$007F.w                        ; bit 7: 8x8 cells are 2 bytes wide
     asl a
     asl a
     asl a
     asl a
     asl a
     sta.l $7F0003,x                     ; CHR bytes
+    pla
+    and #$0080.w
+    sep #$20
+    .ACCU 8
+    sta scr5                            ; 0 = nibbles, $80 = hx, hy
+    rep #$20
+    .ACCU 16
     lda lptr                            ; (bounding box: unused at run time)
     sta.l $7F0005,x                     ; which record this is, for FscPrepFar
     lda lptr+2
@@ -837,7 +877,9 @@ FXE_big:
     bne FXE_big
 FXE_small:
     lda scr0+1
-    beq FXE_done
+    bne +
+    jmp FXE_done                        ; out of range of a short branch
++
     ; 8x8 cells take the tiles the 16x16 ones left: the rest of the current
     ; row, then the second row past them, then everything below.
     lda scr2
@@ -848,7 +890,48 @@ FXE_small:
     clc
     adc #$10.b
     sta scr4                            ; second row: skip those columns
+    lda scr5
+    bne FXE_wide
 FXE_cell:
+    lda [lptr],y                        ; hx | hy << 4
+    iny
+    sta scr5
+    and #$0F.b
+    asl a
+    asl a
+    asl a
+    clc
+    adc scr1
+    sta.l $7F0009,x                     ; dx
+    lda scr5
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    asl a
+    asl a
+    asl a
+    clc
+    adc scr1+1
+    sta.l $7F000A,x                     ; dy
+    lda scr2
+    sta.l $7F000B,x
+    inc a
+    cmp scr4
+    bne +
+    clc
+    adc scr3
++   sta scr2
+    lda #$80.b                          ; 8x8
+    sta.l $7F000C,x
+    inx
+    inx
+    inx
+    inx
+    dec scr0+1
+    bne FXE_cell
+    bra FXE_done
+FXE_wide:                               ; same cells, explicit hx, hy bytes
     lda [lptr],y
     asl a
     asl a
@@ -873,14 +956,14 @@ FXE_cell:
     clc
     adc scr3
 +   sta scr2
-    lda #$80.b                          ; 8x8
+    lda #$80.b
     sta.l $7F000C,x
     inx
     inx
     inx
     inx
     dec scr0+1
-    bne FXE_cell
+    bne FXE_wide
 FXE_done:
     rep #$20
     .ACCU 16

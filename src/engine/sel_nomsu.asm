@@ -1,13 +1,14 @@
 ; ============================================================================
 ; sel_nomsu.asm — character select without the .msu data file.
 ;
-; Only Terry's CHR is linked into the ROM (RomFlags), so without MSU-1 the
-; select screen parks both cursors on Terry and shows a blinking red notice
-; in the middle of the screen on BG3:
+; Every fighter's CHR streams from the .msu data file, so a ROM without it
+; cannot start a match at all.  The select screen stays usable as a viewer:
+; the cursor walks the roster, every pick is refused, and a blinking red
+; notice sits in the middle of the screen on BG3:
 ;
 ;   NO MSU FILE MATCHING ROM CRC / OR NAME FOUND.
 ;   TIP: UNZIP OR PLACE BOTH FILES / IN THE SAME FOLDER.
-;   ONLY TERRY AVAILABLE.
+;   THE GAME NEEDS THIS FILE TO RUN.
 ;
 ; VRAM on the select screen: BG2 chr $0000-$117F, BG1 map $1800, BG2 map
 ; $1C00, OBJ $2000-$3FFF, BG1 chr $4000+.  The notice uses the free gap:
@@ -28,7 +29,6 @@
 .DEFINE SNM_MAPW    $1400               ; BG3 32x32 map
 .DEFINE SNM_TILE0   $2030               ; tile 48 (glyph 0 = space), prio 1
 .DEFINE SNM_CLEAR   $2061               ; tile 97: transparent, prio 1
-.DEFINE SNM_TERRY   15                  ; the only ROM-resident fighter
 .DEFINE SNM_RED     $001F
 .DEFINE SNM_SHADOW  $0000
 
@@ -44,13 +44,6 @@ SelNoMsuSetupFar:
     rtl
 +   rep #$10
     .INDEX 16
-    ; --- both cursors on Terry ---
-    lda #SNM_TERRY.b
-    sta.b sel1
-    sta.b sel2
-    lda.l SelChrCell+SNM_TERRY
-    sta.w SCUR1
-    sta.w SCUR2
     ; --- font: 4bpp planes 0/1 -> 2bpp, body 3->1, shadow 1->2 ---
     lda #$80.b
     sta.l $002115                        ; word increment after $2119
@@ -201,8 +194,8 @@ SelNoMsuText:
     .db 30,20,9,16,38,0,21,14,26,9,16,0,15,18,0,16,12,1,3,5,0,2,15,20,8,0,6,9,12,5,19
     .dw $15C6                       ; row 14: IN THE SAME FOLDER.
     .db 19,9,14,0,20,8,5,0,19,1,13,5,0,6,15,12,4,5,18,37
-    .dw $1605                       ; row 16: ONLY TERRY AVAILABLE.
-    .db 21,15,14,12,25,0,20,5,18,18,25,0,1,22,1,9,12,1,2,12,5,37
+    .dw $1600                       ; row 16: THE GAME NEEDS THIS FILE TO RUN.
+    .db 20,8,5,0,7,1,13,5,0,14,5,5,4,19,0,20,8,9,19,0,6,9,12,5,0,20,15,0,18,21,14,37
     .dw 0
 
 .ENDS

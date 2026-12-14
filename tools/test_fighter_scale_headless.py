@@ -308,6 +308,48 @@ def test_expand():
         core.close()
 
 
+def test_record_encoding():
+    """pack_sprite()/expand(): narrow and wide 8x8 record forms.
+
+    Poses up to eight cells wide store each 8x8 offset in one byte
+    (``hx | hy << 4``); wider poses keep the two-byte form and flag it in
+    bit 7 of ``top``.  The wide path is what the ROM decoder reads for the
+    supers, so it must stay lossless and self-terminating.
+    """
+    import random
+    rng = random.Random(7)
+    wide_seen = narrow_seen = 0
+    for w, h, dense in ((32, 32, False), (64, 48, False), (96, 64, False),
+                        (144, 32, False), (160, 64, False), (192, 48, False),
+                        (64, 64, True)):
+        pix = bytearray(w * h)
+        if dense:
+            for y in range(h):
+                for x in range(w):
+                    if rng.random() < 0.04:
+                        pix[y * w + x] = rng.randrange(1, 16)
+        else:
+            # One pixel per 16x16 cell: every cell is a single 8x8 quadrant,
+            # so the packer keeps the compact cell list all the way to the
+            # right edge and the record has to choose the wide form.
+            for cy in range(0, h, 16):
+                for cx in range(0, w, 16):
+                    pix[(cy + 1) * w + cx + 1] = 5
+        data, (head, tail), lost = fighter_scale.pack_sprite(
+            pix, w, h, w // 2, h - 8)
+        rec = head + (0).to_bytes(2, "little") + tail   # first tile word
+        out = fighter_scale.expand(rec)
+        nb, ns = rec[0], rec[1]
+        assert len(out) == 9 + 4 * (nb + ns), (w, h, len(out), nb, ns)
+        assert len(data) <= 96 * 32
+        if rec[4] & 0x80:
+            wide_seen += 1
+        else:
+            narrow_seen += 1
+    assert narrow_seen and wide_seen, (narrow_seen, wide_seen)
+    print(f"PASS record encoding: {narrow_seen} narrow / {wide_seen} wide")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--core", default=CORE)
@@ -317,6 +359,7 @@ if __name__ == "__main__":
     CORE, ROM = args.core, args.rom
     if args.shots:
         args.shots.mkdir(parents=True, exist_ok=True)
+    test_record_encoding()
     test_save(args.shots)
     test_fight(args.shots)
     test_expand()

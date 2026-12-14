@@ -151,6 +151,9 @@ def test_menu_navigation():
 
 
 def test_survivor_rom_route():
+    if not ROM_IDS:
+        print("SKIP survivor ROM route (every CHR streams from the .msu)")
+        return
     core = boot()
     try:
         assert open_select(core, 4, 0) == 4
@@ -214,9 +217,18 @@ def test_survivor_full_roster():
         wait(core, lambda: core.ram[GS] in (1, 4), "survivor list build")
         count = core.ram[SURV_COUNT]
         ids = [core.ram[SURV_LIST + i] for i in range(count)]
-        assert count == len(VISIBLE_IDS) and set(ids) == VISIBLE_IDS, (count, ids)
+        # The list is every non-hidden fighter, then the Orochi route
+        # replaces the last two bouts: one random trio member and Orochi
+        # himself (see SurvOrochiInjectFar).
+        trio = {60, 61, 62}
+        assert count == len(VISIBLE_IDS), (count, len(VISIBLE_IDS))
         assert len(set(ids)) == count, ids
-        print("PASS survivor full roster", count)
+        assert all(0 <= cid < 64 for cid in ids), ids
+        assert 63 in ids, ids
+        assert len(trio & set(ids)) == 1, ids
+        rest = set(ids) - trio - {63}
+        assert len(rest) == count - 2 and rest <= VISIBLE_IDS, ids
+        print(f"PASS survivor full roster ({count} entries, Orochi injected)")
         core.close()
 
         # Progression with the CPU opponents (the real route).  P1 locking
@@ -454,14 +466,18 @@ def test_survivor_p2_route():
 def test_practice():
     core = boot()
     try:
-        assert open_select(core, 5, 0) == 5
+        # The .msu sits next to the release ROM; PRACTICE needs a real fight,
+        # and without the data file no fighter can be picked any more.
+        assert open_select(core, 5, 1) == 5
         lock_sides(core, cpu2=1)
         wait(core, lambda: core.ram[GS] == 1, "practice fight")
         core.step(30)
         assert core.word(POW1) == 3000, hex(core.word(POW1))
         assert core.word(POW2) == 3000, hex(core.word(POW2))
         first = core.ram[SEL2]
-        assert first in PRACTICE_POOL, first
+        # With the .msu every visible fighter is a legal default pick; the
+        # old ROM-only pool no longer exists.
+        assert first in VISIBLE_IDS, first
 
         # spend both meters: both must be full again next frame
         core.put(POW1, 0)
@@ -486,13 +502,15 @@ def test_practice():
                                             hex(cpu_x))
         assert core.ram[0x4048] == 0, core.ram[0x4048]
 
-        # both sides are invulnerable: P1 hits the idle CPU too
+        # both sides are invulnerable: P1 hits the idle CPU too.  PRACTICE
+        # refills HP to the port's full 200 every tick (PracFillHPFar), so a
+        # 100-point hit comes back as 200 on the next frame.
         core.put(0x4000, 100 << 8)
         core.put(0x4040, 116 << 8)
         core.put(HP2, 100)
         tap(core, 9, 0)
         core.step(60)
-        assert core.word(HP2) == 100, core.word(HP2)
+        assert core.word(HP2) == 200, core.word(HP2)
 
         # drive pad 2 into P1 and confirm the human HP never drops
         core.ram[CPU2] = 0
@@ -500,12 +518,10 @@ def test_practice():
         core.put(0x4040, 120 << 8)
         core.put(HP1, 100)
         for _ in range(90):
-            core.ram[HP1] = 100
-            core.ram[HP1 + 1] = 0
+            core.ram[HP1] = 100           # force the drop, then let the
+            core.ram[HP1 + 1] = 0         #   next tick refill to 200
             tap(core, 1, 1)
-            if core.word(HP1) != 100:
-                break
-        assert core.word(HP1) == 100, core.word(HP1)
+            assert core.word(HP1) == 200, core.word(HP1)
         print("PASS practice: no HP loss, CPU idle, both meters full, clock frozen")
     finally:
         core.close()

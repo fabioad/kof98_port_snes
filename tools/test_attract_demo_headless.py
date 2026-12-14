@@ -5,8 +5,8 @@ Boots the release ROM in Snes9x, skips the opening with START, forces the
 title idle deadline and checks the CPU-vs-CPU bout.  Cases:
 
 * with the release .msu present, streamed fighters are eligible;
-* in a temp directory without the .msu, only RomFlags=1 (ROM) fighters are
-  picked, so the demo never streams tiles from a missing data file;
+* in a temp directory without the .msu no fighter has CHR, so DemoEnter keeps
+  the title and the demo never starts;
 * START or A on either pad leaves the bout immediately for PRESS START.
 
 After a winner the KO fall plays and the demo cuts to the opening intro, just
@@ -15,6 +15,7 @@ the clock.  The 30 s clock is forced from the engine's own idle counter, so the
 test does not wait 22 real seconds before the demo starts.
 """
 import argparse
+import re
 import shutil
 import sys
 import tempfile
@@ -35,8 +36,20 @@ S_WAIT = 0xF074
 HP1, HP2 = 0x4010, 0x4050
 X1, X2 = 0x4000, 0x4040
 ROUNDWIN = 0x1083
-ROM_IDS = {0, 1, 2, 12, 13, 15}       # kyo, iori, shingo, benimaru,
-                                      # daimon, terry (CHR in the ROM)
+
+def _rom_ids():
+    """RomFlags=1 fighters (CHR linked into the ROM).  Empty in the release
+    build: every CHR set streams from the .msu."""
+    path = ROOT / "build/gen_fight/newchars_tabs.inc"
+    if path.exists():
+        match = re.search(r"RomFlags:\s*\.db\s+([0-9,\s]+)", path.read_text())
+        if match:
+            flags = [int(v) for v in match.group(1).split(",")]
+            return {i for i, flag in enumerate(flags) if flag}
+    return set()
+
+
+ROM_IDS = _rom_ids()
 
 
 def tap(core, button, port=0):
@@ -94,15 +107,21 @@ def run_case(core_path, rom, expect_msu):
         reach_title(core)
         assert core.ram[MSUOK] == expect_msu, \
             f'msuok={core.ram[MSUOK]} expected {expect_msu}'
+        if not expect_msu:
+            # No data file, no CHR: DemoEnter must keep the title and wait.
+            core.buttons = [set(), set()]
+            core.put(S_WAIT, 1329)
+            for _ in range(300):
+                core.step()
+                assert core.ram[DM_ON] == 0, \
+                    'attract demo started without the .msu file'
+                assert core.word(GS) == 0, \
+                    f'left the title without the .msu: gs={core.word(GS)}'
+            return
         start_demo(core)
         assert core.word(G_MODE) == 0, 'demo must use free-versus staging'
         assert core.ram[CPU1] == 1 and core.ram[CPU2] == 1, \
             'both demo sides must be CPU-driven'
-        if not expect_msu:
-            assert core.ram[SEL1] in ROM_IDS, \
-                f'P1 picked MSU-only char {core.ram[SEL1]} without MSU'
-            assert core.ram[SEL2] in ROM_IDS, \
-                f'P2 picked MSU-only char {core.ram[SEL2]} without MSU'
         first_tick = core.word(DM_TICK)
         first_pair = (core.ram[SEL1], core.ram[SEL2])
 
@@ -141,8 +160,6 @@ def run_case(core_path, rom, expect_msu):
         assert core.ram[DM_ON] == 1, 'demo flag lost on reroll'
         assert core.word(DM_TICK) <= ko_tick, 'reroll reset the 30 s clock'
         new_pair = (core.ram[SEL1], core.ram[SEL2])
-        if not expect_msu:
-            assert new_pair[0] in ROM_IDS and new_pair[1] in ROM_IDS
 
         # With MSU present, the pool includes streamed fighters; two random
         # pairs are enough to prove the demo is not stuck on the ROM subset.

@@ -3380,7 +3380,15 @@ CharFlags:
 SelLockN:
     sep #$20
     .ACCU 8
-    stx.b scr6
+    ; Every fighter's CHR streams from the .msu data file now, so without it
+    ; a locked pick would load blank tiles.  Refuse the press and leave the
+    ; blinking notice to explain: the select screen is a viewer until the
+    ; file is in place.  The refusal is a jmp: SL_denied sits past the range
+    ; of a short branch.
+    lda.b msuok
+    bne +
+    jmp SL_denied
++   stx.b scr6
 SL_cell:
     ldx.b scr6
     lda.w SCUR1,x
@@ -3429,6 +3437,8 @@ SL_not_rugal:
     lda.b scr5
     jsl MkSelectFar
     sta.b scr5
+    ; Orochi forms: bank 50 tail helper (MrKarateCode's slot is full).
+    jsl OrochiPickNearFar
     ; Kyo EX variants: L = Nests, R = Ash.  Only on the Kyo cell and only
     ; with the MSU data file present; otherwise the normal Kyo pick stands.
     lda.b scr5
@@ -3520,6 +3530,7 @@ SLC_regular:
 .ELSE
     lda.b msuok
     bne SLC_go                            ; msu present -> anything legal
+    rts                                   ; no .msu: nothing is selectable
 .ENDIF
 SLC_try:
     ldx.b scr5
@@ -17729,6 +17740,8 @@ SB_boss_put:
     lda #14.b
     sta.w SURV_LIST,x
 SB_done:
+    ; Orochi forms in the last two bouts before Omega Rugal (bank 125).
+    jsl SurvOrochiInjectFar
     rep #$10
     .INDEX 16
     rts
@@ -18116,9 +18129,9 @@ CT2_store_history:
     bcc CT2_member
     rts
 
+
 ; Called once when the selection locks -> fight 1 of a campaign.
-CampStart:
-    jsl MkResetFar
+CampStart:    jsl MkResetFar
     sep #$30
     .ACCU 8
     .INDEX 8
@@ -18222,8 +18235,10 @@ CampNext:
     cmp #2
     beq +
     jsr CampPickSel2                      ; single: next unused CPU char
+    jsl CampOrochiRouteFar                   ; penultimate/antepenultimate forms
     jmp CNF_go
 +   jsr CampPickTeam2                     ; team: fresh CPU trio
+    jsl CampOrochiRouteFar
     stz.w T_I1                            ;   player trio back to full health
     stz.w T_I2
     jmp CNF_go
@@ -19603,9 +19618,6 @@ MkCall_OpnEnter:
     jmp OpnEnter
 
 .INCLUDE "engine/menucore.asm"
-
-
-.ENDS
 
 ; ---------------------------------------------------------------------------
 ; Per-fighter OAM draw cache.  A fighter whose pose, page, position, offsets
@@ -22270,9 +22282,9 @@ AGS_clear:
 
 ; ---------------------------------------------------------------------------
 ; Select cursor movement lives outside the full Fight bank.  Without MSU the
-; cursor steps over characters whose sprite CHR can only come from the .msu
-; file; with MSU present all cells remain freely selectable.  SelMove in the
-; Fight bank calls here with jsl and this routine returns with rtl.
+; cursor still walks the whole roster: no fighter keeps CHR in the ROM any
+; more, so SelLockN refuses every pick and the blinking notice explains why.
+; SelMove in the Fight bank calls here with jsl, and this routine rtl's.
 ; ---------------------------------------------------------------------------
 .BANK 126 SLOT 0
 .ORGA $CC00                            ; free tail after YouLoseCode ($CAAA);
@@ -22350,33 +22362,9 @@ SMC_go:
     .ACCU 8
     lda.l SelMoveTab,x                    ; neighbor cell (or same)
     sta.l selcand
-    ; Without MSU the ROM-resident roster is sparse and the left edge of
-    ; Terry's cell would dead-end.  Link it to Shingo's cell so the legal
-    ; fighters stay reachable with a plain cursor walk.
-    lda.b msuok
-    bne SMC_cand_ready
-    lda.b scr4
-    bne SMC_cand_ready                    ; only LEFT (direction 0)
-    lda.b scr6
-    and #$03.b
-    tax
-    lda.w SCUR1,x
-    rep #$20
-    .ACCU 16
-    and #$00FF.w
-    tax
-    sep #$20
-    .ACCU 8
-    lda.l SelCellChr,x
-    cmp #15.b                             ; Terry
-    bne SMC_cand_ready
-    lda #36.b                             ; Shingo's cell
-    sta.l selcand
 SMC_cand_ready:
     lda #0
     sta.l selfallback
-    lda.b msuok
-    bne SMC_take                           ; MSU present: free selection
 SMC_val:
     lda.b scr6
     and #$03.b
@@ -22392,21 +22380,10 @@ SMC_val:
     .ACCU 8
     lda.l SelCellChr,x
     bmi SMC_next                           ; empty cell -> keep looking
-    ; The Rugal cell has no ROM-resident form now.  With MSU the branch
-    ; above already accepted it; without MSU the RomFlags check below skips
-    ; both Rugal and the hidden Omega entry.
-    ; RomFlags is generated from the CHR slice map: 1 = tiles linked into
-    ; the ROM, 0 = streamed from kof98-snes.msu.  Using the table instead of
-    ; a hardcoded id range keeps every ROM-resident fighter reachable when
-    ; the .msu file is absent (e.g. Terry, id 15).
-    rep #$20
-    .ACCU 16
-    and #$00FF.w
-    tax
-    sep #$20
-    .ACCU 8
-    lda.l RomFlags,x
-    bne SMC_take                           ; CHR resident in ROM: selectable
+    ; All CHR streams from the .msu now (RomFlags is 0 for every fighter),
+    ; so filtering here would strand the cursor on its first cell.  Walk the
+    ; whole roster; SelLockN denies the pick while the data file is missing.
+    bra SMC_take
 SMC_next:
     lda.l selfallback
     bne SMC_scan
@@ -27348,9 +27325,9 @@ IEC_no:
 ; ActTab, projectile spawn) and the animation clock is untouched.
 ; ---------------------------------------------------------------------------
 .IFDEF PVSNESLIB
-.BASE $C0
-.BANK 126 SLOT 0
-.ORGA $C320
+.BASE $00
+.BANK 125 SLOT 0
+.ORGA $7D00
 .SECTION "PoseCatchUpFar" FORCE
 DropMarkFar:                            ; a8, X = fofs; returns a8, X kept
     .ACCU 8
@@ -27658,8 +27635,10 @@ TinySliceLookup:
 .IFDEF PVSNESLIB
 .BASE $C0
 .BANK 126 SLOT 0
-.ORGA $C500                             ; free gap after PoseCatchUpFar;
-.SECTION "CmdPostureFar" FORCE          ;   only $8000+ is CPU-visible
+.BASE $00
+.BANK 125 SLOT 0
+.ORGA $7E00
+.SECTION "CmdPostureFar" FORCE
 CmdPostureFar:
     rep #$20
     .ACCU 16

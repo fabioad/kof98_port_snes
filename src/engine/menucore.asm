@@ -1173,11 +1173,11 @@ MsuUnavailable: .db 2,14,15
 ; The menu/selection/ending tail lives in the free slot above the stage FX
 ; graphics, still inside the Fight bank, so the battle code keeps room below
 ; its 32 KiB limit and every near jsr/jmp continues to resolve.  It starts at
-; $70C0 rather than $7100: the section grew past the 3,840 bytes $7100..$8000
-; leaves, and $70C0 is the first free byte after TeamOrderNear ($7040+123).
+; $70BF rather than $7100: the section grew past the 3,840 bytes $7100..$8000
+; leaves, and $70BF is the first free byte after TeamOrderNear ($7040+127).
 .IFDEF PVSNESLIB
 .ENDS
-.ORGA $70C0
+.ORGA $70BF
 .SECTION "FightMenuTail" FORCE
 
 ; Upload the 2bpp HUD font to BG3 and build the static credit strip on map
@@ -1980,9 +1980,9 @@ TTN_out:
 ; stretches it.  When a fighter wins (KO or time-over), the KO fall is allowed
 ; to play and the demo then cuts to the opening intro just like the deadline
 ; (occasionally through the secret Mr. Karate flash card, MSU-1 only).
-; Without a valid .msu only RomFlags=1 fighters are eligible (their tiles live
-; in the ROM), matching the select screen's rule and avoiding streamed garbage
-; on the attract fight.
+; Every fighter's tiles stream from the .msu now, so without the data file
+; the attract fight would draw blank OBJ pages.  DemoEnter then leaves the
+; title on screen and restarts the idle timer instead.
 .DEFINE DEMO_FRAMES 1800                ; 30 s at 60 frames/second
 .DEFINE DEMO_KOHOLD 140                 ; KO fall + winner pose (starts at
                                         ;   kotimer 200) play ~1.7 s before
@@ -1991,6 +1991,11 @@ TTN_out:
 DemoEnter:
     sep #$20
     .ACCU 8
+    lda.b msuok
+    bne DemoEnterGo
+    rts                                   ; no .msu: stay on the title;
+                                          ;   TitleTick resets S_WAIT itself
+DemoEnterGo:
     lda #1
     sta.w DM_ON
     rep #$20
@@ -2040,8 +2045,8 @@ DemoPickBoth:
     rts
 
 ; A <- random CpuPool char id.  With MSU-1 absent, skip every fighter whose
-; CHR is streamed (RomFlags=0); the bounded scan falls back to Kyo, which is
-; ROM-resident in every build.
+; CHR is streamed (RomFlags=0); TINY builds still keep ROM copies, and the
+; bounded scan falls back to the first fighter that has one.
 DemoPickChar:
     php
     sep #$30
@@ -3355,3 +3360,5 @@ MsuTitleEnterBridge:
     jmp MainLoop
 
 .ENDIF
+
+.ENDS
