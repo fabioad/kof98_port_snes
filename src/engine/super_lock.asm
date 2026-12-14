@@ -741,6 +741,96 @@ PLD_have:
     plp
     rtl
 
+; C5: only the close version of the standing heavy kick cancels.  The arcade
+; (MAME 14/12/2026) allows 5D (close) -> 236A but not the far 5D, for Ryo,
+; Terry, Robert, King and Kyo.  The proximity profile is chosen when the
+; normal starts (CloseNormalEnterFar); state 8 is the standing D.
+; Input: fofs.  Output: carry set = block the cancel.
+CancelCloseOnlyFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    pha
+    phx
+    phy
+    ldx fofs
+    lda FP+F_STATE,x
+    and #$00FF.w
+    cmp #8.w
+    bne CCO_no
+    lda fofs
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    tay
+    lda.w CN_PROFILE,y
+    beq CCO_block
+CCO_no:
+    ply
+    plx
+    pla
+    plp
+    clc
+    rtl
+CCO_block:
+    ply
+    plx
+    pla
+    plp
+    sec
+    rtl
+
+SpecialCancelGate:
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    ldx fofs
+    lda FP+F_HITDONE,x
+    and #$00FF.w
+    beq SCG_no
+    jsl CancelCloseOnlyFar                 ; C5: far 5D does not cancel
+    bcs SCG_no
+    ldy #CH_CANCELROW.w
+    ldx #boxp
+    jsl MkCombat_CharPtr
+    sep #$20
+    .ACCU 8
+    lda #:CancelTab.b
+    sta boxp+2
+    ldx fofs
+    ldy #22.w
+SCG_cmdn:
+    lda [boxp],y
+    iny
+    cmp #$FF.b
+    beq SCG_super
+    cmp FP+F_STATE,x
+    bne SCG_cmdn
+    rep #$20
+    .ACCU 16
+    lda #1.w
+    rtl
+SCG_super:
+    .ACCU 8
+    lda [boxp],y
+    iny
+    cmp #$FF.b
+    beq SCG_no
+    cmp FP+F_STATE,x
+    bne SCG_super
+    rep #$20
+    .ACCU 16
+    lda #2.w
+    rtl
+SCG_no:
+    rep #$20
+    .ACCU 16
+    lda #0.w
+    rtl
+
 .INCLUDE "gen_fight/super_lock_tabs.inc"
 
 .ENDS

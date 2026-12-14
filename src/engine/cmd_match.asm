@@ -400,51 +400,7 @@ CMF_step:
 ; The current special's cancel rule, from the tail of its CancelTab row:
 ; A16 = 1 connected command normal, 2 connected special that cancels into a
 ; super, 0 neither.
-SpecialCancelGate:
-    rep #$30
-    .ACCU 16
-    .INDEX 16
-    ldx fofs
-    lda FP+F_HITDONE,x
-    and #$00FF.w
-    beq SCG_no
-    ldy #CH_CANCELROW.w
-    ldx #boxp
-    jsl MkCombat_CharPtr
-    sep #$20
-    .ACCU 8
-    lda #:CancelTab.b
-    sta boxp+2
-    ldx fofs
-    ldy #22.w
-SCG_cmdn:
-    lda [boxp],y
-    iny
-    cmp #$FF.b
-    beq SCG_super
-    cmp FP+F_STATE,x
-    bne SCG_cmdn
-    rep #$20
-    .ACCU 16
-    lda #1.w
-    rtl
-SCG_super:
-    .ACCU 8
-    lda [boxp],y
-    iny
-    cmp #$FF.b
-    beq SCG_no
-    cmp FP+F_STATE,x
-    bne SCG_super
-    rep #$20
-    .ACCU 16
-    lda #2.w
-    rtl
-SCG_no:
-    rep #$20
-    .ACCU 16
-    lda #0.w
-    rtl
+; SpecialCancelGate moved to super_lock.asm (bank 44 was full)
 
 ; A super canceled into on a victim in hitstun: hold that victim (F_SFRZ) for
 ; the number of ticks the super takes to connect, listed at the end of the

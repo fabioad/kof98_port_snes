@@ -21,6 +21,8 @@ CancelGate:
     lda FP+F_NORMHIT,x
     beq CG_no8
 CG_contact:
+    jsl CancelCloseOnlyFar                 ; C5: far 5D does not cancel
+    bcs CG_no8
     lda FP+F_STATE,x
     sec
     sbc #S_PUNCH.b                    ; normal sids are 5..26
