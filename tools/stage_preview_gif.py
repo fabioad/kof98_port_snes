@@ -28,8 +28,11 @@ SRC = os.path.join(ROOT, "assets/stages/stages_v2")
 
 
 def palette(png):
+    """CGRAM como o PPU ve: entrada 0 = transparencia, 1..15 = cores da arte.
+    PNG index = p*15 + c  ->  entrada c+1 da paleta p."""
+    col = np.array(png.getpalette()[:45 * 3]).reshape(3, 15, 3)
     pal = np.zeros((3, 16, 3), np.int64)
-    pal[:, :15] = np.array(png.getpalette()[:45 * 3]).reshape(3, 15, 3)
+    pal[:, 1:16] = col
     return pal
 
 
@@ -60,19 +63,21 @@ def main():
     ap.add_argument("--scale", type=int, default=2)
     ap.add_argument("--crop", default="")
     ap.add_argument("--strip", type=int, default=4, help="estados na tira")
+    ap.add_argument("--src", default="", help="pasta com PNG + anim/")
     a = ap.parse_args()
 
+    src = a.src or SRC
     names = a.names or sorted(os.path.basename(p)[:-4] for p in
-                              glob.glob(os.path.join(SRC, "KOF98-*.png")))
+                              glob.glob(os.path.join(src, "KOF98-*.png")))
     os.makedirs(a.out, exist_ok=True)
     crop = tuple(int(v) for v in a.crop.split(",")) if a.crop else None
     z = a.scale
     for name in names:
-        png = Image.open(os.path.join(SRC, name + ".png"))
+        png = Image.open(os.path.join(src, name + ".png"))
         arr = np.asarray(png.convert("RGB")).astype(np.int64)
         pal = palette(png)
-        man = json.load(open(os.path.join(SRC, "anim", name + ".json")))
-        pool = open(os.path.join(SRC, "anim", name + ".pool.chr"), "rb").read()
+        man = json.load(open(os.path.join(src, "anim", name + ".json")))
+        pool = open(os.path.join(src, "anim", name + ".pool.chr"), "rb").read()
         clips = [c for c in man["clips"] if c["cells_ty_tx"]]
         # numero de frames = maior ciclo entre os clips (limitado)
         n = max([len(c["state_tilemap_words"]) for c in clips] + [1])

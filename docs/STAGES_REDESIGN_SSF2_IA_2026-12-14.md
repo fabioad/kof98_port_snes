@@ -192,3 +192,30 @@ Comparação: `ai/ready/ssf2_people_train.png`. `verify_v2` OK nos três
 - Se a prioridade for fundo rico a qualquer custo, o caminho alternativo é
   reduzir a locomotiva (bloco menor, mais fundo) — piora o trem.
 
+
+## 2026-12-14 (c): as quatro pranchas escolhidas
+
+Pranchas aprovadas: `ai/jpn_c.jpg`, `ai/korea_rich.jpg`, `ai/bazar_a.jpg` e,
+no Pátio, composição `ai/yard_mix.png` = trens chapados do `yard_a` por cima
+do resto do `yard_rich`, com máscara gaussiana de 7 px (transição suave).
+
+O `stage_ai_adapt.py` mantinha as 45 cores do v2, o que **lavava** as cores
+novas (asfalto cinza-azulado do `jpn_c` virava oliva). Novo pipeline em
+`tools/stage_pack_rebuild.py`:
+
+1. paletas 3x15 desenhadas para a prancha, com peso extra nos pixels das
+   poses do arcade (para os clips não ficarem sem cor);
+2. clips **requantizados** nessas paletas — o movimento continua o do
+   arcade, só as cores acompanham a arte;
+3. mediana 3x3 antes das paletas: sem ela o alocador faz dither no asfalto;
+4. estática com a pose 0 exata de cada clip, verificada pelo `verify_v2`.
+
+| cenário | tiles | pool | clips |
+|---|---:|---:|---:|
+| Rua japonesa | 491/512 | 160 | 7 |
+| Coreia | 505/512 | 160 | 3 |
+| Bazar | 500/512 | 160 | 3 |
+| Pátio | 497/512 | 160 | 3 |
+
+`verify_v2` OK nos 10. Prévia com os clips aplicados:
+`redesign_ssf2/preview/ssf2_escolhidos_na_rom.png` e um GIF por cenário.
