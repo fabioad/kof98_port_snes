@@ -3379,6 +3379,9 @@ for _k in ("jason",):
 # Pad the front edge to the same 59-75 px band the other DP fixes use.
 if "rugal" in CHARS:
     CHARS["rugal"].setdefault("atk_reach_pad", {}).update({1200: 8, 1210: 8})
+    # God Press (QCB+p) is a three-helper move whose second state (1301)
+    # carries the actual clip; map it or the ChangeState chain is dropped.
+    POST_CAL_REACTIVATED.setdefault("rugal", []).append((110, 1301, 1301))
 
 # Category D: Mushiki '96 (3100/3101 and MAX 3150/3151) and the original
 # MAX Mushiki (3250/3251) for Kyo, Nests and Ash.  The three share the CNS
@@ -4052,6 +4055,13 @@ if "rugal" in CHARS:
 if "omegarugal" in CHARS:
     POST_CAL_REACTIVATED.setdefault("omegarugal", []).extend([
         (82, 7100, 1358),      # Gravity shot
+        # Multi-state specials: the root states carry no HitDef; the attack
+        # lives in the follow-up states.  Without them in the move map the
+        # compiled ChangeState chain was dropped and the move froze on a
+        # box-less clip.  Vanishing Rush 1020 -> 1021, Gigantic Press
+        # 1070 -> 1071 -> 1072/1073 (source anims).
+        (113, 1021, 1021), (114, 1071, 1041),
+        (115, 1072, 1042), (116, 1073, 1043),
         # Real source clips: RE rush/finisher (AIR 8000/8005) and the
         # Gravity Smash air dive (AIR 1032).  The EX-only moves were removed
         # from the normal-mode move set so these fit the ROM meta budget.
@@ -4097,6 +4107,9 @@ if "omegarugal" in CHARS:
     })
     _orug.setdefault("air_box_patch_frames", {})[1032] = {
         f: [(-20, -110, 60, 0)] for f in range(7)}
+    # The rush and press follow-ups keep their source Clsn1 boxes; only the
+    # root clips (1020/1025/1040) are box-less, which is why they stay as
+    # the wind-up.
 
     _orug.setdefault("extra_trans", []).extend([
         (52, 107, 0, 0), (53, 108, 0, 0),   # Gravity Smash air phase
