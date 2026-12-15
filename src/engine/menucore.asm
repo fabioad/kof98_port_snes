@@ -3457,8 +3457,13 @@ COR_team:
     lda.w C_IDX
     cmp #4
     beq COR_trio2
+    ; penultimate team: Orochi alone.  T_N2 = 1 makes the first member
+    ; exchange decide the confrontation (TeamOrochiRoundFar), mirroring the
+    ; one-round Orochi bout of SINGLE PLAY/SURVIVOR.
     lda.b scr0
     sta.w T_TEAM2
+    lda #1
+    sta.w T_N2
     rts
 COR_trio2:
     jsr CampOrochiRand
@@ -3480,6 +3485,8 @@ COR_team_cpu1:
     beq COR_trio1
     lda.b scr0
     sta.w T_TEAM1
+    lda #1
+    sta.w T_N2
     rts
 COR_trio1:
     jsr CampOrochiRand
@@ -3510,6 +3517,114 @@ COR_mod3:
 
 CampOrochiTrio:
     .db OROCHICH_ID, OROCHISH_ID, OROCHIYA_ID
+
+; ---------------------------------------------------------------------------
+;  Penultimate Orochi bout: ONE round decides the confrontation.
+;  Unconditional: whenever Orochi is the CPU opponent in SINGLE PLAY or
+;  SURVIVOR (TEAM PLAY reaches it through the lone-Orochi CPU team above),
+;  a human round win ends the match and CampNext moves straight to the last
+;  fight; a CPU round win ends the match as a defeat.  A draw scores nobody
+;  and still plays the next round.  Carry set = the round ended the match, so
+;  RoundEnd arms the match-over banner instead of scoring round 2.
+; ---------------------------------------------------------------------------
+Orochi1RoundFar:
+    jsr Orochi1Round
+    rtl
+
+Orochi1Round:
+    sep #$20
+    .ACCU 8
+    lda.w G_MODE
+    cmp #1
+    beq O1R_mode
+    cmp #4
+    bne O1R_no
+O1R_mode:
+    lda.w C_PVP                           ; opening human-vs-human bout: the
+    bne O1R_no                            ;   Orochi rule is campaign-only
+    lda.w C_HUMAN_SIDE
+    bne O1R_cpu1
+    lda.b sel2
+    bra O1R_check
+O1R_cpu1:
+    lda.b sel1
+O1R_check:
+    cmp #OROCHI_ID.b
+    bne O1R_no
+    lda.b roundwin
+    beq O1R_no
+    lda.w C_HUMAN_SIDE
+    inc a
+    cmp.b roundwin
+    beq O1R_human
+    lda.w C_HUMAN_SIDE                    ; CPU took the only round
+    bne O1R_cpu_p1
+    stz.b wins1
+    lda #2
+    sta.b wins2
+    bra O1R_done
+O1R_cpu_p1:
+    lda #2
+    sta.b wins1
+    stz.b wins2
+    bra O1R_done
+O1R_human:                                ; human took the only round
+    lda.w C_HUMAN_SIDE
+    bne O1R_human_p2
+    lda #2
+    sta.b wins1
+    stz.b wins2
+    bra O1R_done
+O1R_human_p2:
+    stz.b wins1
+    lda #2
+    sta.b wins2
+O1R_done:
+    sec
+    rts
+O1R_no:
+    clc
+    rts
+
+; TEAM PLAY penultimate: the CPU team is a lone Orochi (T_N2 = 1), so the
+; first member exchange decides.  When the human's member falls, bump its
+; index past the trio so TeamRoundEnd reads the side as eliminated instead of
+; handing over to the next member.  Index/DP untouched: A only.
+TeamOrochiRoundFar:
+    sep #$20
+    .ACCU 8
+    lda.w G_MODE
+    cmp #2
+    bne TOR_no
+    lda.w T_N2
+    cmp #1
+    bne TOR_no
+    lda.w C_HUMAN_SIDE
+    bne TOR_cpu1
+    lda.w T_TEAM2
+    bra TOR_check
+TOR_cpu1:
+    lda.w T_TEAM1
+TOR_check:
+    cmp #OROCHI_ID.b
+    bne TOR_no
+    lda.b roundwin                        ; draw: no winner, keep the normal
+    beq TOR_no                            ;   elimination flow
+    lda.w C_HUMAN_SIDE
+    inc a
+    cmp.b roundwin
+    beq TOR_no                            ; human took the exchange
+    lda.w C_HUMAN_SIDE
+    bne TOR_human_p2
+    lda #3
+    sta.w T_I1
+    bra TOR_no
+TOR_human_p2:
+    lda #3
+    sta.w T_I2
+TOR_no:
+    clc
+    rtl
 
 OrochiPickNear:
     sep #$20

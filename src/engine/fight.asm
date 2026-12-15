@@ -8041,7 +8041,15 @@ RoundEnd:
     bcc +
     rts
 +   jsl SurvSaveHPFar                   ; survivor: carry the human HP
-    lda.w G_MODE
+    ; Penultimate Orochi (one round, unconditional): the round decides the
+    ; confrontation -- human win goes straight to the last fight, CPU win
+    ; ends the match.  Team play resolves it through the lone-Orochi team.
+    jsl Orochi1RoundFar
+    bcc +
+    lda #2
+    sta.b nextflag                        ; match-over banner -> CampResolve
+    jmp ShowTitle
++   lda.w G_MODE
     cmp #2
     beq RE_team
     cmp #3
@@ -18548,6 +18556,10 @@ TRE_no_p1_swap:
     beq TRE_no_p2_swap
     inc.w T_I2
 TRE_no_p2_swap:
+    ; Penultimate Orochi: the CPU team is a lone Orochi, so the first member
+    ; exchange decides.  A human member that falls retires its whole side
+    ; (the helper bumps the index past the trio) instead of handing over.
+    jsl TeamOrochiRoundFar
     lda.w C_HUMAN_SIDE
     bne TRE_human_p2
     lda.w T_I1                            ; P1 carries the campaign

@@ -84,7 +84,10 @@ Formas ocultas:
   também exigem o `.msu`.
 - Nas campanhas **SINGLE PLAY**, **TEAM PLAY** e **SURVIVOR**, as formas
   Orochi aparecem na **antepenúltima** luta (um dos três; no Team Play, o
-  trio inteiro) e o **Orochi** na **penúltima**.
+  trio inteiro) e o **Orochi** na **penúltima**. A luta contra o Orochi é
+  **incondicional e de um round só**: vencendo o primeiro round você vai
+  direto para a última luta (no Team Play ele entra sozinho no time da CPU;
+  se o seu membro cair, a luta acaba em derrota).
 
 ### Sistemas de jogo
 
@@ -378,7 +381,10 @@ Hidden forms:
   require the `.msu`.
 - In **SINGLE PLAY**, **TEAM PLAY** and **SURVIVOR**, the Orochi forms appear
   in the **antepenultimate** fight (one of the trio; the whole trio in Team
-  Play) and **Orochi** in the **penultimate** fight.
+  Play) and **Orochi** in the **penultimate** fight. The Orochi bout is
+  **unconditional and a single round**: win the first round and you go
+  straight to the last fight (Team Play sends Orochi in alone as the CPU
+  team; if your member falls, the confrontation is lost).
 
 ### Game systems
 
