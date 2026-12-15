@@ -21231,7 +21231,7 @@ SFX_bg2_q:
     sta.w SNES_PEND_BG2+1
     lda.w BARS_ON
     beq SFX_pend_set
-    lda #$F2.b
+    lda #$F6.b
     sta.w SNES_PEND_BG2
     lda #$FF.b
     sta.w SNES_PEND_BG2+1
@@ -21246,7 +21246,7 @@ SFX_bg2_now:
     sta.l $00210F
     lda.w BARS_ON
     beq +
-    lda #$F2.b                          ; BG2 portrait scroll -14
+    lda #$F6.b                          ; BG2 portrait scroll -10
     sta.l $002110
     lda #$FF.b
     sta.l $002110
@@ -21361,7 +21361,8 @@ SFP_nohold:
     lda.w SNES_HOLD                       ; round entry: stay black until the
     bne SFP_blank                         ;   scroll and the bars are in place
     jsl HHT_vposFar
-    cmp #15.b                             ; top bar is 12 lines + 2 of margin
+    cmp #15.b                             ; top bar plus the stage art's black
+                                          ;   padding above the picture (15)
     bcc SFP_blank
     ; The present often ends at the tail of vblank (V 245..255) or even a few
     ; lines into the picture.  Switching the screen on there left the top bar
@@ -24112,25 +24113,32 @@ TitleVersionFar:
 .SECTION "HudArcadeData" FORCE
 .INCLUDE "gen_fight/hud2.inc"
 
-; FIGHTER SCALE = SNES letterbox: 15-line top bar, 197-line picture, 12-line
-; bottom bar (197 = 224 * 0.878, the fighter scale).  HDMA channel 4 forces
-; blank (INIDISP $80) on the two bars.  ARCADE never enables the channel.
+; FIGHTER SCALE = SNES letterbox: 197-line picture (197 = 224 * 0.878, the
+; fighter scale) with a 12-line bottom bar.  The stage art starts at picture
+; line 15 (BG1VOFS -15, see SnesScroll), so its top rows are black padding and
+; the black band over the HUD is really 15 lines whatever the top bar holds.
+; The top bar blanks 10 lines: the HUD shifted 10 px lands its panel top on
+; screen 10-11, exactly clear of the forced blank.  A 12-line bar (the old
+; value) needed a 14 px shift, and that pushed the WIN marks to BG 55-61,
+; past the end of the shifted block (line 58): the top half of WIN was cut.
+; 10 also keeps the WIN bottom (BG 47 -> screen 57) above the combo band.
+; HDMA channel 4 forces blank (INIDISP $80) on the bars.  ARCADE never
+; enables the channel.
 LboxHdma:
-    .db 12,$80                           ; top bar: the HUD (CHALLENGER text, frame
-    .db 127,$0F                          ;   line, portrait frames) starts on line 12
-    .db 73,$0F                           ; line counts are 1..127 only: $80
-                                         ;   (128) sets the repeat flag and
+    .db 10,$80                           ; top bar
+    .db 127,$0F                          ; line counts are 1..127 only: $80
+    .db 75,$0F                           ;   (128) sets the repeat flag and
     .db 12,$80                           ;   would leave INIDISP blank
     .db 0
 
-; Channel 2: BG3VOFS.  The top HUD (timer/names/life bars at BG lines 8+) is
-; moved down 10 px so it starts at picture line 18, three lines below the
-; bar.  The bottom HUD (POW boxes 184..199, power bars 200..215, LEVEL
-; 216..223) has to fit above the 12-line bottom bar, so it moves up 12 px:
-; POW 172..187, bars 188..203 and LEVEL 204..211.  The switch happens on a
-; blank BG row between them (164).  A line count above $80 is the
-; repeat-mode flag, so each long hold is split at 127.  Mode 2 writes the
-; 16-bit value low/high.
+; Channel 2: BG3VOFS.  The top HUD (timer/names/life bars/WIN marks at BG
+; lines 0..47) is moved down 10 px: the panel top lands on screen 10-11, just
+; clear of the 10-line top bar.  The bottom HUD (POW boxes 184..199, power
+; bars 200..215, LEVEL 216..223) has to fit above the 12-line bottom bar, so
+; it moves up 12 px: POW 172..187, bars 188..203 and LEVEL 204..211.  The
+; switch happens on a blank BG row between them (164).  A line count above
+; $80 is the repeat-mode flag, so each long hold is split at 127.  Mode 2
+; writes the 16-bit value low/high.
 Lbox3Hdma:
     ; The shifted top block holds the timer (BG 8-31), the life bars, the
     ; names (32-39) and the WIN marks (41-47), so with the +10 shift it ends
@@ -24142,7 +24150,10 @@ Lbox3Hdma:
     ; top of the combo digits (BG 56-57): the hold is cut at 58, so WIN is
     ; whole and a combo only clips those two blank digit rows.  The old split
     ; at 52 showed just the first two lines of WIN, a dotted line.
-    .db 58,$F2,$FF
+    ; The shift must stay 10: the WIN glyphs end at BG 47, so a +14 shift
+    ; (with the 12-line top bar this used to pair with) put them at screen
+    ; 55-61 and cut their top half at this split.
+    .db 58,$F6,$FF
     .db 106,$00,$00
     .db 60,$0C,$00
     .db 0
@@ -24152,7 +24163,7 @@ Lbox3Hdma:
 ; the top HUD.  Below the portraits the scroll is 0.
 ; The top holds are split at 127 for the same reason as Lbox3Hdma.
 Lbox2Hdma:
-    .db 56,$F2,$FF
+    .db 56,$F6,$FF
     .db 127,$00,$00
     .db 41,$00,$00
     .db 0
@@ -24812,7 +24823,7 @@ SS_pend_q:
     sta.w SNES_PEND_Y+1
     lda.w BARS_ON
     beq SS_pend_xy
-    lda #$FFF2.w                        ; portrait BG2VOFS = -14
+    lda #$FFF6.w                        ; portrait BG2VOFS = -10
     sta.w SNES_PEND_BG2
     lda #3.b
     bra SS_pend_set
@@ -24839,7 +24850,7 @@ SS_write_regs:
     ; $2110 is BG2VOFS and $2111 is BG3HOFS: a 16-bit store to $2110 also
     ; hits $2111, which put the HUD's horizontal scroll at -256 (the HUD
     ; shook sideways).  Address the two BG2VOFS bytes only.
-    lda #$F2.b
+    lda #$F6.b
     sta.l $002110
     lda #$FF.b
     sta.l $002110
