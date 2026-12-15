@@ -1896,3 +1896,23 @@ arcade**. Medir K2 (e o resto do item 3) exige o buscador no nível de **golpes*
 do lado do MAME — o irmão do `death_combo_finder`, com vocabulário de moves e
 feixe —, que ainda não existe. Sem ele, qualquer número de dano/hitstun/juggle
 do arcade sai de um super pela metade.
+
+### Buscador de golpes do arcade: primeiras medições (15/12/2026)
+
+`tools/neogeo/arcade_searcher.py` — traduz o vocabulário do port para passos do
+`lab_combo.lua` e faz feixe sobre sequência + espera, pontuando por contador e
+dano. Uma sessão MAME por lote; 8 núcleos = 8 personagens em paralelo.
+
+Primeira rodada (3 iterações, top 60, dist 40, seed vazia):
+
+| Char | Linha | Contador | Hits | Dano (/200) | Contínuo |
+| --- | --- | --- | --- | --- | --- |
+| Chris | `236236AC:S` | 5 | 5 | 30 → **58** | sim |
+| Chizuru | `236236B:S, 5D, 5D` | 20 | 14 | 32 → **62** | não |
+| Rugal | `6D:cn, 2363214A:S, 2363214C:S` | 2 | 3 | 43 → **83** | não |
+| Robert | `2363214AC:S, 641236AC:S` | 21 | 1 | 28 → **54** | não |
+
+O ponto que importa: **os supers agora executam por inteiro** (o Chris dá 5 hits
+e 58 de 200 num único super), sem motion montado à mão. É a base para medir dano,
+hitstun e juggle do arcade por personagem — o que estava bloqueando o item 3, o
+K2 e os três combos "quase" (D39/D16/D24).
