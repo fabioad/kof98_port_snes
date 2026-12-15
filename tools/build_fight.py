@@ -5431,6 +5431,19 @@ if "orochishermie" in CHARS:
         "LIGHT_SC_XY", "LIGHT_SC_X", "LIGHT_SC_Y",
         "LIGHT_SC_A", "LIGHT_SC_B",
     ])
+    # 50/51 point at the air Tornado helper (1801/1851), which lands into
+    # 1802; the source trigger has no Vel Y, so the generic extractor could
+    # not emit the landing row.  Recover through S_LAND when it falls.
+    _osh.setdefault("extra_trans", []).extend([
+        (50, 17, 1, 0), (51, 17, 1, 0),
+    ])
+    _osh.setdefault("state_vel", {}).update({
+        50: (3, -7.2), 51: (4.5, -7.2),
+    })
+    _osh.setdefault("velset_sids", []).extend([50, 51])
+    _osh.setdefault("act_extra", {}).update({
+        1801: [(0, 26, 0, 0)], 1851: [(0, 26, 0, 0)],
+    })
 if "orochiyashiro" in CHARS:
     _oy = CHARS["orochiyashiro"]
     _oy.setdefault("projs", {}).update({
@@ -5445,9 +5458,38 @@ if "orochiyashiro" in CHARS:
     POST_CAL_REACTIVATED.setdefault("orochiyashiro", []).extend([
         (51, 1201, 1201), (52, 1251, 1251),
         (56, 11001, 11001), (57, 12001, 11001),
+        # 87/88 root states 15000/16000 wait for a button release/time and
+        # then chain to the actual attack phases (15001/16001).  The native
+        # transition table cannot express those triggers, so the super froze
+        # on the charge pose.  Point the sids straight at the attack phase;
+        # its ChangeState 0 on AnimTime gives the recovery.
+        (87, 15001, 15001), (88, 16001, 16001),
     ])
     POST_CAL_REACTIVATED_OVERWRITE.setdefault(
-        "orochiyashiro", set()).update({51, 52, 56, 57})
+        "orochiyashiro", set()).update({51, 52, 56, 57, 87, 88})
+    # The attack phases 15001/16001 spawn the damaging helper on AnimElem 7;
+    # launch the pooled shot there instead of the engine's third frame.
+    PROJECTILE_RELEASE.setdefault("orochiyashiro", {}).update({87: 6, 88: 6})
+    # The reactivated air follow-ups carry their source entry velocities;
+    # without them the fighter played the rising clip on the floor.
+    _oy.setdefault("state_vel", {}).update({
+        51: (2.5, -9), 52: (3.5, -10),
+        56: (5, -9), 57: (5, -9),
+    })
+    _oy.setdefault("velset_sids", []).extend([51, 52, 56, 57])
+    # Source air follow-ups use physics=N plus a per-tick VelAdd for gravity;
+    # clear the no-gravity latch on entry so the port's gravity closes the
+    # arc and the landing row fires.
+    _oy.setdefault("act_extra", {}).update({
+        1201: [(0, 26, 0, 0)], 1251: [(0, 26, 0, 0)],
+        11001: [(0, 26, 0, 0)], 12001: [(0, 26, 0, 0)],
+    })
+    # Mode activations 60/89 end on AnimElem 5, a trigger the generic
+    # transition extractor cannot encode; without the explicit anim-end row
+    # they freeze on the last pose.
+    _oy.setdefault("extra_trans", []).extend([
+        (60, 0, 0, 0), (89, 0, 0, 0),
+    ])
     # The two double-QCF specials also accept a single QCF.  QCB is left
     # alone: its double form is a native super and the single form is
     # already a special.
@@ -5469,17 +5511,43 @@ if "orochichris" in CHARS:
         85: (0x0300, 16, 4), 86: (0x0300, 18, 4),
     })
     POST_CAL_REACTIVATED.setdefault("orochichris", []).extend([
+        # DP Moon Flame: roots 1200/1210 only hold the first hit; the
+        # rising follow-up with the real HitDef is 1201/1211.
+        (50, 1201, 1201), (51, 1211, 1211),
+        (85, 2001, 2001), (86, 2001, 2001),
         (87, 2301, 2301), (89, 3910, 3910),
     ])
     POST_CAL_REACTIVATED_OVERWRITE.setdefault(
-        "orochichris", set()).update({87, 89})
+        "orochichris", set()).update({50, 51, 85, 86, 87, 89})
+    # The source releases the fireball from state 2001 on time 10 (anim
+    # element 6, 0-based 5); the old root state 2000 never reached it, so
+    # the shot spawned during the charge with the hand off-axis.
+    PROJECTILE_RELEASE.setdefault("orochichris", {}).update({85: 5, 86: 5})
     # Idle hand fire: the source keeps a small flame Explod alive in state 0.
     # The port has no Explod controller, so attach the shared flame art to
-    # the idle state start (and its loop tick).
+    # the idle state start (and its loop tick).  Attribute $34 selects the
+    # shared magic palette, whose purple ramp matches Orochi Chris's flames.
     _oc.setdefault("explod_override", {})[0] = [
-        (0, "FlameRise", -18, -70, 20, 0x3E),
-        (2, "FlameTop", 18, -92, 20, 0x3E),
+        (0, "FlameRise", -20, -48, 20, 0x34),
+        (2, "FlameTop", 20, -52, 20, 0x34),
     ]
+    # Sacred Treasure points at the 3910 helper body, which has no
+    # ChangeState of its own; recover when its one-shot clip ends.
+    _oc.setdefault("extra_trans", []).extend([
+        (89, 0, 0, 0),
+        # Mirror Flame (QCB) is an air dive: land through S_LAND.
+        (52, 17, 1, 0), (53, 17, 1, 0),
+        # The slide's source exit is crouch state 11; the generic extractor
+        # only resolves stand (0), so the move froze on its last pose.
+        (59, 11, 0, 0),
+    ])
+    _oc.setdefault("state_vel", {}).update({
+        50: (1.8, -6.5), 51: (2.8, -9.2),
+    })
+    _oc.setdefault("velset_sids", []).extend([50, 51])
+    _oc.setdefault("act_extra", {}).update({
+        1201: [(0, 26, 0, 0)], 1211: [(0, 26, 0, 0)],
+    })
     # KOF super shortcuts: QCBx2 replaces both the QCFx2 Earth Flame and
     # the QCBHCF Dark Orochinagi.  The Dark super is tried first so its
     # X/XY shortcuts are not swallowed by the Earth Flame X rule.
