@@ -1811,3 +1811,26 @@ Sobre o D39: o dano do super do Rugal **não** pode ser comparado com os meus
 movimentos montados à mão — o `2363214AC` medido deu 1 hit/32 (o port faz 121 no
 super inteiro), ou seja, o motion manual só pegou o primeiro golpe. A medição
 válida tem de sair das entradas do próprio arcade (busca no nível de golpes).
+
+### Faixa 170–189: D33 fechado, D16 para no contador (15/12/2026)
+
+8 buscas em paralelo (4 por combo, aberturas vazia/`j9D`, gaps 84/96, 700 s):
+
+**D33 Saisyu × Billy — FECHADO.** `j9D, D, 6321463214AC:S, 236236A:S` —
+**4 hits, 200, KO**, verificado em Rig novo e de novo pelo catálogo.
+
+**D16 Chizuru × Billy — teto 177 com continuidade, 200 quebrado.** A melhor
+linha da busca:
+
+```
+j9D, 2A, 2141236AC:S, C, 66:run30, 236236B:S
+```
+
+chega a **200 com KO**, mas o `verify` reprova: 14 contatos com `max_combo` 10 —
+o contador reinicia depois do super (a vítima recupera antes do `C` + corrida).
+Fixar o prefixo `j9D 2A 2141236AC:S` e buscar só a continuação, em 8
+configurações, dá 200 de novo e nunca contínuo; as variantes com `C` no prefixo
+nem saem (0).
+
+Mesmo diagnóstico do D39: falta um golpe que conecte **dentro** do hitstun.
+Não é timing.

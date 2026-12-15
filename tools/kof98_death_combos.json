@@ -3052,23 +3052,203 @@
    "sequence_pt": "Super no ar? em troca; voadora; C; golpe de comando; Orochinagi SDM",
    "hits": "7",
    "mechanics": "CT XU GC 2S EX",
-   "inputs": null,
-   "status": "no_ko_found",
-   "port_best": {
-    "damage": 160,
+   "inputs": {
+    "attacker": "saisyu",
+    "victim": "billy",
     "steps": [
      "j9D",
      "D",
-     "6321463214AC:S"
+     "6321463214AC:S",
+     "236236A:S"
+    ],
+    "frames": [
+     [
+      [
+       4,
+       7
+      ],
+      6
+     ],
+     [
+      [],
+      28
+     ],
+     [
+      [
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      28
+     ],
+     [
+      [
+       8
+      ],
+      3
+     ],
+     [
+      [],
+      6
+     ],
+     [
+      [
+       7
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       6,
+       9
+      ],
+      3
+     ],
+     [
+      [],
+      58
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       7
+      ],
+      3
+     ],
+     [
+      [],
+      40
+     ]
+    ],
+    "finder": {
+     "gap": 96,
+     "power": 3000,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110,
+     "max": true
+    },
+    "relaxed": 1,
+    "note": "busca na ROM de 05:13; abertura j9D, gap 96"
+   },
+   "status": "scripted",
+   "port_best": {
+    "damage": 200,
+    "hits": 4,
+    "steps": [
+     "j9D",
+     "D",
+     "6321463214AC:S",
+     "236236A:S"
     ],
     "setup": {
      "gap": 96,
      "power": 3000,
-     "max": true,
      "hp1": 40,
      "counter": null,
      "lead": 4,
-     "x1": 110
+     "x1": 110,
+     "max": true
     }
    }
   },
