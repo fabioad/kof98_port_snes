@@ -144,7 +144,13 @@ ProjMultiTail:
     dec a
     sta.w RT_PROJHITS
     beq PMT_last
+    lda.w RT_PROJSTORM                  ; Marokare storm: 3-tick cooldown so
+    beq PMT_cd0                         ;   the 25/50 contacts fit the TTL
+    lda #3
+    bra PMT_cd0st
+PMT_cd0:
     lda #4
+PMT_cd0st:
     sta.w RT_PROJCD
     sec
     rts
@@ -154,7 +160,13 @@ PMT_slot1:
     dec a
     sta.w RT_PROJHITS+1
     beq PMT_last
+    lda.w RT_PROJSTORM+1
+    beq PMT_cd1
+    lda #3
+    bra PMT_cd1st
+PMT_cd1:
     lda #4
+PMT_cd1st:
     sta.w RT_PROJCD+1
     sec
     rts

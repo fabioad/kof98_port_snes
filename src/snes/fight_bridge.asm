@@ -1037,8 +1037,11 @@ OrochiPickNear:
 +   rts
 
 ; ---------------------------------------------------------------------------
-;  Orochi Oomiwa: full white stage background, 8-tick fades.
-;  WHITEFX is set by MkCombatEnterFar when Orochi enters sids 85/86/59.
+;  Orochi whiteout: full white stage background, 8-tick fades.
+;  WHITEFX is set by MkCombatEnterFar when Orochi enters sids 85/86/59 and by
+;  the Marokare projectile spawn (sids 87/88, total = hits*4 + 16).
+;  The ramp is arithmetic (intensity = 4*diff, 4..28, then 31) rather than a
+;  table: the table read returned garbage in the middle of the ramp here.
 ; ---------------------------------------------------------------------------
 OrochiWhiteApplyFar:
     php
@@ -1057,12 +1060,12 @@ OrochiWhiteApplyFar:
     sbc.l WHITEFX
     cmp #8
     bcs OWA_full
-    tax
-    lda.l WhiteFadeTab,x
+    asl a                               ; intensity = diff * 4 (4..28)
+    asl a
     bra OWA_set
 OWA_fadeout:
-    tax
-    lda.l WhiteFadeTab,x
+    asl a
+    asl a
     bra OWA_set
 OWA_full:
     lda #31
@@ -1084,8 +1087,5 @@ OWA_set:
 OWA_done:
     plp
     rtl
-
-WhiteFadeTab:
-    .db 0,4,8,12,16,20,24,28
 
 .ENDS

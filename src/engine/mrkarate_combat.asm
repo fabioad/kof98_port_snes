@@ -133,19 +133,17 @@ MkCombatEnterFar:
     beq OWE_check
     cmp #86.w
     beq OWE_check
-    cmp #87.w
-    beq OWE_check
-    cmp #88.w
-    beq OWE_check
     cmp #92.w
     beq OWE_intro
     bne OWE_done
 OWE_check:
     ldx fofs
+    rep #$20
+    .ACCU 16
+    lda FP+F_CHAR,x                      ; descriptor address, not roster id
+    cmp #CharOrochi.w
     sep #$20
     .ACCU 8
-    lda FP+F_CHAR,x
-    cmp #OROCHI_ID.b
     bne OWE_restore8
     lda #72
     sta.l WHITEFX
@@ -157,10 +155,12 @@ OWE_intro:
     ; the quake when the FIGHT banner starts, so it never leaks into the
     ; round.
     ldx fofs
+    rep #$20
+    .ACCU 16
+    lda FP+F_CHAR,x
+    cmp #CharOrochi.w
     sep #$20
     .ACCU 8
-    lda FP+F_CHAR,x
-    cmp #OROCHI_ID.b
     bne OWE_restore8
     lda #50
     sta.b shaketmr
@@ -788,6 +788,9 @@ MkProjectileSpawnFar:
     rep #$30
     .ACCU 16
     .INDEX 16
+    lda #0                              ; a fresh shot of any character must not
+    sta.w RT_PROJSTORM                  ;   inherit the Marokare storm or the
+    sta.w RT_PROJDEATH                  ;   death-combo mode (both slots)
     ldx fofs
     jsr MkIsFighter
     bcs MKPS_karate
@@ -1000,7 +1003,49 @@ MKVT_done:
     rep #$20
     .ACCU 16
     rts
+; Per-contact damage for Orochi's Marokare storm.  X = spark slot base,
+; Y = victim offset, scr4 = the ProjTab damage already loaded.  RT_PROJDEATH
+; marks the low-HP MAX (80% death combo): 3 per contact plus one extra on the
+; last ten, so 50 contacts remove exactly 160 HP.
+MkMaroDamageFar:
+    php
+    rep #$20
+    .ACCU 16
+    phx
+    phy
+    sep #$20
+    .ACCU 8
+    txa                                 ; spark slot offset -> 0/1 index
+    cmp #SPK_SIZE.b
+    bcc MMD_idx0
+    lda #1
+    bra MMD_hasidx
+MMD_idx0:
+    lda #0
+MMD_hasidx:
+    tay
+    lda.w RT_PROJDEATH,y
+    beq MMD_out
+    rep #$20
+    .ACCU 16
+    lda #3
+    sta scr4
+    sep #$20
+    .ACCU 8
+    lda.w RT_PROJHITS,y                 ; remaining 10..1 = the last ten
+    cmp #11.b
+    bcs MMD_out8
+    inc.b scr4
+MMD_out8:
+    rep #$20
+    .ACCU 16
+MMD_out:
+    ply
+    plx
+    plp
+    rtl
 .ENDS
+
 .ORGA $5300                         ; gap after CloseNormalCode ($5249)
 .SECTION "MrKarateProjectile" FORCE
 MkNativeProjSpawnFar:
@@ -1028,6 +1073,22 @@ MkNativeProjSpawnFar:
     clc
     rtl
 PS_slot:
+    phx
+    sep #$20
+    .ACCU 8
+    txa                                 ; spark slot offset -> 0/1 index
+    cmp #SPK_SIZE.b
+    bcc PS_idx0
+    lda #1
+    bra PS_hasidx
+PS_idx0:
+    lda #0
+PS_hasidx:
+    tay
+    lda #0
+    sta.w RT_PROJSTORM,y                ; a reused slot must not inherit the
+    sta.w RT_PROJDEATH,y                ;   Marokare storm/death-combo mode
+    plx
     rep #$20
     .ACCU 16
 +   ldy fofs
@@ -1272,19 +1333,80 @@ PTS_multi5:
     lda #5
     ldy scr3
     sta.w RT_PROJHITS,y
-    ; Orochi's MAX Marokare (sid 88) is the 8-contact storm; the normal
-    ; Marokare (87) keeps the generic five contacts.
+    ; Orochi Marokare (87) / MAX (88): 25/50 full-screen contacts.  The MAX
+    ; started at <=10% HP latches the 80% death-combo mode: 3 damage per
+    ; contact and +1 on the last ten (40*3 + 10*4 = 160 = 80% of 200 HP).
     ldy fofs
-    lda FP+F_CHAR,y
-    cmp #OROCHI_ID.b
-    bne PTS_orochi_done
+    rep #$20
+    .ACCU 16
+    lda FP+F_CHAR,y                      ; descriptor address, not roster id
+    cmp #CharOrochi.w
+    sep #$20
+    .ACCU 8
+    bne PTS_maro_done
     lda FP+F_STATE,y
+    cmp #87.b
+    beq PTS_maro25
     cmp #88.b
-    bne PTS_orochi_done
-    lda #8
+    bne PTS_maro_done
+    lda #50
+    bra PTS_maro_set
+PTS_maro25:
+    lda #25
+PTS_maro_set:
     ldy scr3
     sta.w RT_PROJHITS,y
-PTS_orochi_done:
+    sta.b scr4                           ; hit count survives the flag writes
+    ; Full-screen contact: RT_PROJSTORM (ProjRadius) reaches every column
+    ; and SPK_GRD bit0 keeps the tall hitbox, so jumps are hit too.  SPK_ATTR
+    ; bits 1-2 are the bounce stage (TickSpark skips the hit test while they
+    ; are set), so the storm/death flags get their own per-slot bytes.
+    ldy scr3
+    lda #1
+    sta.w RT_PROJSTORM,y
+    lda.w SPARKS+SPK_GRD,x
+    ora #$01.b
+    sta.w SPARKS+SPK_GRD,x
+    ; The 50-contact storm outlives the generic 90-tick projectile cap.
+    lda.b scr4
+    asl a
+    asl a
+    clc
+    adc #8
+    sta.w SPARKS+SPK_TTL,x
+    ; White stage for the whole storm: 8 in, hits*4 full, 8 out.
+    lda.b scr4
+    asl a
+    asl a
+    clc
+    adc #16
+    sta.l WHITEFX
+    sta.l WHITEFX_TOTAL
+    ; The super activation flash is still dimming the stage here and it
+    ; rewrites COLDATA/CGADSUB every frame, which swallowed the storm's
+    ; 8-tick white fade-in (the stage jumped straight to full white).  Drop
+    ; it: the Marokare whiteout owns the stage from this frame on.
+    lda #0
+    sta.l SUPERFX
+    sta.l SUPERFX_MODE
+    sta.l SUPERFX_BLUE
+    lda.b scr4
+    cmp #50.b
+    bne PTS_maro_done
+    ldy fofs
+    lda FP+F_HP,y
+    cmp #21.b                            ; <= 20 HP = 10% of MAXHP 200
+    bcs PTS_maro_done
+    ldy scr3
+    lda #1
+    sta.w RT_PROJDEATH,y                 ; 80% death combo mode
+    sep #$20
+    .ACCU 8
+    lda #3.b
+    sta.w SPARKS+SPK_AY,x                ; +1 on the last ten in the hit path
+    rep #$20
+    .ACCU 16
+PTS_maro_done:
     ; Geese's Raising Storm keeps the five-contact super tail but needs the
     ; tall anti-air column and the one-proj-per-fall exemption.  Geese's
     ; runtime F_CHAR is 253 (0xFD); the descriptor labels are 16-bit

@@ -5328,7 +5328,9 @@ if "orochi" in CHARS:
         54: (0x0300, 14, 4), 55: (0x0300, 14, 4),
         56: (0x0300, 16, 4), 57: (0x0300, 16, 4),
         59: (0x0000, 18, 4),
-        87: (0x0000, 12, 4), 88: (0x0000, 12, 4),
+        # Marokare: 25/50 contacts, 2 HP each (25%/50% of 200) and
+        # blockable high/low (guard nibble H|M|L|A).
+        87: (0x0000, 2, 4, 0x0F), 88: (0x0000, 2, 4, 0x0F),
     })
     POST_CAL_REACTIVATED.setdefault("orochi", []).extend([
         (50, 1101, 1100), (51, 1170, 1170),

@@ -883,6 +883,10 @@
 .DEFINE RT_PROJAIR  $510E               ; per-shot torso-height override (ProjTab bit1)
 .DEFINE RT_PROJREL  $51E0               ; per-shot release frame (ProjTab bits 3-7)
 .DEFINE RT_PROJFX2  $51E2               ; per-shot alternate ProjFx clip (bit2)
+.DEFINE RT_PROJSTORM $51E4              ; per spark slot: Marokare storm
+                                        ;   (1 = full-screen contact radius)
+.DEFINE RT_PROJDEATH $51E6              ; per spark slot: MAX low-HP death combo
+                                        ;   (3 dmg per hit, +1 on the last ten)
 .DEFINE RT_PROJHITS $4FC2               ; per spark slot (0/1): super
                                         ;   projectile hits still to land
 .DEFINE RT_PROJCD   $4FC4               ; per spark slot (0/1): per-hit
@@ -14508,6 +14512,7 @@ PH_hit:
     lda.w SPARKS+SPK_AY,x
     and #$007F.w                      ; high byte is a sound ID; bit7 is the
     sta scr4                          ;   trip-knockdown marker (ProjTab)
+    jsl MkMaroDamageFar               ; Orochi death combo overrides scr4
     lda FP+F_HP,y
     sec
     sbc scr4
@@ -20810,8 +20815,20 @@ PBL_out:
 ; 80 px ahead and the source Clsn1 spans 32..127, so 48 px matches both the
 ; near and far edges.  Ordinary shots keep the 24 px radius.
 ProjRadius:
+    phy                                 ; ProjHit keeps the victim offset in Y
     sep #$20
     .ACCU 8
+    txa                                 ; spark slot offset -> 0/1 index
+    cmp #SPK_SIZE.b
+    bcc PR_idx0
+    lda #1
+    bra PR_hasidx
+PR_idx0:
+    lda #0
+PR_hasidx:
+    tay
+    lda.w RT_PROJSTORM,y                 ; Marokare: full-screen contact
+    bne PR_full
     lda.w SPARKS+SPK_GRD,x
     and #$0F.b
     cmp #8.b
@@ -20819,10 +20836,18 @@ ProjRadius:
     rep #$20
     .ACCU 16
     lda.w FSC_R48
+    ply
     rtl
 +   rep #$20
     .ACCU 16
     lda.w FSC_R24
+    ply
+    rtl
+PR_full:
+    rep #$20
+    .ACCU 16
+    lda #256.w
+    ply
     rtl
 
 BallBounceVY:
