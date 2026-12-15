@@ -2069,3 +2069,34 @@ Conclusão: implementar "escala de dano por hit" no motor sem tabela por golpe
 seria errado de novo. O caminho correto é uma **tabela de amortecimento por
 golpe**, medida com o `arcade_searcher` (que agora entrega o perfil por hit de
 qualquer move em minutos) — e aplicada só onde a medição mostrar diferença.
+
+### Perfis de dano por hit de 146 supers (15/12/2026)
+
+`tools/neogeo/arcade_profiles.py` mediu cada super do vocabulário nos 33
+personagens com savestate (uma sessão MAME por personagem, 8 em paralelo). Dados
+em `tools/neogeo/super_profiles.json`:
+
+| Classe | Quantidade |
+| --- | --- |
+| Supers medidos | **146** |
+| Perfil plano | 18 |
+| Perfil decrescente | 17 |
+| Perfil misto | 32 (o resto não teve contato) |
+
+Os decrescentes seguem **meia-vida**: cada hit faz ~metade do anterior, com piso
+em 1:
+
+| Char | Super | Per-hit |
+| --- | --- | --- |
+| Takuma | `2363214AC` | 9, 4, 2, 1, 1, 1, 1, 1 |
+| Lucky | `236236B` | 14, 8, 3, 1, 1, 1, 1, 1 |
+| Mary | `2363214A` | 15, 8, 3, 1 |
+| Billy | `236236A` | 19, 9, 4 |
+| Mai | `214214A` | 17, 8, 4, 1, 1 |
+
+Os planos mantêm o valor (Chris `6,6,6,6,5`; Rugal `2×8`; Yuri `2×15`).
+
+**Leitura**: não é tabela arbitrária por golpe — são **duas regras**: melee com
+dano próprio por HitDef (plano) e projétil com amortecimento de ~50% por hit
+(piso 1). Isso é implementável no caminho de projétil, com o contador de hits que
+falta, e cobre os 17 decrescentes com uma regra só.
