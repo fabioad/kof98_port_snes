@@ -10750,7 +10750,34 @@ def cmd_rules(path, cmddefs, wired):
                 continue
             m = re.match(r"trigger(\d+)", k)
             groups.setdefault(int(m.group(1)) if m else 1, []).append(v)
-        for conds in [base + g for g in groups.values()] or [base]:
+
+        def _expand_command_or(lines):
+            """Split `command = "A" || command = "B"` alternatives.
+
+            MUGEN accepts either command on that line.  The native matcher
+            stores one motion per rule, so turn each alternative into its own
+            condition group.  ORs over p2/stateno stay unsupported and are
+            left for the existing bad-line check (their moves already rely on
+            the throw/victim gate).
+            """
+            for i, line in enumerate(lines):
+                if "||" not in line:
+                    continue
+                parts = [p.strip() for p in line.split("||")]
+                if not all(re.fullmatch(r'command\s*=\s*"[^"]+"', p, re.I)
+                           for p in parts):
+                    return [lines]
+                out = []
+                for part in parts:
+                    out += _expand_command_or(
+                        lines[:i] + [part] + lines[i + 1:])
+                return out
+            return [lines]
+
+        cond_groups = []
+        for g in (groups.values() or [[]]):
+            cond_groups += _expand_command_or(base + g)
+        for conds in cond_groups or [base]:
             held = nheld = posture = 0
             dist = vgate = nstate = 0
             motions = []
