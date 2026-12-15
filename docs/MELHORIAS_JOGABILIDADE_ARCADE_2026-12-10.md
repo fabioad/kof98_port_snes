@@ -1624,3 +1624,19 @@ são solução fraca do lado do port e dá para atacar com o próprio solver.
 Casos ainda sem variante de arcade: **A43, A44, A63** (sem savestate de Rugal,
 Shingo e Omega Rugal). **A21** continua à parte: arcade 10 quedas com contador
 16, port 16.
+
+**Retune por gap (15/12/2026):** varri 10 distâncias (gap 26–110) para os cinco
+casos de borda. A contagem de quedas **não muda com o gap**:
+
+| ID | Arcade | Port em todos os gaps |
+| --- | --- | --- |
+| A19 | 12 | 8 |
+| A33 | 13 | 5 |
+| A50 | 12 | 8 |
+| A62 | 6 | 9 |
+| A13 | 1 | 4 |
+
+Ou seja, os 22 atalhos que ainda divergem **não são problema de entrada nem de
+distância**: o port acerta um número diferente de golpes naqueles movimentos.
+Fechar isso é trabalho de motor (contagem de hits por golpe), não de busca.
+Com isso, o teto da auditoria por busca de entrada é **37 de 59 (±2)**.
