@@ -18,10 +18,14 @@ STRIKES = {
  # the attack in a follow-up state; the port mapped only the wind-up, whose
  # clip has no Clsn1, so both specials were hitless.  Flatten the source
  # chains (their actions were restored from Rugal.air.orig).
- # 1601/1611 are invisible hit elements (sprite -1), so the rush poses come
- # straight from 1602; the synthesized box covers the contact.
  'rugal': {1100:((1100,1101,1102),20),1110:((1110,1111,1102),24),
-           1600:((1600,1602),24),1610:((1610,1602),28)},
+           # Vanishing Rush: 1601/1611 are invisible hit elements (sprite -1)
+           # that carry the source's `velset x = 15` dash and the real Clsn1.
+           # The phases used to jump 1600 -> 1602, so the rush neither moved
+           # nor used the authored box (a synthetic one landed on the
+           # recovery pose).  KEEP_INVISIBLE below keeps the dash element and
+           # the LUNGE entry gives it the source speed.
+           1600:((1600,1601,1602),24),1610:((1610,1611,1602),28)},
  'omegarugal': {1025:((1025,1026),20),2800:((2800,2801,2803),42),
                # Dark Genocide (DP + kick): the source rush chains
                # 1000 -> 1001 -> 1002 -> 1003 (strong 1005 -> 1006 -> 1007 ->
@@ -75,7 +79,8 @@ STRIKE_GRABS = {
 # that the authored box is lost and the helper-only fallback paints one wide
 # rectangle on the recovery pose: Omega Rugal's Vanishing Rush hit from 80 px
 # away without moving a single pixel.
-KEEP_INVISIBLE = {('omegarugal', 1020), ('omegarugal', 1025)}
+KEEP_INVISIBLE = {('omegarugal', 1020), ('omegarugal', 1025),
+                  ('rugal', 1600), ('rugal', 1610)}
 # Moves whose source travels through VelSet/PosAdd in the first phase; the
 # flattened timeline would otherwise stand still.  (name, root) ->
 # (start frame, vx px/tick, vy quarter-px/tick, stop frame, advance rows
@@ -112,6 +117,55 @@ LUNGES = {
  # dash closes the gap instead of sliding through.
  ('omegarugal',1020): (12, 32, 0, 13, ()),
  ('omegarugal',1025): (15, 30, 0, 16, ()),
+ # Base Rugal's Vanishing Rush is the same move at half the dash speed: the
+ # invisible 1601/1611 element holds `velset x = 15` for its 17/21-tick
+ # duration (~255/315 px).  Element 3/6 is that kept element.
+ ('rugal',1600): (3, 15, 0, 4, ()),
+ ('rugal',1610): (6, 15, 0, 7, ()),
+ # Mr. Big Spinning Lancer: 1301/1311 keep the source `velset 2,0` / `3,0`
+ # to the end of the phase.  Before this the whole spin stayed put and the
+ # stick hit from point-blank only.
+ ('mrbig',1300): (6, 2, 0, 8, ()),
+ ('mrbig',1310): (6, 3, 0, 9, ()),
+ # Mr. Big airborne spinning (3200/3210): `velset x = 2` from element 4 of
+ # 3200 up to element 10 of 3202, plus the source's three 8 px PosAdds on
+ # elements 6..8 of 3202.  3202 starts at element 42 of the flattened clip.
+ ('mrbig',3200): (3, 2, 0, 51, ((47, 8), (48, 8), (49, 8))),
+ ('mrbig',3210): (3, 2, 0, 51, ((47, 8), (48, 8), (49, 8))),
+ # Shermie's Shajitsu no odori hops forward at the first element of the
+ # 7010/7060 air phase (`velset 3,-8` / `4,-8`); land so the clip does not
+ # end mid-air.
+ ('shermie',7000): (6, 3, -32, None, (), True),
+ ('shermie',7050): (6, 4, -32, None, (), True),
+ # SDM Shukumei: the 8060 phase dashes at `velset 8` for the whole clip (the
+ # source only zeroes it in 8080, which is not part of the flattened phase).
+ # 8060 starts at element 7 and the row that stops it sits on its last one.
+ ('shermie',8050): (7, 8, 0, 10, ()),
+ # Chris Glider stamp: 1210/1260 leave the ground with `velset 4,-8` /
+ # `8,-10`; the whole move used to be a grounded stamp.  Land at the end.
+ ('chris',1200): (2, 4, -32, None, (), True),
+ ('chris',1250): (2, 8, -40, None, (), True),
+ # Chris Twister drive (DM): 2155 carries `velset 1.9,-2` in the air until
+ # its own `VelSet x=0 y=0` at AnimElem 13 (element 16 of the clip); keep
+ # the hop and let it land.
+ ('chris',2150): (4, 2, -8, 16, (), True),
+ # Chris Shooting dancer thrust: 1410 slides at `velset 7` for Time 0..10,
+ # then 1420 adds `velset 9` for Time 0..5.  One velocity segment plus the
+ # 1420 PosAdd rows reproduces the ~130 px slide.
+ ('chris',1400): (2, 7, 0, 6, ((7, 9), (8, 9), (9, 9), (10, 9), (11, 9))),
+ ('chris',1450): (2, 7, 0, 10, ((11, 8), (12, 8), (13, 8), (14, 8))),
+ # Chris SDM Ankoku orochi nagi: 8160 dashes at `velset 12` for Time 12..14,
+ # i.e. element 9 of the flattened clip (its 3 ticks).
+ ('chris',8150): (9, 12, 0, 10, ()),
+ ('chris',8155): (9, 12, 0, 10, ()),
+ # Chris SDM Chain slide touch: the slide lives in 2260's PosAdds, fired on
+ # state times 1/3/5 (elements 3/5/7 once 2250's six ticks are counted).
+ ('chris',2250): (None, 0, 0, None,
+                  ((3, 7), (5, 6), (7, 5))),
+ # Yashiro Niragu daichi: source PosAdds +8/+2/+8 forward on elements 2..4
+ # and -12 at element 9 (net +6 px).  Extracted rows are lost by flattening.
+ ('yashiro',2100): (None, 0, 0, None,
+                    ((1, 8), (2, 2), (3, 8), (8, -12))),
 }
 # Root command -> (capture HitDef source, held source sequence, damage).
 GRABS = {
