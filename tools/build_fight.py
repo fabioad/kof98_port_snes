@@ -288,6 +288,21 @@ PROJECTILE_BLOBS2 = {}
 PROJECTILE_TABLES2 = {}
 PROJECTILE_ALT_SIDS = {}
 PROJECTILE_ALT_RELEASE = {}
+# Some effect sheets only exist in a partial source palette: the forced
+# palette 4 defines Iori's 17..25 Yami Barai ramp but leaves 65..75 on the
+# 0,255,0 chroma key, so the Ya Sakazuki pillar (3101,2..4) came out as one
+# dark slot ("black flame").  Indices the primary palette does not define
+# fall back to the sheet's full effect ramp (palette 14 is the violet/white
+# flame ramp used by group 6110).
+PROJECTILE_SOURCE_PALETTE_FALLBACK = {"iori": 14}
+# Effect banks in the converted KOF SFFs interleave a stray warm entry in
+# the middle of a violet ramp: Iori's 3101 sheet reads source indices 65 and
+# 67 as brown inside the purple pillar.  Pin those indices to the violet
+# they belong to; the colour is then matched into the shared OBJ palette.
+PROJECTILE_SOURCE_INDEX_OVERRIDE = {
+    ("iori", 65): (74, 32, 123),
+    ("iori", 67): (148, 90, 205),
+}
 PROJECTILE_PALETTE = [(0, 0, 0)]
 PROJECTILE_PALETTE_IDX = {(0, 0, 0): 0}
 ART_LOSS = []
@@ -2131,7 +2146,11 @@ POST_CAL_VEL = {
     # chunli 57 (Hyakuretsu): no step-in, op23 latches the air-blow knockdown flag
     "daimon":   {113: (3, 5), 112: (3, 5), 110: (3, 5)},
     "heavyd":   {50: (3, 5), 51: (3, 5)},                # 1100 / 1150
-    "iori":     {85: (5, 6)},                            # Ya Otome 3000
+    # iori 85 deliberately omitted: state 3000 sets `VelSet x = 9` on
+    # AnimElem 6 (the slash) and the extractor emits it as an op5 row, the
+    # same way it already drove the strong 3010.  The timed pair that used
+    # to live here replaced that row with a 5 px/tick step over 6 ticks,
+    # which BodySep ate at point-blank -- Ya Otome looked planted.
     "kim":      {85: (3, 6), 86: (5, 6), 87: (5, 6)},    # Phoenix Kick
     "king":     {54: (4, 5), 55: (4, 5)},                # Mirage Kick
     "kyo":      {58: (4, 4), 59: (4, 4)},                # R.E.D. Kick
@@ -2908,6 +2927,12 @@ if "iori" in CHARS:
     _iori.setdefault("extra_trans", []).extend([
         (85, 87, 3, 0),               # 3000 hit -> 3020 rush
         (89, 88, 3, 0),               # 3200 ground hit -> 3210 anti-air
+        # Source 3000/3010 exit to 3001/3011 on AnimTime = 0.  Neither
+        # recovery state has a slot, so the anim-end row went missing and a
+        # whiffed Ya Otome froze on its last frame for ever (TransLive kept
+        # the state alive because it only had the MoveHit row).  Go straight
+        # to stand, exactly like the other imported specials.
+        (85, 0, 0, 0), (86, 0, 0, 0),
     ])
     _iori["hit_soft_resets"] = dict(_iori.get("hit_soft_resets", {}))
     _iori["hit_soft_resets"][3020] = [10, 17, 26, 32, 37, 44]
@@ -17640,6 +17665,20 @@ def projectile_source_color(sff, spr, idx, char_name=None):
         effect_color = palettes[2][idx]
         if effect_color != (0, 0, 0) and effect_color != (248, 0, 248):
             color = effect_color
+    # A forced palette can stop short of the indices an effect sheet uses
+    # (Iori's palette 4 paints 65..75 with the green chroma key).  Read
+    # those entries from the character's full effect ramp instead, so the
+    # Ya Sakazuki pillar keeps its violet colours.
+    if idx >= 16 and color in ((0, 0, 0), (0, 255, 0), (248, 0, 248)):
+        alt = PROJECTILE_SOURCE_PALETTE_FALLBACK.get(char_name)
+        if alt is not None and alt < len(palettes) \
+                and idx < len(palettes[alt]):
+            alt_color = palettes[alt][idx]
+            if alt_color not in ((0, 0, 0), (0, 255, 0), (248, 0, 248)):
+                color = alt_color
+    pin = PROJECTILE_SOURCE_INDEX_OVERRIDE.get((char_name, idx))
+    if pin is not None:
+        color = pin
     return color
 
 

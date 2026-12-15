@@ -126,14 +126,21 @@ PROJECTILE_ALT_EFFECTS = {
     # exactly like Terry's geyser.
     "iori": {
         "action": 3105,
-        # Frame 3 (0-based) is the 47-tick hold on the 46x235 pillar cel.
-        "frames": ((3, 20),),
+        # The source projectile (helper 3120 -> 3121) plays the whole AIR
+        # 3105 clip: a small burst (3101,2), a wider one (3101,3) and then
+        # the 46x235 pillar cel (3101,4) that holds.  Compiling only the
+        # pillar left the super with a single static pose.
+        "frames": ((1, 4), (2, 6), (3, 24)),
         "pre_scale": 1,
         "squeeze_w": 48,
         "squeeze_h": 80,
         "zoom": 1,
         "tile_rows": {"skip_top": 1, "skip_bottom": 1, "repeat": 2},
         "max_cells": 24,
+        # Each pose owns its own 2 KiB streamed page (the runtime re-uploads
+        # one page per projectile frame), so the three poses keep the pillar
+        # at full size instead of forcing a shared atlas downscale.
+        "per_frame_atlas": True,
         "invisible": False,
         "sids": (106, 107, 108),
         "release": 1,
