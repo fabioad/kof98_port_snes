@@ -1834,3 +1834,18 @@ nem saem (0).
 
 Mesmo diagnóstico do D39: falta um golpe que conecte **dentro** do hitstun.
 Não é timing.
+
+### Faixa 150–169: nenhum fecha, mas D24 chega a 197 (15/12/2026)
+
+8 buscas (2 por combo, abertura vazia/gap 84 e `j9D`/gap 96, 650 s):
+
+| Combo | Melhor dano | Observação |
+| --- | --- | --- |
+| **D24 Chris × Billy** | **197** (`j9D`, gap 96) | 3 do KO — o mais perto da faixa |
+| D19 Kim × Terry | 170 (`j9D`, gap 96) | subiu de 155 |
+| D11 Ralf × Billy | 162 | mesmo teto de antes |
+| D47 Orochi Yashiro × Mature | 95 | a medição anterior (157) usou gap 96 com abertura vazia; a faixa de gap muda muito este caso |
+
+O D24 é o único que entra na categoria "quase": com 197 contínuo, é candidato ao
+mesmo tratamento do D15 (197–198 → inserir um golpe curto ou aceitar adaptação).
+Os outros três continuam longe e não fecham por busca.
