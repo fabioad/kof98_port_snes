@@ -1583,3 +1583,23 @@ valor de projeto é 240). Antes da mudança a janela era 255.
   **6 hits, 200, KO**, achado em duas configurações (abertura vazia gap 96 e
   `j9D` gap 84) e verificado de novo a partir do catálogo.
 - **D20 Chang × Saisyu**: 193 no melhor caso (`j9D`, gap 84), sem KO.
+
+### Build limpo destravado: perfil do Shingo (15/12/2026)
+
+A regeneração completa abortava em `shingo: SKIPPED (ValueError: native value
+changed)`. Causa: `assets/calibration/shingo.json` guardava duas correções de
+`avy` para os estados 1500/1510 com `before = 0`, mas o extrator agora já
+devolve **5120** — o mesmo valor do `after`. Ou seja, as correções viraram
+no-op e o guard é que falhava.
+
+Medido com um probe que ignora o guard:
+
+```
+PROBE shingo state=1500 key=avy before=0 current=5120 after=5120
+PROBE shingo state=1510 key=avy before=0 current=5120 after=5120
+```
+
+Removidas as duas (diff de 1 linha + 38 removidas no perfil); nenhuma mudança de
+jogabilidade, porque aplicar 5120 sobre 5120 é o mesmo que não aplicar. O
+`tools/calibrate.py --char shingo --apply` não servia: ele mesmo constrói o
+`build_fight.py` e caía no mesmo erro (galinha-e-ovo).

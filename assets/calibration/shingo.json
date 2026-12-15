@@ -1,44 +1,7 @@
 {
   "character": "shingo",
   "config_hash": "60d747b47a5e2e02babfc37b9ba7826b59d6f45298134aec694fe08e48c077ae",
-  "corrections": [
-    {
-      "after": 5120,
-      "before": 0,
-      "confidence": "ALTA",
-      "controller": 7,
-      "expression": "-4.5-ifelse(var(40),0.5,0),20",
-      "key": "avy",
-      "kind": "combat",
-      "property": "air.velocity",
-      "runtime_scope": "native_scalar",
-      "sid": 54,
-      "source": {
-        "file": "/run/media/fabio/Dados/Fabio/kof98_port_snes/assets/characters/Shingo-KOF98/Shingo-S.cns",
-        "line": 1911
-      },
-      "state": 1500,
-      "status": "correctable"
-    },
-    {
-      "after": 5120,
-      "before": 0,
-      "confidence": "ALTA",
-      "controller": 7,
-      "expression": "-4.5-ifelse(var(40),0.5,0),20",
-      "key": "avy",
-      "kind": "combat",
-      "property": "air.velocity",
-      "runtime_scope": "native_scalar",
-      "sid": 55,
-      "source": {
-        "file": "/run/media/fabio/Dados/Fabio/kof98_port_snes/assets/characters/Shingo-KOF98/Shingo-S.cns",
-        "line": 2034
-      },
-      "state": 1510,
-      "status": "correctable"
-    }
-  ],
+  "corrections": [],
   "definition": "/run/media/fabio/Dados/Fabio/kof98_port_snes/assets/characters/Shingo-KOF98/Shingo-KOF98.def",
   "inputs": {
     "assets/characters/Shingo-KOF98/Config.cns": "716cafa2d71e616ed5d4277ffc05c851a35ad9d0722b504d2474a28fdb6eacc7",
