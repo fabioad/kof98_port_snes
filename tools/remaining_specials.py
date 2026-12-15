@@ -22,7 +22,7 @@ STRIKES = {
  # straight from 1602; the synthesized box covers the contact.
  'rugal': {1100:((1100,1101,1102),20),1110:((1110,1111,1102),24),
            1600:((1600,1602),24),1610:((1610,1602),28)},
- 'omegarugal': {1025:((1025,1026,1030),20),2800:((2800,2801,2803),42),
+ 'omegarugal': {1025:((1025,1026),20),2800:((2800,2801,2803),42),
                # Dark Genocide (DP + kick): the source rush chains
                # 1000 -> 1001 -> 1002 -> 1003 (strong 1005 -> 1006 -> 1007 ->
                # 1008).  Only the wind-up state had a sid, so the follow-up
@@ -30,8 +30,12 @@ STRIKES = {
                1000:((1000,1001,1002,1003),50),
                1005:((1005,1006,1007,1008),56),
                # Vanishing Rush weak: the contact lives in 1021 (the strong
-               # 1025 was already flattened with that same state).
-               1020:((1020,1021,1030),18),
+               # 1025 was already flattened with that same state).  1030 is
+               # the guard helper the source spawns on a blocked hit, not a
+               # body phase: its clip (AIR 1027) is fully invisible, so it
+               # used to add nothing while stealing the HitDef row from the
+               # real rush state (hitflag M instead of the rush's MAF).
+               1020:((1020,1021),18),
                3000:((3000,),40),6000:((6000,),48)},
  'saisyu': {1200:((1200,1201),18),1210:((1210,1211),22),3150:((3150,3160,3165),48)},
  'heidern': {3010:((3010,3011),38),3050:((3050,3051),48),
@@ -65,6 +69,13 @@ STRIKE_GRABS = {
     ('heidern', 3010): (3020, 12),
     ('heidern', 3050): (3020, 20),
 }
+# Source chains whose active window sits on an invisible (sprite -1) element.
+# MUGEN draws the previous sprite during that element, so the flattening keeps
+# it (same sprite, its own duration and Clsn1) instead of dropping it.  Without
+# that the authored box is lost and the helper-only fallback paints one wide
+# rectangle on the recovery pose: Omega Rugal's Vanishing Rush hit from 80 px
+# away without moving a single pixel.
+KEEP_INVISIBLE = {('omegarugal', 1020), ('omegarugal', 1025)}
 # Moves whose source travels through VelSet/PosAdd in the first phase; the
 # flattened timeline would otherwise stand still.  (name, root) ->
 # (start frame, vx px/tick, vy quarter-px/tick, stop frame, advance rows
@@ -93,6 +104,14 @@ LUNGES = {
  ('kim',3100): (3, 4, 30, None, (), True),
  ('kim',3110): (3, 6, 26, None, (), True),
  ('kim',3120): (3, 6, 26, None, (), True),
+ # Omega Rugal's Vanishing Rush (1021 weak / 1026 strong) is a dash: the
+ # source holds `velset x = 32` (weak) / `30` (strong) while the invisible
+ # hit element runs, then zeroes it at animelem 2.  Element 12/15 is that
+ # kept element (KEEP_INVISIBLE), so the rush lasts exactly its authored
+ # window.  BodySep stops the body at the opponent even at this speed, so the
+ # dash closes the gap instead of sliding through.
+ ('omegarugal',1020): (12, 32, 0, 13, ()),
+ ('omegarugal',1025): (15, 30, 0, 16, ()),
 }
 # Root command -> (capture HitDef source, held source sequence, damage).
 GRABS = {
@@ -213,7 +232,7 @@ def repair(name,cfg,anims,air,moves,headers,states,binds,acts,posadds):
             anum=int(m[1]) if m else fallback
         return anum if anum in air and air[anum][0] else fallback
 
-    def timeline(phases,resident,held=False):
+    def timeline(phases,resident,held=False,keep_invisible=False):
         frames=[]; windows=[]; sound=[]; offensive=None
         for st in phases:
             anum=action(st,resident)
@@ -222,8 +241,19 @@ def repair(name,cfg,anims,air,moves,headers,states,binds,acts,posadds):
             # flattened sequence has an explicit exit, so bound those holds.
             for local,f in enumerate(source):
                 g,n,x,y,t,flip,atk,hurt=f
-                if g<0: continue
-                frame=(g,n,x,y,max(1,min(8,t if t>0 else 4)),flip,atk,hurt)
+                if g<0:
+                    # Sprite -1: MUGEN keeps the last sprite on screen while
+                    # the element runs.  Chains whose only Clsn1 sits on such
+                    # an element lose the whole active window when the frame
+                    # is dropped; see KEEP_INVISIBLE.  Frames without an
+                    # attack box stay dropped (a helper's invisible clip must
+                    # not turn into a static tail).
+                    if not keep_invisible or not frames or not atk: continue
+                    g,n,x,y=frames[-1][:4]
+                    t=max(1,min(16,t if t>0 else 8))
+                else:
+                    t=max(1,min(8,t if t>0 else 4))
+                frame=(g,n,x,y,t,flip,atk,hurt)
                 if atk and offensive is None:offensive=len(frames)
                 frames.append(frame)
                 if held:
@@ -236,7 +266,9 @@ def repair(name,cfg,anims,air,moves,headers,states,binds,acts,posadds):
 
     def install(sid,root,phases,damage,held=False):
         nonlocal counter
-        resident=anims[sid];frames,windows,hit=timeline(phases,resident,held)
+        resident=anims[sid]
+        frames,windows,hit=timeline(phases,resident,held,
+                                    not held and (name,root) in KEEP_INVISIBLE)
         anum=65100+counter;counter+=1
         if anum in air:raise ValueError('special synthetic action collision')
         BALL_ELEMS.pop((name,root),None)
