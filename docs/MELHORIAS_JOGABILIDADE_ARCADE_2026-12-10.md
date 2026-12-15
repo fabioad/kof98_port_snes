@@ -1767,3 +1767,20 @@ Conclusão: o D39 não fecha por entrada. Só há dois caminhos:
 
 A busca por `66:run30` dá 193 em todas as configurações (counter None e C,
 gaps 84–108). Fica registrado como teto medido, não como falta de busca.
+
+### Medição do dano do Rugal: bloqueada por falta de savestate (15/12/2026)
+
+Para fechar o D39 (+7) era preciso medir o dano dos supers `2363214AC` e
+`2141236D` no arcade. Rodadas 8 experiências numa sessão MAME (4 distâncias ×
+2 supers, vida pinada em 103, power cheio): **0 de dano em todas**.
+
+Causa: **não existe `2p_rugal.sta`**. A lista de `work/neogeo/states3/kof98`
+tem 31 personagens e o Rugal não está entre eles — exatamente o motivo de A43
+(Rugal), A44 (Shingo) e A63 (Omega Rugal) não terem variante de arcade. Sem o
+estado, o MAME começa sem partida e os botões não fazem nada.
+
+Controle do mesmo harness com o estado que existe (Kyo, script do A01):
+**9 de dano** — ou seja, o laboratório está bom; falta o estado.
+
+Para medir e fechar o D39 faltam três savestates: **rugal, shingo e
+omegarugal** (este último resolve A43/A44/A63 de uma vez).
