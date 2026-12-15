@@ -1719,3 +1719,32 @@ Os dois são da **Mai**, exatamente o golpe com número divergente do item 3
 (`214214` faz 6 hits/66 no port contra 5/29 do arcade). A mudança de escala do
 build quebrou os dois roteiros; precisam de re-roteiro depois do ajuste de dano
 da Mai.
+
+### Os 23 sem roteiro remedidos na ROM de 05:13 (15/12/2026)
+
+Busca de 400 s por combo, 8 em paralelo (3 ondas), teto de dano em 200:
+
+| Combo | Dano | Combo | Dano | Combo | Dano |
+| --- | --- | --- | --- | --- | --- |
+| D02 | 98 | D16 | 177 | D25 | 121 |
+| D04 | 116 | D17 | 80 | D26 | 138 |
+| D07 | 147 | D19 | 155 | D29 | 149 |
+| D09 | 78 | D20 | 126 | D30 | 108 |
+| D11 | 162 | D22 | 85 | D31 | 113 |
+| D12 | 91 | D24 | 156 | D33 | 174 |
+| **D38** | **200 — fechado** | D34 | 121 | D39 | 193 |
+| D47 | 157 | D49 | 181 (setup dele) | | |
+
+**D38 Shingo × Billy fechou**: `236236A:S, 2141236AC:S` — 2 hits, 200, KO,
+verificado em Rig novo e de novo pelo catálogo. Deixa de ser o caso "sem
+savestate de 1P": o problema era busca, não falta de estado.
+
+Distribuição por faixa (para planejar adaptação de personagem):
+
+| Faixa | Combos |
+| --- | --- |
+| 190–199 | D39 (193) |
+| 170–189 | D16 (177), D33 (174) |
+| 150–169 | D11 (162), D47 (157), D24 (156), D19 (155) |
+| 130–149 | D07 (147), D29 (149), D26 (138) |
+| < 130 | os outros 10 |

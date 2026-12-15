@@ -3481,22 +3481,149 @@
    "sequence_pt": "Super em troca (CRITICAL); ↓ forte; C; segundo super",
    "hits": "4",
    "mechanics": "CT 2S",
-   "inputs": null,
-   "status": "no_ko_found",
-   "port_best": {
-    "damage": 156,
+   "inputs": {
+    "attacker": "shingo",
+    "victim": "billy",
     "steps": [
-     "j9D",
+     "236236A:S",
+     "2141236AC:S"
+    ],
+    "frames": [
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       7
+      ],
+      3
+     ],
+     [
+      [],
+      109
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      2
+     ],
+     [
+      [
+       5
+      ],
+      2
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      2
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       9,
+       7
+      ],
+      3
+     ],
+     [
+      [],
+      16
+     ]
+    ],
+    "finder": {
+     "gap": 96,
+     "power": 3000,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110,
+     "max": true
+    },
+    "relaxed": 1,
+    "note": "busca na ROM de 05:13; dois supers"
+   },
+   "status": "scripted",
+   "port_best": {
+    "damage": 200,
+    "hits": 2,
+    "steps": [
+     "236236A:S",
      "2141236AC:S"
     ],
     "setup": {
      "gap": 96,
      "power": 3000,
-     "max": true,
      "hp1": 40,
      "counter": null,
      "lead": 4,
-     "x1": 110
+     "x1": 110,
+     "max": true
     }
    }
   },
