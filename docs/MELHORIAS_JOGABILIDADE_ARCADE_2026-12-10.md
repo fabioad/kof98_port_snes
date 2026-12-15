@@ -1882,3 +1882,17 @@ personagem.
 Mecânica do contador, registrada: continua em `S_HIT`, `S_DOWN` (juggle) ou na
 cadeia 70–84; ao sair, há **8 ticks** de tolerância (`combotmr`), depois zera.
 Nada disso precisa mudar.
+
+### Tentativa de medir juggle no arcade: bloqueada pela entrada (15/12/2026)
+
+Para o K2 (quais golpes alcançam a vítima lançada) rodei 100 experiências no
+MAME — super do Chris + um golpe (`5A/5B/5C/5D/2A/2B/2C/2D/6B/3B`) em 10
+esperas. Melhor caso: **2 quedas de vida, contador máximo 1** — ou seja, o
+próprio super não foi executado por inteiro (só 1 hit, contador 1). Com o super
+incompleto, a medição de juggle não vale.
+
+O gargalo é sempre o mesmo: **montar o motion à mão não reproduz o combo do
+arcade**. Medir K2 (e o resto do item 3) exige o buscador no nível de **golpes**
+do lado do MAME — o irmão do `death_combo_finder`, com vocabulário de moves e
+feixe —, que ainda não existe. Sem ele, qualquer número de dano/hitstun/juggle
+do arcade sai de um super pela metade.
