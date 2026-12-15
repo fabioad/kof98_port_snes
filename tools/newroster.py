@@ -1654,6 +1654,9 @@ NEW_CHARS['orochi']['snd'] = 'assets/characters/Orochi/Etc/Orochi.snd'
 NEW_CHARS['orochichris']['snd'] = 'assets/characters/Orochi-Chris/chris.snd'
 NEW_CHARS['orochishermie']['snd'] = 'assets/characters/Orochi-Shermie/files/shermie.snd'
 NEW_CHARS['orochiyashiro']['snd'] = 'assets/characters/Orochi-Yashiro/OrochiYASHIRO.snd'
+# The imported win pose points at AIR 181, which is an empty action in this
+# package.  State 180 (the real win pose) uses action 16.
+NEW_CHARS['orochiyashiro']['anims'][90] = 16
 
 NEW_CHARS['orochishermie'] = {
     'sff': 'assets/characters/Orochi-Shermie/files/Shermie.sff',
@@ -1709,6 +1712,9 @@ NEW_CHARS['orochishermie']['palette_recolor'] = {
     251: (60, 30, 100), 252: (40, 20, 70), 253: (255, 255, 255),
 }
 NEW_CHARS['orochiyashiro']['snd'] = 'assets/characters/Orochi-Yashiro/OrochiYASHIRO.snd'
+# The imported win pose points at AIR 181, which is an empty action in this
+# package.  State 180 (the real win pose) uses action 16.
+NEW_CHARS['orochiyashiro']['anims'][90] = 16
 
 # --- Orochi trio: esquivas e dashes da versao tradicional -------------------
 # As versoes normais usam o mesmo traco, entao as cinco animacoes de

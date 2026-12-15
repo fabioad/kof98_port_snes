@@ -5339,9 +5339,11 @@ if "orochi" in CHARS:
     })
     POST_CAL_REACTIVATED.setdefault("orochi", []).extend([
         (50, 1101, 1100), (51, 1170, 1170),
+        # Yomotsu is a real super; the default ROM diet dropped sid 89.
+        (89, 3200, 3200),
     ])
     POST_CAL_REACTIVATED_OVERWRITE.setdefault(
-        "orochi", set()).update({50, 51})
+        "orochi", set()).update({50, 51, 89})
     # KOF input shortcut: the QCFx2 supers also accept QCBx2.  The source
     # motions stay available; the shortcut rules run first so the double
     # QCB does not get eaten by the single QCB specials.
@@ -5463,7 +5465,8 @@ if "orochiyashiro" in CHARS:
         # transition table cannot express those triggers, so the super froze
         # on the charge pose.  Point the sids straight at the attack phase;
         # its ChangeState 0 on AnimTime gives the recovery.
-        (87, 15001, 15001), (88, 16001, 16001),
+        # 16001 reuses the 15001 attack animation; only its helper differs.
+        (87, 15001, 15001), (88, 16001, 15001),
     ])
     POST_CAL_REACTIVATED_OVERWRITE.setdefault(
         "orochiyashiro", set()).update({51, 52, 56, 57, 87, 88})
@@ -9378,13 +9381,29 @@ def parse_cns(path, coord_scale=1, damage_scale=1, char=None, char_scale=1.0):
             return float(m.group(1)) if m else default
 
         def number_pair(key):
-            m = re.match(
-                r"(-?\d*\.?\d+)\s*(?:,\s*(-?\d*\.?\d+))?",
-                hitdef.get(key, "").strip())
-            if not m:
-                return (0.0, 0.0)
-            return (float(m.group(1)),
-                    float(m.group(2)) if m.group(2) is not None else 0.0)
+            # Split only on the top-level comma: many KOF HitDefs spell the
+            # velocity as `-4.5-ifelse(var(40),0.5,0),-6.5-ifelse(...)`.
+            # The old regex took the leading X but treated the whole Y as
+            # absent, leaving avy=0 and making the victim float down under
+            # gravity alone (Benimaru's Raikouken/Handou Sandan).
+            raw = hitdef.get(key, "").strip()
+            parts, depth, start = [], 0, 0
+            for i, ch in enumerate(raw):
+                if ch == "(":
+                    depth += 1
+                elif ch == ")" and depth:
+                    depth -= 1
+                elif ch == "," and depth == 0:
+                    parts.append(raw[start:i])
+                    start = i + 1
+            parts.append(raw[start:])
+
+            def leading(text):
+                m = re.match(r"\s*(-?\d*\.?\d+)", text)
+                return float(m.group(1)) if m else 0.0
+
+            return (leading(parts[0]),
+                    leading(parts[1]) if len(parts) > 1 else 0.0)
 
         gvel = number_pair("ground.velocity")
         avel = number_pair("air.velocity")
