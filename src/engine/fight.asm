@@ -19575,24 +19575,29 @@ ThrowFlightMove:
     .ACCU 16
     ldx fofs
     lda FP+F_VX,x
-    jsr AddXClamped
-    ldx fofs
+    jsr AddXClamped                     ; X is preserved by AddXClamped
     lda FP+F_X,x
     cmp #(STAGE_L+THROWCORNER)<<8.w
-    bcs +
+    bcs TFM_right
     lda #(STAGE_L+THROWCORNER)<<8.w
-    sta FP+F_X,x
-    bra TFM_bounce
-+   cmp #(STAGE_R-THROWCORNER)<<8.w
+    bra TFM_store
+TFM_right:
+    cmp #(STAGE_R-THROWCORNER)<<8.w
     bcc TFM_done
     lda #(STAGE_R-THROWCORNER)<<8.w
+TFM_store:
     sta FP+F_X,x
 TFM_bounce:
     lda FP+F_VX,x                       ; only a wall-bound velocity can reach
     eor #$FFFF.w                        ;   this path, so bounce at half speed
     inc a
-    lsr a
-    sta FP+F_VX,x
+    cmp #$8000.w                        ; arithmetic half: C feeds bit15, so a
+    ror a                               ;   negative bounce keeps its sign.  A
+    sta FP+F_VX,x                       ;   logical LSR dropped it and turned
+                                        ;   the right-wall bounce (which negates
+                                        ;   a *positive* vx) into a huge positive
+                                        ;   ($7DC0): the victim was shot to
+                                        ;   STAGE_R and lay half off-screen.
 TFM_done:
     rts
 
