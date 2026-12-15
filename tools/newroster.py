@@ -1478,7 +1478,7 @@ NEW_CHARS['orochichris'] = {
     'cns': 'assets/characters/Orochi-Chris/Orochich_SNES.cns',
     'cmd': 'assets/characters/Orochi-Chris/Orochich_SNES.cmd',
     'buttons': {'x':16384,'y':64,'a':32768,'b':128,'c':32,'z':16},
-    'anims': {0:0,1:20,2:21,3:11,4:41,5:200,6:210,7:230,8:240,9:5000,10:5050,11:47,12:10,13:12,14:40,15:42,16:43,17:47,18:5120,19:270,20:295,21:280,22:300,23:310,24:330,25:320,26:340,27:130,28:131,29:47,30:150,31:5000,32:5000,33:5000,34:5010,35:5010,36:5010,37:5020,38:5020,39:5020,40:5030,41:5110,42:150,43:150,44:152,45:100,46:105,47:195,48:1000,49:1010,50:1200,51:1210,52:1300,53:1310,54:1100,55:1100,56:350,57:47,58:360,59:390,60:47,61:47,62:47,63:47,64:47,65:47,66:47,67:370,68:47,69:900,70:5020,71:5030,72:5050,73:5050,74:850,75:850,76:47,77:47,78:47,79:47,80:47,81:47,82:47,83:47,84:47,85:2000,86:2000,87:2300,88:2350,89:4000,90:181,91:170,92:191,93:5070,94:950,95:900,96:3360,97:47},
+    'anims': {0:0,1:20,2:21,3:11,4:41,5:200,6:210,7:230,8:240,9:5000,10:5050,11:47,12:10,13:12,14:40,15:42,16:43,17:47,18:5120,19:270,20:295,21:280,22:300,23:310,24:330,25:320,26:340,27:130,28:131,29:47,30:150,31:5000,32:5000,33:5000,34:5010,35:5010,36:5010,37:5020,38:5020,39:5020,40:5030,41:5110,42:150,43:150,44:152,45:100,46:105,47:195,48:1000,49:1010,50:1200,51:1210,52:1300,53:1310,54:1100,55:1100,56:350,57:47,58:360,59:390,60:47,61:47,62:47,63:47,64:47,65:47,66:47,67:370,68:47,69:725,70:5020,71:5030,72:5050,73:5050,74:850,75:850,76:47,77:47,78:47,79:47,80:47,81:47,82:47,83:47,84:47,85:2000,86:2000,87:2300,88:2350,89:4000,90:181,91:170,92:191,93:5070,94:775,95:750,96:3360,97:47},
     'moves': {5:200,6:210,7:230,8:240,19:270,20:290,21:280,22:300,23:310,24:330,25:320,26:340,45:100,46:105,47:195,48:1000,49:1010,50:1200,51:1210,52:1300,53:1310,54:1100,55:1100,56:350,58:360,59:390,67:370,69:900,74:850,75:850,76:5000,77:5050,85:2000,86:2000,87:2300,88:2350,89:4000,90:181,91:170,92:191,94:950,95:900,96:3360},
     'coord_scale': 1,
     'char_scale': 0.81,
@@ -1733,22 +1733,49 @@ _ORO_SH = (145, 16, 64)
 _ORO_DEEP = (97, 16, 64)
 
 NEW_CHARS['orochichris']['palette_recolor_by_bank'] = {
-    0: {41: _ORO_DEEP, 42: _ORO_MAIN, 43: _ORO_SH},
+    # 41/42/43 = camisa em quase todos os quadros; 9/10/39 carregam o mesmo
+    # azul em varias animacoes (dash, esquiva, vitoria) e nos sapatos.
+    0: {9: _ORO_DEEP, 10: _ORO_MAIN, 39: (64, 8, 24),
+        41: _ORO_DEEP, 42: _ORO_MAIN, 43: _ORO_SH},
+    3: {9: _ORO_DEEP, 2: _ORO_SH},
+    4: {227: _ORO_DEEP, 228: _ORO_SH},
+    6: {1: _ORO_DEEP},
+    11: {180: _ORO_DEEP, 188: _ORO_DEEP, 189: _ORO_SH, 200: _ORO_SH, 222: _ORO_MAIN, 239: _ORO_MAIN},
+    26: {28: _ORO_DEEP, 29: _ORO_SH},
+    28: {24: _ORO_MAIN, 37: _ORO_DEEP, 92: _ORO_SH},
+    30: {43: _ORO_DEEP, 83: _ORO_SH},
 }
 NEW_CHARS['orochichris']['palette_recolor_donor'] = {
     251: _ORO_MAIN, 252: _ORO_SH, 253: _ORO_DEEP,
 }
-# A Shermie nao precisa mais forcar o banco 16 + recolor: o banco 0 da
-# folha dela ja carrega a paleta natural (o recolor do banco 16 reproduzia
-# exatamente esses valores).  Assim o vestido e repintado sem mexer em
-# cabelo, pele nem no cinto.
-NEW_CHARS['orochishermie'].pop('palette_bank', None)
+# O banco 1 do SFF Kofe ja e a paleta Orochi pronta: cabelo roxo, pele
+# natural, vestido carmesim com brilho escuro e cinto verde.  Nao precisa
+# recolorir por indice -- era isso que tingia a pele de vermelho e deixava
+# os brilhos brancos (indice 253) na roupa.
+NEW_CHARS['orochishermie']['palette_bank'] = 1
 NEW_CHARS['orochishermie'].pop('palette_recolor', None)
-NEW_CHARS['orochishermie']['palette_recolor_by_bank'] = {
-    0: {242: _ORO_SH, 244: _ORO_MAIN, 245: _ORO_HI},
-}
+NEW_CHARS['orochishermie'].pop('palette_recolor_by_bank', None)
+# O ACT Shermieb e exatamente essa paleta Orochi (cabelo roxo, vestido
+# carmesim, cinto verde).  Usar o idle (acao 0) como foco garante que os 15
+# slots da SNES preservem esses tons; os efeitos usam a paleta magica
+# compartilhada e nao dependem deste recorte.
+NEW_CHARS['orochishermie']['palette_act'] = \
+    'assets/characters/Orochi-Shermie/pal/Shermieb.act'
+NEW_CHARS['orochishermie']['palette_act_p2'] = \
+    'assets/characters/Orochi-Shermie/pal/Shermieb.act'
+NEW_CHARS['orochishermie']['palette_focus_actions'] = [0]
+# Quadros emprestados da Shermie tradicional: casam a paleta 1 acima
+# (cabelo roxo, vestido carmesim, cinto verde) sem lavar a pele.
 NEW_CHARS['orochishermie']['palette_recolor_donor'] = {
-    243: _ORO_MAIN, 244: _ORO_SH, 245: _ORO_DEEP, 246: _ORO_HI,
+    242: (120, 64, 136),  # cabelo
+    243: (104, 0, 16),    # vestido sombra
+    244: (168, 8, 48),    # vestido principal
+    245: (140, 0, 32),    # vestido medio
+    246: (200, 24, 64),   # vestido claro
+    252: (64, 72, 48),    # cinto
+    253: (32, 40, 16),    # cinto sombra
+    254: (224, 40, 72),   # brilho do vestido (tira o branco)
+    255: (40, 0, 8),      # contorno profundo
 }
 # O Yashiro e a referencia: os quadros emprestados recebem a camisa
 # carmesim e a calca clara dele, para a esquiva nao trocar de roupa.

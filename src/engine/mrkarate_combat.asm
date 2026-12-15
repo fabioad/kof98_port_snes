@@ -1367,6 +1367,13 @@ PTS_maro_set:
     lda.w SPARKS+SPK_GRD,x
     ora #$01.b
     sta.w SPARKS+SPK_GRD,x
+    ; Multi-hit storm: mark the shot so ProjHit bypasses the one-shot
+    ; per-fall guard.  The S_DOWN + F_Y=0 check still refuses a victim
+    ; lying on the floor, so the storm juggles a falling opponent without
+    ; becoming an easy OTG.
+    lda.w SPARKS+SPK_ATTR,x
+    ora #$01.b
+    sta.w SPARKS+SPK_ATTR,x
     ; The 50-contact storm outlives the generic 90-tick projectile cap.
     lda.b scr4
     asl a

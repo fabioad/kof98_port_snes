@@ -2260,6 +2260,11 @@ for _c, _cfg in NEW_CHARS.items():
         # The 1.1.2 newcomers and the GTA trio keep their full super/MAX
         # slots 87-89 (user-facing move list requires every super and MAX).
         _drop = ()
+    elif _c in ("orochichris", "orochishermie", "orochiyashiro"):
+        # Hidden Orochi forms keep their full 87-89 supers.  They are
+        # user-facing (the audit and command list expose them) and the KOF
+        # shortcut rules below target those slots.
+        _drop = ()
     elif _c == "orochi":
         # Marokare (87) and MAX Marokare (88) are user-facing; only the
         # unused Yomotsu slot 89 stays out of the ROM budget.
@@ -5337,6 +5342,35 @@ if "orochi" in CHARS:
     ])
     POST_CAL_REACTIVATED_OVERWRITE.setdefault(
         "orochi", set()).update({50, 51})
+    # KOF input shortcut: the QCFx2 supers also accept QCBx2.  The source
+    # motions stay available; the shortcut rules run first so the double
+    # QCB does not get eaten by the single QCB specials.
+    _orc.setdefault("cmd_extra", []).extend([
+        {"name": "OOMIWA_SC_A", "label": "OOMIWA SC",
+         "state": 3000, "posture": 3, "time": 30,
+         "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0),
+                   (0, 4)]},
+        {"name": "OOMIWA_SC_B", "label": "OOMIWA SC S",
+         "state": 3000, "posture": 3, "time": 30,
+         "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0),
+                   (0, 8)]},
+        {"name": "MARO_SC_X", "label": "MAROKARE SC",
+         "state": 3100, "posture": 3, "time": 30,
+         "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0),
+                   (0, 1)]},
+        {"name": "MARO_SC_XY", "label": "MAX MAROKARE SC",
+         "state": 3150, "posture": 3, "time": 30,
+         "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0),
+                   (0, 3)]},
+        {"name": "MAX_OOMIWA_SC_AB", "label": "MAX OOMIWA SC",
+         "state": 3050, "posture": 3, "time": 30,
+         "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0),
+                   (0, 12)]},
+    ])
+    _orc.setdefault("cmd_priority", []).extend([
+        "MAX_OOMIWA_SC_AB", "MARO_SC_XY", "MARO_SC_X",
+        "OOMIWA_SC_A", "OOMIWA_SC_B",
+    ])
 if "orochishermie" in CHARS:
     _osh = CHARS["orochishermie"]
     _osh.setdefault("projs", {}).update({
@@ -5352,6 +5386,51 @@ if "orochishermie" in CHARS:
     ])
     POST_CAL_REACTIVATED_OVERWRITE.setdefault(
         "orochishermie", set()).update({50, 51})
+    # Faiscas/eletricidade envolta dela no idle.  O clipe ElecArc usa um
+    # unico quadro do proprio raio (AIR 1630) e cabe na celula livre da
+    # pagina de sparks; as posicoes alternam dos dois lados do corpo.
+    _osh.setdefault("explod_override", {})[0] = [
+        (0, "ElecArc", -26, -78, 24, 0x34),
+        (4, "ElecArc", 24, -62, 24, 0x34),
+        (8, "ElecArc", -28, -46, 24, 0x34),
+        (12, "ElecArc", 26, -30, 24, 0x34),
+        (16, "ElecArc", -24, -70, 24, 0x34),
+        (20, "ElecArc", 28, -52, 24, 0x34),
+        (24, "ElecArc", -26, -34, 24, 0x34),
+        (28, "ElecArc", 24, -76, 24, 0x34),
+        (32, "ElecArc", -28, -58, 24, 0x34),
+        (36, "ElecArc", 26, -42, 24, 0x34),
+        (40, "ElecArc", -24, -28, 24, 0x34),
+        (44, "ElecArc", 28, -68, 24, 0x34),
+        (48, "ElecArc", -26, -50, 24, 0x34),
+    ]
+    # QCFx2 lightning supers also accept the KOF QCBx2 shortcut.
+    _osh.setdefault("cmd_extra", []).extend([
+        {"name": "LIGHT_SC_X", "label": "LIGHTNING SC",
+         "state": 3000, "posture": 3, "time": 30,
+         "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0),
+                   (0, 1)]},
+        {"name": "LIGHT_SC_Y", "label": "LIGHTNING SC S",
+         "state": 3002, "posture": 3, "time": 30,
+         "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0),
+                   (0, 2)]},
+        {"name": "LIGHT_SC_A", "label": "LIGHTNING SC A",
+         "state": 3001, "posture": 3, "time": 30,
+         "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0),
+                   (0, 4)]},
+        {"name": "LIGHT_SC_B", "label": "LIGHTNING SC B",
+         "state": 3003, "posture": 3, "time": 30,
+         "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0),
+                   (0, 8)]},
+        {"name": "LIGHT_SC_XY", "label": "GIANT ELEC SC",
+         "state": 3200, "posture": 3, "time": 30,
+         "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0),
+                   (0, 3)]},
+    ])
+    _osh.setdefault("cmd_priority", []).extend([
+        "LIGHT_SC_XY", "LIGHT_SC_X", "LIGHT_SC_Y",
+        "LIGHT_SC_A", "LIGHT_SC_B",
+    ])
 if "orochiyashiro" in CHARS:
     _oy = CHARS["orochiyashiro"]
     _oy.setdefault("projs", {}).update({
@@ -5369,6 +5448,20 @@ if "orochiyashiro" in CHARS:
     ])
     POST_CAL_REACTIVATED_OVERWRITE.setdefault(
         "orochiyashiro", set()).update({51, 52, 56, 57})
+    # The two double-QCF specials also accept a single QCF.  QCB is left
+    # alone: its double form is a native super and the single form is
+    # already a special.
+    _oy.setdefault("cmd_extra", []).extend([
+        {"name": "DFDF_SC_Y", "label": "DFDF SC Y",
+         "state": 11000, "posture": 3, "time": 30,
+         "elems": [(2, 0), (6, 0), (4, 0), (0, 2)]},
+        {"name": "DFDF_SC_A", "label": "DFDF SC A",
+         "state": 12000, "posture": 3, "time": 30,
+         "elems": [(2, 0), (6, 0), (4, 0), (0, 4)]},
+    ])
+    _oy.setdefault("cmd_priority", []).extend([
+        "DFDF_SC_Y", "DFDF_SC_A",
+    ])
 if "orochichris" in CHARS:
     _oc = CHARS["orochichris"]
     _oc.setdefault("projs", {}).update({
@@ -5384,9 +5477,33 @@ if "orochichris" in CHARS:
     # The port has no Explod controller, so attach the shared flame art to
     # the idle state start (and its loop tick).
     _oc.setdefault("explod_override", {})[0] = [
-        (0, "FlameRise", -18, -70, 20, 0x34),
-        (2, "FlameTop", 18, -92, 20, 0x34),
+        (0, "FlameRise", -18, -70, 20, 0x3E),
+        (2, "FlameTop", 18, -92, 20, 0x3E),
     ]
+    # KOF super shortcuts: QCBx2 replaces both the QCFx2 Earth Flame and
+    # the QCBHCF Dark Orochinagi.  The Dark super is tried first so its
+    # X/XY shortcuts are not swallowed by the Earth Flame X rule.
+    _oc.setdefault("cmd_extra", []).extend([
+        {"name": "EARTH_SC_X", "label": "EARTH FLAME SC",
+         "state": 2000, "posture": 3, "time": 30,
+         "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0),
+                   (0, 1)]},
+        {"name": "EARTH_SC_Y", "label": "EARTH FLAME SC S",
+         "state": 2000, "posture": 3, "time": 30,
+         "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0),
+                   (0, 2)]},
+        {"name": "DARK_SC_X", "label": "DARK OROCHINAGI SC",
+         "state": 2300, "posture": 3, "time": 30,
+         "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0),
+                   (0, 1)]},
+        {"name": "DARK_SC_XY", "label": "MAX DARK OROCHI SC",
+         "state": 2350, "posture": 3, "time": 30,
+         "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0),
+                   (0, 3)]},
+    ])
+    _oc.setdefault("cmd_priority", []).extend([
+        "DARK_SC_X", "DARK_SC_XY", "EARTH_SC_X", "EARTH_SC_Y",
+    ])
 
 if "choi" in CHARS:
     # Standing normals of 23 tall fighters (Heidern, Kyo, Clark, Geese, ...)
@@ -16245,7 +16362,11 @@ def build_char(name, cfg, global_pal=None):
         """Frame-indexed timeline rows for sid, windowed and shifted into
         the slice's local frames when sid is an anim slice.  Exact state-time
         rows (trigger bit7) are not frames: they stay with the first slice."""
-        rows = d.get(move_ids.get(sid, -1), ())
+        # State 0 (idle) is not in the move map, but port-side Explod rows
+        # are authored there (Orochi Chris' hand fire, Orochi Shermie's
+        # crackle).  Without this the rows were silently dropped.
+        _state = 0 if (sid == 0 and 0 in d) else move_ids.get(sid, -1)
+        rows = d.get(_state, ())
         if sid in slices:
             _a, lo, hi = slices[sid]
             hi = 999 if hi is None else hi
@@ -16941,7 +17062,7 @@ EXPLODS = {
     # compressed to the 16-cell explod page.  The projectile itself is
     # invisible, so this is the punch's visual cue at his feet; the magic
     # palette (attr 0x2A) keeps its fire colours in the shared spark palette.
-    "JohnFlame": ("assets/characters/John-KOF98/John.sff", 4,
+    "JohnFlame": ("assets/characters/John-KOF98/John.sff", 8,
                   [(6040, 5, 14)],
                   0x34),
     "Bottle": ("assets/characters/chin-kofa/Chin-KOFM.sff", 4,
@@ -16953,6 +17074,12 @@ EXPLODS = {
     "ChangBall": ("assets/characters/chang-kofa/Chang.sff", (2, 5),
                   [(1005, 0, 3)],
                   0x3E),
+    # Orochi Shermie's idle crackle: one frame of her own lightning burst
+    # (AIR 1630) at 1/6 scale.  It fits a single 16x16 cell on the spark
+    # page, so the shared explod atlas needs no extra room.
+    "ElecArc": ("assets/characters/Orochi-Shermie/files/Shermie.sff", 6,
+                [(1630, 0, 24)],
+                0x34),
 }
 # Explods flagged `ownpal` are painted from the owner's palette, not the
 # sprite sheet's built-in copy.  The magic burst's own copy (palette 1) is
@@ -18343,6 +18470,10 @@ def build_spark():
     # used colours and remap the rest to their nearest kept neighbour.
     counts = {}
     for _label, (sff_rel, scale, frs, _a) in EXPLODS.items():
+        # ElecArc rides the magic palette on page A; letting its blue/white
+        # pixels into WoodPal would steal slots from the page-B flames.
+        if _label == "ElecArc":
+            continue
         csff = Sff(os.path.join(ROOT, sff_rel))
         for g, n, _t in frs:
             if g < 0:
