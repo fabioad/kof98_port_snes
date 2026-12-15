@@ -5088,13 +5088,14 @@ if "kensou" in CHARS:
         (85, 112, 0, 0), (86, 112, 0, 0), (112, 113, 1, 0),
         (113, 114, 0, 0), (114, 115, 1, 0), (115, 116, 0, 0),
         (116, 117, 1, 0), (117, 0, 0, 0)])
-    # Kensou 2363214K (Shinryuu Seiou Rekkyaku) is the arcade's 34-damage DM
-    # (SH.DM: 34 HP / 5 hits).  The chain has five contacts and no combo
-    # decay below 16 HP, so the finals must sum to 34.  With the calibrated
-    # arcade factor (x1.2696) a slice of 5 renders 6 and 6 renders 8:
-    # 6+6+6+8+8 = 34.  (5,5,5,5,4 used to sum 29.)
+    # Kensou 2363214K (Shinryuu Seiou Rekkyaku): the arcade DM takes 34 HP
+    # (SH.DM in tools/arcade_super_damage_raw.json).  The port's chain
+    # re-arms the HitDef and lands 11 contacts - 112 x2, 113 x2, 114 x3,
+    # 115 x1, 116 x3 (measured) - so the per-hit value must be small.  With
+    # the calibrated arcade factor (x1.2696: slice 2 -> 3, slice 3 -> 4) the
+    # finals 3,3,3,4,3 give 2*3 + 2*3 + 3*3 + 4 + 3*3 = 34.
     _ken.setdefault("slice_damage", {}).update({
-        112: 5, 113: 5, 114: 5, 115: 6, 116: 6, 117: 0})
+        112: 2, 113: 2, 114: 2, 115: 3, 116: 2, 117: 0})
     # No shot in the source: the HitDef/dash heuristic had compiled the
     # 2400 startup and the 2405 rising kick as invisible projectiles (two
     # stray 13 HP contacts before the chain, and 19 HP ones in 2405).

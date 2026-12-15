@@ -156,11 +156,44 @@ limita o efeito a 7 estados em todo o elenco:
   heurístico de HitDef com dash inventou o tiro). Medido antes: 32 (8+24) e
   67 (8+30+29). Os sids entram em `projs_drop`: sobram 24 e 59 de melee, mais
   a fase aérea (12).
-- **85/86 (Shinryuu Seiou Rekkyaku, `2363214K`)**: o arcade mede 34 HP em 5
-  contatos (`SH.DM` de `tools/arcade_super_damage_raw.json`). A cadeia
-  112–116 estava com `slice_damage` 5,5,5,5,4 → DamageTab 6,6,6,6,5 = **29**.
-  O fator calibrado (x1.2696) converte 5→6 e 6→8, então 5,5,5,6,6 fecha
-  **6+6+6+8+8 = 34** (não há decaimento de combo abaixo de 16 de dano).
+- **85/86 (Shinryuu Seiou Rekkyaku, `2363214K`)**: o arcade DM tira **34 HP**
+  (`SH.DM` de `tools/arcade_super_damage_raw.json`). A cadeia 112–116 não dá
+  5 contatos: o port re-arma o HitDef e mede **11** (112×2, 113×2, 114×3,
+  115×1, 116×3), então o valor por contato tem de ser pequeno. Com o fator
+  calibrado (×1.2696: 2→3, 3→4) ficou `slice_damage` 2,2,2,3,2 →
+  DamageTab **3,3,3,4,3** e a medição fechou **11 contatos / 34 HP** (era 70
+  com 6,6,6,8,8).
+
+## Validação (build de 15/12, ROM de 15:48)
+
+Medição no core headless, melhor tomada por dano (`dx` = deslocamento do
+atacante enquanto o golpe está ativo):
+
+| Golpe | sid | dx (px) | contatos / dano |
+| --- | --- | --- | --- |
+| Rugal Vanishing Rush fraco/forte | 62/63 | 149,8 | 1 / 24 · 1 / 28 |
+| Mr. Big Spinning Lancer fraco/forte | 48/49 | 18 · 24 | 1 / 20 · 1 / 28 |
+| Mr. Big Spinning + California | 85/86 | 135,2 | 1 / 60 |
+| Shermie Shajitsu no odori fraco/forte | 60/61 | 123 · 144 | 1 / 20 · 1 / 24 |
+| Shermie SDM Shukumei | 85 | 48 | 1 / 60 |
+| Chris Shooting dancer thrust fraco/forte | 58/59 | 141,8 · 121,8 | 1 / 24 · 1 / 30 |
+| Chris SDM Ankoku orochi nagi | 85/86 | 36 | 1 / 60 · 1 / 88 |
+| Chris Twister drive (DM) | 55 | 18 | 5 / 84 |
+| Yashiro Niragu daichi | 55 | 18 | 1 / 24 |
+| Robert / Mr. Karate Ryu Zanshou fraco/forte | 52/53 | 36,1 · 45,2 | 1 / 14 |
+| Benimaru Shinkuu Katate Goma | 52 | 16 | 1 / 22 |
+| Chang super | 86 | 32 | 1 / 62 |
+| Kensou Ryu geki sai fraco/forte | 58/59 | 32 · 66,9 | 1 / 24 · 3 / 72 |
+| Kensou Senki Hakkei (extrator) | 64/65 | 95 | 1 / 3 |
+| Kensou Shinryuu Seiou Rekkyaku | 85 | 76 | **11 / 34** |
+| King Illusion Dance | 87 | 124,9 | 5 / 70 |
+| Chin Long-walk-hell / Super | 58/110 | 134 · 133 | 1 / 69 · 15 / 131 |
+| Billy Three Part Cane | 55 | 4 | 2 / 40 |
+
+Notas: `hits = 0` na primeira varredura era o take de **maior dx** (o golpe
+salta e erra); a 16 px todos acertam. Athena 1020/1030 (`49/58`) ficou em
+`dx = 0`: a janela `Time = [9,33]` cai quase toda fora do clip curto do
+teleporte, então a linha do extrator é inócua (não vale perseguir).
 
 Ainda sem correção — diagnóstico revisado (o problema não é só velocidade):
 
@@ -262,13 +295,22 @@ King 3510). Isso entra no pacote de sprites do build; se o orçamento de CHR/
 MSU estourar, o primeiro suspeito são elas. Os lotes 1–3b só reutilizam clips
 já compilados.
 
-**Build de 15/12 (working tree):** o build liga (ROM de 15/12 14:36, 13,96%
-livre), as tabelas novas conferem (EVelTab 104 = 6,-7 · 105 = 10,-9 ·
-118 = 3,2,-9,03; TransTab 58→104→S_LAND, 59→105→S_LAND, 87→118→S_LAND;
-candidatos estáticos caem de 96 para 62). A medição em runtime **não fechou**:
-o WIP de engine que está no working tree (não commitado) trava o laço de luta
-— o clock para em 241 e `F_JOY` fica 0. `CB_checkFar`, que foi movido para
-`fight_bridge.asm`, terminava em `rts` embora seja chamado com `jsl`/`jml`;
-troquei por `rtl`, mas o congelamento continua, então há pelo menos outro
-retorno de banco errado no WIP. Refazer `audit_travel_headless.py --measure`
-numa ROM com o engine do HEAD + estes lotes.
+**Build de 15/12:** liga (ROM 8 MiB, 13,96% livre), tabelas novas conferem
+(EVelTab 104 = 6,-7 · 105 = 10,-9 · 118 = 3,2,-9,03; TransTab 58→104→S_LAND,
+59→105→S_LAND, 87→118→S_LAND; candidatos estáticos 96 → 62) e a medição em
+runtime fechou (tabela acima).
+
+O travamento da luta depois do `GO` que apareceu aqui era do WIP de engine
+(três retornos de banco errados, todos no working tree não commitado):
+
+1. `ComboTick` era chamado com `jsr`, mas termina em `jml CB_checkFar` e o
+   `CB_checkFar` (movido para `fight_bridge.asm`) termina em `rtl` — sobrava
+   1 byte de pilha por tick e, por volta do tick 241 (logo depois do `GO`),
+   a pilha invadia o estado do jogo. Fix: `jsl ComboTick` em `fight.asm`.
+2. `CB_checkFar` terminava em `rts` sendo chamado com `jsl`/`jml`. Fix: `rtl`.
+3. `ComboDraw` (também em `fight_bridge.asm`) faz `jsl WriteBlockW` e
+   `jsl CD_digit`, que vivem no banco 46 e terminavam em `rts`. Fix: os dois
+   passaram a `rtl` e os três `jsr WriteBlockW` locais viraram `jsl`.
+
+Esses três ajustes ficaram no working tree (fazem parte do refactor do WIP,
+não foram commitados).
