@@ -2048,3 +2048,24 @@ estraga o perfil.
 A correção certa é **escala de dano por hit** no modelo de dano (como o arcade),
 medida golpe a golpe com o `arcade_searcher`. É mudança de engine com base
 numérica, não ajuste de tabela.
+
+### O dano por hit é por golpe, não global (15/12/2026)
+
+Comparando quatro personagens medidos no MAME (vida 103):
+
+| Char | Per-hit | Leitura |
+| --- | --- | --- |
+| Chris | 6, 6, 6, 6, 5 | quase plano (leve queda no fim) |
+| Rugal | 2 × 8 | plano |
+| Billy | 5, 6, 4, 2, 20, 9, 4 | variado (golpes diferentes na cadeia) |
+| Mai | 17, 8, 4, 1, 1 | decai forte |
+
+Não existe uma curva global. E a fonte confirma: o `214214` da Mai é **projétil**
+(Statedef 10001) com **três** `Projectile` e `damage = 89,1` em todos — o port
+normaliza 89 → 13 e aplica 13 nos cinco hits. O decaimento 17→1 é do **arcade**,
+não da fonte MUGEN.
+
+Conclusão: implementar "escala de dano por hit" no motor sem tabela por golpe
+seria errado de novo. O caminho correto é uma **tabela de amortecimento por
+golpe**, medida com o `arcade_searcher` (que agora entrega o perfil por hit de
+qualquer move em minutos) — e aplicada só onde a medição mostrar diferença.
