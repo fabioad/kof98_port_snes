@@ -1943,3 +1943,24 @@ não estão no vocabulário/timings que o feixe explora.
 
 Guarda nova: personagem sem `2p_<char>.sta` é ignorado (o "combo 85 com 0 de
 dano" do Orochi Chris era leitura de RAM sem partida).
+
+### Comparação do mesmo super: Chris `236236AC` (15/12/2026)
+
+Mesmo golpe, mesma distância, vida do arcade = 103:
+
+| Versão | Arcade | Port | Diferença |
+| --- | --- | --- | --- |
+| `236236A` / `236236C` (normal) | 30/103 | **30/103** | **exato** |
+| `236236AC` (SDM) | 30/103 | **39/103** | port **+30%** |
+
+Leitura:
+
+1. **O super normal do Chris está exato** — 30 de 103 nos dois. O modelo de dano
+   do port está certo nesse golpe.
+2. **O SDM (AC) está 30% acima.** É um caso do item 3 (dano divergente) com
+   número agora: 39 contra 30 de 103, ou seja, 75 contra 58 na barra de 200.
+3. **O D24 não perde por dano** — pelo contrário, o port faz mais. Os 3 que
+   faltam para o KO são o golpe de continuação (janela de juggle), não o super.
+
+Isso fecha a dúvida do D24: nenhuma adaptação de dano é necessária; o que falta é
+o follow-up alcançar a vítima lançada (K2).
