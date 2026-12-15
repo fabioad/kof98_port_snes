@@ -1697,3 +1697,63 @@ NEW_CHARS['orochishermie']['palette_recolor'] = {
     251: (60, 30, 100), 252: (40, 20, 70), 253: (255, 255, 255),
 }
 NEW_CHARS['orochiyashiro']['snd'] = 'assets/characters/Orochi-Yashiro/OrochiYASHIRO.snd'
+
+# --- Orochi trio: esquivas e dashes da versao tradicional -------------------
+# As versoes normais usam o mesmo traco, entao as cinco animacoes de
+# movimento (esquiva parada 69, rolamento para tras 94, rolamento para
+# frente 95, corrida/dash 45 e backdash 46) vem do pacote tradicional, com
+# sprites e deslocamentos identicos.  O resto do lutador continua na folha
+# propria dos Orochi.
+_OROCHI_MOVE_DONOR = {
+    'orochichris': (
+        'assets/characters/Chris-KOF98/chris.sff',
+        'assets/characters/Chris-KOF98/chris.air',
+        {45: 100, 46: 105, 69: 725, 94: 775, 95: 750}),
+    'orochishermie': (
+        'assets/characters/Shermie-KOF98/shermie.sff',
+        'assets/characters/Shermie-KOF98/shermie.air',
+        {45: 100, 46: 105, 69: 725, 94: 775, 95: 750}),
+    'orochiyashiro': (
+        'assets/characters/Yashiro-KOF98/Yashiro.sff',
+        'assets/characters/Yashiro-KOF98/Yashiro.air',
+        {45: 100, 46: 105, 69: 720, 94: 710, 95: 700}),
+}
+for _name, (_sff, _air, _sids) in _OROCHI_MOVE_DONOR.items():
+    NEW_CHARS[_name]['anim_donor'] = {'sff': _sff, 'air': _air,
+                                      'sids': dict(_sids)}
+
+# Cores avermelhadas iguais a camisa do Orochi Yashiro (194,32,64 com
+# brilho 250,48,80).  O Chris pinta camisa e sapato (41/42/43 na folha
+# propria, 251/252/253 na tradicional); a Shermie pinta o vestido inteiro,
+# jaque e botas, tanto na folha propria (242/244/245) quanto nos quadros
+# emprestados da tradicional (243/244/245/246).
+_ORO_MAIN = (194, 32, 64)
+_ORO_HI = (250, 48, 80)
+_ORO_SH = (145, 16, 64)
+_ORO_DEEP = (97, 16, 64)
+
+NEW_CHARS['orochichris']['palette_recolor_by_bank'] = {
+    0: {41: _ORO_DEEP, 42: _ORO_MAIN, 43: _ORO_SH},
+}
+NEW_CHARS['orochichris']['palette_recolor_donor'] = {
+    251: _ORO_MAIN, 252: _ORO_SH, 253: _ORO_DEEP,
+}
+# A Shermie nao precisa mais forcar o banco 16 + recolor: o banco 0 da
+# folha dela ja carrega a paleta natural (o recolor do banco 16 reproduzia
+# exatamente esses valores).  Assim o vestido e repintado sem mexer em
+# cabelo, pele nem no cinto.
+NEW_CHARS['orochishermie'].pop('palette_bank', None)
+NEW_CHARS['orochishermie'].pop('palette_recolor', None)
+NEW_CHARS['orochishermie']['palette_recolor_by_bank'] = {
+    0: {242: _ORO_SH, 244: _ORO_MAIN, 245: _ORO_HI},
+}
+NEW_CHARS['orochishermie']['palette_recolor_donor'] = {
+    243: _ORO_MAIN, 244: _ORO_SH, 245: _ORO_DEEP, 246: _ORO_HI,
+}
+# O Yashiro e a referencia: os quadros emprestados recebem a camisa
+# carmesim e a calca clara dele, para a esquiva nao trocar de roupa.
+NEW_CHARS['orochiyashiro']['palette_recolor_donor'] = {
+    6: (234, 242, 250), 7: (210, 210, 234), 8: (161, 161, 186),
+    9: (105, 105, 153), 10: (64, 64, 121),
+    11: _ORO_MAIN, 12: _ORO_SH, 13: _ORO_DEEP, 14: (64, 8, 24),
+}

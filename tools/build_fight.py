@@ -13193,6 +13193,17 @@ def build_char(name, cfg, global_pal=None):
             for _idx, _rgb in recolor.items():
                 if _idx < len(_pal):
                     _pal[_idx] = tuple(_rgb)
+    # Same recolor, restricted to specific palette banks.  The Orochi trio
+    # share one garment colour across banks with unrelated layouts (effect
+    # sheets reuse 41/42/43 for dust), so the body bank is the only safe
+    # place to repaint the shirt/skirt.
+    for _pi, _map in (cfg.get("palette_recolor_by_bank") or {}).items():
+        if _pi >= len(sff.palettes):
+            continue
+        _pal = sff.palettes[_pi]
+        for _idx, _rgb in _map.items():
+            if _idx < len(_pal):
+                _pal[_idx] = tuple(_rgb)
     bank_map = cfg.get("palette_bank_map")
     if bank_map:
         for sprite in sff.sprites:
@@ -13902,6 +13913,26 @@ def build_char(name, cfg, global_pal=None):
     for _sid in range(max(anims) + 1):
         anims.setdefault(_sid, anims.get(0, 0))
 
+    # Whole animations borrowed from the traditional package (sprites AND
+    # per-frame offsets): the Orochi trio plays the normal Chris/Yashiro/
+    # Shermie dodge and dash clips so those poses stay identical to the
+    # traditional versions.  The donor cels keep their own palette bank,
+    # appended to this character's bank list so the rest of the pipeline
+    # (quantization, recolor, tween blending) sees ordinary palettes.
+    donor_cfg = cfg.get("anim_donor")
+    donor_sff = None
+    donor_keys = set()
+    if donor_cfg:
+        donor_sff = Sff(asset_path(donor_cfg["sff"]))
+        donor_air = parse_air(asset_path(donor_cfg["air"]))
+        for _sid, _danim in (donor_cfg.get("sids") or {}).items():
+            _sid, _danim = int(_sid), int(_danim)
+            if _danim not in donor_air:
+                continue
+            air[_danim] = donor_air[_danim]
+            anims[_sid] = _danim
+            donor_keys.update((g, n) for g, n, *_ in donor_air[_danim][0])
+
     wanted = set()
     anim_tables = {}
     for sid, anum in anims.items():
@@ -14126,14 +14157,39 @@ def build_char(name, cfg, global_pal=None):
         remap_startup_timeline(state, frame_map, old_release, new_release,
                                cns_acts, cns_posadds)
     blank = None
+    donor_pal_cache = {}
+
+    def donor_pal_index(pi):
+        """Append a donor palette bank to this character's bank list so the
+        borrowed cel keeps its own colours (and takes the donor recolor)."""
+        if pi is None:
+            return None
+        if pi in donor_pal_cache:
+            return donor_pal_cache[pi]
+        pal = [tuple(c) for c in donor_sff.palettes[pi]]
+        for _idx, _rgb in (cfg.get("palette_recolor_donor") or {}).items():
+            if _idx < len(pal):
+                pal[_idx] = tuple(_rgb)
+        sff.palettes.append(pal)
+        donor_pal_cache[pi] = len(sff.palettes) - 1
+        return donor_pal_cache[pi]
+
+    def sprite_source(key):
+        return donor_sff if (donor_sff is not None and key in donor_keys) \
+            else sff
 
     def sprite_or_blank(key):
         """MUGEN tolerates missing sprite references (blank frame); decode
         failures and absent group,number pairs get a transparent 8x8."""
         nonlocal blank
+        src = sprite_source(key)
         s = scale_sprite_f(
-            scale_sprite(sff.get(*key), coord_scale), char_scale)
+            scale_sprite(src.get(*key), coord_scale), char_scale)
         if s is not None and s.pix is not None:
+            if src is donor_sff:
+                if s is src.get(*key):
+                    s = copy.copy(s)
+                s.palidx = donor_pal_index(s.palidx)
             return s
         if blank is None:
             blank = Sprite()
@@ -14154,8 +14210,13 @@ def build_char(name, cfg, global_pal=None):
     snes_sprites = None
     if build_snes_set() and name in SNES_FULL_SCALE and char_scale != 1.0:
         def full_scale_sprite(key):
-            s = scale_sprite(sff.get(*key), coord_scale)
+            src = sprite_source(key)
+            s = scale_sprite(src.get(*key), coord_scale)
             if s is not None and s.pix is not None:
+                if src is donor_sff:
+                    if s is src.get(*key):
+                        s = copy.copy(s)
+                    s.palidx = donor_pal_index(s.palidx)
                 return s
             return sprite_or_blank(key)
         snes_sprites = {key: full_scale_sprite(key) for key in wanted}
