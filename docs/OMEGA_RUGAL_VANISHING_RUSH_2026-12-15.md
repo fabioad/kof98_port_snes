@@ -60,12 +60,48 @@ então o dash fecha a distância e para na frente — não atravessa. O elemento
 mantém o `Clsn2` vazio da origem, ou seja o rush é invulnerável, como no
 fonte.
 
+## Correção — commit 2 (captura + dreno)
+
+Com o rush andando, o contato ainda era um knockdown único. A origem entrega a
+vítima a `1022`/`1027` (`p2stateno`), que drenam `-32` em cada um dos cinco
+elementos enquanto Rugal termina o clipe do rush.
+
+O port já tinha a máquina para isso: `ARCADE_RUSHES` (usada por Yashiro, Chris
+e Joe) monta um estado sintético que **prende** a vítima (`p2state 76`), toca
+um clipe do atacante com contatos em tempos fixos e devolve a vítima ao vôo de
+arremesso no fim. Entrou uma entrada para cada força:
+
+| sid | captura | estado sintético | slot | clipe | dreno |
+|---|---|---|---|---|---|
+| 50 | 3 | 23122 | 103 | 65322 (AIR 1021 elems 2..7) | 5 × 3 = 15 |
+| 51 | 4 | 23123 | 104 | 65323 (AIR 1026 elems 2..7) | 4 × 3 + 4 = 16 |
+
+Total continua 18 / 20 (captura + dreno), então o balanço do golpe não muda:
+o que muda é a entrega — em vez de um knockdown à distância, a vítima é
+segurada na frente e a barra desce em cinco passos.
+
+Detalhes que o gerador resolve sozinho:
+
+- `active` da linha de captura continua no elemento de contato autoral (13/16);
+- `p1mugen` é o estado sintético e resolve para o slot 103/104, que é
+  `S_EXT_GRAB` — é o que mantém `StVictimHeld` segurando a vítima;
+- o bind é `(28, 0)` — vítima 28 px à frente, no chão;
+- o clipe é feito dos cels de recuperação do próprio Rugal, sem arte nova;
+- o último evento é `op4 arg 77` (`S_VTHROW`), então a vítima é solta e cai.
+
 ## Verificação
 
-`tools/tests/test_vanishing_rush.py` (roda sem build: parseia CNS/AIR e chama
-`remaining_specials.repair`) confere o `velset` de entrada e de saída, a
-duração e a caixa do elemento ativo, a ausência da caixa larga de fallback e
-que o helper de guarda não entra na timeline.
+`tools/tests/test_vanishing_rush.py` roda sem build: parseia CNS/AIR, chama
+`remaining_specials.repair` e `arcade_rush_captures` e confere
+
+- o `velset` de entrada e de saída do rush e o `FlagsTab` bit12;
+- a duração e a caixa (`-38,-121,30,1`) do elemento ativo, sem a caixa larga
+  de fallback e sem o helper de guarda na timeline;
+- a captura (`p2state 76`, `p1mugen` no slot 103/104, dano, `fall=0`);
+- o bind, os cinco drenos e a soltura em 77;
+- que captura + dreno somam o total antigo (18/20).
 
 **Nenhuma ROM foi recompilada nesta alteração.** A conferência em jogo fica
-para o próximo build.
+para o próximo build — os pontos a olhar são o dash parando na frente do
+adversário, o rugal segurando a vítima durante o clipe de recuperação e a
+soltura no fim.

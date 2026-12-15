@@ -697,6 +697,22 @@ ARCADE_RUSHES = {
          'bind': [(0, 48, 0), (2, 48, -16), (4, 48, -32), (6, 48, -48),
                   (8, 48, -60)]},
     ],
+    'omegarugal': [
+        # Vanishing Rush (1020 -> 1021 weak / 1025 -> 1026 strong).  The
+        # source HitDef hands the victim to 1022/1027, which drains -32 on
+        # each of its five elements while Rugal plays the recovery half of
+        # the rush clip; without the capture the port left a single
+        # long-range knockdown.  Capture on the contact element and replay
+        # the recovery (AIR 1021/1026 elems 2..7) as the holding timeline,
+        # one drain per element.  Total stays 18/20: capture 3/4 plus five
+        # contacts of 3/3 (4 on the strong finisher).
+        {'roots': {50: 3}, 'slot': 103, 'state': 23122, 'clip': 65322,
+         'phases': [(1021, 2, 7, (2, 3, 4, 5, 6))],
+         'per_hit': 3, 'final': 3, 'bind': (28, 0)},
+        {'roots': {51: 4}, 'slot': 104, 'state': 23123, 'clip': 65323,
+         'phases': [(1026, 2, 7, (2, 3, 4, 5, 6))],
+         'per_hit': 3, 'final': 4, 'bind': (28, 0)},
+    ],
 }
 
 

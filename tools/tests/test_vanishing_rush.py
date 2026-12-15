@@ -45,10 +45,22 @@ def tables():
         char_scale=cfg.get("char_scale", 1))
     rs.repair(NAME, cfg, anims, air, moves, headers, states,
               binds, acts, posadds)
+    rs.arcade_rush_captures(NAME, cfg, anims, air, moves, headers, states,
+                            binds, acts, posadds)
     _CACHE.update(cfg=cfg, air=air, anims=anims, acts=acts, binds=binds,
                   posadds=posadds, headers=headers, states=states,
                   moves=moves)
     return _CACHE
+
+
+def s8(value):
+    return value - 256 if value >= 128 else value
+
+
+def time_rows(rows):
+    """ActTab rows written as time rows (bit7 of the frame byte)."""
+    return [(frame & 0x7F, op, arg) for frame, op, arg, _c in rows
+            if frame & 0x80]
 
 
 class VanishingRushDashTests(unittest.TestCase):
@@ -88,6 +100,58 @@ class VanishingRushDashTests(unittest.TestCase):
             self.assertNotIn(1030, phases, f"sid {sid}: guard helper flattened")
         self.assertNotIn(1030, rs.STRIKES[NAME][1020])
         self.assertNotIn(1030, rs.STRIKES[NAME][1025])
+
+
+CAPTURES = {
+    # sid -> (capture damage, synthetic state, slot, drain total)
+    50: (3, 23122, 103, 15),
+    51: (4, 23123, 104, 16),
+}
+
+
+class VanishingRushCaptureTests(unittest.TestCase):
+    """Contact captures instead of knocking down (source p2stateno 1022/1027)."""
+
+    def test_contact_captures_the_victim(self):
+        t = tables()
+        for sid, (damage, state, slot, _drain) in CAPTURES.items():
+            row = t["cfg"]["hitdef_override"][sid]
+            self.assertEqual(row.get("p2state"), 76, f"sid {sid}")
+            self.assertEqual(row.get("p1mugen"), state, f"sid {sid}")
+            self.assertEqual(row.get("damage"), damage, f"sid {sid}")
+            self.assertEqual(row.get("fall"), 0, f"sid {sid}")
+            self.assertEqual(t["cfg"]["slice_damage"][sid], damage)
+            # active must stay on the authored contact element, not move to 1.
+            self.assertEqual(row.get("active"), MOVES[sid][2] + 1)
+            # the redirect resolves to the extended-grab slot StVictimHeld
+            # keeps alive (103..121)
+            self.assertEqual(t["cfg"]["moves"].get(slot), state)
+            self.assertTrue(103 <= slot <= 121)
+
+    def test_held_clip_binds_and_drains(self):
+        t = tables()
+        for sid, (_dmg, state, slot, drain) in CAPTURES.items():
+            rows = t["acts"][state]
+            # bound in front of the attacker for the whole clip
+            self.assertTrue(t["binds"].get(state), f"sid {sid}: no bind rows")
+            self.assertEqual(t["binds"][state][0][2], 28)
+            drains = [arg for _f, op, arg in time_rows(rows) if op == 19]
+            self.assertEqual(len(drains), 5, f"sid {sid}: {len(drains)} drains")
+            self.assertEqual(-sum(s8(a) for a in drains), drain)
+            # release into the thrown-victim flight at the end
+            releases = [arg for _f, op, arg in time_rows(rows) if op == 4]
+            self.assertEqual(releases, [77], f"sid {sid}")
+            # clip reuses the source recovery cels, no new art
+            clip = t["anims"][slot]
+            self.assertEqual(clip, 65322 if sid == 50 else 65323)
+            self.assertTrue(t["air"][clip][0])
+
+    def test_capture_plus_drain_keeps_the_source_total(self):
+        t = tables()
+        for sid, (damage, _state, _slot, drain) in CAPTURES.items():
+            total = damage + drain
+            self.assertEqual(total, rs.STRIKES[NAME][MOVES[sid][0]][1],
+                             f"sid {sid}: total damage drifted")
 
 
 if __name__ == "__main__":
