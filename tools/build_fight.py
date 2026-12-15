@@ -5310,6 +5310,11 @@ if "orochiyashiro" in CHARS:
 # child-HitDef slots at the child state instead of the empty root.
 if "orochi" in CHARS:
     _orc = CHARS["orochi"]
+    # The KOF2002UM package ships the intro/special/win voices but omits the
+    # common normal-attack grunts (S10,0/1/2/4).  The KOF98UM bank in the
+    # excluded tree has those; merge it as a per-pair fallback.
+    _orc["voice_snd_fallback"] = \
+        "assets/characters/_excluded/OROCHI/SND/Orochi-98-UM.snd"
     # Oomiwa is a full-screen command grab: the source Clsn1 is only 55 px
     # wide.  Give the active clips a screen-wide attack box so the move
     # connects anywhere, matching the hand-raise super.
@@ -13787,10 +13792,15 @@ def build_char(name, cfg, global_pal=None):
             for t in trig:
                 e = re.search(r"animelemtime\((\d+)\)\s*=\s*(-?\d+)",
                               t, re.I)
-                if not e or not durs:
+                if not e:
                     continue
                 elem = int(e.group(1)) - 1
-                if 0 <= elem < len(durs):
+                if not durs or not (0 <= elem < len(durs)):
+                    # The boss intro (state 191) has no AIR action, and a
+                    # few imports omit an element.  Fire the voice at state
+                    # entry instead of dropping it silently.
+                    times.append(0)
+                else:
                     times.append(sum(max(1, d) for d in durs[:elem])
                                  + int(e.group(2)))
             for frame in frames:
@@ -20907,6 +20917,13 @@ def emit_voices(msu, rom_voice_chars):
             cache[snd] = load_mugen_snd(Path(snd))
         overrides = CHARS[name].get("voice_wavs") or {}
         override_gains = CHARS[name].get("voice_wav_gain") or {}
+        fallback = CHARS[name].get("voice_snd_fallback")
+        fb_bank = None
+        if fallback:
+            fb_path = asset_path(fallback)
+            if fb_path not in cache:
+                cache[fb_path] = load_mugen_snd(Path(fb_path))
+            fb_bank = cache[fb_path]
         items = []
         for pair, vid in sorted(voices.items(), key=lambda kv: kv[1]):
             ext = overrides.get(pair)
@@ -20918,6 +20935,8 @@ def emit_voices(msu, rom_voice_chars):
                 pcm = resample_mono(pcm, rate, 4000)
             else:
                 raw = cache[snd].get(pair)
+                if raw is None and fb_bank is not None:
+                    raw = fb_bank.get(pair)
                 if raw is None:
                     missing.append((name, pair))
                     items.append(encode_brr([0] * 16, loop=False))
