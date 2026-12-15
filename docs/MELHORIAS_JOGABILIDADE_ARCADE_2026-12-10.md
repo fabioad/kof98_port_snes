@@ -1984,3 +1984,22 @@ outra sequência (laçador diferente, assistência de projétil, etc.).
 
 Isso encerra a hipótese de engine (K2/cancelamento) para D39/D16/D24: os três
 precisam da rota correta do arcade, não de uma mudança de mecânica.
+
+### Os cinco quebrados na ROM de 12:15: três re-roteirizados (15/12/2026)
+
+| Combo | Roteiro novo | Medido |
+| --- | --- | --- |
+| D18 Mai × Choi | `41236D:s, 236236BD:S` | 4 hits, 200, KO |
+| D37 Kyo × Athena | `214214BD:S, 236236R:S` | 11 hits, 200, KO |
+| D40 Terry × Choi | `236236B:S, 214214AC:S, 214214AC:S` | 10 hits, 200, KO |
+
+Os três passam na verificação em Rig novo e de novo pelo catálogo.
+
+Não fecharam:
+
+- **D38 Shingo × Billy** — a busca chega a 200 mas o contador quebra (não
+  contínuo);
+- **D45 Mai × Andy** — idem, e é o caso da Mai que depende do ajuste de dano do
+  `214214` (port 6 hits/66 contra 5/29 do arcade).
+
+Com isso o catálogo tem **27 dos 29 roteiros válidos** na ROM de 12:15.
