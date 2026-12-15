@@ -118,6 +118,8 @@ def vocabulary(char):
 
 
 def search(char, seed, iters, beam, dist, top):
+    if char not in ar.STATES:
+        return char, {"skip": f"no arcade state for {char}"}
     pre = ""
     vocab = vocabulary(char)
     init = [(t, 8) for t in seed.split()]

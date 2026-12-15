@@ -1916,3 +1916,30 @@ O ponto que importa: **os supers agora executam por inteiro** (o Chris dá 5 hit
 e 58 de 200 num único super), sem motion montado à mão. É a base para medir dano,
 hitstun e juggle do arcade por personagem — o que estava bloqueando o item 3, o
 K2 e os três combos "quase" (D39/D16/D24).
+
+### Busca profunda por personagem (15/12/2026)
+
+`arcade_searcher.py` com 6 iterações e top 150, 8 personagens em paralelo.
+Melhor linha de cada um (vida do arcade = 103; dano convertido para a barra de
+200):
+
+| Char | Hits | Contador | Dano (/103) | Dano (/200) | Contínuo |
+| --- | --- | --- | --- | --- | --- |
+| Rugal | 4 | 2 | 74 | **144** | não |
+| Billy | 5 | 3 | 60 | **117** | não |
+| Saisyu | 5 | 3 | 40 | 78 | não |
+| Robert | 15 | 21 | 39 | 76 | não |
+| Chizuru | 15 | 21 | 38 | **74** | não |
+| Mai | 4 | 3 | 36 | 70 | não |
+| Chris | 5 | 5 | 30 | **58** | sim |
+| Orochi Chris | — | — | — | — | sem savestate (ignorado) |
+
+Leitura: o buscador **executa** os golpes e mede dano real por personagem (o
+Rugal chega a 144 de 200 numa linha de 4 hits), mas ainda não mantém o contador
+nas cadeias longas — as linhas "não contínuas" têm contador 2–3, ou seja, os
+golpes seguintes acertam fora do hitstun **também no arcade** com esses timings.
+Isso é informação, não falha do port: o combo do vídeo usa entradas que ainda
+não estão no vocabulário/timings que o feixe explora.
+
+Guarda nova: personagem sem `2p_<char>.sta` é ignorado (o "combo 85 com 0 de
+dano" do Orochi Chris era leitura de RAM sem partida).
