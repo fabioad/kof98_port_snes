@@ -852,6 +852,18 @@ COR_trio:
     sta.b scr0
     bra COR_place
 COR_orochi:
+    ; Flawless campaign (no round lost): Orochi is guaranteed.  A run that
+    ; already dropped a round only meets him by chance (1 in 2), keeping the
+    ; normally picked opponent otherwise -- the trio above still shows up in
+    ; the antepenultimate fight in both cases.
+    lda.w MK_LOST
+    beq COR_orochi_go
+    inc.b rng
+    lda.b rng
+    eor.b framecnt
+    and #1
+    bne COR_out
+COR_orochi_go:
     lda #OROCHI_ID.b
     sta.b scr0
 

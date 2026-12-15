@@ -82,12 +82,15 @@ Formas ocultas:
 - O Rugal normal depende do CHR streamado do MSU-1; sem o arquivo, a célula
   mostra Omega Rugal e o Rugal normal fica indisponível. As formas Orochi
   também exigem o `.msu`.
-- Nas campanhas **SINGLE PLAY**, **TEAM PLAY** e **SURVIVOR**, as formas
-  Orochi aparecem na **antepenúltima** luta (um dos três; no Team Play, o
-  trio inteiro) e o **Orochi** na **penúltima**. A luta contra o Orochi é
-  **incondicional e de um round só**: vencendo o primeiro round você vai
-  direto para a última luta (no Team Play ele entra sozinho no time da CPU;
-  se o seu membro cair, a luta acaba em derrota).
+- Nas campanhas **SINGLE PLAY**, **TEAM PLAY** e **SURVIVOR**, o trio Orochi
+  aparece **obrigatoriamente** na **antepenúltima** luta (um dos três; no Team
+  Play, o trio inteiro). Na **penúltima**, o **Orochi** é garantido se você
+  não perdeu nenhum round; se já perdeu algum, ele entra por sorteio (1 em 2)
+  e o oponente normal fica no lugar. Quando ele aparece, a luta é de **um
+  round só**: vencendo o primeiro round você vai direto para a última luta
+  (no Team Play ele entra sozinho no time da CPU; se o seu membro cair, a
+  luta acaba em derrota). No SURVIVOR perder um round encerra a run, então o
+  Orochi é sempre garantido.
 
 ### Sistemas de jogo
 
@@ -379,12 +382,15 @@ Hidden forms:
 - Regular Rugal requires streamed MSU-1 CHR; without the data file the cell
   shows Omega Rugal and regular Rugal is unavailable. The Orochi forms also
   require the `.msu`.
-- In **SINGLE PLAY**, **TEAM PLAY** and **SURVIVOR**, the Orochi forms appear
-  in the **antepenultimate** fight (one of the trio; the whole trio in Team
-  Play) and **Orochi** in the **penultimate** fight. The Orochi bout is
-  **unconditional and a single round**: win the first round and you go
+- In **SINGLE PLAY**, **TEAM PLAY** and **SURVIVOR**, the Orochi trio shows
+  up **unconditionally** in the **antepenultimate** fight (one of the trio;
+  the whole trio in Team Play). In the **penultimate** fight **Orochi** is
+  guaranteed when you have not lost a single round; if you already dropped
+  one he only appears by chance (1 in 2) and the normal pick stays. When he
+  does show up the bout is a **single round**: win the first round and you go
   straight to the last fight (Team Play sends Orochi in alone as the CPU
-  team; if your member falls, the confrontation is lost).
+  team; if your member falls, the confrontation is lost). In SURVIVOR a lost
+  round ends the run, so Orochi is always the guaranteed one.
 
 ### Game systems
 
