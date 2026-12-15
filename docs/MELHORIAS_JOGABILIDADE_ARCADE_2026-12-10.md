@@ -1748,3 +1748,22 @@ Distribuição por faixa (para planejar adaptação de personagem):
 | 150–169 | D11 (162), D47 (157), D24 (156), D19 (155) |
 | 130–149 | D07 (147), D29 (149), D26 (138) |
 | < 130 | os outros 10 |
+
+### D39: por que 193 é o teto com continuidade (15/12/2026)
+
+Tentativa de fechar os 7 que faltam inserindo um golpe curto na linha de 193
+(`66:run30, 2363214AC:S, 2141236D:S`): `2A/2B/C/D` em cada ponto da cadeia,
+esperas de 0 a 20 quadros.
+
+Resultado: várias inserções chegam a **200 com KO no tail** (4 contatos), mas o
+`verify` reprova todas — **o contador reinicia**. O golpe inserido acerta fora
+do hitstun, então não faz parte do combo.
+
+Conclusão: o D39 não fecha por entrada. Só há dois caminhos:
+
+1. **+7 de dano** em um dos supers da linha (adaptação de personagem) — mas não
+   existe medição do arcade para esse super nosso; seria inventar número;
+2. **Aceitar 193** e registrar o teto.
+
+A busca por `66:run30` dá 193 em todas as configurações (counter None e C,
+gaps 84–108). Fica registrado como teto medido, não como falta de busca.
