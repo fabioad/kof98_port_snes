@@ -1518,3 +1518,23 @@ Terceira investida no D39 (Rugal × Billy), na ROM de 19:04:
 Ou seja: os 7 de dano que faltam não saem de emendar golpe. A linha de corrida +
 dois supers (`2363214AC:S, 2141236D:S`) é a melhor forma válida, e para no 193.
 O D39 continua **sem roteiro**, com o teto medido e registrado.
+
+### D49: teto de 181 (14/12/2026, madrugada)
+
+O D49 (Chris Orochi × Yashiro) atacado com 8 buscas em paralelo (650 s cada),
+variando abertura (vazia / `j9D`), gap (60/76/84/92/100) e `counter` (None/C):
+
+| Configuração | Melhor dano |
+| --- | --- |
+| `j9D`, gaps 84/76/92/100, counter None | **181** (todas) |
+| abertura vazia, gap 84/60 | 129 |
+| abertura vazia, gap 76, counter C | 94 |
+| `j9D`, gap 84, counter C | 0 (o C do Billy não deixa a voadora conectar) |
+
+Depois, 31 formas de encadeamento (`j9D` + 0/1/2 normais + `236236A:S`) na
+configuração de 84: o melhor foi **123** — pior que a busca, porque o normal
+intermediário tira hits do super.
+
+O Chris Orochi só tem **um** super (`236236A:S`), então o truque que fechou o
+D15 (encadear supers) não existe para ele. O D49 fica **sem roteiro** com teto
+medido de 181/200 (faltam 19).
