@@ -2155,7 +2155,13 @@ POST_CAL_VEL = {
     # the same grab chain (1090 -> 1091) with the same 9.2 px/tick run, so it
     # needs the same step-in; without it the MAX whiffed from 80 px while the
     # weak/strong strengths still connected at 160.
-    "omegarugal": {59: (6, 20), 60: (6, 20), 61: (6, 20)},
+    # Rugal Execution (2300/2400 -> 2301/2401) is a dash grab: the source
+    # holds `velset x = 9` for 17/20 ticks (~153/180 px) and only then opens
+    # the wide capture box.  Without the dash the box (55..129 px ahead of the
+    # body) grabbed from ~140 px with Rugal planted, and the victim snapped
+    # into the bind 11 ticks later.
+    "omegarugal": {59: (6, 20), 60: (6, 20), 61: (6, 20),
+                   64: (9, 17), 65: (9, 20)},
 }
 # Existing low special slots that are intentionally retargeted from a held
 # follow-up to the close-range grab attempt (the source CMD's "strong"
