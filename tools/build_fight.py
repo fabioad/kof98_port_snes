@@ -2151,8 +2151,11 @@ POST_CAL_VEL = {
                  110: (2, 4)},                           # 2200 / Million Bash / 3100
     "yuki":     {52: (4, 5), 53: (4, 6)},                # 1400 / 1500
     "chris":    {60: (2, 4), 61: (2, 4)},                # 7100 / 7150
-    # Gigantic Pressure runs across the screen before the grab.
-    "omegarugal": {59: (6, 20), 60: (6, 20)},
+    # Gigantic Pressure runs across the screen before the grab.  The MAX is
+    # the same grab chain (1090 -> 1091) with the same 9.2 px/tick run, so it
+    # needs the same step-in; without it the MAX whiffed from 80 px while the
+    # weak/strong strengths still connected at 160.
+    "omegarugal": {59: (6, 20), 60: (6, 20), 61: (6, 20)},
 }
 # Existing low special slots that are intentionally retargeted from a held
 # follow-up to the close-range grab attempt (the source CMD's "strong"
