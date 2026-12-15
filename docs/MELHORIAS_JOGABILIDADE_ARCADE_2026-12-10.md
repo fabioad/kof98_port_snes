@@ -2158,3 +2158,22 @@ golpe amortiza". No ponto de dano de projétil:
 
 **Risco conhecido**: Chris é `6,6,6,6,5` (quase plano) — a regra não pode ser
 global, senão ele vira `6,3,1,1,1`. Por isso a flag por golpe é obrigatória.
+
+### Vídeo na ROM de 16:34 (15/12/2026)
+
+```
+work/videos/death_combos_2026-12-15.mp4
+5:20.5  1280x480  60 fps  70,4 MB  26 combos
+```
+
+Dos 29 roteiros, **26 validaram**. Pularam nesta ROM:
+
+| Combo | Medido |
+| --- | --- |
+| D14 Kensou × Billy | 3 hits, 145, sem KO (passava na 12:15) |
+| D38 Shingo × Billy | 1 hit, 90, sem KO |
+| D45 Mai × Andy | 3 hits, 131, sem KO (caso da Mai) |
+
+Conferido em dois trechos (D10 e D15): lado do port com KO, contador e rótulo
+corretos. Os três pulados são re-roteiráveis; o D45 depende do ajuste do
+`214214` da Mai.
