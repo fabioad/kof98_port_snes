@@ -366,6 +366,12 @@ AI_TUNING = {
                    AI_PF_METER | AI_PF_ADAPT | AI_PF_ZONER),
     "takuma":     (90, 180, 205, 200, 200,  40, 140,
                    AI_PF_METER | AI_PF_ZONER),
+    # Orochi (hidden boss): the CPU leans on the supers/MAX.  AI_PF_BOSS
+    # pins the special/super roll to 255 and makes half of the neutral
+    # windows try a super; METER lets it also burn a stock on the MAX.
+    "orochi":     (10,  70, 250, 230, 240, 230, 240,
+                   AI_PF_PRESSURE | AI_PF_METER | AI_PF_ADAPT |
+                   AI_PF_BOSS),
     "clark":      (10,  44, 205, 215, 140, 250, 100, AI_PF_PRESSURE),
     "ralf":       (30,  84, 220, 195, 190, 120, 190,
                    AI_PF_PRESSURE | AI_PF_ADAPT),
@@ -5596,13 +5602,19 @@ if "orochichris" in CHARS:
     # element 6, 0-based 5); the old root state 2000 never reached it, so
     # the shot spawned during the charge with the hand off-axis.
     PROJECTILE_RELEASE.setdefault("orochichris", {}).update({85: 5, 86: 5})
-    # Idle hand fire: the source keeps a small flame Explod alive in state 0.
-    # The port has no Explod controller, so attach the shared flame art to
-    # the idle state start (and its loop tick).  Attribute $34 selects the
-    # shared magic palette, whose purple ramp matches Orochi Chris's flames.
+    # Idle hand fire: source state 0 keeps an Explod alive (anim 2,
+    # pos -1,0, bindtime -1, ownpal 1).  The source cel is one 56x49 sheet
+    # holding both hand flames, but the shared explod page is full, so the
+    # flames ride the shared magic spark (purple, palette 2).  They sit just
+    # ABOVE the hands (the old rows were at -48, on the waist).  The idle clip
+    # loops from element 1 (frame 0 shows once), so the rows hang off element
+    # 1 and re-fire every 32-tick lap -- element 0 only ran once per state
+    # entry, which made the flames flash at the round start and vanish.
     _oc.setdefault("explod_override", {})[0] = [
-        (0, "FlameRise", -20, -48, 20, 0x34),
-        (2, "FlameTop", 20, -52, 20, 0x34),
+        (0, "SparkMax", -12, -58, 48, 0x34),
+        (0, "SparkMax", 14, -58, 48, 0x34),
+        (1, "SparkMax", -12, -58, 48, 0x34),
+        (1, "SparkMax", 14, -58, 48, 0x34),
     ]
     # Sacred Treasure points at the 3910 helper body, which has no
     # ChangeState of its own; recover when its one-shot clip ends.

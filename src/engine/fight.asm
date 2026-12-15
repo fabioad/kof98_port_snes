@@ -136,6 +136,7 @@
 .DEFINE KOVXMAX     $0400               ;  4.0 px/tick: cap on KO pushback
 .DEFINE DOWNFRI     $0020               ;  0.125 px/tick^2 slide friction on floor
 .DEFINE LIEDOWN     60                  ; ticks knocked down before get-up
+.DEFINE THROWDOWN   30                  ; ...but a thrown victim gets up in half that
 .DEFINE MAXHP       200
 .DEFINE BAR_TILES   12
 .DEFINE KO_TIME     240
@@ -2715,6 +2716,11 @@ ShowSelect:
                                           ;   reload inside the palette upload
                                           ;   would scatter it (stray dots on
                                           ;   the select art)
+    sta.w SNES_HOLD                       ; drop the round's "stay black for N
+                                          ;   presents" counter: SuperFxPresent
+                                          ;   ends it by switching TM to $17,
+                                          ;   which would show the previous
+                                          ;   fight's BG3 HUD over this screen
     lda #$80.b
     sta.l INIDISP                         ; force blank
     ; Same overlap as the title: BG3MAP ($5000) sits inside the BG1 art tile
@@ -9243,7 +9249,11 @@ StVictimThrow:                          ; 821: thrown flight, VelAdd y=0.4
     bne VT_anim
     lda FP+F_VY,x
     bmi VT_anim
-    jmp VictimSelfDown
+    jsr VictimSelfDown
+    ldx fofs
+    lda #THROWDOWN.w                    ; a thrown victim gets up sooner than a
+    sta FP+F_HTIMER,x                   ;   launched one (the floor wait made
+    rts                                 ;   throws feel like they hung)
 VT_anim:
     jsr AnimTick
     jmp ClampX
@@ -21390,8 +21400,19 @@ SuperFxPresent:
     dec a
     sta.w SNES_HOLD
     bne SFP_nohold
-    lda #$17.b                           ; hold over: BG1 + BG2 + BG3 + OBJ
+    ; Only a round may switch the HUD layer on: the select is presented by
+    ; this same path, and a hold counter left over from the previous fight
+    ; that expires there would drop the fight's BG3 map over the portraits.
+    lda gamestate
+    cmp #1.b
+    beq +
+    cmp #2.b
+    beq +
+    cmp #4.b
+    bne ++
++   lda #$17.b                           ; hold over: BG1 + BG2 + BG3 + OBJ
     sta.l TM
+++
 SFP_nohold:
     ; Key this on BARS_ON, not SNES_LAYOUT: the latter is only recomputed by
     ; ShakeScrollFar, which runs *before* this on some frames and *after* it on
