@@ -1538,3 +1538,21 @@ intermediário tira hits do super.
 O Chris Orochi só tem **um** super (`236236A:S`), então o truque que fechou o
 D15 (encadear supers) não existe para ele. O D49 fica **sem roteiro** com teto
 medido de 181/200 (faltam 19).
+
+### D11: teto de 174 e sem janela para o segundo super (15/12/2026)
+
+D11 (Ralf × Billy, arcade "pulo curto com ataque; C; Umanori Vulcan Punch
+SDM") atacado com 8 buscas paralelas de 650 s:
+
+| Configuração | Melhor dano |
+| --- | --- |
+| `j9D`, gap 96 e `j9D C`, gap 96 | **174** |
+| abertura vazia, gap 96 e 84 | 162 |
+| `j9D`, gap 84 | 150 |
+| `j9D C` gap 76, `j9D` com counter C, `j9D C` gap 84 | 0 |
+
+Depois, varredura de **dois supers** (o que fechou o D15): 4 primeiros supers ×
+5 finalizações × esperas de 0 a 60, com e sem `2B` no meio. O segundo super
+**nunca entra** em nenhuma combinação — o Ralf não tem janela de encadeamento
+no port, ao contrário do Chin. O D11 fica **sem roteiro**, teto 174/200
+(faltam 26).
