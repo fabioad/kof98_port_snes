@@ -90,14 +90,16 @@ comenta "punching in place"; o da Mary comenta "rose and fell in place".
 | Chang | 86 / 3300 | super | PosAdd 4 px/tick em `Time = (34,42]` | ~36 px; janela de tempo. |
 | Lucia | 85 / 3000, 87 / 3050 | DM | PosAdd `ifelse(p2bodydist x > 24, …)` | aproximação até o oponente perdida. |
 
-### Lotes 1 e 2 — corrigido (15/12/2026)
+### Lotes 1–3 — corrigido (15/12/2026)
 
-Dois canais, nenhum deles mexe em banco, tabela compilada à mão ou ABI:
+Três canais, nenhum deles mexe em banco, tabela compilada à mão ou ABI:
 
 * `LUNGES`/`KEEP_INVISIBLE` (lote 1) para movimentos que já passam pelo
   `FLATTEN`: acrescenta só linhas de ActTab/PosTab;
 * `LUNGES` + `PROJECTILE_EXCLUDE` (lote 2) para o Ryu Zanshou, que estava
-  modelado como projétil, e `posadd_extra` para Benimaru/Chang.
+  modelado como projétil, e `posadd_extra` para Benimaru/Chang;
+* sid próprio + `EVelTab`/`TransTab` (lote 3) para a fase aérea de Kensou e
+  King, e o extrator de `VelAdd`/janelas `Time` (ver abaixo).
 
 Os índices de elemento foram derivados do AIR com o mesmo clamp de duração do
 `timeline()`, sem build.
@@ -118,21 +120,46 @@ Os índices de elemento foram derivados do AIR com o mesmo clamp de duração do
 | Robert / Mr. Karate | 52/53 | Ryu Zanshou | `1500/1510` + `1501/1511` achatados com o pulo para trás (`-2.5,-8` / `-2.5,-10`) e fim em S_LAND; o "projétil" inferido foi removido (`PROJECTILE_EXCLUDE`) |
 | Benimaru | 52 | Shinkuu Katate Goma | recuo de 16 px da fase 1201 no último elemento da 1200 (`posadd_extra`) |
 | Chang | 86 | super | 32 px de caminhada de `Time = (34,42]` em dois PosAdd (elementos 10/11) |
+| Kensou | 58/59 | Ryu geki sai | fases aéreas 1210/1240 viram os sids **104/105** (`StSpecial`, `EVelTab` 6,-7 / 10,-9, `velset_sids`, 12 de dano cada) e o root encadeia na TransTab |
+| King | 87 | Illusion Dance | fase final 3510 vira o sid **118** (`StAirSpec`, `EVelTab` 3.2,-9.03, S_LAND no fim); o HitDef dela é `damage 0, fall 1`, então o total 5×14 não muda |
+
+### Lote 3b — extrator: `VelAdd` e janelas `Time`
+
+`source_motion_rows()` (em `tools/build_fight.py`) roda depois dos overrides
+tardios e traduz o que o extrator estático descartava:
+
+* **`VelAdd x`** → rampa de op5 (opção `a*0.85` por tick, teto de 10 px/tick),
+  no máximo 12 linhas por janela, com stop no fim do estado;
+* **`VelSet` com janela `Time = [a,b]` / `(a,b]` / `>= a` / `<= b`** → op5 no
+  início, stop no fim, e a parte fracionária (< 1 px/tick, ex.: 0,5) vira 1
+  px/tick por `round(frac*ticks)` ticks para preservar a distância;
+* **`PosAdd` com janela** → op1 com `round(x*ticks)`.
+
+Só age em estado-raiz de golpe (sid >= 48, estado >= 300, com
+HitDef/ReversalDef/Projectile), sem `act_override`/`act_extra`/
+`posadd_override`/`posadd_extra`/`state_vel`/`POST_CAL_VEL`/`velset_sids`,
+sem linha op5 existente e fora das fases achatadas (`STRIKES`/`GRABS`). Isso
+limita o efeito a 7 estados em todo o elenco:
+
+| Personagem | estado | O que entrou |
+| --- | --- | --- |
+| Kensou | 1500/1525 | `VelSet Time=[9,35] x=1.3` → 32 px de caminhada |
+| Chin | 1550/1750 | `VelAdd 1` nos elems 3..36 → rampa até ~7 px/tick |
+| Billy | 1705 | `VelAdd 2` no elem 2 (empurrão curto) |
+| Billy | 1710 | `VelAdd 1.5` nos elems 5..7 + `-0.5` na 1711 |
+| Orochi Chris | 2301 | `VelSet` 6 em `Time 13..18` e 3 em `21..26` (dash do SDM) |
 
 Ainda sem correção — diagnóstico revisado (o problema não é só velocidade):
 
 | Personagem | sid | Por que não é um `LUNGE` |
 | --- | --- | --- |
-| King | 87 | o port já faz os 5 golpes (5 × 14) na fase 3500; falta só o `3510` final (pulo), que precisa virar sid próprio + TransTab, não achatar |
-| Choi | 88 | idem: 5 contatos (5 × 19) na 3500 e falta a 3501 (`11,11`) como fase seguinte |
-| Kensou | 58/59 | 2 e 3 contatos na fase de chão; a fase aérea 1210/1240 precisa de sid próprio + `velset_sids` (padrão do Ryuga do Robert, sids 98/99) |
+| Choi | 88 | o port já faz 5 contatos (5 × 19) na 3500 e falta a 3501 (`11,11`); o `damage` da 3501 é `Ceil(430 / 2**var(14))`, que o parse não resolve (860 → ~123 no port, contra 30/50 do arcade em `tools/arcade_super_damage.json`) — precisa calibrar o dano antes de acrescentar a fase |
+| Choi | 112 | a 2401 é **grab** (`p2stateno 2411`), não strike |
 | Chris | 108 | a 1510 é **arremesso aéreo** (`p1stateno 1520` / `p2stateno 1515`), não um strike: exige wiring de grab |
 | Chris | 109/110 | 109 tem projétil no meio; 110 tem 15 contatos — achataria o multi-hit |
 | Lucky | 50/51 | o dano (12) vem de projétil (bola) e a 1055/1065 é o pulo: achatar dobraria o dano |
 | Omega Rugal | 48/49 | o `velset` da 1002/1007 é `var(58)`-gated: 0,3 px/tick para humano e 2 para a IA — o "plantado" humano é ~6 px, não vale o risco |
 | Robert / Mr. Karate | — | feito acima; resta conferir no build que o Melee HitDef não duplica com o resto |
-| Chin | 58 | `VelAdd x=1` somado à fricção do MUGEN (physics S) dá uma caminhada longa; reproduzir exige op5 repetido/fricção, não um `LUNGE` |
-| Chang | 86 | feito; a caminhada original acelera, aqui ficou em 32 px fixos |
 
 ### Prioridade 2 — deslocamento pequeno / cosmético
 
@@ -189,19 +216,17 @@ confirmada, ficam como ruído até uma medição dedicada.
 
 ## Como corrigir (ordem sugerida)
 
-1. **Rushes achatados** (Rugal 1600/1610, Mr. Big 1300/1310, Shermie
-   7000/7050 e 8050, Brian 3500, Choi 3500/2400, Kensou 1200/1230/1600/1650):
-   acrescentar a entrada em `LUNGES` (`tools/remaining_specials.py`) ou
-   `state_vel`/`POST_CAL_VEL`, no mesmo formato já usado por Omega Rugal
-   1020/1025, Mary 1600/1610 e Kim 3100.
-2. **Fases não importadas** (Chris 56/57, Chris 108/109/110, King 87,
-   Lucky 1050/1060, Yamazaki 3140): incluir a fase no `FLATTEN`/`repair` do
-   personagem antes de escolher a velocidade, senão o próprio golpe continua
-   sem o segundo contato.
-3. **Extrator** (vale para o elenco inteiro): implementar `VelAdd` (op5
-   repetido/op16) e aceitar janelas `Time = [a,b]` / `Time >= a` em
-   `VelSet`/`PosAdd`. Isso elimina a maior parte da lista de uma vez e reduz a
-   dependência de remendos por personagem.
+1. **Rushes achatados**: feito nos lotes 1–2 via `LUNGES`/`KEEP_INVISIBLE` e
+   `posadd_extra` (Rugal, Mr. Big, Shermie, Chris, Yashiro, Robert, Benimaru,
+   Chang).
+2. **Fases não importadas**: feito para Kensou 1200/1230 e King 3500 no
+   lote 3 (sid próprio + `EVelTab`/`TransTab`). Chris 108/109/110, Lucky
+   1050/1060, Yamazaki 3140 e Choi 3500/2400 continuam abertos (grab,
+   projétil, multi-hit ou dano do arcade a calibrar).
+3. **Extrator**: feito no lote 3b (`source_motion_rows`): `VelAdd` vira rampa
+   de op5 e `VelSet`/`PosAdd` com janela `Time` passam a gerar linhas. Só
+   entram estados de golpe sem override e sem op5 existente, o que hoje dá 7
+   estados; a lista pode crescer depois da validação, removendo os gates.
 4. Re-rodar a auditoria depois de cada lote:
 
 ```
@@ -215,6 +240,11 @@ congelada, copie os dois para uma pasta e passe `--rom`.
 ## Observação sobre o build
 
 O `build/gen_fight` foi regerado às 13:40 mas o `kof98-snes.sfc` de referência
-é de 12:37 (o build não chegou a linkar). Nenhum candidato abaixo depende de
-sid novo do HEAD (Vanishing Rush do Omega Rugal), mas convém repetir a medição
-com a ROM nova antes de fechar os consertos.
+é de 12:37 (o build não chegou a linkar). Nenhum candidato depende de sid novo
+do HEAD (Vanishing Rush do Omega Rugal), mas convém repetir a medição com a
+ROM nova antes de fechar os consertos.
+
+O lote 3 acrescenta três animações que nenhum sid usava (Kensou 1210/1240,
+King 3510). Isso entra no pacote de sprites do build; se o orçamento de CHR/
+MSU estourar, o primeiro suspeito são elas. Os lotes 1–3b só reutilizam clips
+já compilados.

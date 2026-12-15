@@ -8712,6 +8712,41 @@ if "chang" in CHARS:
     # covers 39..42, so the two rows carry 16 px each.
     CHARS["chang"].setdefault("posadd_extra", {})[3300] = [(10, 16), (11, 16)]
 
+# --- Displacement: airborne follow-up phases wired as their own sids -------
+# These specials leave the ground in a source state that owns both the
+# travel (Statedef `velset`) and the real HitDef.  The port only compiled the
+# ground phase, so the move never left the floor.  Sids 117/118 dispatch
+# StAirSpec (gravity + TransAir landing), the same shape Robert's Ryuga uses
+# on 98/99: EVelTab applies the source entry velocity and the TransTab row
+# chains the root into it at anim end.
+if "kensou" in CHARS:
+    POST_CAL_REACTIVATED.setdefault("kensou", []).extend([
+        (104, 1210, 1210),     # Ryu geki sai weak: flight kick
+        (105, 1240, 1240),     # Ryu geki sai strong: flight kick
+    ])
+    _ken = POST_CAL_TWEAKS.setdefault("kensou", {})
+    # 12 keeps the HUD damage of the ground phase (24/30) inside the
+    # arcade's 35/53 for 2363214K; recalibrate with the measurement pass.
+    _ken.setdefault("slice_damage", {}).update({104: 12, 105: 12})
+    _ken.setdefault("velset_sids", []).extend([104, 105])
+    _ken.setdefault("extra_trans", []).extend([
+        (58, 104, 0, 0), (104, 17, 1, 0),
+        (59, 105, 0, 0), (105, 17, 1, 0),
+    ])
+
+if "king" in CHARS:
+    POST_CAL_REACTIVATED.setdefault("king", []).extend([
+        (118, 3510, 3510),     # Illusion Dance: final jump kick
+    ])
+    _king2 = POST_CAL_TWEAKS.setdefault("king", {})
+    # The source 3510 HitDef is `damage = 0, 0` with `fall = 1`: the DM's
+    # damage is all in the 3500 flurry (5 x 14), the finisher only knocks
+    # down.  Keep DamageTab 0 (source) and let the fall flag ride.
+    _king2.setdefault("velset_sids", []).extend([118])
+    _king2.setdefault("extra_trans", []).extend([
+        (87, 118, 0, 0), (118, 17, 1, 0),
+    ])
+
 # --- Jason / Lucia / John: projectiles leave at arm height -----------------
 # Jason and Lucia already use the fixed upper-torso row; John's descriptor
 # still used the floor row for every shot, so his Mega Smash fell out of the
@@ -13404,6 +13439,244 @@ def emit_super_lock_tabs(names):
     open(os.path.join(OUT, "super_lock_tabs.inc"), "w").write("".join(out))
 
 
+MUGEN_STAND_FRICTION = 0.85     # MUGEN stand.friction default (per tick)
+SOURCE_MOTION_VX_CAP = 10.0     # px/tick ceiling for a VelAdd ramp
+SOURCE_MOTION_ROW = 126         # ActTab time rows are 7-bit (0x80 | tick)
+
+
+def _lead_float(value):
+    if value is None:
+        return None
+    m = re.match(r"\s*(-?\d+(?:\.\d+)?)", str(value))
+    return float(m.group(1)) if m else None
+
+
+def source_anim_ticks(air, anim):
+    """(element windows, total ticks) using the port's duration clamp."""
+    windows, t = [], 0
+    for frame in (air.get(anim, ([], 0))[0] if anim is not None else ()):
+        if frame[0] < 0:
+            continue
+        d = max(1, min(8, frame[4] if frame[4] > 0 else 4))
+        windows.append((t, t + d))
+        t += d
+    return windows, t
+
+
+def source_motion_window(triggers, ticks):
+    """(t0, t1, kind) in state ticks for a plain time/element window.
+
+    kind is 'window' for a bounded range, 'point' for a single `Time = N`
+    and 'element' for AnimElem/AnimElemTime anchors.  Returns None when any
+    trigger atom is not a time/element test (commands, vars, distances...).
+    """
+    lo = hi = None
+    kind = None
+    for trig in triggers:
+        atoms = [a.strip() for a in re.split(r"&&|&|\|\|", trig) if a.strip()]
+        if not atoms:
+            return None
+        for atom in atoms:
+            a = atom.lower().replace(" ", "")
+            m = re.match(r"time=\[(\d+),(\d+)\]$", a)
+            if m:
+                lo, hi, kind = int(m.group(1)), int(m.group(2)) + 1, "window"
+                continue
+            m = re.match(r"time=\((\d+),(\d+)\]$", a)
+            if m:
+                lo, hi, kind = int(m.group(1)) + 1, int(m.group(2)) + 1, "window"
+                continue
+            m = re.match(r"time>=(\d+)$", a)
+            if m:
+                lo, kind = int(m.group(1)), kind or "open"
+                continue
+            m = re.match(r"time>(\d+)$", a)
+            if m:
+                lo, kind = int(m.group(1)) + 1, kind or "open"
+                continue
+            m = re.match(r"time<=(\d+)$", a)
+            if m:
+                lo = 0 if lo is None else lo
+                hi, kind = int(m.group(1)) + 1, "window"
+                continue
+            m = re.match(r"time<(\d+)$", a)
+            if m:
+                lo = 0 if lo is None else lo
+                hi, kind = int(m.group(1)), "window"
+                continue
+            m = re.match(r"time=(\d+)$", a)
+            if m:
+                lo = int(m.group(1))
+                hi, kind = lo + 1, "point"
+                continue
+            m = re.match(r"animelemtime\((\d+)\)>=0$", a)
+            if m:
+                n = int(m.group(1)) - 1
+                if not 0 <= n < len(ticks):
+                    return None
+                lo, kind = ticks[n][0], "element"
+                continue
+            m = re.match(r"animelemtime\((\d+)\)<(\d+)$", a)
+            if m:
+                n = int(m.group(1)) - 1
+                if not 0 <= n < len(ticks):
+                    return None
+                hi = ticks[n][0] + int(m.group(2))
+                continue
+            m = re.match(r"animelemtime\((\d+)\)>=?(\d+)$", a)
+            if m:
+                n = int(m.group(1)) - 1
+                if not 0 <= n < len(ticks):
+                    return None
+                lo = ticks[n][0] + int(m.group(2))
+                kind = kind or "element"
+                continue
+            m = re.match(r"animelemtime\((\d+)\)=(\d+)$", a)
+            if m:
+                n = int(m.group(1)) - 1
+                if not 0 <= n < len(ticks):
+                    return None
+                lo, hi = ticks[n]
+                kind = kind or "element"
+                continue
+            m = re.match(r"animelem=(\d+)$", a)
+            if m:
+                n = int(m.group(1)) - 1
+                if not 0 <= n < len(ticks):
+                    return None
+                if lo is None:
+                    lo = ticks[n][0]
+                hi = ticks[n][1]
+                kind = kind or "element"
+                continue
+            return None
+    if lo is None:
+        return None
+    if hi is None:
+        return lo, None, kind or "open"
+    if hi <= lo:
+        hi = lo + 1
+    return lo, hi, kind
+
+
+def source_motion_rows(name, cfg, statedefs, headers, air, anims,
+                       post_cal_vel=None, existing_acts=None):
+    """{state: [(trigger, op, arg, cond)]} for move roots the port leaves
+    still because of a VelAdd ramp or a VelSet/PosAdd bounded by a Time
+    window.  Only plain time/element triggers, attack states (>= 300) with a
+    real hit, no port-side override and no existing op5 row are touched."""
+    moves = cfg.get("moves") or {}
+    roots = {st: sid for sid, st in moves.items() if sid >= 48}
+    if not roots:
+        return {}
+    skip = set()
+    for key in ("act_override", "act_extra", "posadd_override",
+                "posadd_extra"):
+        skip |= set(cfg.get(key) or ())
+    for sid in (cfg.get("state_vel") or {}):
+        if sid in moves:
+            skip.add(moves[sid])
+    for sid in (cfg.get("velset_sids") or ()):
+        if sid in moves:
+            skip.add(moves[sid])
+    for sid in (post_cal_vel or {}):
+        if sid in moves:
+            skip.add(moves[sid])
+    try:
+        from remaining_specials import GRABS, STRIKES
+        for _phases, _dmg in STRIKES.get(name, {}).values():
+            skip |= set(_phases)
+        skip |= set(GRABS.get(name, {}))
+    except Exception:
+        pass
+
+    out = {}
+    for state, sid in roots.items():
+        if state in skip or state < 300 or state not in statedefs:
+            continue
+        if not any((ctrl.get("type") or "").lower()
+                   in ("hitdef", "reversaldef", "projectile")
+                   for ctrl in statedefs[state]):
+            continue
+        ticks, total = source_anim_ticks(air, anims.get(sid))
+        if not ticks:
+            continue
+        header_vx = _lead_float(headers.get(state, {}).get("velset"))
+        have_vx = any(op == 5 for _f, op, _a, _c
+                      in (existing_acts or {}).get(state, ()))
+        rows = []
+        for ctrl in statedefs[state]:
+            kind = (ctrl.get("type") or "").lower()
+            if kind not in ("velset", "veladd", "posadd"):
+                continue
+            x = _lead_float(ctrl.get("x"))
+            if not x:
+                continue
+            if have_vx:
+                continue            # the port already drives this state's VX
+            win = source_motion_window(ctrl["triggers"], ticks)
+            if win is None:
+                continue
+            t0, t1, wkind = win
+            if t1 is None:
+                t1 = total
+            t0 = max(0, min(SOURCE_MOTION_ROW, t0))
+            t1 = max(t0 + 1, min(SOURCE_MOTION_ROW, t1))
+            stop = t1 if t1 < total else max(t0 + 1, total - 1)
+            if kind == "posadd":
+                if wkind != "window":
+                    continue
+                dx = int(round(x * (t1 - t0)))
+                while dx:
+                    step = max(-120, min(120, dx))
+                    rows.append((0x80 | t0, 1, step & 0xFF, 0))
+                    dx -= step
+            elif kind == "velset":
+                if wkind != "window":
+                    continue
+                mag, sign = abs(x), (1 if x > 0 else -1)
+                base = int(mag)
+                span = t1 - t0
+                frac_px = int(round((mag - base) * span))
+                if base:
+                    frac_px = min(frac_px, max(0, span - 1))
+                    rows.append((0x80 | t0, 5, (sign * base) & 0xFF, 0))
+                if frac_px:
+                    # the fractional part becomes one extra px/tick for
+                    # frac_px ticks (at the end when base > 0, from the
+                    # start when the whole speed is under 1 px/tick)
+                    fstart = stop - frac_px if base else t0
+                    fend = fstart + frac_px
+                    rows.append((0x80 | max(t0, fstart), 5,
+                                 (sign * (base + 1)) & 0xFF, 0))
+                    if fend < stop:
+                        rows.append((0x80 | max(t0, fend), 5,
+                                     (sign * base) & 0xFF if base else 0, 0))
+                elif not base:
+                    continue
+                rows.append((0x80 | stop, 5, 0, 0))
+            else:  # veladd
+                if wkind == "point" or header_vx:
+                    continue
+                span = t1 - t0
+                step = max(2, (span + 11) // 12)
+                vx = 0.0
+                for idx, t in enumerate(range(0, span, step)):
+                    # first row lands after one tick, so even a one-element
+                    # window still moves; later rows step every `step` ticks
+                    ticks = 1 if idx == 0 else min(step, span - t)
+                    for _ in range(ticks):
+                        vx = max(-SOURCE_MOTION_VX_CAP,
+                                 min(SOURCE_MOTION_VX_CAP,
+                                     (vx + x) * MUGEN_STAND_FRICTION))
+                    rows.append((0x80 | min(SOURCE_MOTION_ROW, t0 + t),
+                                 5, int(round(vx)) & 0xFF, 0))
+                rows.append((0x80 | stop, 5, 0, 0))
+        if rows:
+            out[state] = sorted(set(rows))
+    return out
+
+
 def build_char(name, cfg, global_pal=None):
     coord_scale = cfg.get("coord_scale", 1)
     char_scale = char_scale_for(name, cfg)
@@ -13883,6 +14156,20 @@ def build_char(name, cfg, global_pal=None):
             g, n, x, y, t, flip, atk, hurt = frames[idx]
             frames[idx] = (g, n, x, y, t, flip, list(boxes), hurt)
         air[anum] = (frames, loopstart)
+
+    # Source motion the static extractor cannot express: VelAdd ramps and
+    # VelSet/PosAdd bounded by a Time window (MUGEN `Time = [a,b]`), which
+    # build_char used to drop.  Runs after the late ActTab overrides and the
+    # final air patches, and ignores any state that already owns an op5 row,
+    # a port-side velocity or a flattened timeline, so the change is limited
+    # to moves that really stayed planted.
+    for _state, _rows in source_motion_rows(
+            name, cfg, cns_statedefs, cns_headers, air, anims,
+            POST_CAL_VEL.get(name), cns_acts).items():
+        _drop_ops = {op for _f, op, _a, _c in _rows}
+        cns_acts[_state] = [r for r in cns_acts.get(_state, ())
+                            if not (r[1] in _drop_ops and r[0] & 0x80)]
+        cns_acts[_state] = sorted(set(cns_acts[_state] + list(_rows)))
 
     from remaining_specials import repair as repair_remaining_specials
     _remaining = repair_remaining_specials(
