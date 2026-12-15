@@ -771,6 +771,10 @@
 .DEFINE AI_OPPHIT   $1109               ; foe is in hitstun/recovery
 .DEFINE AI_OPPDOWN  $110A               ; foe is down/getting up
 .DEFINE AI_GSL      $110B               ; per side: 0 undecided, 1 block, 2 let it hit
+.DEFINE AI_GUARD    $1110               ; per side: guard read vs attacks (0
+                                        ;   undecided, 1 block, 2 let it hit).
+                                        ;   Separate from AI_GSL so the ground
+                                        ;   shock keeps its own latch.
 .DEFINE AI_TIMER2   $110E               ; per side: hit-confirm throttle (2 bytes;
                                         ;   must not alias AI_TIMER1/AI_HOLD1)
 .IFDEF PVSNESLIB
@@ -1156,6 +1160,7 @@ FightMain:
     stz.w AI_JUMPCD
     stz.w AI_OFFCD
     stz.w AI_GSL                        ; per-side ground-shock block latch
+    stz.w AI_GUARD                      ; per-side attack guard latch
     stz.w AI_TIMER2                     ; hit-confirm throttle starts clean
     sep #$20
     .ACCU 8
@@ -12576,6 +12581,14 @@ AI_smart:
 AI_state_dispatch:
     ldx fofs
     lda FP+F_STATE,x
+    cmp #S_CROUCH
+    beq AI_guard_keep
+    cmp #S_GUARD
+    beq AI_guard_keep
+    cmp #S_CGUARD
+    beq AI_guard_keep
+    cmp #S_GHIT
+    beq AI_guard_keep
     cmp #S_JSTART
     beq AI_air_hold
     cmp #S_JUMP
@@ -12596,6 +12609,44 @@ AI_state_dispatch:
     bne +
     jmp AI_ok
 +   jmp AI_done
+; The guard and crouch poses only stay alive while back (and down, for the low
+; guard) is held, and AI_smart clears the synthetic pad at the start of every
+; pass; without this the block the level-scaled read just chose was dropped on
+; the next frame.  Keeps the committed hold (and refreshes its timer while the
+; foe is still attacking) so the guard lasts the whole move.
+AI_guard_keep:
+    lda AI_SIDE
+    rep #$20
+    .ACCU 16
+    and #$00FF.w
+    tax
+    sep #$20
+    .ACCU 8
+    lda AI_HOLD1,x
+    cmp #1
+    beq AGK_hold
+    cmp #3
+    beq AGK_hold
+    jmp AI_done                          ; nothing committed: let it recover
+AGK_hold:
+    lda AI_TIMER1,x
+    bne AGK_tick
+    stz AI_HOLD1,x                       ; hold over: let the pose collapse
+    jmp AI_done
+AGK_tick:
+    jsr AI_Perceive                     ; fresh read: OPPATT is stale here,
+    jsr AI_SideX                        ;   AI_ok is not running in a pose
+    lda AI_OPPATT
+    beq AGK_pad
+    lda #20                              ; still under attack: hold the guard
+    sta AI_TIMER1,x
+AGK_pad:
+    lda AI_HOLD1,x
+    cmp #1
+    bne AGK_low
+    jmp AI_holdback
+AGK_low:
+    jmp AI_holdcrouch
 AI_air_reset:
     jsr AI_SideX
     stz AI_JUMP,x
@@ -12705,6 +12756,16 @@ AI_ok:
     jsr AI_SetHold
     jmp AI_done
 AI_no_groundshock:
+    ; --- level-scaled guard read, sampled every neutral frame ------------
+    ; Standing, crouching and jump-in attacks all latch one roll per attack
+    ; (AI_GuardRead).  Running it here instead of inside AI_think is what makes
+    ; the CPU actually guard: the think window only opens when the action timer
+    ; expires, so an attack that started while the CPU was walking or holding
+    ; its spacing was never read.
+    jsr AI_GuardRead
+    bcc AI_guard_none
+    jmp AI_done
+AI_guard_none:
     ; a committed action (block/approach/retreat) owns the pad for a while
     lda AI_SIDE
     rep #$20
@@ -12805,7 +12866,7 @@ AI_no_proj:
 
     ; --- anti-air first: a jump-in must not be answered with a ground block
     lda AI_OPPY
-    beq AI_ground_threat
+    beq AI_ground_plain
     lda AI_OPPFALL                       ; a falling jump-in gets the widest
     beq AI_aa_range_rise                 ;   window; a rising jump is safer
     lda #60                             ;   to contest later
@@ -12826,13 +12887,13 @@ AI_aa_range:
 +
     lda AI_DIST
     cmp AI_TMP
-    bcs AI_ground_threat
+    bcs AI_ground_plain
     lda AI_AA
     jsr AI_Rate
     sta AI_TMP
     jsr AI_Rand
     cmp AI_TMP
-    bcs AI_ground_threat
+    bcs AI_ground_plain
     inc.w AI_DBG_THREAT
     inc.w AI_DBG_AA
     lda AI_OPPFALL
@@ -12848,113 +12909,99 @@ AI_aa_normal:
     jsr AI_DoAntiAir
     jmp AI_done
 
-AI_ground_threat:
-    ; --- level-scaled guard read, one per attack --------------------------
-    ; Runs once per think window (after the action timer) and latches the
-    ; read in AI_GSL, the same per-side latch the ground shock uses.  A
-    ; per-frame roll blocked practically every attack from level 4 up;
-    ; AIRateScale turns the 224 base into ~3% at level 1, ~52% at level 6
-    ; and ~77% at level 8 (87% at 9), so the top level still gets opened up.
-    inc.w AI_DBG_THREAT
-    lda AI_OPPATT
-    bne AI_guard_threat
-    jsr AI_SideX
-    stz AI_GSL,x                       ; foe is not attacking: clear the read
+; A ground foe, or an airborne one outside the anti-air window: the guard was
+; already read up front (AI_GuardRead), so fall through to the decision tree.
+AI_ground_plain:
     jmp AI_no_threat
-AI_guard_threat:
+
+; --- level-scaled guard read, one roll per attack ---------------------------
+; Called from AI_ok on every neutral frame, so an attack that starts while the
+; CPU walks or holds its spacing still gets its read; the old read only ran
+; when the action timer expired, which is why the CPU almost never guarded.
+; One roll per attack is latched in AI_GUARD: a miss lets the CPU keep playing
+; (the boss may still count it as a counter read), a hit arms the guard hold.
+; AIRateScale turns the 224 base into ~3% at level 1, ~52% at level 6, ~77% at
+; level 8 and 87% at level 9.  Crouching normals ask for the low guard;
+; standing normals, specials, supers and jump-ins (air normals) use the
+; standing guard, which is what stops an overhead voadora.
+; Carry set = a guard hold was armed.
+AI_GuardRead:
+    sep #$20
+    .ACCU 8
+    lda AI_OPPATT
+    bne AGR_attack
+    jsr AI_SideX
+    stz AI_GUARD,x                      ; foe is not attacking: drop the read
+    clc
+    rts
+AGR_attack:
     lda AI_DIST
     cmp #140
-    bcc +
-    jmp AI_no_threat
-+
+    bcc AGR_range_ok
+    lda AI_OPPY                          ; a jump-in is read while it is still
+    beq AGR_no                           ;   far: the attack starts near the apex
+    lda AI_DIST
+    cmp #176
+    bcs AGR_no
+AGR_range_ok:
     jsr AI_SideX
-    lda AI_GSL,x
-    bne AI_guard_latched
+    lda AI_GUARD,x
+    bne AGR_latched
     lda #224
     jsr AI_Rate
     sta AI_TMP
     jsr AI_Rand
     cmp AI_TMP
-    bcs +
+    bcs AGR_miss
     lda #1
-    bra ++
-+   lda #2
-++  pha                                ; AI_SideX loads A from AI_SIDE
+    bra AGR_store
+AGR_miss:
+    lda #2
+AGR_store:
+    pha                                 ; AI_SideX reloads A from AI_SIDE
     jsr AI_SideX
     pla
-    sta AI_GSL,x
-AI_guard_latched:
+    sta AI_GUARD,x
+    inc.w AI_DBG_THREAT
     cmp #1
-    beq AI_block
-    ; A missed read still leaves the boss counter (he answers the commitment
-    ; instead of only guarding); everyone else keeps playing.
-    ; Boss counter preference: Mr. Karate reads the commitment and answers
-    ; with his own attack instead of only guarding.  The roll scales with
-    ; the effective level, so it is disabled below level 7.
+    beq AGR_block
+    ; Boss counter read: Mr. Karate answers the commitment instead of only
+    ; guarding.  Disabled below level 7; counted for the AI cover test.
     lda AI_FLAGS
     and #AI_PF_COUNTER
-    beq +
+    beq AGR_no
     lda AI_LVL
     cmp #7
-    bcc +
+    bcc AGR_no
     lda #176
     jsr AI_Rate
     sta AI_TMP
     jsr AI_Rand
     cmp AI_TMP
-    bcs +
+    bcs AGR_no
     inc.w AI_DBG_COUNTER
-    jmp AI_no_threat                 ; counter-read: go on offense
-+
-    ; A read that chose not to block keeps playing (no counter spam).
-    jmp AI_no_threat
-AI_block:
+AGR_no:
+    clc
+    rts
+AGR_latched:
+    cmp #1
+    beq AGR_block
+    clc
+    rts
+AGR_block:
     inc.w AI_DBG_BLOCK
-    ; A crouching attack must be blocked low; standing and air attacks use
-    ; the standing guard.
     lda AI_OPPST
     cmp #S_CPUNCH
-    bcc AI_block_stand
+    bcc AGR_stand
     cmp #S_CSKICK+1
-    bcs AI_block_stand
-    bra AI_block_crouch
-AI_block_stand:
-    sep #$20
-    .ACCU 8
-    jsr AI_HoldBack
-    jmp AI_done
-AI_block_crouch:
-    ; Commit the crouch exactly like the standing guard: without the hold
-    ; timer the CPU re-rolled this every frame and visibly tapped down.
-    jsr AI_HoldCrouch
-    jmp AI_done
-AI_evade:
-    ; Entered directly in 8-bit mode, so the immediates below must stay
-    ; byte-sized: a word immediate leaves a $00 opcode (BRK) in the stream.
-    sep #$20
-    .ACCU 8
-    lda AI_LVL
-    cmp #4
-    bcc AI_block
-    lda AI_DIST
-    cmp #80
-    bcs AI_evade_fwd
-    ; At close range the CPU mostly rolls *through* the attack; giving
-    ; ground is the rare option, so it no longer retreats in repeated taps.
-    jsr AI_Rand
-    and #$07
-    beq AI_evade_back
-    cmp #3
-    bcc AI_evade_neutral
-AI_evade_fwd:
-    lda #95                            ; forward roll through the attack
-    jmp AI_StartMove
-AI_evade_back:
-    lda #94                            ; backward roll (1 in 8)
-    jmp AI_StartMove
-AI_evade_neutral:
-    lda #69                            ; neutral dodge (2 in 8)
-    jmp AI_StartMove
+    bcs AGR_stand
+    jsr AI_HoldCrouch                   ; crouching attack: low guard
+    sec
+    rts
+AGR_stand:
+    jsr AI_HoldBack                     ; standing attack or jump-in: high guard
+    sec
+    rts
 
 AI_no_threat:
     ; --- punish hitstun and whiff recovery -------------------------------
