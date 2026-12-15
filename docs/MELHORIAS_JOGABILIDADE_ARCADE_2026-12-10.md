@@ -1784,3 +1784,30 @@ Controle do mesmo harness com o estado que existe (Kyo, script do A01):
 
 Para medir e fechar o D39 faltam três savestates: **rugal, shingo e
 omegarugal** (este último resolve A43/A44/A63 de uma vez).
+
+### Savestates do Rugal e do Shingo criados (15/12/2026)
+
+O laboratório não tinha `2p_rugal.sta` nem `2p_shingo.sta` — o que explicava
+A43/A44/A63 sem variante de arcade e a impossibilidade de medir o dano do Rugal.
+Usei o `cap4.lua` (que já navega até a fileira de baixo) com `-autosave`:
+
+```
+KOF_BOTTOM=rugal  → work/neogeo/states3/kof98/2p_rugal.sta   (control at t=290)
+KOF_BOTTOM=shingo → work/neogeo/states3/kof98/2p_shingo.sta  (control at t=290)
+```
+
+Resultado imediato nas capturas que faltavam:
+
+| Atalho | Arcade agora | Port |
+| --- | --- | --- |
+| **A44** Shingo | 2 hits, 12 de dano | **2 hits** — bate exato |
+| **A43** Rugal | 1 hit, 7 de dano | 4 hits |
+
+**A63 (Omega Rugal) continua sem estado**: a tentativa de segurar Start no Rugal
+para o hidden select estourou o boot (`TIMEOUT boot`), então o autosave saiu de
+um estado de demo e foi descartado.
+
+Sobre o D39: o dano do super do Rugal **não** pode ser comparado com os meus
+movimentos montados à mão — o `2363214AC` medido deu 1 hit/32 (o port faz 121 no
+super inteiro), ou seja, o motion manual só pegou o primeiro golpe. A medição
+válida tem de sair das entradas do próprio arcade (busca no nível de golpes).
