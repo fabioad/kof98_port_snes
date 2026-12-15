@@ -1861,3 +1861,24 @@ Uma candidata chega a **200 com KO** (`D` inserido no ponto 1, espera 20:
 É o **terceiro caso idêntico** (D39, D16, D24): o ataque extra acerta a vítima já
 fora do hitstun. A conclusão vale para a faixa: no port, depois do super, não há
 janela de cancelamento que mantenha o combo; o dano fecha, o contador não.
+
+### A "janela pós-super": o bloqueio é juggle, não cancelamento (15/12/2026)
+
+Medido no D24 (Chris × Billy, `j9D, C, 214AC:S` = 197): depois do super o Chris
+volta ao neutro (estado 0) no quadro 18, **15 quadros antes** de a vítima sair do
+hitstun (`ht` ainda 38 no quadro 23). A janela de ação existe.
+
+O que impede o golpe final é a posição da vítima: ela é lançada a
+**y ≈ 45879** (≈179 px) e fica em `S_HIT` aéreo, com o Chris a 30 px na
+horizontal. Varredura de `2A/2B/C/D` em esperas de 0 a 25 quadros: **nenhum
+acerta** (vida fica em 3).
+
+Ou seja: não é o contador nem o cancelamento pós-super. É a **cobertura de
+juggle** — o port não tem golpe que alcance a vítima lançada nessa altura. Isso é
+exatamente o item **K2 (OTG/juggle golpe a golpe)**, que já estava aberto, e
+fechá-lo exige medir no MAME quais golpes alcançam a vítima lançada, por
+personagem.
+
+Mecânica do contador, registrada: continua em `S_HIT`, `S_DOWN` (juggle) ou na
+cadeia 70–84; ao sair, há **8 ticks** de tolerância (`combotmr`), depois zera.
+Nada disso precisa mudar.
