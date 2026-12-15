@@ -4151,6 +4151,18 @@ if "omegarugal" in CHARS:
     # synthetic dissolves.
     _orug.setdefault("anims", {})[46] = 43
     _orug.setdefault("tween_skip_sids", []).extend([45, 46])
+    # Standing strong kick (sid 8, AIR 240): the source 240 is the FAR kick -
+    # its only attack box starts 55 px ahead of the axis - and stays planted
+    # (no PosAdd, unlike the weak 210, which steps 28+8+13 px).  At
+    # BODY_SEP (24 px) the victim's hurt box ends around 36 px, so the kick
+    # whiffed whenever the fighters were touching.  The arcade solves this
+    # with the close normal (source 241, box at +31), whose art this port
+    # does not carry: paint that near box onto the far kick's two active
+    # elements (5 and 6, 0-based) so it connects at point-blank too.  The
+    # box is authored in source pixels and scaled like the others.
+    _orug.setdefault("atk_box_add", {}).update({
+        240: (5, 6, (30, -78, 60, -42)),
+    })
     _orug.setdefault("slice_damage", {}).update({
         83: 40, 112: 40, 107: 30, 108: 35, 109: 30, 110: 0, 111: 0})
     _orug.setdefault("hitdef_override", {}).update({
