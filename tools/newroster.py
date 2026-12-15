@@ -1488,7 +1488,8 @@ NEW_CHARS['orochichris'] = {
     'hidden': True,
     'calibration_profile': 'kof98_fluida',
     'cmd_priority': ['QCBHCF_XY', 'QCBHCF_X', 'QQCF_X', 'QQCF_Y', 'QCF_X', 'QCF_Y'],
-    'cmd_labels': {48: 'SUN FLAME W', 49: 'SUN FLAME S', 50: 'MOON FLAME W', 51: 'MOON FLAME S', 52: 'MIRROR FLAME W', 53: 'MIRROR FLAME S', 54: 'LION FLAME W', 55: 'LION FLAME S', 56: 'F+X', 58: 'F+A', 59: 'SLIDE', 85: 'EARTH FLAME W', 86: 'EARTH FLAME S', 87: 'DARK OROCHINAGI', 88: 'MAX DARK OROCHI', 89: 'SACRED TREASURE', 67: 'BLOWBACK', 69: 'DODGE', 94: 'ROLL BACK', 95: 'ROLL FWD'},
+    # 56/58 sao golpes de comando no soco/chute fracos: teclas Y e B.
+    'cmd_labels': {48: 'SUN FLAME W', 49: 'SUN FLAME S', 50: 'MOON FLAME W', 51: 'MOON FLAME S', 52: 'MIRROR FLAME W', 53: 'MIRROR FLAME S', 54: 'LION FLAME W', 55: 'LION FLAME S', 56: 'F+Y', 58: 'F+B', 59: 'SLIDE', 85: 'EARTH FLAME W', 86: 'EARTH FLAME S', 87: 'DARK OROCHINAGI', 88: 'MAX DARK OROCHI', 89: 'SACRED TREASURE', 67: 'BLOWBACK', 69: 'DODGE', 94: 'ROLL BACK', 95: 'ROLL FWD'},
 }
 NEW_CHARS['orochishermie'] = {
     'sff': 'assets/characters/Orochi-Shermie/shermie.sff',
@@ -1561,7 +1562,8 @@ NEW_CHARS['orochishermie'] = {
     'hidden': True,
     'calibration_profile': 'kof98_fluida',
     'cmd_priority': ['QQCF_XY', 'QQCF_X', 'QQCF_Y', 'QQCF_A', 'QQCF_B', 'FDBF_AB', 'FDBF_A', 'FDBF_B', 'HCF_Y', 'HCF_B', 'HCF_X', 'HCF_A'],
-    'cmd_labels': {48: 'FLASH W', 49: 'FLASH S', 50: 'TORNADO W', 51: 'TORNADO S', 52: 'SPARK W', 53: 'SPARK A', 54: 'SPARK S', 55: 'SPARK B', 56: 'TRAP SHOT W', 57: 'TRAP SHOT S', 58: 'SUPLEX W', 59: 'SUPLEX S', 60: 'SUPER PLEX', 61: 'F+A', 85: 'LIGHTNING W', 86: 'LIGHTNING S', 87: 'LIGHTNING A', 88: 'LIGHTNING B', 89: 'GIANT ELEC', 67: 'BLOWBACK', 69: 'DODGE', 94: 'ROLL BACK', 95: 'ROLL FWD'},
+    # Chutes A/B do pacote sao as teclas fisicas B/A, respectivamente.
+    'cmd_labels': {48: 'FLASH W', 49: 'FLASH S', 50: 'TORNADO W', 51: 'TORNADO S', 52: 'SPARK W', 53: 'SPARK B', 54: 'SPARK S', 55: 'SPARK A', 56: 'TRAP SHOT W', 57: 'TRAP SHOT S', 58: 'SUPLEX W', 59: 'SUPLEX S', 60: 'SUPER PLEX', 61: 'F+B', 85: 'LIGHTNING W', 86: 'LIGHTNING S', 87: 'LIGHTNING B', 88: 'LIGHTNING A', 89: 'GIANT ELEC', 67: 'BLOWBACK', 69: 'DODGE', 94: 'ROLL BACK', 95: 'ROLL FWD'},
 }
 
 NEW_CHARS['orochiyashiro'] = {
@@ -1589,7 +1591,8 @@ NEW_CHARS['orochishermie'] = {
     'hidden': True,
     'calibration_profile': 'kof98_fluida',
     'cmd_priority': ['QQCF_XY', 'QQCF_X', 'QQCF_Y', 'QQCF_A', 'QQCF_B', 'FDBF_AB', 'FDBF_A', 'FDBF_B', 'HCF_Y', 'HCF_B', 'HCF_X', 'HCF_A'],
-    'cmd_labels': {48: 'FLASH W', 49: 'FLASH S', 50: 'TORNADO W', 51: 'TORNADO S', 52: 'SPARK W', 53: 'SPARK A', 54: 'SPARK S', 55: 'SPARK B', 56: 'TRAP SHOT W', 57: 'TRAP SHOT S', 58: 'SUPLEX W', 59: 'SUPLEX S', 60: 'SUPER PLEX', 61: 'F+A', 85: 'LIGHTNING W', 86: 'LIGHTNING S', 87: 'LIGHTNING A', 88: 'LIGHTNING B', 89: 'GIANT ELEC', 67: 'BLOWBACK', 69: 'DODGE', 94: 'ROLL BACK', 95: 'ROLL FWD'},
+    # Chutes A/B do pacote sao as teclas fisicas B/A, respectivamente.
+    'cmd_labels': {48: 'FLASH W', 49: 'FLASH S', 50: 'TORNADO W', 51: 'TORNADO S', 52: 'SPARK W', 53: 'SPARK B', 54: 'SPARK S', 55: 'SPARK A', 56: 'TRAP SHOT W', 57: 'TRAP SHOT S', 58: 'SUPLEX W', 59: 'SUPLEX S', 60: 'SUPER PLEX', 61: 'F+B', 85: 'LIGHTNING W', 86: 'LIGHTNING S', 87: 'LIGHTNING B', 88: 'LIGHTNING A', 89: 'GIANT ELEC', 67: 'BLOWBACK', 69: 'DODGE', 94: 'ROLL BACK', 95: 'ROLL FWD'},
     'palette_bank': 16,
     'palette_recolor': {
         241: (184, 16, 8), 243: (144, 56, 48), 254: (112, 0, 8),
@@ -1616,7 +1619,10 @@ NEW_CHARS['orochiyashiro'] = {
     'hidden': True,
     'calibration_profile': 'kof98_fluida',
     'cmd_priority': ['QQCB_X', 'QQCB_Y', 'QQCB_A', 'QQCB_B', 'QQCF_X', 'QQCF_Y', 'QQCF_A', 'QQCF_B', 'FBF_X', 'HCF_X', 'HCF_Y', 'HCF_A'],
-    'cmd_labels': {48: 'HCF X', 49: 'HCF Y', 50: 'HCF A', 51: 'QCB X', 52: 'QCB B', 53: 'QCB Y', 54: 'QCB A', 55: 'FBF X', 56: 'DFDF Y', 57: 'DFDF A', 58: 'DBDB A', 59: 'DBDB Y', 60: 'Y+Z', 85: 'DBDB X', 86: 'DBDB B', 87: 'DFDF X', 88: 'DFDF B', 89: 'XYZ', 67: 'BLOWBACK', 69: 'DODGE', 94: 'ROLL BACK', 95: 'ROLL FWD'},
+    # Rotulos nas teclas fisicas SNES: Y=soco fraco, X=soco forte,
+    # B=chute fraco, A=chute forte.  Os nomes de comando do MUGEN usam
+    # x=Y, y=X, a=B e b=A, por isso "HCF X" do pacote vira "HCF Y" aqui.
+    'cmd_labels': {48: 'HCF Y', 49: 'HCF X', 50: 'HCF B', 51: 'QCB Y', 52: 'QCB A', 53: 'QCB X', 54: 'QCB B', 55: 'FBF Y', 56: 'DFDF X', 57: 'DFDF B', 58: 'DBDB B', 59: 'DBDB X', 60: 'X+Y', 85: 'DBDB Y', 86: 'DBDB A', 87: 'DFDF Y', 88: 'DFDF A', 89: 'X+Y+R', 67: 'BLOWBACK', 69: 'DODGE', 94: 'ROLL BACK', 95: 'ROLL FWD'},
 }
 
 NEW_CHARS['orochi'] = {
@@ -1635,7 +1641,9 @@ NEW_CHARS['orochi'] = {
     'hidden': True,
     'calibration_profile': 'kof98_fluida',
     'cmd_priority': ['HCBHCB_XY', 'QQCF_XY', 'QQCF_AB', 'QQCF_X', 'QQCF_A', 'QQCF_B', 'QCF_B', 'QCF_A'],
-    'cmd_labels': {48: 'HARAE', 49: 'UTSUSHIIWAI S', 50: 'UTSUSHIIWAI W', 51: 'TADASU', 52: 'UKEI W', 53: 'UKEI S', 54: 'HONOSUSORI P W', 55: 'HONOSUSORI P S', 56: 'HONOSUSORI K W', 57: 'HONOSUSORI K S', 58: 'IWATO', 59: 'MAX OOMIWA', 85: 'OOMIWA W', 86: 'OOMIWA S', 87: 'MAROKARE', 88: 'MAX MAROKARE', 89: 'YOMOTSU', 67: 'BLOWBACK', 69: 'DODGE', 94: 'ROLL BACK', 95: 'ROLL FWD'},
+    # Teclas fisicas na frente de cada comando (Y=soco fraco, X=soco forte,
+    # B=chute fraco, A=chute forte) para nao depender da letra do pacote.
+    'cmd_labels': {48: 'HARAE Y', 49: 'UTSUSHIIWAI X', 50: 'UTSUSHIIWAI B', 51: 'TADASU A', 52: 'UKEI B', 53: 'UKEI A', 54: 'HONOSUSORI P Y', 55: 'HONOSUSORI P X', 56: 'HONOSUSORI K B', 57: 'HONOSUSORI K A', 58: 'IWATO A', 59: 'MAX OOMIWA A+B', 85: 'OOMIWA B', 86: 'OOMIWA A', 87: 'MAROKARE Y', 88: 'MAX MAROKARE X+Y', 89: 'YOMOTSU X+Y', 67: 'BLOWBACK', 69: 'DODGE', 94: 'ROLL BACK', 95: 'ROLL FWD'},
 }
 
 # --- Orochi voice banks -----------------------------------------------------
@@ -1663,7 +1671,8 @@ NEW_CHARS['orochishermie'] = {
     'hidden': True,
     'calibration_profile': 'kof98_fluida',
     'cmd_priority': ['QQCF_XY', 'QQCF_X', 'QQCF_Y', 'QQCF_A', 'QQCF_B', 'FDBF_AB', 'FDBF_A', 'FDBF_B', 'HCF_Y', 'HCF_B', 'HCF_X', 'HCF_A'],
-    'cmd_labels': {48: 'FLASH W', 49: 'FLASH S', 50: 'TORNADO W', 51: 'TORNADO S', 52: 'SPARK W', 53: 'SPARK A', 54: 'SPARK S', 55: 'SPARK B', 56: 'TRAP SHOT W', 57: 'TRAP SHOT S', 58: 'SUPLEX W', 59: 'SUPLEX S', 60: 'SUPER PLEX', 61: 'F+A', 85: 'LIGHTNING W', 86: 'LIGHTNING S', 87: 'LIGHTNING A', 88: 'LIGHTNING B', 89: 'GIANT ELEC', 67: 'BLOWBACK', 69: 'DODGE', 94: 'ROLL BACK', 95: 'ROLL FWD'},
+    # Chutes A/B do pacote sao as teclas fisicas B/A, respectivamente.
+    'cmd_labels': {48: 'FLASH W', 49: 'FLASH S', 50: 'TORNADO W', 51: 'TORNADO S', 52: 'SPARK W', 53: 'SPARK B', 54: 'SPARK S', 55: 'SPARK A', 56: 'TRAP SHOT W', 57: 'TRAP SHOT S', 58: 'SUPLEX W', 59: 'SUPLEX S', 60: 'SUPER PLEX', 61: 'F+B', 85: 'LIGHTNING W', 86: 'LIGHTNING S', 87: 'LIGHTNING B', 88: 'LIGHTNING A', 89: 'GIANT ELEC', 67: 'BLOWBACK', 69: 'DODGE', 94: 'ROLL BACK', 95: 'ROLL FWD'},
 }
 
 NEW_CHARS['orochiyashiro'] = {
@@ -1682,7 +1691,10 @@ NEW_CHARS['orochiyashiro'] = {
     'hidden': True,
     'calibration_profile': 'kof98_fluida',
     'cmd_priority': ['QQCB_X', 'QQCB_Y', 'QQCB_A', 'QQCB_B', 'QQCF_X', 'QQCF_Y', 'QQCF_A', 'QQCF_B', 'FBF_X', 'HCF_X', 'HCF_Y', 'HCF_A'],
-    'cmd_labels': {48: 'HCF X', 49: 'HCF Y', 50: 'HCF A', 51: 'QCB X', 52: 'QCB B', 53: 'QCB Y', 54: 'QCB A', 55: 'FBF X', 56: 'DFDF Y', 57: 'DFDF A', 58: 'DBDB A', 59: 'DBDB Y', 60: 'Y+Z', 85: 'DBDB X', 86: 'DBDB B', 87: 'DFDF X', 88: 'DFDF B', 89: 'XYZ', 67: 'BLOWBACK', 69: 'DODGE', 94: 'ROLL BACK', 95: 'ROLL FWD'},
+    # Rotulos nas teclas fisicas SNES: Y=soco fraco, X=soco forte,
+    # B=chute fraco, A=chute forte.  Os nomes de comando do MUGEN usam
+    # x=Y, y=X, a=B e b=A, por isso "HCF X" do pacote vira "HCF Y" aqui.
+    'cmd_labels': {48: 'HCF Y', 49: 'HCF X', 50: 'HCF B', 51: 'QCB Y', 52: 'QCB A', 53: 'QCB X', 54: 'QCB B', 55: 'FBF Y', 56: 'DFDF X', 57: 'DFDF B', 58: 'DBDB B', 59: 'DBDB X', 60: 'X+Y', 85: 'DBDB Y', 86: 'DBDB A', 87: 'DFDF Y', 88: 'DFDF A', 89: 'X+Y+R', 67: 'BLOWBACK', 69: 'DODGE', 94: 'ROLL BACK', 95: 'ROLL FWD'},
 }
 
 # A regenerated config replaces the whole dict, so pin the voice banks and
