@@ -133,6 +133,10 @@ MkCombatEnterFar:
     beq OWE_check
     cmp #86.w
     beq OWE_check
+    cmp #87.w
+    beq OWE_check
+    cmp #88.w
+    beq OWE_check
     cmp #92.w
     beq OWE_intro
     bne OWE_done
@@ -1268,6 +1272,19 @@ PTS_multi5:
     lda #5
     ldy scr3
     sta.w RT_PROJHITS,y
+    ; Orochi's MAX Marokare (sid 88) is the 8-contact storm; the normal
+    ; Marokare (87) keeps the generic five contacts.
+    ldy fofs
+    lda FP+F_CHAR,y
+    cmp #OROCHI_ID.b
+    bne PTS_orochi_done
+    lda FP+F_STATE,y
+    cmp #88.b
+    bne PTS_orochi_done
+    lda #8
+    ldy scr3
+    sta.w RT_PROJHITS,y
+PTS_orochi_done:
     ; Geese's Raising Storm keeps the five-contact super tail but needs the
     ; tall anti-air column and the one-proj-per-fall exemption.  Geese's
     ; runtime F_CHAR is 253 (0xFD); the descriptor labels are 16-bit

@@ -2260,6 +2260,10 @@ for _c, _cfg in NEW_CHARS.items():
         # The 1.1.2 newcomers and the GTA trio keep their full super/MAX
         # slots 87-89 (user-facing move list requires every super and MAX).
         _drop = ()
+    elif _c == "orochi":
+        # Marokare (87) and MAX Marokare (88) are user-facing; only the
+        # unused Yomotsu slot 89 stays out of the ROM budget.
+        _drop = (89,)
     else:
         _drop = (87, 88, 89)
     _saved_supers = {}
