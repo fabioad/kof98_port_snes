@@ -5604,6 +5604,13 @@ if "orochichris" in CHARS:
         # The slide's source exit is crouch state 11; the generic extractor
         # only resolves stand (0), so the move froze on its last pose.
         (59, 11, 0, 0),
+        # Tsuki wo Tsumu no Honoo (DP+P, 50/51 = source 1201/1211): the
+        # source falls into the landing state 1202, which has no port slot,
+        # so the landing transition was dropped.  StAirSpec only leaves the
+        # state through TransTab, and 1201/1211 hold their last pose for 255
+        # ticks -- the fighter stood on the floor in the air clip until a
+        # hit arrived.  Land through S_LAND like the Mirror Flame dive.
+        (50, 17, 1, 0), (51, 17, 1, 0),
     ])
     _oc.setdefault("state_vel", {}).update({
         50: (1.8, -6.5), 51: (2.8, -9.2),
