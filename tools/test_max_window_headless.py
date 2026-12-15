@@ -44,11 +44,14 @@ def window(core, select_state, char):
     if armed is None:
         raise AssertionError(f"{char}: MAX did not arm (power "
                              f"{core.word(FP1 + F_POWER)})")
+    # The arm frame already counts as the first frame of the window; every
+    # later step is one decrement, so the number of steps to zero is the
+    # window length.
     ticks = 0
     while core.ram[FP1 + F_MAX] > 0 and ticks < 400:
         core.step()
         ticks += 1
-    return armed + ticks
+    return ticks
 
 
 def main(core_path, rom):

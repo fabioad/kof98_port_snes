@@ -1572,11 +1572,10 @@ Mudança: `lda #255.b` → `lda #240.b` no arm do `F_MAX`
 (`src/engine/fight.asm`, entrada do sid 96). Teste novo:
 `tools/test_max_window_headless.py` (kyo/ralf/mai, janela = 240 ± 1).
 
-**Build pendente.** A árvore está no meio do trabalho do Orochi Yashiro: a
-geração de CHR aborta com `orochiyashiro: SKIPPED (KeyError: 16001)` e, pulando
-a regeração, o link falha com `No room for section "RobertData" in ROM bank 97`.
-Por isso a mudança está no código mas **ainda não está na ROM** (a de 02:48 é a
-última boa).
+**Validado na ROM de 04:39.** O `KeyError: 16001` do Orochi Yashiro não
+reapareceu nesse build. Medição com `test_max_window_headless.py`:
+**kyo 241, ralf 240, mai 241 quadros** (o quadro do arm entra na contagem; o
+valor de projeto é 240). Antes da mudança a janela era 255.
 
 ### D14 fechado e D20 medido (15/12/2026)
 
