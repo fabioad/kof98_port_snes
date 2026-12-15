@@ -5867,11 +5867,11 @@ CDJ_keep:
     lda #3000.w
 ++  sta FP+F_POWER,x
     sep #$20                            ; FUSION: entering the MAX burst state
-    .ACCU 8                             ;   (sid 96) arms a 240-frame window
-    lda FP+F_STATE,x
+    .ACCU 8                             ;   (sid 96) arms the MAX window:
+    lda FP+F_STATE,x                    ;   arcade 4 s = 240 quadros a 60 Hz
     cmp #96.b
     bne +
-    lda #255.b
+    lda #240.b
     sta FP+F_MAX,x
 +   rep #$20
     .ACCU 16

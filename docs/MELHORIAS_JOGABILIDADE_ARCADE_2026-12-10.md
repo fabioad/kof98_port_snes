@@ -830,11 +830,15 @@ pontos); devem ser reescritos com holds de 4–6 ticks, não apagados.
 - Mai: a Hou'ou no Mai do port faz 6 hits/66; o arcade faz 5 hits/29 em
   103 HP (≈56/200). Ajustar o dano (e o hit extra).
 - Catálogo dos 50 death combos em `tools/kof98_death_combos.json`:
-  **24 com `inputs`** (7 na abertura do vídeo, 17 relaxados) e o portão
-  `tools/test_arcade_death_combos_headless.py` passa nos 24. Faltam 26, e não
-  é falta de busca: o `port_best` de vários chega a 193–200 de dano e o
-  contador quebra. As mecânicas que eles pedem: 2S em 9, JG em 5, AG em 4 —
-  ou seja, K11, K2 e o resto do K1.
+  **26 com `inputs`** (D50 em 14/12, D15 em 14/12; o vídeo parcial tem 25 e
+  falta o D50 entrar). Faltam **24**. Teto medido na ROM de 19:04: D39 193,
+  D49 181, D11 174, D34 123; os outros 20 ficaram entre 108 e 166 na primeira
+  passada (números de ROM anterior, precisam ser remedidos). Não é falta de
+  busca: o `port_best` de vários chega a 193 e o contador quebra. As mecânicas
+  que eles pedem: 2S em 9, JG em 5, AG em 4 — ou seja, K11, K2 e o resto do K1.
+  Bloqueios estruturais já medidos: D07/D09 (Haou empurra a vítima para fora do
+  Ranbu), D22 (o 2º Final Impact não comba nem no arcade), D38 (sem savestate
+  de 1P), D20 (o giro do Chang sobe o contador por marteladas).
 - K13 (escape só do arremesso comum) foi tentado e revertido: o gate quebrou
   o release do Goodnight/face-lock e do back throw.  Reimplementar com uma
   tabela por estado em vez de comparar o estado do dono no meio do bind.
@@ -1556,3 +1560,27 @@ Depois, varredura de **dois supers** (o que fechou o D15): 4 primeiros supers ×
 **nunca entra** em nenhuma combinação — o Ralf não tem janela de encadeamento
 no port, ao contrário do Chin. O D11 fica **sem roteiro**, teto 174/200
 (faltam 26).
+
+### K12 — janela do MAX igualada ao arcade (15/12/2026)
+
+O arcade mantém o MAX por **4 s** (240 quadros a 60 Hz; D12/K12). O port armava
+**255** quadros (4,25 s) ao entrar no estado 96. Medido no headless antes da
+mudança: o contador arma em 249 (255 menos os 6 quadros do comando) e desce 1
+por quadro, então a janela era de 255 quadros.
+
+Mudança: `lda #255.b` → `lda #240.b` no arm do `F_MAX`
+(`src/engine/fight.asm`, entrada do sid 96). Teste novo:
+`tools/test_max_window_headless.py` (kyo/ralf/mai, janela = 240 ± 1).
+
+**Build pendente.** A árvore está no meio do trabalho do Orochi Yashiro: a
+geração de CHR aborta com `orochiyashiro: SKIPPED (KeyError: 16001)` e, pulando
+a regeração, o link falha com `No room for section "RobertData" in ROM bank 97`.
+Por isso a mudança está no código mas **ainda não está na ROM** (a de 02:48 é a
+última boa).
+
+### D14 fechado e D20 medido (15/12/2026)
+
+- **D14 Kensou × Billy**: `j9D, 2C, 6321463214B:S, 421B:s, 6321463214B:S` —
+  **6 hits, 200, KO**, achado em duas configurações (abertura vazia gap 96 e
+  `j9D` gap 84) e verificado de novo a partir do catálogo.
+- **D20 Chang × Saisyu**: 193 no melhor caso (`j9D`, gap 84), sem KO.
