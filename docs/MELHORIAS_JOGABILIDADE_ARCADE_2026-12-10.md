@@ -1640,3 +1640,23 @@ Ou seja, os 22 atalhos que ainda divergem **não são problema de entrada nem de
 distância**: o port acerta um número diferente de golpes naqueles movimentos.
 Fechar isso é trabalho de motor (contagem de hits por golpe), não de busca.
 Com isso, o teto da auditoria por busca de entrada é **37 de 59 (±2)**.
+
+### Re-captura MAME dos 16: o replay atual não basta (15/12/2026)
+
+Teste com o **A10** (Robert, `C 236B:cn 63214A:S`), que no port faz 17 hits e no
+arcade estava registrado com 1:
+
+| Tentativa | Resultado no arcade |
+| --- | --- |
+| `arcade_replay.py` (as duas distâncias × 41 variantes de ±4) | **1 hit**, 10 de dano |
+| Varredura de distância 16→96 (passo 8) com o script do port | **1 hit** em todas |
+| Variantes de timing na melhor distância (80) | **1 hit** |
+
+Ou seja: não é distância nem timing — o **script do port não é o combo do
+arcade** para esses atalhos. O `arcade_replay.py` só re-temporaliza os quadros
+que o solver do port gerou; ele não procura entradas no arcade.
+
+Para re-capturar de verdade é preciso um buscador do lado do MAME (mesma ideia
+do `death_combo_finder`, mas dirigindo o `lab_combo.lua`, pontuando pelo
+contador e pelo dano). O formato de passo (`t:keys:hold`) e o parse do log já
+existem no `arcade_replay.py`; falta o laço de busca.
