@@ -1620,15 +1620,14 @@ ClearCgram96:                           ; zero 48 colours at current CGADD
 CgDma:                                  ; scr0 src, scr3 src bank, scr1 len
     php                                 ; callers enter with A in either size
     sep #$20
-    lda.w FSC_ON                        ; SNES: inside vblank no HDMA channel is
-    beq CGD_clear                       ;   transferring, so the upload cannot
-    jsl HHT_vposFar                     ;   be scattered; dropping HDMAEN there
-    cmp #225.b                          ;   only cost the next frame its bars
-    bcs CGD_keep                        ;   and HUD shift (the lit top rows)
-CGD_clear:
-    lda #0.b                            ; no HUD gradient HDMA during uploads
+    ; The gradient (ch1-3) rewrites CGRAM 9-11 on every line and reloads its
+    ; table at line 0.  A reload that lands inside this upload retargets
+    ; CGADD, so the rest of the palettes are written to the wrong entries
+    ; (the scrambled stage palette: green fields, gold HUD bars).  Keep the
+    ; channels off for the whole transfer; HudHdmaNmiGate reinstalls them at
+    ; the top of the next vblank.
+    lda #0.b
     sta.l HDMAEN
-CGD_keep:
     plp
     lda scr0
     sta lptr
@@ -2710,6 +2709,12 @@ ShowSelect:
     .ACCU 8
     lda #0
     sta.l NMITIMEN                        ; VRAM repack -> NMI off
+    sta.l HDMAEN                          ; the fight's gradient/bars/HUD channels
+                                          ;   must be off: they rewrite CGRAM
+                                          ;   9-11 every line and a table
+                                          ;   reload inside the palette upload
+                                          ;   would scatter it (stray dots on
+                                          ;   the select art)
     lda #$80.b
     sta.l INIDISP                         ; force blank
     ; Same overlap as the title: BG3MAP ($5000) sits inside the BG1 art tile
