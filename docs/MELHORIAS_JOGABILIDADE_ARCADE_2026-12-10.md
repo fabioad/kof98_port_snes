@@ -1849,3 +1849,15 @@ Não é timing.
 O D24 é o único que entra na categoria "quase": com 197 contínuo, é candidato ao
 mesmo tratamento do D15 (197–198 → inserir um golpe curto ou aceitar adaptação).
 Os outros três continuam longe e não fecham por busca.
+
+### D24: 197 e a inserção não fecha (15/12/2026)
+
+Linha base da busca: `j9D, C, 214AC:S` — **197** de dano, contínua. Testadas as
+inserções de `2A/2B/C/D` em cada ponto com esperas de 0–20 quadros.
+
+Uma candidata chega a **200 com KO** (`D` inserido no ponto 1, espera 20:
+3 contatos), mas o `verify` reprova por continuidade — o contador reinicia.
+
+É o **terceiro caso idêntico** (D39, D16, D24): o ataque extra acerta a vítima já
+fora do hitstun. A conclusão vale para a faixa: no port, depois do super, não há
+janela de cancelamento que mantenha o combo; o dano fecha, o contador não.
