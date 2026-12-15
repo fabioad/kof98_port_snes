@@ -1977,9 +1977,13 @@ TTN_out:
 ; The idle title used to cut straight to OpnEnter.  It now runs one exhibition
 ; fight first: both pads are AI-driven, the pair and the stage are re-rolled at
 ; random, and the deadline is enforced from MainLoop so a long entrance never
-; stretches it.  When a fighter wins (KO or time-over), the KO fall is allowed
-; to play and the demo then cuts to the opening intro just like the deadline
-; (occasionally through the secret Mr. Karate flash card, MSU-1 only).
+; stretches it.  When the round is decided (KO, time-over or a double KO) the
+; KO fall is allowed to play and the demo then cuts to the opening intro just
+; like the deadline (occasionally through the secret Mr. Karate flash card,
+; MSU-1 only).  A draw used to reroll in place through DemoRestart, which
+; called StartFight from inside KoTick while the KO voice was still streaming;
+; its stage-music SPC load then hung with NMI off and froze the demo on the KO
+; screen.  The draw now takes the same cut as a winner.
 ; Every fighter's tiles stream from the .msu now, so without the data file
 ; the attract fight would draw blank OBJ pages.  DemoEnter then leaves the
 ; title on screen and restarts the idle timer instead.
@@ -2006,9 +2010,11 @@ DemoEnterGo:
     .ACCU 8
     bra DemoSetup
 
-; KO during the demo: let the fall play briefly, then a winner sends the demo
-; to the opening intro (a draw rerolls).  The deadline clock itself lives in
-; MainLoop and keeps running until OpnEnter.
+; Historically the in-place draw reroll (DemoKoTick used to jmp here).
+; DemoKoTick no longer calls it: StartFight from inside KoTick raced the KO
+; voice in the SPC and froze the demo, so a draw now cuts to the opening
+; intro.  Nothing branches to DemoRestart now; the label is left in place so
+; the fix stays a one-instruction change in the verified build.
 DemoRestart:
     sep #$20
     .ACCU 8
@@ -2931,10 +2937,13 @@ DC_skip:
     stz.w DM_ON
     jmp TitleEnter
 
-; Tail of KoTick: after the KO fall has played, leave the exhibition.  A
-; decided round (roundwin 1/2) returns to the opening intro (or the occasional
-; MSU-only flash card); a draw keeps the old reroll behaviour.  DM_TICK still
-; runs in MainLoop as the deadline.
+; Tail of KoTick: after the KO fall has played, leave the exhibition.  Every
+; decided round (roundwin 1/2, or 0 for a double KO) returns to the opening
+; intro (or the occasional MSU-only flash card).  A draw must NOT reroll in
+; place: DemoRestart -> StartFight ran with the KO voice still streaming and
+; the stage-music SPC handshake hung (NMI off, frame counter stopped, KO
+; screen frozen) -- seen with several pairs, CJ included.  DM_TICK still runs
+; in MainLoop as the deadline.
 DemoKoTick:
     sep #$20
     .ACCU 8
@@ -2945,7 +2954,7 @@ DemoKoTick:
     bcs DK_out
     lda.b roundwin
     bne DK_winner
-    jmp DemoRestart
+    jmp DemoToIntro                       ; draw: same cut as a winner
 DK_winner:
     jmp DemoToIntro
 DK_out:

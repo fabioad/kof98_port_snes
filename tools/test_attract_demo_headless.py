@@ -140,7 +140,12 @@ def run_case(core_path, rom, expect_msu):
         assert core.word(GS) == 1, \
             f'demo left the fight unexpectedly: gs={core.word(GS)}'
 
-        # A draw must still reroll fighters/stage without resetting the clock.
+        # A double KO must cut to the intro exactly like a winner.  The old
+        # in-place reroll (DemoRestart -> StartFight from inside KoTick) ran
+        # the stage-music SPC load while the KO voice was still streaming and
+        # hung with NMI off: frame counter stopped, KO screen frozen.  Seen
+        # with several pairs (CJ included); reproduced with Duck King x Joe
+        # -> Choi x Chang on stage 2.
         core.put(HP1, 0)
         core.put(HP2, 0)
         for _ in range(60):
@@ -152,23 +157,32 @@ def run_case(core_path, rom, expect_msu):
             f'double KO must be a draw, roundwin={core.ram[ROUNDWIN]}'
         ko_tick = core.word(DM_TICK)
         assert ko_tick <= first_tick, 'demo clock reset during the KO'
-        for _ in range(360):
-            if core.word(GS) == 4:
+        for _ in range(800):
+            if core.word(GS) in (7, 14):
                 break
             core.step()
-        assert core.word(GS) == 4, 'demo did not reroll after a draw'
-        assert core.ram[DM_ON] == 1, 'demo flag lost on reroll'
-        assert core.word(DM_TICK) <= ko_tick, 'reroll reset the 30 s clock'
-        new_pair = (core.ram[SEL1], core.ram[SEL2])
+        assert core.word(GS) in (7, 14), \
+            'demo did not cut to the intro after a draw'
+        assert core.ram[DM_ON] == 0, 'demo flag not cleared after a draw'
 
-        # With MSU present, the pool includes streamed fighters; two random
-        # pairs are enough to prove the demo is not stuck on the ROM subset.
+        # Leave the intro for the title and start a fresh demo: its pair and
+        # the first one together prove the MSU pool is not stuck on ROM CHR.
+        tap(core, START)
+        for _ in range(6000):
+            if core.word(GS) == 0:
+                break
+            core.step()
+        assert core.word(GS) == 0, 'draw intro did not return to the title'
+        core.step(30)
+        start_demo(core)
+        second_pair = (core.ram[SEL1], core.ram[SEL2])
         if expect_msu:
             assert (first_pair[0] not in ROM_IDS or
                     first_pair[1] not in ROM_IDS or
-                    new_pair[0] not in ROM_IDS or
-                    new_pair[1] not in ROM_IDS), \
-                f'MSU pool never used a streamed fighter: {first_pair} {new_pair}'
+                    second_pair[0] not in ROM_IDS or
+                    second_pair[1] not in ROM_IDS), \
+                f'MSU pool never used a streamed fighter: ' \
+                f'{first_pair} {second_pair}'
 
         # A decided bout must let the KO fall play and then cut to the intro.
         wait_live(core)
