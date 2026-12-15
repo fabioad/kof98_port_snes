@@ -1698,3 +1698,24 @@ comparador):
 | Mesmo (±2) | 37 | **38** |
 | A 3 quedas | 2 | 3 (A13 1/4, A15 1/4, A62 6/9) |
 | Longe | 20 | 18 |
+
+### Vídeo parcial com 25 death combos (15/12/2026)
+
+Gravado na ROM limpa de 05:13 (`.msu` do mesmo build), 8 jobs, bateria limpa:
+
+```
+work/videos/death_combos_partial_2026-12-15.mp4
+5:08.4  1280x480  60 fps  66,5 MB  25 combos
+```
+
+Dos 27 com roteiro, **27 foram para a fila e 25 validaram**. Pularam:
+
+| Combo | Partida | Motivo medido |
+| --- | --- | --- |
+| D18 | Mai × Choi | 3 hits, 131 de dano, sem KO |
+| D45 | Mai × Andy | 3 hits, 131 de dano, sem KO |
+
+Os dois são da **Mai**, exatamente o golpe com número divergente do item 3
+(`214214` faz 6 hits/66 no port contra 5/29 do arcade). A mudança de escala do
+build quebrou os dois roteiros; precisam de re-roteiro depois do ajuste de dano
+da Mai.
