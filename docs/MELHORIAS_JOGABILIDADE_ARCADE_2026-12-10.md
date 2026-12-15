@@ -2100,3 +2100,61 @@ Os planos mantêm o valor (Chris `6,6,6,6,5`; Rugal `2×8`; Yuri `2×15`).
 dano próprio por HitDef (plano) e projétil com amortecimento de ~50% por hit
 (piso 1). Isso é implementável no caminho de projétil, com o contador de hits que
 falta, e cobre os 17 decrescentes com uma regra só.
+
+### K2b — dano com meia-vida em projétil: dados e diff proposto (15/12/2026)
+
+**Dados prontos**: `tools/neogeo/decay_moves.json` — 11 supers com perfil
+decrescente, cada um com o perfil medido no MAME e o **estado do atacante no
+port** (quando a dano vem de HitDef):
+
+| Char | Super | Per-hit | Estado no port |
+| --- | --- | --- | --- |
+| Takuma | `2363214AC` / `2363214C` | 9,4,2,1… | 98 / 66 |
+| Joe | `236236AC` | 14,7,3 | 112/113 |
+| Iori | `236236C` | 9,5,2 | 88 |
+| Kyo | `236236A` | 20,5,5,5,5 | 85 |
+| Chris | `236236A` | 6,6,6,6,5 | 115 |
+| Lucky | `236236B` / `236236BD` | 14,8,3,1… / 15,8,4,1… | **0 (projétil)** |
+| Billy | `236236A` / `236236B` | 19,9,4 / 6,5,2 | — (não saiu na captura) |
+| Mary | `2363214A` | 15,8,3,1 | — |
+
+**Desenho**: bit 6 do `ProjTab` (bit 7 já é trip; byte alto é som) marca "este
+golpe amortiza". No ponto de dano de projétil:
+
+```asm
+    lda.w SPARKS+SPK_AY,x
+    and #$007F.w
+    sta scr4
+    jsl MkMaroDamageFar
++   lda.w SPARKS+SPK_ATTR,x      ; K2b: meia-vida nos golpes marcados
+    and #$0040.w
+    beq +
+    lda.w combohit               ; hits já acertados pelo atacante
+    and #$00FF.w
+    cmp #6.w
+    bcc ++
+    lda #6.w
+++  beq +                        ; primeiro hit: dano cheio
+    sta scr6
+-   lsr scr4
+    bne +
+    inc scr4                     ; piso 1
++   dec scr6
+    bne -
++   lda FP+F_HP,y
+    sec
+    sbc scr4
+```
+
+**O que falta para aplicar**:
+
+1. ligar o bit 6 nos 11 golpes em `build_fight.py` (o `decay_moves.json` diz
+   quais);
+2. decidir os supers de **dano por HitDef** (Chris 115, Iori 88, Joe 112, Kyo 85):
+   eles também decaem no arcade, mas o port aplica dano por estado — o shift
+   precisa entrar no caminho de HitDef, não no de projétil;
+3. build + teste de aceitação: Mai `214214A` tem que dar **33,16,8,2,2** na barra
+   de 200 (perfil 17,8,4,1,1 de 103).
+
+**Risco conhecido**: Chris é `6,6,6,6,5` (quase plano) — a regra não pode ser
+global, senão ele vira `6,3,1,1,1`. Por isso a flag por golpe é obrigatória.
