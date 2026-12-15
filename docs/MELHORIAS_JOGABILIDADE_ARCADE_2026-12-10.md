@@ -2025,3 +2025,26 @@ _mai.setdefault("hitdef_override", {})[50] = {"damage": 11}
 5 × 11 = 55 (1 abaixo dos 56) — o valor exato por hit depende do perfil do
 arcade, que está sendo medido com o `arcade_searcher` (`214214A:S` como seed).
 Assim que a medição por hit sair, aplico o número exato e rodo o build.
+
+### Mai `214214+A`: o arcade escala o dano por hit (15/12/2026)
+
+Perfil por hit medido no MAME (5 hits, 31 de 103 = **60 de 200**):
+
+```
+arcade: 17, 8, 4, 1, 1
+port  : 13, 13, 13, 13, 13   (65 de 200)
+```
+
+Ou seja, **não é um valor único a corrigir**: o arcade **decresce** o dano a cada
+hit (17 → 8 → 4 → 1 → 1), enquanto o port aplica dano **plano**. O total até é
+parecido (60 contra 65), mas a distribuição é completamente diferente — o
+primeiro hit do port é fraco demais e os últimos, fortes demais.
+
+Isso explica por que vários combos "quase" erram por poucos pontos: a soma
+depende do número de hits e da escala, não de um multiplicador global. Um
+`damage: 11` plano (a proposta anterior) estaria **errado** — acertaria o total e
+estraga o perfil.
+
+A correção certa é **escala de dano por hit** no modelo de dano (como o arcade),
+medida golpe a golpe com o `arcade_searcher`. É mudança de engine com base
+numérica, não ajuste de tabela.
