@@ -2003,3 +2003,25 @@ Não fecharam:
   `214214` (port 6 hits/66 contra 5/29 do arcade).
 
 Com isso o catálogo tem **27 dos 29 roteiros válidos** na ROM de 12:15.
+
+### Mai `214214+A`: medido por hit no port (15/12/2026)
+
+Medição quadro a quadro na ROM de 12:15 (Mai × Andy, um super isolado):
+
+```
+port: 5 quedas de 13 cada = 65/200   (estado 50 do atacante, vítima 9/10)
+```
+
+A doc anterior dizia 6 hits/66; com o build atual são **5 hits de 13**. O arcade
+faz 5 hits somando **29 de 103 = 56 de 200**. Mesmo número de hits, dano **16%
+maior por hit** no port.
+
+Proposta de correção (uma linha em `build_fight.py`, bloco da Mai):
+
+```python
+_mai.setdefault("hitdef_override", {})[50] = {"damage": 11}
+```
+
+5 × 11 = 55 (1 abaixo dos 56) — o valor exato por hit depende do perfil do
+arcade, que está sendo medido com o `arcade_searcher` (`214214A:S` como seed).
+Assim que a medição por hit sair, aplico o número exato e rodo o build.
