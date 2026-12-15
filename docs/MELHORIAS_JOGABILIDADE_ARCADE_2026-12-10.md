@@ -1660,3 +1660,41 @@ Para re-capturar de verdade é preciso um buscador do lado do MAME (mesma ideia
 do `death_combo_finder`, mas dirigindo o `lab_combo.lua`, pontuando pelo
 contador e pelo dano). O formato de passo (`t:keys:hold`) e o parse do log já
 existem no `arcade_replay.py`; falta o laço de busca.
+
+### Buscador MAME e re-captura dos 16 (15/12/2026)
+
+Novo `tools/neogeo/arcade_search.py`: feixe sobre o **timing de cada press**
+(±2/4/6/8 quadros e hold +6), todas as variantes numa única sessão MAME
+(o `.s` do `lab_combo` aceita várias `EXP`), pontuando por
+(contínuo, contador, dano) e aceitando só melhora **contínua** sobre a captura
+gravada.
+
+```
+JOBS=8 python3 tools/neogeo/arcade_search.py A06 A08 ... --iters 3
+```
+
+Resultado nos 16 (3 iterações, 8 sessões):
+
+| Ganhou combo | De → para |
+| --- | --- |
+| A08 | 1 → **16** |
+| A20 | 1 → **16** |
+| A45, A46, A47 | 1 → 2 |
+| A27 | 1 → 2 |
+| A60 | 2 → 3 |
+| A15 | 0 → 1 |
+| A06 | 1 → 2 (não contínuo, como antes) |
+
+Sem ganho por timing: **A10, A28, A31, A37, A51, A54, A58** — nesses a
+sequência de golpes do port não é a do arcade (o A10 fica em 1 hit em todas as
+distâncias 16–96 e em todas as variantes). Fechá-los exige busca no nível dos
+**golpes**, não do tempo.
+
+Auditoria depois da re-captura (log vencedor regravado em `<id>.log` para o
+comparador):
+
+| Situação | Antes | Agora |
+| --- | --- | --- |
+| Mesmo (±2) | 37 | **38** |
+| A 3 quedas | 2 | 3 (A13 1/4, A15 1/4, A62 6/9) |
+| Longe | 20 | 18 |
