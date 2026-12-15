@@ -4553,7 +4553,9 @@ if "takuma" in CHARS:
     _tak = POST_CAL_TWEAKS.setdefault("takuma", {})
     # 1502's source header has no meter cost (the -1000 lives in the shared
     # 1500 charge); charge a stock and light the super flash on the slot.
-    _tak.setdefault("pow_override", {}).update({111: -1000})
+    # The MAX Haoh (3220) charges two stocks in the source; the header-only
+    # poweradd the extractor saw was -1000.
+    _tak.setdefault("pow_override", {}).update({111: -1000, 87: -2000})
     _tak.setdefault("slice_damage", {}).update({
         107: 13, 108: 13, 109: 14, 110: 18,
         111: 56, 113: 32, 114: 22,
@@ -4605,7 +4607,7 @@ if "takuma" in CHARS:
     # from Haoh's QCFx2+P (236236+P).  Give Ryuuko its own motion so both
     # can coexist; Haoh keeps priority on the shared QQCF motion.
     _tak.setdefault("cmd_priority", []).extend(
-        ["HAOH_XY", "RYUUKO_XY", "HAOH_X", "HAOH_Y",
+        ["HAOH_MAX", "HAOH_XY", "RYUUKO_XY", "HAOH_X", "HAOH_Y",
          "RYUUKO_X", "RYUUKO_Y", "HAOH_W", "HAOH_S",
          "RYUUKO_W", "RYUUKO_S", "QQCF_X", "QQCF_Y"])
     _tak.setdefault("cmd_extra", []).extend([
@@ -4639,6 +4641,12 @@ if "takuma" in CHARS:
         {"name": "HAOH_S", "label": "HAOH SHIKOU KEN S",
          "state": 1502, "posture": 3, "time": 30,
          "elems": [(2, 0), (6, 0), (4, 0), (2, 0), (6, 0), (4, 0), (0, 2)]},
+        # MAX Haoh Shikouken (source 3220): the package only exposes it
+        # through its EX-mode CMD entries, whose motion (F,B,D,F + X+Y) is
+        # not inputable, so give it the same QCFx2 + X+Y as the other MAXes.
+        {"name": "HAOH_MAX", "label": "HAOH SHIKOU KEN MAX",
+         "state": 3220, "posture": 3, "time": 30,
+         "elems": [(2, 0), (6, 0), (4, 0), (2, 0), (6, 0), (4, 0), (0, 3)]},
         # Arcade Ryuuko Ranbu: ~D,DF,F,DF,D,DB,B (2363214+P).
         # Elements: release-down(66), ↘(6), →(4), ↘(6), ↓(2), ↙(10), ←(8)
         {"name": "RYUUKO_W", "label": "RYUUKO RANBU",
@@ -5611,10 +5619,10 @@ if "orochichris" in CHARS:
     # 1 and re-fire every 32-tick lap -- element 0 only ran once per state
     # entry, which made the flames flash at the round start and vanish.
     _oc.setdefault("explod_override", {})[0] = [
-        (0, "SparkMax", -12, -58, 48, 0x34),
-        (0, "SparkMax", 14, -58, 48, 0x34),
-        (1, "SparkMax", -12, -58, 48, 0x34),
-        (1, "SparkMax", 14, -58, 48, 0x34),
+        (0, "ChrisHand", -12, -70, 48, 0x34),
+        (0, "ChrisHand", 14, -70, 48, 0x34),
+        (1, "ChrisHand", -12, -70, 48, 0x34),
+        (1, "ChrisHand", 14, -70, 48, 0x34),
     ]
     # Sacred Treasure points at the 3910 helper body, which has no
     # ChangeState of its own; recover when its one-shot clip ends.
@@ -17615,6 +17623,14 @@ EXPLODS = {
     "Bottle": ("assets/characters/chin-kofa/Chin-KOFM.sff", 4,
                [(1005, 0, 10)],
                0x3E),
+    # Orochi Chris's idle hand fire (source state 0, Explod anim 2): the
+    # 56x49 cel holds both purple hand flames.  The explod page is full, so
+    # this lives on the spark page at 1/4 scale (14x12 = one cell) and reads
+    # the shared magic palette (attr 0x34), the same violet ramp as his
+    # projectile.
+    "ChrisHand": ("assets/characters/Orochi-Chris/chris.sff", 4,
+                  [(2, 0, 48)],
+                  0x34),
     # Chang's iron ball (Chang.sff 1005,0, 39x39) at 2/5 = 16x16: one
     # block.  Tekkyuu Day-Kaiten drops one of these every 3 ticks along the
     # orbit (see remaining_specials.BALL_ORBIT).
@@ -17704,7 +17720,7 @@ INVUL_TICKS = {
 # 16-cell explod page.  FxPrepareBoth selects the page by comparing the anim
 # record against SparkMiscStart, so these must also be emitted before that
 # marker; EXPLOD_ORDER keeps the table and index order identical.
-PAGE_A_EXPLODS = {"Bottle"}
+PAGE_A_EXPLODS = {"Bottle", "ChrisHand"}
 EXPLOD_ORDER = ([label for label in EXPLODS if label in PAGE_A_EXPLODS]
                 + [label for label in EXPLODS if label not in PAGE_A_EXPLODS])
 EXPLODS_IDX = {label: i for i, label in enumerate(

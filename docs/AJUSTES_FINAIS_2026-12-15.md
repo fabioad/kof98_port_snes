@@ -71,3 +71,43 @@ Dois problemas no port:
 A arte continua sendo a faísca compartilhada com `attr 0x34` (paleta mágica
 = rampa violeta): compilar o cel da fonte como explod próprio estourou a
 página compartilhada de explods (`spark: page 1 cell pool exceeds 16 slots`).
+
+## 5. Takuma: MAX Haoh Shikouken (3220) ligado
+
+O estado 3220 estava ligado ao slot 87, mas só pela regra do CMD do pacote,
+cuja entrada é de "modo EX" (`var(1) = 1/2`) com o movimento
+`F, B, D, F + X+Y` — impossível de fazer no controle. Além disso o custo saía
+como 1 stock (o extrator leu só o `poweradd` do cabeçalho).
+
+Agora:
+
+```python
+{"name": "HAOH_MAX", "label": "HAOH SHIKOU KEN MAX",
+ "state": 3220, "posture": 3, "time": 30,
+ "elems": [(2, 0), (6, 0), (4, 0), (2, 0), (6, 0), (4, 0), (0, 3)]},
+```
+
+QCFx2 + Y+X, com prioridade na frente dos Haoh fraco/forte, e custo de
+**2 stocks** (`pow_override[87] = -2000`, como no `PowerAdd` da fonte).
+
+## 6. Orochi Chris: brilhos das mãos — mais altos e púrpuras
+
+Os dois brilhos do idle estavam em `y = -58` (o usuário via na altura do
+joelho). Subiram para `y = -70`, mantendo `x = -12 / +14` e o `ttl = 48`.
+
+E agora usam a **arte da chama da fonte** (`ChrisHand`, o cel 56x49 da anim 2)
+em vez da faísca branca/amarela: a página de explods está cheia (16/16), mas a
+página de *sparks* tinha 1 célula livre, então o cel entra a 1/4 de escala
+(14x12 = 1 célula) e usa `attr 0x34` (paleta mágica compartilhada = a mesma
+rampa violeta do projétil):
+
+```
+idx 16..18 branco -> slot 1   (núcleo)
+idx 19..21        -> slot 11  (213,189,246)
+idx 22            -> slot 3   (180,131,230)
+idx 23..25        -> slot 14  (148,90,205)
+idx 26..28        -> slot 15  (74,32,123)
+```
+
+Verificado no build: `spark: hit page 16/16 cells` (coube exatamente) e o
+`ChrisHand` compilado.
