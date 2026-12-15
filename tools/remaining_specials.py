@@ -124,6 +124,17 @@ LUNGES = {
  # dash closes the gap instead of sliding through.
  ('omegarugal',1020): (12, 32, 0, 13, ()),
  ('omegarugal',1025): (15, 30, 0, 16, ()),
+ # Dark Genocide (DP+P, states 1000/1005): the source rises in 1002 and 1006/
+ # 1007 - `velset x=.3/2, y=-4.2` (weak) and `x=.1..3, y=-5/-5.5` (strong) -
+ # with `VelAdd y` standing in for gravity.  The flattened clip carried
+ # neither, so the DP was a planted two-hit punch.  vy is retuned to the
+ # port's 0.44 gravity so the source apex is kept (4.2^2/(2*0.3) ~ 29 px,
+ # 5.5^2/(2*0.4) ~ 38 px); the human branch creeps 0.3/0.5 px/tick forward,
+ # so vx=0 keeps it a clean anti-air.  The stop sits on the landing state
+ # (element 12); Physics brings the body down and the recovery plays on the
+ # floor.
+ ('omegarugal',1000): (6, 0, -20, 12, ()),
+ ('omegarugal',1005): (5, 0, -23, 12, ()),
  # Base Rugal's Vanishing Rush is the same move at half the dash speed: the
  # invisible 1601/1611 element holds `velset x = 15` for its 17/21-tick
  # duration (~255/315 px).  Element 3/6 is that kept element.
