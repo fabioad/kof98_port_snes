@@ -90,13 +90,17 @@ comenta "punching in place"; o da Mary comenta "rose and fell in place".
 | Chang | 86 / 3300 | super | PosAdd 4 px/tick em `Time = (34,42]` | ~36 px; janela de tempo. |
 | Lucia | 85 / 3000, 87 / 3050 | DM | PosAdd `ifelse(p2bodydist x > 24, …)` | aproximação até o oponente perdida. |
 
-### Lote 1 — corrigido nesta rodada (15/12/2026)
+### Lotes 1 e 2 — corrigido (15/12/2026)
 
-Só o canal `LUNGES`/`KEEP_INVISIBLE` de `tools/remaining_specials.py` foi
-usado: são movimentos que já passam pelo `FLATTEN`, então a mudança só
-acrescenta linhas de ActTab/PosTab (sem mexer em tabela, banco ou ABI) e não
-depende de build para conferir o mapeamento de elementos — os índices foram
-derivados do AIR com o mesmo clamp de duração do `timeline()`.
+Dois canais, nenhum deles mexe em banco, tabela compilada à mão ou ABI:
+
+* `LUNGES`/`KEEP_INVISIBLE` (lote 1) para movimentos que já passam pelo
+  `FLATTEN`: acrescenta só linhas de ActTab/PosTab;
+* `LUNGES` + `PROJECTILE_EXCLUDE` (lote 2) para o Ryu Zanshou, que estava
+  modelado como projétil, e `posadd_extra` para Benimaru/Chang.
+
+Os índices de elemento foram derivados do AIR com o mesmo clamp de duração do
+`timeline()`, sem build.
 
 | Personagem | sid | Golpe | O que entrou |
 | --- | --- | --- | --- |
@@ -111,13 +115,26 @@ derivados do AIR com o mesmo clamp de duração do `timeline()`.
 | Chris | 58/59 | Shooting dancer thrust | deslize `7` da 1410 + as PosAdd de 9 px da 1420 (~130 px) |
 | Chris | 85/86 | SDM Ankoku orochi nagi | dash `12` da janela `Time 12..14` da 8160 |
 | Yashiro | 55 | Niragu daichi fraco | PosAdds +8/+2/+8 e −12 (líquido +6 px) |
+| Robert / Mr. Karate | 52/53 | Ryu Zanshou | `1500/1510` + `1501/1511` achatados com o pulo para trás (`-2.5,-8` / `-2.5,-10`) e fim em S_LAND; o "projétil" inferido foi removido (`PROJECTILE_EXCLUDE`) |
+| Benimaru | 52 | Shinkuu Katate Goma | recuo de 16 px da fase 1201 no último elemento da 1200 (`posadd_extra`) |
+| Chang | 86 | super | 32 px de caminhada de `Time = (34,42]` em dois PosAdd (elementos 10/11) |
 
-Ainda sem correção (precisam de novo `FLATTEN`, não só de velocidade):
-Kensou 1200/1230/1600/1650, Choi 3500/2400, King 3500, Brian 3500, Lucky
-1050/1060, Yamazaki 3140, Chris 1500/1600/2100, Robert/Mr. Karate 1500/1510,
-Benimaru 1200, Chin 1550 (VelAdd) e Chang 3300 (`PosAdd` em janela de tempo).
+Ainda sem correção — diagnóstico revisado (o problema não é só velocidade):
 
+| Personagem | sid | Por que não é um `LUNGE` |
+| --- | --- | --- |
+| King | 87 | o port já faz os 5 golpes (5 × 14) na fase 3500; falta só o `3510` final (pulo), que precisa virar sid próprio + TransTab, não achatar |
+| Choi | 88 | idem: 5 contatos (5 × 19) na 3500 e falta a 3501 (`11,11`) como fase seguinte |
+| Kensou | 58/59 | 2 e 3 contatos na fase de chão; a fase aérea 1210/1240 precisa de sid próprio + `velset_sids` (padrão do Ryuga do Robert, sids 98/99) |
+| Chris | 108 | a 1510 é **arremesso aéreo** (`p1stateno 1520` / `p2stateno 1515`), não um strike: exige wiring de grab |
+| Chris | 109/110 | 109 tem projétil no meio; 110 tem 15 contatos — achataria o multi-hit |
+| Lucky | 50/51 | o dano (12) vem de projétil (bola) e a 1055/1065 é o pulo: achatar dobraria o dano |
+| Omega Rugal | 48/49 | o `velset` da 1002/1007 é `var(58)`-gated: 0,3 px/tick para humano e 2 para a IA — o "plantado" humano é ~6 px, não vale o risco |
+| Robert / Mr. Karate | — | feito acima; resta conferir no build que o Melee HitDef não duplica com o resto |
+| Chin | 58 | `VelAdd x=1` somado à fricção do MUGEN (physics S) dá uma caminhada longa; reproduzir exige op5 repetido/fricção, não um `LUNGE` |
+| Chang | 86 | feito; a caminhada original acelera, aqui ficou em 32 px fixos |
 
+### Prioridade 2 — deslocamento pequeno / cosmético
 
 | Personagem | sid / estado | Golpe | Fonte |
 | --- | --- | --- | --- |

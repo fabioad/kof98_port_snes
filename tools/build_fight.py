@@ -1958,8 +1958,13 @@ PROJECTILE_EXCLUDE = {
     # The ranbu slots 85/86 are the melee flurry/finish, not a shot either,
     # and neither is the MAX ranbu (87 kick, 112-114 flurry/launcher): the
     # 3120 "SDM" helper is only the super flash, yet it fired five 14-point
-    # shots before the kick.
-    "robert": (50, 51, 85, 86, 87, 112, 113, 114),
+    # shots before the kick.  Ryu Zanshou (52/53, states 1500/1510) is the
+    # backward flaming flip kick: its 1501/1511 dash HitDef was also read as
+    # a shot, which replaced the melee hit and kept the body planted.
+    "robert": (50, 51, 52, 53, 85, 86, 87, 112, 113, 114),
+    # Mr. Karate reuses Robert's complete moveset (deep copy), so the same
+    # inferred shots must go on his table too.
+    "mrkarate": (52, 53),
 }
 
 REFLECTORS = {
@@ -8689,6 +8694,23 @@ if "yuki" in CHARS:
         3155: [15, 16, 22, 23, 32, 33, 47],
     })
     _yuk.setdefault("slice_damage", {}).update({86: 3, 88: 3, 119: 3})
+
+# --- Displacement: source PosAdd rows the extractor cannot anchor ----------
+# The static pass only keeps PosAdd rows gated on `AnimElem = N` or `Time = 0`;
+# a row bounded by a time range is dropped.  These two moves carry the whole
+# step in such a row, so the body stayed on the spot.  `posadd_extra` is read
+# before POST_CAL_TWEAKS is merged, hence the direct CHARS mutation.
+if "benimaru" in CHARS:
+    # Shinkuu Katate Goma recoils 16 px in the follow-up state 1201
+    # (`PosAdd x = -16` on AnimElem 2).  Only the 1200 clip is compiled, so
+    # place the recoil on its last element (16, ticks 40..42).
+    CHARS["benimaru"].setdefault("posadd_extra", {})[1200] = [(16, -16)]
+
+if "chang" in CHARS:
+    # Tekkyuu... super: the source walks 4 px/tick through `Time = (34,42]`
+    # (8 ticks = 32 px).  Element 10 covers ticks 34..38 and element 11
+    # covers 39..42, so the two rows carry 16 px each.
+    CHARS["chang"].setdefault("posadd_extra", {})[3300] = [(10, 16), (11, 16)]
 
 # --- Jason / Lucia / John: projectiles leave at arm height -----------------
 # Jason and Lucia already use the fixed upper-torso row; John's descriptor

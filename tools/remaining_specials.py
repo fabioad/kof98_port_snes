@@ -63,6 +63,13 @@ STRIKES = {
            7100:((7100,7110),24),7150:((7150,7160),28),8150:((8150,8160),48),8155:((8155,8160),48)},
  'mrbig': {1300:((1300,1301),20),1310:((1310,1311,1312),28),
            3200:((3200,3201,3202),38),3210:((3210,3201,3202),44)},
+ # Ryu Zanshou: the source leaves the ground in 1501/1511 (`velset -2.5,-8`
+ # and -2.5,-10) and recovers in 1502/1512.  The port only compiled the
+ # startup and, worse, the dash HitDef had been inferred as a travelling
+ # shot, so the move was a planted projectile.  Flatten the leap, end it on
+ # S_LAND (land flag in LUNGES) and drop the shot in PROJECTILE_EXCLUDE.
+ 'robert': {1500:((1500,1501),14),1510:((1510,1511),14)},
+ 'mrkarate': {1500:((1500,1501),14),1510:((1510,1511),14)},
 }
 # Flattened strikes that must end in a held-victim follow-up instead of a
 # knockdown.  The HitDef keeps its normal (non-throw) path so it still hits
@@ -166,6 +173,15 @@ LUNGES = {
  # and -12 at element 9 (net +6 px).  Extracted rows are lost by flattening.
  ('yashiro',2100): (None, 0, 0, None,
                     ((1, 8), (2, 2), (3, 8), (8, -12))),
+ # Ryu Zanshou: 1501/1511 are the whole leap (`velset -2.5,-8` / -2.5,-10),
+ # starting at element 3.  The source ends the air state on AnimTime and
+ # snaps to the floor in 1502/1512, which is not imported: hold the last
+ # element and land through S_LAND.  vx is facing-relative, so the negative
+ # value is the backward hop of the flip kick.
+ ('robert',1500): (3, -2, -32, None, (), True),
+ ('robert',1510): (3, -2, -40, None, (), True),
+ ('mrkarate',1500): (3, -2, -32, None, (), True),
+ ('mrkarate',1510): (3, -2, -40, None, (), True),
 }
 # Root command -> (capture HitDef source, held source sequence, damage).
 GRABS = {
