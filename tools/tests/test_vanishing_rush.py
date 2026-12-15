@@ -11,6 +11,7 @@ These checks run on the parsed source (no ROM build needed) and pin the
 generated tables produced by ``remaining_specials.repair``.
 """
 import os
+import copy
 import sys
 import unittest
 from pathlib import Path
@@ -35,7 +36,9 @@ def tables():
     """Run repair() once over the parsed source and share the tables."""
     if _CACHE:
         return _CACHE
-    cfg = build_fight.CHARS[NAME]
+    # deep copy: build_char mutates the cfg in place and the module-level
+    # CHARS entry is shared by every test in the process.
+    cfg = copy.deepcopy(build_fight.CHARS[NAME])
     air = build_fight.parse_air(os.path.join(build_fight.ROOT, cfg["air"]))
     anims = dict(cfg["anims"])
     (moves, posadds, _pow, headers, states, binds, acts,
@@ -43,6 +46,14 @@ def tables():
         os.path.join(build_fight.ROOT, cfg["cns"]), cfg.get("coord_scale", 1),
         cfg.get("damage_scale", 1), char=NAME,
         char_scale=cfg.get("char_scale", 1))
+    # build_char applies POST_CAL_REACTIVATED (and the CMD's own slots) before
+    # the specials repair, so those sids already own their extended slots when
+    # the grabs and rushes are placed.  104 carries the CMD's cancel-double-
+    # tomahawk row (state 244) in the generated table.  Seed them first so the
+    # simulation allocates exactly like the real pipeline.
+    for sid, state, _anim in build_fight.POST_CAL_REACTIVATED.get(NAME, ()):
+        cfg["moves"].setdefault(sid, state)
+    cfg["moves"].setdefault(104, 244)
     rs.repair(NAME, cfg, anims, air, moves, headers, states,
               binds, acts, posadds)
     rs.arcade_rush_captures(NAME, cfg, anims, air, moves, headers, states,
@@ -103,10 +114,19 @@ class VanishingRushDashTests(unittest.TestCase):
 
 
 CAPTURES = {
-    # sid -> (capture damage, synthetic state, slot, drain total)
-    50: (3, 23122, 103, 15),
-    51: (4, 23123, 104, 16),
+    # sid -> (capture damage, synthetic state, drain total).  The runtime sid
+    # is resolved from cfg['moves']: the extended range is shared with the
+    # character's other restored timelines, so the generator moves the rush
+    # to the next free slot when its preferred one is taken.
+    50: (3, 23122, 15),
+    51: (4, 23123, 16),
 }
+
+
+def slot_of(cfg, state):
+    hits = [sid for sid, st in cfg["moves"].items() if st == state]
+    assert len(hits) == 1, f"state {state} mapped to {hits}"
+    return hits[0]
 
 
 class VanishingRushCaptureTests(unittest.TestCase):
@@ -114,7 +134,7 @@ class VanishingRushCaptureTests(unittest.TestCase):
 
     def test_contact_captures_the_victim(self):
         t = tables()
-        for sid, (damage, state, slot, _drain) in CAPTURES.items():
+        for sid, (damage, state, _drain) in CAPTURES.items():
             row = t["cfg"]["hitdef_override"][sid]
             self.assertEqual(row.get("p2state"), 76, f"sid {sid}")
             self.assertEqual(row.get("p1mugen"), state, f"sid {sid}")
@@ -125,30 +145,50 @@ class VanishingRushCaptureTests(unittest.TestCase):
             self.assertEqual(row.get("active"), MOVES[sid][2] + 1)
             # the redirect resolves to the extended-grab slot StVictimHeld
             # keeps alive (103..121)
-            self.assertEqual(t["cfg"]["moves"].get(slot), state)
+            slot = slot_of(t["cfg"], state)
             self.assertTrue(103 <= slot <= 121)
+
+    def test_no_collision_with_the_other_extended_slots(self):
+        """The rush must not sit on a sid the character already owns.
+
+        Omega Rugal uses 103 (air-dash follow-up), 104 (CMD slot), 105/106
+        and 113/114 (grab timelines) and 107..112 (reactivated air moves), so
+        the two rush states have to land on free slots (115..121 in the real
+        pipeline).
+        """
+        t = tables()
+        occupied = {sid for sid, _state, _anim
+                    in build_fight.POST_CAL_REACTIVATED.get(NAME, ())}
+        used = set()
+        for sid, (_dmg, state, _drain) in CAPTURES.items():
+            slot = slot_of(t["cfg"], state)
+            self.assertNotIn(slot, occupied,
+                             f"rush {state} sits on reactivated sid {slot}")
+            self.assertGreaterEqual(slot, 103, f"rush {state}: not extended")
+            self.assertNotIn(slot, used, f"rush {state}: slot reuse")
+            used.add(slot)
 
     def test_held_clip_binds_and_drains(self):
         t = tables()
-        for sid, (_dmg, state, slot, drain) in CAPTURES.items():
+        for sid, (_dmg, state, _drain) in CAPTURES.items():
             rows = t["acts"][state]
             # bound in front of the attacker for the whole clip
             self.assertTrue(t["binds"].get(state), f"sid {sid}: no bind rows")
             self.assertEqual(t["binds"][state][0][2], 28)
             drains = [arg for _f, op, arg in time_rows(rows) if op == 19]
             self.assertEqual(len(drains), 5, f"sid {sid}: {len(drains)} drains")
-            self.assertEqual(-sum(s8(a) for a in drains), drain)
+            self.assertEqual(-sum(s8(a) for a in drains), CAPTURES[sid][2])
             # release into the thrown-victim flight at the end
             releases = [arg for _f, op, arg in time_rows(rows) if op == 4]
             self.assertEqual(releases, [77], f"sid {sid}")
             # clip reuses the source recovery cels, no new art
-            clip = t["anims"][slot]
+            clip = t["anims"][slot_of(t["cfg"], state)]
             self.assertEqual(clip, 65322 if sid == 50 else 65323)
             self.assertTrue(t["air"][clip][0])
 
     def test_capture_plus_drain_keeps_the_source_total(self):
         t = tables()
-        for sid, (damage, _state, _slot, drain) in CAPTURES.items():
+        for sid, (damage, _state, drain) in CAPTURES.items():
             total = damage + drain
             self.assertEqual(total, rs.STRIKES[NAME][MOVES[sid][0]][1],
                              f"sid {sid}: total damage drifted")

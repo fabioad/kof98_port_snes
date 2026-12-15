@@ -135,6 +135,18 @@ GRABS = {
  'shermie': {1400:(1405,(1420,1425),26),1450:(1455,(1470,1475),30),
              2100:(2100,(2110,),30)},
 }
+# Held sequences the source walks through with the victim.  (name, root) ->
+# (vx px/tick, ticks), emitted as time rows on the synthetic hold so the
+# attacker carries the bound victim instead of standing still.  Omega Rugal's
+# Gigantic Press keeps `velset x = 7` on 1074/1094/1096 after the 9.2 px/tick
+# grab run; retuned like the approach step-in (0.65x) and bounded to the hold
+# clip.  ThrowBind re-seats the victim from the attacker every tick, so the
+# velocity moves both bodies.
+HOLD_RUN = {
+    ('omegarugal', 1070): (5, 20),
+    ('omegarugal', 1085): (5, 20),
+    ('omegarugal', 1090): (5, 20),
+}
 # Explicit actions for source header expressions/helper-only attack states.
 ACTIONS = {('shingo',3150):3151,('chang',1350):1300,
            ('choi',3051):3051,('choi',3061):3051,
@@ -264,7 +276,7 @@ def repair(name,cfg,anims,air,moves,headers,states,binds,acts,posadds):
         if not frames:raise ValueError(f'{name}: empty special {phases}')
         return frames,windows,offensive
 
-    def install(sid,root,phases,damage,held=False):
+    def install(sid,root,phases,damage,held=False,hold_run=None):
         nonlocal counter
         resident=anims[sid]
         frames,windows,hit=timeline(phases,resident,held,
@@ -315,6 +327,14 @@ def repair(name,cfg,anims,air,moves,headers,states,binds,acts,posadds):
             # life bar. It can only execute with a successfully held victim.
             impact=max(0,len(frames)-2)
             acts[root]+=[(impact,3,-damage,0)]
+            if hold_run:
+                # The source keeps walking with the victim (Gigantic Press
+                # 1074/1094/1096: `velset x = 7`).  ThrowBind re-seats the
+                # victim from the attacker every tick, so a velocity here
+                # carries both bodies instead of leaving them planted.
+                vx,ticks=hold_run
+                acts[root]+=[(0x80|0,5,int(vx)&0xFF,0),
+                             (0x80|max(1,min(0x7F,int(ticks))),5,0,0)]
             binds[root]=[(i,i,dx,dy) for i,(dx,dy) in enumerate(windows)]
             row={'active':0,'damage':0,'gdamage':0,'p2state':255,'throw':0}
         else:
@@ -355,7 +375,9 @@ def repair(name,cfg,anims,air,moves,headers,states,binds,acts,posadds):
             if slot is None:raise ValueError(f'{name}: no free held-special slot for {root}')
             synth=22000+counter
             cfg['moves'][slot]=synth;anims[slot]=anims[roots[0]]
-            install(slot,synth,phases,damage,True);shared[key]=slot;shared_damage[key]=damage
+            install(slot,synth,phases,damage,True,
+                    HOLD_RUN.get((name,root)))
+            shared[key]=slot;shared_damage[key]=damage
         slot=shared[key];synth=cfg['moves'][slot]
         for sid in roots:
             # Retain the source capture animation and configure its actual
@@ -744,7 +766,21 @@ def arcade_rush_captures(name, cfg, anims, air, moves, headers, states,
                              f'the 126-tick time rows')
         slot, state, clip_id = spec['slot'], spec['state'], spec['clip']
         if slot in cfg['moves'] and cfg['moves'][slot] != state:
-            raise ValueError(f'{name}: rush slot {slot} already used')
+            # Move to the next free extended slot: a character can own more
+            # restored timelines than the 103..114 window it was written for
+            # (Omega Rugal uses 103..114 for the grabs, the reactivated air
+            # moves and the CMD slots).  Prefer the far tail so the authored
+            # slots stay stable for every other character.
+            free = next((s for s in list(range(115, 122))
+                         + list(range(103, 115)) if s not in cfg['moves']),
+                        None)
+            if free is None:
+                raise ValueError(f'{name}: no free extended slot for rush '
+                                 f'{state} (slot {slot} has '
+                                 f'{cfg["moves"][slot]})')
+            print(f'{name}: rush {state} moved to slot {free} '
+                  f'(had {slot})', flush=True)
+            slot = free
         if clip_id in air:
             raise ValueError(f'{name}: rush clip {clip_id} collides')
         air[clip_id] = (frames, -1)
