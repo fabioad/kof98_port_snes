@@ -1964,3 +1964,23 @@ Leitura:
 
 Isso fecha a dúvida do D24: nenhuma adaptação de dano é necessária; o que falta é
 o follow-up alcançar a vítima lançada (K2).
+
+### Juggle depois do super: o arcade também não estende (15/12/2026)
+
+Busca semeada com o lançador de cada um, 4 iterações, todos os golpes do
+vocabulário testados como continuação:
+
+| Char | Lançador | Contador máximo depois | Golpe que estendeu? |
+| --- | --- | --- | --- |
+| Chris | `236236AC:S` | 5 (= os hits do próprio super) | nenhum |
+| Chizuru | `236236B:S` | 1 (com 4 quedas) | nenhum |
+| Rugal | `2363214AC:S` | 2 (com 4 quedas) | nenhum |
+
+**Correção do diagnóstico anterior**: eu tinha concluído que faltava "janela de
+juggle" (K2) no port. Medido, o **arcade também não estende o contador** depois
+desses supers com nenhum golpe do vocabulário. Ou seja, o port se comporta como
+o arcade aqui — o que falta não é janela, é a **rota do combo do vídeo**, que usa
+outra sequência (laçador diferente, assistência de projétil, etc.).
+
+Isso encerra a hipótese de engine (K2/cancelamento) para D39/D16/D24: os três
+precisam da rota correta do arcade, não de uma mudança de mecânica.
