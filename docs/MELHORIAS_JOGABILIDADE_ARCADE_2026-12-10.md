@@ -1603,3 +1603,24 @@ Removidas as duas (diff de 1 linha + 38 removidas no perfil); nenhuma mudança d
 jogabilidade, porque aplicar 5120 sobre 5120 é o mesmo que não aplicar. O
 `tools/calibrate.py --char shingo --apply` não servia: ele mesmo constrói o
 `build_fight.py` e caía no mesmo erro (galinha-e-ovo).
+
+### Auditoria dos atalhos refeita na ROM de 05:13 (15/12/2026)
+
+`tools/solve_shortcuts.py` rodado de novo (8 jobs, 62 soluções de port) e
+`compare_contacts` refeito nas 59 entradas que têm variante do arcade:
+
+| Situação | Antes (13/12) | Agora |
+| --- | --- | --- |
+| Mesmo número de quedas (±2) | 20 | **37** |
+| A 3 quedas de diferença | – | 2 (A13 1/4, A62 6/9) |
+| Port faz **mais** quedas que o arcade | – | 19 |
+| Port faz **menos** | – | 3 (A19 12/8, A33 13/5, A50 12/8) |
+
+As 19 em que o port faz mais têm quase todas **1–3 quedas no lado do arcade**
+(A10 1/17, A20 1/17, A08 1/11, A15 0/4…): a captura do arcade não executou o
+combo, então o problema é a entrada do MAME, não o port. As 3 com port menor
+são solução fraca do lado do port e dá para atacar com o próprio solver.
+
+Casos ainda sem variante de arcade: **A43, A44, A63** (sem savestate de Rugal,
+Shingo e Omega Rugal). **A21** continua à parte: arcade 10 quedas com contador
+16, port 16.
