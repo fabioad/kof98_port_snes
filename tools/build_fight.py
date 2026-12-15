@@ -5088,13 +5088,22 @@ if "kensou" in CHARS:
         (85, 112, 0, 0), (86, 112, 0, 0), (112, 113, 1, 0),
         (113, 114, 0, 0), (114, 115, 1, 0), (115, 116, 0, 0),
         (116, 117, 1, 0), (117, 0, 0, 0)])
+    # Kensou 2363214K (Shinryuu Seiou Rekkyaku) is the arcade's 34-damage DM
+    # (SH.DM: 34 HP / 5 hits).  The chain has five contacts and no combo
+    # decay below 16 HP, so the finals must sum to 34.  With the calibrated
+    # arcade factor (x1.2696) a slice of 5 renders 6 and 6 renders 8:
+    # 6+6+6+8+8 = 34.  (5,5,5,5,4 used to sum 29.)
     _ken.setdefault("slice_damage", {}).update({
-        112: 5, 113: 5, 114: 5, 115: 5, 116: 4, 117: 0})
+        112: 5, 113: 5, 114: 5, 115: 6, 116: 6, 117: 0})
     # No shot in the source: the HitDef/dash heuristic had compiled the
     # 2400 startup and the 2405 rising kick as invisible projectiles (two
     # stray 13 HP contacts before the chain, and 19 HP ones in 2405).
+    # The Ryu geki sai (1200/1230) got the same invented shot: an invisible
+    # 8-damage contact ahead of each melee hit (32/67 measured instead of
+    # 24/59).  Both have real HitDefs, so the shot is pure extra damage.
     _ken["projs_drop"] = sorted(set(_ken.get("projs_drop", ())) |
-                                {85, 86, 112, 113, 114, 115, 116, 117})
+                                {58, 59, 85, 86, 112, 113, 114, 115, 116,
+                                 117})
     # The chain's 2405/2410/2420 sprites pushed Kensou's meta to 33.8 KB,
     # past the 32 KB line: 47 metas then competed for 46 windows that can
     # hold one and the PVS packing became impossible.  The time-over lose

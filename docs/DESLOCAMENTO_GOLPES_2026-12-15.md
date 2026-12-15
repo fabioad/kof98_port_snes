@@ -149,6 +149,19 @@ limita o efeito a 7 estados em todo o elenco:
 | Billy | 1710 | `VelAdd 1.5` nos elems 5..7 + `-0.5` na 1711 |
 | Orochi Chris | 2301 | `VelSet` 6 em `Time 13..18` e 3 em `21..26` (dash do SDM) |
 
+### Lote 4 — Kensou: dano do Shinryuu e tiros fantasma
+
+- **58/59 (Ryu geki sai)**: o `ProjTab` trazia um tiro **inferido** de 8 de
+  dano antes de cada contato (a fonte não tem `Projectile`/`Helper`; o
+  heurístico de HitDef com dash inventou o tiro). Medido antes: 32 (8+24) e
+  67 (8+30+29). Os sids entram em `projs_drop`: sobram 24 e 59 de melee, mais
+  a fase aérea (12).
+- **85/86 (Shinryuu Seiou Rekkyaku, `2363214K`)**: o arcade mede 34 HP em 5
+  contatos (`SH.DM` de `tools/arcade_super_damage_raw.json`). A cadeia
+  112–116 estava com `slice_damage` 5,5,5,5,4 → DamageTab 6,6,6,6,5 = **29**.
+  O fator calibrado (x1.2696) converte 5→6 e 6→8, então 5,5,5,6,6 fecha
+  **6+6+6+8+8 = 34** (não há decaimento de combo abaixo de 16 de dano).
+
 Ainda sem correção — diagnóstico revisado (o problema não é só velocidade):
 
 | Personagem | sid | Por que não é um `LUNGE` |
@@ -248,3 +261,14 @@ O lote 3 acrescenta três animações que nenhum sid usava (Kensou 1210/1240,
 King 3510). Isso entra no pacote de sprites do build; se o orçamento de CHR/
 MSU estourar, o primeiro suspeito são elas. Os lotes 1–3b só reutilizam clips
 já compilados.
+
+**Build de 15/12 (working tree):** o build liga (ROM de 15/12 14:36, 13,96%
+livre), as tabelas novas conferem (EVelTab 104 = 6,-7 · 105 = 10,-9 ·
+118 = 3,2,-9,03; TransTab 58→104→S_LAND, 59→105→S_LAND, 87→118→S_LAND;
+candidatos estáticos caem de 96 para 62). A medição em runtime **não fechou**:
+o WIP de engine que está no working tree (não commitado) trava o laço de luta
+— o clock para em 241 e `F_JOY` fica 0. `CB_checkFar`, que foi movido para
+`fight_bridge.asm`, terminava em `rts` embora seja chamado com `jsl`/`jml`;
+troquei por `rtl`, mas o congelamento continua, então há pelo menos outro
+retorno de banco errado no WIP. Refazer `audit_travel_headless.py --measure`
+numa ROM com o engine do HEAD + estes lotes.
