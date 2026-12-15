@@ -697,11 +697,16 @@ def build(lb_dir, files, fspr, go_key, ko_key, fnt_v1, sff_imgs, fnt_v2_sff,
     # (BG lines 8..47 show on screen 18..57) and +12 for the bottom band
     # (BG 184..223 show on 172..211).  The CGRAM gradient is written per
     # *screen* line, so the arcade table put the timer/POW on the wrong
-    # colours.  The SNES table samples, for each screen line, the colour
-    # authored for the BG line shown there.  lines[] is indexed one line
-    # after its BG line (see the POW block above), hence bg - 1.  It lives
-    # in its own file because bank 46's $E000 window is full; the section
-    # is placed in the bank's free $0000 area.
+    # colours.  The SNES table samples, for each screen line, the colour the
+    # arcade table keeps for the BG line shown there: `lines[]` is a
+    # screen-line table in the unshifted (arcade) layout, so screen S shows
+    # BG `bg` and takes lines[bg].  Sampling `bg - 1` (the old code) put
+    # every band one line late: harmless on the smooth timer/POW gradients,
+    # but the COUNTER band's CGRAM9 is white (the italic outline), so its
+    # white block ran 81..96 and left a white line on GO's first row while
+    # the COUNTER's own top row lost the outline.  It lives in its own file
+    # because bank 46's $E000 window is full; the section is placed in the
+    # bank's free $0000 area.
     snes_lines = []
     for screen in range(HDMA_LINES):
         if screen < 58:
@@ -710,7 +715,7 @@ def build(lb_dir, files, fspr, go_key, ko_key, fnt_v1, sff_imgs, fnt_v2_sff,
             bg = screen
         else:
             bg = screen + 12
-        idx = bg - 1
+        idx = bg
         snes_lines.append(lines[idx] if 0 <= idx < len(lines) else rest)
     snes_inc = []
     emit_hdma(snes_inc, "HudHdma", snes_lines, "Snes")
