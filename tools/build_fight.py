@@ -2328,6 +2328,15 @@ if "kasumi" in CHARS:
         85: (0, 18, 4), 86: (0, 22, 4), 87: (0, 28, 4),
     })
 
+# Imported walk cycles (Jason, Lucia) rotate the torso far enough on one or
+# two frames that the body reads noticeably thinner than on the rest of the
+# cycle -- it looks like the fighter "pinches" while walking.  Widen those
+# frames horizontally to the clip's median width; the stride poses already at
+# or above the median keep their size.
+for _wm_c in ("jason", "lucia"):
+    if _wm_c in CHARS:
+        CHARS[_wm_c].setdefault("width_match_sids", []).extend([1, 2])
+
 # Re-apply the face-button contract after the mass-import configs join CHARS
 # (the pre-import loop above only covered the fixed descriptors).
 for _cfg in CHARS.values():
@@ -8931,6 +8940,65 @@ def scale_air_frames_f(frames, f):
     return out
 
 
+def widen_sprite(s, new_w):
+    """Nearest-neighbour horizontal resample of an indexed sprite.
+
+    Palette indices (and therefore the palette mapping) survive: only the
+    column order changes.  The axis scales with the frame so the feet stay
+    where they were.
+    """
+    if s is None or s.pix is None or new_w <= s.w:
+        return s
+    from PIL import Image
+    ns = Sprite()
+    ns.group, ns.number = s.group, s.number
+    ns.w, ns.h = new_w, s.h
+    ns.ax = int(round(s.ax * new_w / s.w))
+    ns.ay = s.ay
+    ns.palidx, ns.link = s.palidx, s.link
+    im = Image.frombytes("P", (s.w, s.h), s.pix)
+    ns.pix = im.resize((new_w, s.h), Image.NEAREST).tobytes()
+    return ns
+
+
+def match_frame_widths(sprites, anim_tables, sids):
+    """Widen the frames of a clip whose silhouette is narrower than the
+    clip's median width.
+
+    Imported walk cycles rotate the torso far enough on one or two frames
+    that the body reads noticeably thinner than on the rest of the cycle
+    (Jason and Lucia).  Only the narrow frames are resampled horizontally;
+    the stride poses already at or above the median keep their width, and a
+    sprite shared by several frames is widened once.
+    """
+    seen = set()
+    changed = []
+    for sid in sids:
+        if sid not in anim_tables:
+            continue
+        spans = []
+        for g, n, *_rest in anim_tables[sid][0]:
+            key = (g, n)
+            s = sprites.get(key)
+            if s is None or not s.pix:
+                continue
+            xs = [i % s.w for i, v in enumerate(s.pix) if v]
+            if not xs:
+                continue
+            spans.append((key, max(xs) - min(xs) + 1))
+        if len(spans) < 3:
+            continue
+        widths = sorted(w for _k, w in spans)
+        target = widths[len(widths) // 2]
+        for key, w in spans:
+            if w >= target or key in seen:
+                continue
+            seen.add(key)
+            sprites[key] = widen_sprite(sprites[key], target)
+            changed.append((sid, key[0], key[1], w, target))
+    return changed
+
+
 def scale_sprite_f(s, f):
     """Fractional downscale of the indexed pixels (nearest keeps palette
     indices valid) plus anchor rescale."""
@@ -14778,6 +14846,14 @@ def build_char(name, cfg, global_pal=None):
         return blank
 
     sprites = {key: sprite_or_blank(key) for key in wanted}
+
+    _wm_sids = cfg.get("width_match_sids") or ()
+    if _wm_sids:
+        _wm = match_frame_widths(sprites, anim_tables, _wm_sids)
+        if _wm:
+            print(f"{name}: width-matched {len(_wm)} frames ("
+                  + ", ".join(f"sid {_s} {_g},{_n} {_a}->{_b} px"
+                              for _s, _g, _n, _a, _b in _wm) + ")")
 
     # Full-size art for the SNES set of the capped fighters (see
     # SNES_FULL_SCALE).  ``char_scale`` is not applied here: the reducer takes
