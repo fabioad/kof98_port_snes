@@ -3629,12 +3629,12 @@ OrochiWhiteApplyFar:
     sbc.l WHITEFX
     cmp #8
     bcs OWA_full
-    tay
-    lda.l WhiteFadeTab,y
+    tax
+    lda.l WhiteFadeTab,x
     bra OWA_set
 OWA_fadeout:
-    tay
-    lda.l WhiteFadeTab,y
+    tax
+    lda.l WhiteFadeTab,x
     bra OWA_set
 OWA_full:
     lda #31

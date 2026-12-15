@@ -36,8 +36,11 @@
 
 .BASE $00
 .BANK 64 SLOT 0
-.ORGA $7970                         ; after CloseNormalProfiles (grows with roster;
-                                    ; Li-Fen pushed it past $7600)
+.ORGA $7908                         ; right after CloseNormalProfiles (ends at
+                                    ; $7904; grows with the roster -- Li-Fen
+                                    ; once pushed it past $7600).  The Oomiwa
+                                    ; additions made 1717 bytes, so the old
+                                    ; $7970 start crossed $8000.
 .SECTION "MrKarateCombat" FORCE
 .INCLUDE "gen_fight/mrkarate_kind.inc"
 

@@ -20430,8 +20430,6 @@ ResetSuperFx:                           ; clear a leftover flash/dim color math
     sta.l SUPERFX
     sta.l SUPERFX_MODE
     sta.l WHITEFX
-    sta.b shaketmr
-    sta.b shakeamp
     sta.l CGWSEL
     sta.l CGADSUB
     stz.b winvoice                      ; also drop any deferred winner voice
@@ -20467,7 +20465,9 @@ MkCall_AnimSetFrame:
 ; invisible on hardware.  PpuInit + LoadStaticGfx + StagePick are safe here:
 ; they do not touch fighter HP/meter/position.
 .BANK 50 SLOT 0
-.ORGA $0F9A
+.ORGA $0708                         ; free gap after IntroSpriteCalls; the
+                                    ; $0F9A slot collided with TeamFixLow
+                                    ; after the fight-bank additions
 .SECTION "TeamPpuSetup" FORCE
 TeamPpuSetup:
     sep #$20

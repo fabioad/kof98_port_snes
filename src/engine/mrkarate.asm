@@ -718,7 +718,8 @@ IT_entrance:
     .ACCU 16
     rtl
 IT_start:
-    lda #0
+    ; A is 0 here (the gotime decrement above branched on zero); reuse it
+    ; for the entrance flag and to stop the boss get-up quake with the intro.
     sta.w T_ENTERFLAG                    ; entrance finished: camera free
     sta.b shaketmr                       ; the boss get-up quake ends with
     sta.b shakeamp                       ;   the intro, never in the round
