@@ -9557,6 +9557,16 @@ WalkSpd:
     eor #$FFFF.w
     inc a
 +   plx
+    lsr a                             ; 11/16 of the MUGEN table: the arcade
+    sta scr3                          ;   stride (see WalkSpdScale below)
+    lsr a
+    lsr a
+    sta scr4
+    lsr a
+    clc
+    adc scr4
+    clc
+    adc scr3
     rts
 .ENDIF
 
@@ -19935,6 +19945,27 @@ DFC_done:
     .ACCU 16
     rts
 
+; The MUGEN walk.fwd/walk.back tables run hot against the arcade: a 60 fps
+; capture of KOF'98 shows the walker covering ~2.0 px/tick while Kyo's table
+; says 2.80.  The walk animation (Kyo action 20: 6 poses x 6 ticks) already
+; matches the arcade cadence, so the displacement is what feels twitchy.
+; Scale |walk speed| by 11/16 for every character, forward and back.
+; A(16) = |walk speed| (8.8); returns 11/16 of it.
+WalkSpdScale:
+    rep #$20
+    .ACCU 16
+    lsr a                             ; x/2
+    sta scr3
+    lsr a                             ; x/4
+    lsr a                             ; x/8
+    sta scr4
+    lsr a                             ; x/16
+    clc
+    adc scr4                          ; x/16 + x/8
+    clc
+    adc scr3                          ; + x/2 = 11x/16
+    rts
+
 ; A(16) = |walk speed| from the character descriptor.  fofs = fighter.
 ; Same bank as Fight, outside the 32 KiB Fight window.
 WalkFwdSpd:
@@ -19953,7 +19984,7 @@ WalkSpd:
     eor #$FFFF.w
     inc a
 +   plx
-    rts
+    jmp WalkSpdScale                  ; 11/16: match the arcade stride
 .ENDS
 .ENDIF
 
