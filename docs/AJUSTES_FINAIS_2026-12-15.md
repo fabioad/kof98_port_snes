@@ -111,3 +111,42 @@ idx 26..28        -> slot 15  (74,32,123)
 
 Verificado no build: `spark: hit page 16/16 cells` (coube exatamente) e o
 `ChrisHand` compilado.
+
+## 7. Orochi Chris: as chamas só existem na pose parada
+
+As labaredas subiam e desciam durante a luta porque o explod do port não é
+"preso" ao lutador (o `Explod` da fonte usa `bindtime = -1`, que o motor não
+tem): o brilho nasce na posição dos quadros do momento e fica parado enquanto
+o corpo balança, anda ou é empurrado. Com `ttl = 48` ele ainda sobrevivia ao
+primeiro golpe e continuava queimando no lugar.
+
+Agora cada brilho dura **12 ticks** e é reemitido nos elementos 0, 4, 8 e 12
+do idle (o clipe tem 16 quadros x 3 ticks = 48). Resultado:
+
+- some assim que o Chris sai do idle (o `ttl` expira em 12 ticks);
+- volta só quando ele entra de novo na pose parada;
+- como é reemitido 4x por volta, ele reencaixa na posição atual do corpo.
+
+## 8. Takuma: os três Haoh Shikouken do MAX Ranbu acertam
+
+O MAX Ryuuko Ranbu (3020 -> 3022 -> 3023) dispara **três** Haoh Shikouken
+(a fonte spawna o helper 3055 nos elementos 3, 8 e 14) e o port já disparava
+os três — mas só o primeiro acertava: o ProjTab do sid 103 estava marcado com
+o *trip knockdown* (`damage | 0x80`), então o primeiro tiro derrubava o
+adversário (`S_DOWN`, 60 ticks deitado) e os outros dois passavam por cima do
+corpo no chão.
+
+Na fonte o tiro é um acerto **de pé**: `ground.velocity = 0`,
+`ground.hittime = 17` e `air.fall = 1` — só quem já está no ar cai.
+
+Correção:
+
+- `PROJECTILE_KNOCKDOWN["takuma"] = (68,)` — o knockdown fica só no
+  finalizador do Ranbu DM (que é um tiro só).
+- cada um dos três tiros passou de 18 para 8 de dano (x3 contatos) para o
+  total do super continuar o mesmo.
+
+Medido no ROM (distância 24, 40, 56 e 88 px): **3 contatos do 103** (antes 1),
+9 de dano cada, super inteiro em **106** de dano, e o adversário cai
+(`S_DOWN` -> levanta) no fim, como antes. O Ranbu DM (sid 68) continua
+derrubando com o tiro único.

@@ -4525,7 +4525,10 @@ if "takuma" in CHARS:
         # blast).  The source anims 3002/3022 carry the real strike frames.
         (88, 3000, 3000), (89, 3010, 3010),
         (66, 3002, 3002), (68, 3003, 3003),
-        (98, 3022, 3022), (103, 3023, 3023),
+        # MAX Ryuuko Ranbu: 3020 dash -> 3022 10-hit rush -> 3023 triple
+        # Haoh Shikouken.  The rush/blast rows below and the extra_trans
+        # chain already existed, but the three sids were never registered.
+        (58, 3020, 3020), (98, 3022, 3022), (103, 3023, 3023),
     ])
     # The Haoh/Ko'ou ura shots live in helpers the native engine does not
     # run; spawn them from the root state's release element instead.
@@ -4548,14 +4551,17 @@ if "takuma" in CHARS:
         # palm blast on state elements 3 / 14.  The native engine has no
         # helpers, so spawn the shot from the root finisher state.
         68: (0x0500, 12, 0x0A),
-        103: (0x0600, 18, 0x0A),
+        # Three blasts now land instead of one, so each carries a third of
+        # the old single-blast damage (the rush keeps its 78).
+        103: (0x0600, 8, 0x0A),
     })
     _tak = POST_CAL_TWEAKS.setdefault("takuma", {})
     # 1502's source header has no meter cost (the -1000 lives in the shared
     # 1500 charge); charge a stock and light the super flash on the slot.
     # The MAX Haoh (3220) charges two stocks in the source; the header-only
     # poweradd the extractor saw was -1000.
-    _tak.setdefault("pow_override", {}).update({111: -1000, 87: -2000})
+    _tak.setdefault("pow_override", {}).update(
+        {111: -1000, 87: -2000, 58: -2000})
     _tak.setdefault("slice_damage", {}).update({
         107: 13, 108: 13, 109: 14, 110: 18,
         111: 56, 113: 32, 114: 22,
@@ -4568,6 +4574,14 @@ if "takuma" in CHARS:
     # The source helper 3005/3055 blast is attributed to every run/rush
     # root by projectile_rules; only the finisher sids (68/103) may fire it.
     _tak.setdefault("projs_drop", []).extend([58, 66, 88, 89, 98])
+    # The MAX finisher fires THREE Haoh Shikouken blasts (3023 spawns helper
+    # 3055 on elements 3, 8 and 14).  The source projectile is a ground High
+    # hit (ground.velocity 0, ground.hittime 17): only an AIRBORNE victim
+    # falls (air.fall 1).  The port marked 103 as a trip shot, so the first
+    # blast floored the victim and the other two flew over the body.  Keep
+    # the trip only on the single-blast DM finisher (68); the MAX blasts
+    # leave the victim standing in hitstun so all three connect.
+    PROJECTILE_KNOCKDOWN["takuma"] = (68,)
     _tak.setdefault("slice_no_fall", []).extend([88, 89, 58, 66, 98])
     # 3100's source damage lives in the helper grab state and its own clip
     # has no attack boxes; reuse the flurry clip and give the body a real
@@ -4607,8 +4621,8 @@ if "takuma" in CHARS:
     # from Haoh's QCFx2+P (236236+P).  Give Ryuuko its own motion so both
     # can coexist; Haoh keeps priority on the shared QQCF motion.
     _tak.setdefault("cmd_priority", []).extend(
-        ["HAOH_MAX", "HAOH_XY", "RYUUKO_XY", "HAOH_X", "HAOH_Y",
-         "RYUUKO_X", "RYUUKO_Y", "HAOH_W", "HAOH_S",
+        ["HAOH_MAX", "HAOH_XY", "RYUUKO_XY", "RYUUKO_MAX", "HAOH_X",
+         "HAOH_Y", "RYUUKO_X", "RYUUKO_Y", "HAOH_W", "HAOH_S",
          "RYUUKO_W", "RYUUKO_S", "QQCF_X", "QQCF_Y"])
     _tak.setdefault("cmd_extra", []).extend([
         {"name": "MOUKO_W", "label": "MOUKO BURAI GAN",
@@ -4655,6 +4669,10 @@ if "takuma" in CHARS:
         {"name": "RYUUKO_S", "label": "RYUUKO RANBU S",
          "state": 3010, "posture": 3, "time": 30,
          "elems": [(66, 0), (6, 0), (4, 0), (6, 0), (2, 0), (10, 0), (8, 0), (0, 2)]},
+        # MAX Ryuuko Ranbu (source 3020): same motion as the Ranbu with Y+X.
+        {"name": "RYUUKO_MAX", "label": "RYUUKO RANBU MAX",
+         "state": 3020, "posture": 3, "time": 30,
+         "elems": [(66, 0), (6, 0), (4, 0), (6, 0), (2, 0), (10, 0), (8, 0), (0, 3)]},
         {"name": "SHIN_W", "label": "SHIN KISHIN GEKI",
          "state": 3100, "posture": 3, "time": 30,
          "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0), (0, 1)]},
@@ -5618,11 +5636,14 @@ if "orochichris" in CHARS:
     # loops from element 1 (frame 0 shows once), so the rows hang off element
     # 1 and re-fire every 32-tick lap -- element 0 only ran once per state
     # entry, which made the flames flash at the round start and vanish.
+    # Short ttl refreshed four times per idle lap: the flames only live while
+    # the idle clip is playing (the source Explod is bound to the player and
+    # removed on the first non-idle state).  A 48-tick ttl kept them burning
+    # through the next move, and the unbound spark stayed put while the body
+    # bobbed, so they appeared to slide up and down.
     _oc.setdefault("explod_override", {})[0] = [
-        (0, "ChrisHand", -12, -70, 48, 0x34),
-        (0, "ChrisHand", 14, -70, 48, 0x34),
-        (1, "ChrisHand", -12, -70, 48, 0x34),
-        (1, "ChrisHand", 14, -70, 48, 0x34),
+        (elem, "ChrisHand", x, -70, 12, 0x34)
+        for elem in (0, 4, 8, 12) for x in (-12, 14)
     ]
     # Sacred Treasure points at the 3910 helper body, which has no
     # ChangeState of its own; recover when its one-shot clip ends.
