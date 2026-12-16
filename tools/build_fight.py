@@ -5628,23 +5628,20 @@ if "orochichris" in CHARS:
     # element 6, 0-based 5); the old root state 2000 never reached it, so
     # the shot spawned during the charge with the hand off-axis.
     PROJECTILE_RELEASE.setdefault("orochichris", {}).update({85: 5, 86: 5})
-    # Idle hand fire: source state 0 keeps an Explod alive (anim 2,
-    # pos -1,0, bindtime -1, ownpal 1).  The source cel is one 56x49 sheet
-    # holding both hand flames, but the shared explod page is full, so the
-    # flames ride the shared magic spark (purple, palette 2).  They sit just
-    # ABOVE the hands (the old rows were at -48, on the waist).  The idle clip
-    # loops from element 1 (frame 0 shows once), so the rows hang off element
-    # 1 and re-fire every 32-tick lap -- element 0 only ran once per state
-    # entry, which made the flames flash at the round start and vanish.
-    # Short ttl refreshed four times per idle lap: the flames only live while
-    # the idle clip is playing (the source Explod is bound to the player and
-    # removed on the first non-idle state).  A 48-tick ttl kept them burning
-    # through the next move, and the unbound spark stayed put while the body
-    # bobbed, so they appeared to slide up and down.
-    _oc.setdefault("explod_override", {})[0] = [
-        (elem, "ChrisHand", x, -70, 12, 0x34)
-        for elem in (0, 4, 8, 12) for x in (-12, 14)
-    ]
+    # Idle hand fire: source state 0 keeps an Explod alive (anim 2, pos
+    # -1,0, bindtime -1, ownpal 1).  The port's explods are not bound to
+    # the body, so a spawned spark stays behind while the fighter bobs or
+    # walks, outlives the idle and re-uploads the spark page on every
+    # re-spawn (that is what read as slowdown while moving).  The two
+    # flames are therefore baked into the sixteen idle cels: same art, same
+    # -1,0 offset, drawn as part of the pose, so they follow the body and
+    # vanish with it.  No explod rows are emitted for state 0 at all.
+    _oc["bake_effect"] = {"sid": 0, "anim": 2, "pos": (-1, 0)}
+    # The flame ramp (violet) does not exist in Chris's costume palette.
+    # Slot 11 is one of the median cut's duplicate buckets (same colour as
+    # slot 9), so it is safe to hand it the violet: the costume keeps its
+    # shade and the baked flame gets the same purple as the projectile.
+    _oc["palette_force"] = {11: (196, 148, 250)}
     # Sacred Treasure points at the 3910 helper body, which has no
     # ChangeState of its own; recover when its one-shot clip ends.
     _oc.setdefault("extra_trans", []).extend([
@@ -15127,6 +15124,26 @@ def build_char(name, cfg, global_pal=None):
                 for c in all_hist
             }
         global_pal = [(0, 0, 0)] + colors
+    # Forced hardware slots: a colour the source art never carries (an
+    # effect that is baked into a pose, e.g. Orochi Chris's violet hand
+    # flame).  The sacrificed slot is always one of the median cut's
+    # duplicate buckets, and its colours are re-pointed at the surviving
+    # twin so the costume never changes shade.
+    for _fslot, _fcol in (cfg.get("palette_force") or {}).items():
+        _fslot = int(_fslot)
+        if not 0 < _fslot < len(global_pal):
+            continue
+        _old = global_pal[_fslot]
+        global_pal[_fslot] = tuple(_fcol)
+        if remap_color is not None:
+            for _c, _i in list(remap_color.items()):
+                if _i != _fslot:
+                    continue
+                remap_color[_c] = min(
+                    (k for k in range(1, len(global_pal)) if k != _fslot),
+                    key=lambda k: sum((global_pal[k][ch] - _c[ch]) ** 2
+                                      for ch in range(3)))
+        print(f"{name}: palette slot {_fslot} {_old} -> {tuple(_fcol)}")
     palidx = remap_color if remap_color is not None else \
         {c: i for i, c in enumerate(global_pal)}
 
@@ -15206,6 +15223,7 @@ def build_char(name, cfg, global_pal=None):
         (42, 26, 38, 22, 41, 25, 37, 21),
     )
     synthetic = {}
+    baked_cels = set()      # pose-baked effects: pixels are global_pal indices
     tweened_sids = set()
     tween_group = -32768
     next_synthetic = 0
@@ -15396,7 +15414,17 @@ def build_char(name, cfg, global_pal=None):
         s = sprites[key]
         spr_ids[key] = len(spr_ids)
         remap = [0] * 256
-        if key in synthetic:
+        if key in baked_cels:
+            # A baked-effect cel is composed from the character's own sprite
+            # pixels and already holds global_pal indices.  Running the
+            # source-palette remap over it would look the palette centroids
+            # up in `palidx`, which is keyed by *source* colours once a
+            # fighter needs more than 15 of them: every centroid missed and
+            # the cel came out transparent.
+            remap = list(range(256))
+            final_remap[key] = remap
+            srcpal = []
+        elif key in synthetic:
             # Synthetic tween cels already contain indices in global_pal.
             remap = list(range(256))
             srcpal = global_pal
@@ -15751,6 +15779,90 @@ def build_char(name, cfg, global_pal=None):
             if _k not in sprites:
                 sprites[_k] = sprite_or_blank(_k)
             _emit_sprite(_k)
+
+    # --- effects baked into a pose -------------------------------------
+    # The source keeps a small Explod alive over the idle (Orochi Chris's
+    # hand flames, pos -1,0 bound to the player).  The port's explods are
+    # not bound: they stay where they spawned while the body bobs, they
+    # outlive the state and every re-spawn re-uploads the spark page (the
+    # fight's CHR stream stalls, which reads as slowdown while moving).
+    # Baking the effect into the idle cels costs one metasprite per frame
+    # and nothing at runtime: the flame is part of the pose, follows the
+    # body and disappears with it.
+    _bf = cfg.get("bake_effect")
+    if _bf:
+        _bsid = int(_bf["sid"])
+        _banim = int(_bf["anim"])
+        _bpx, _bpy = _bf.get("pos", (0, 0))
+        _bframes = anim_tables.get(_bsid, ([], 0))[0]
+        _fframes = air.get(_banim, ([], 0))[0]
+        _fg_base = -32000
+        _baked = []
+        for _i, _fr in enumerate(_bframes):
+            _g, _n, _x, _y, _t, _flip, _atk, _hurt = _fr
+            _body = sprites.get((_g, _n))
+            if not _fframes or _body is None or _body.pix is None:
+                _baked.append(_fr)
+                continue
+            _fg, _fn, *_ = _fframes[_i % len(_fframes)]
+            _flame = scale_sprite_f(scale_sprite(sff.get(_fg, _fn),
+                                                 coord_scale), char_scale)
+            if _flame is None or _flame.pix is None:
+                _baked.append(_fr)
+                continue
+            _bmap = [source_palette_index(_body, _k,
+                                          sprite_index_map((_g, _n)))
+                     for _k in range(256)]
+            _fpal = (sff.palettes[_flame.palidx]
+                     if _flame.palidx is not None else [])
+            _fmap = [0] * 256
+            for _k in range(1, min(256, len(_fpal))):
+                _c = _fpal[_k]
+                _fmap[_k] = min(range(1, len(global_pal)),
+                                key=lambda j: sum(
+                                    (global_pal[j][ch] - _c[ch]) ** 2
+                                    for ch in range(3)))
+            # body axis = composite origin; the source Explod pos is
+            # (x right, y up) from that same axis
+            _bx, _by = -_body.ax, -_body.ay
+            _fx = int(round(_bpx * coord_scale * char_scale)) - _flame.ax
+            _fy = int(round(-_bpy * coord_scale * char_scale)) - _flame.ay
+            _x0 = min(_bx, _fx)
+            _y0 = min(_by, _fy)
+            _x1 = max(_bx + _body.w, _fx + _flame.w)
+            _y1 = max(_by + _body.h, _fy + _flame.h)
+            _w, _h = _x1 - _x0, _y1 - _y0
+            _pix = bytearray(_w * _h)
+            for _yy in range(_body.h):
+                _row = _yy * _body.w
+                _dst = (_yy + _by - _y0) * _w + (_bx - _x0)
+                for _xx in range(_body.w):
+                    _v = _body.pix[_row + _xx]
+                    if _v:
+                        _pix[_dst + _xx] = _bmap[_v]
+            for _yy in range(_flame.h):
+                _row = _yy * _flame.w
+                _dst = (_yy + _fy - _y0) * _w + (_fx - _x0)
+                for _xx in range(_flame.w):
+                    _v = _flame.pix[_row + _xx]
+                    if _v:
+                        _pix[_dst + _xx] = _fmap[_v]
+            _key = (_fg_base, _i)
+            _cel = Sprite()
+            _cel.group, _cel.number = _key
+            _cel.w, _cel.h = _w, _h
+            _cel.ax, _cel.ay = -_x0, -_y0
+            _cel.palidx, _cel.link = None, 0
+            _cel.pix = bytes(_pix)
+            baked_cels.add(_key)
+            sprites[_key] = _cel
+            wanted.add(_key)
+            _baked.append((_key[0], _key[1], _x, _y, _t, _flip,
+                           _atk, _hurt))
+        if _baked:
+            anim_tables[_bsid] = (_baked, anim_tables[_bsid][1])
+            print(f"{name}: baked effect into {len(_baked)} sid {_bsid} "
+                  f"frames (anim {_banim})")
 
     # Emit the normal sprites first, then the staged held poses in slot order,
     # measuring the blob from the records actually emitted.  A pose is kept
@@ -17644,14 +17756,6 @@ EXPLODS = {
     "Bottle": ("assets/characters/chin-kofa/Chin-KOFM.sff", 4,
                [(1005, 0, 10)],
                0x3E),
-    # Orochi Chris's idle hand fire (source state 0, Explod anim 2): the
-    # 56x49 cel holds both purple hand flames.  The explod page is full, so
-    # this lives on the spark page at 1/4 scale (14x12 = one cell) and reads
-    # the shared magic palette (attr 0x34), the same violet ramp as his
-    # projectile.
-    "ChrisHand": ("assets/characters/Orochi-Chris/chris.sff", 4,
-                  [(2, 0, 48)],
-                  0x34),
     # Chang's iron ball (Chang.sff 1005,0, 39x39) at 2/5 = 16x16: one
     # block.  Tekkyuu Day-Kaiten drops one of these every 3 ticks along the
     # orbit (see remaining_specials.BALL_ORBIT).
@@ -17741,7 +17845,9 @@ INVUL_TICKS = {
 # 16-cell explod page.  FxPrepareBoth selects the page by comparing the anim
 # record against SparkMiscStart, so these must also be emitted before that
 # marker; EXPLOD_ORDER keeps the table and index order identical.
-PAGE_A_EXPLODS = {"Bottle", "ChrisHand"}
+# Orochi Chris's hand flame is baked into the idle cels (cfg["bake_effect"]),
+# not spawned: it needs no explod or spark cell at all.
+PAGE_A_EXPLODS = {"Bottle"}
 EXPLOD_ORDER = ([label for label in EXPLODS if label in PAGE_A_EXPLODS]
                 + [label for label in EXPLODS if label not in PAGE_A_EXPLODS])
 EXPLODS_IDX = {label: i for i, label in enumerate(

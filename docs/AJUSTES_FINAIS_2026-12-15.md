@@ -150,3 +150,34 @@ Medido no ROM (distância 24, 40, 56 e 88 px): **3 contatos do 103** (antes 1),
 9 de dano cada, super inteiro em **106** de dano, e o adversário cai
 (`S_DOWN` -> levanta) no fim, como antes. O Ranbu DM (sid 68) continua
 derrubando com o tiro único.
+
+## 9. Orochi Chris: chamas assadas no sprite (sem explod nenhum)
+
+As labaredas continuavam aparecendo fora do idle e a movimentação ficava
+lenta porque cada explod reemite a página de *sparks* (2 KiB) e o port não
+prende o efeito ao corpo (o `bindtime = -1` da fonte não existe no motor).
+A solução foi tirar o efeito do runtime:
+
+- o cel da chama (anim 2, 56x49, 16 quadros) é **composto sobre os 16 quadros
+  do idle** no build, na mesma posição da fonte (`pos -1,0`, eixo a eixo),
+  virando um metasprite por quadro (`bake_effect`);
+- **nenhum** explod é emitido para o estado 0 (as quatro linhas de
+  `explod_override` e o registro `ChrisHand` da página de sparks foram
+  removidos, então a página voltou a ter uma célula livre).
+
+Custo: um metasprite por quadro do idle; zero trabalho por tick e zero
+upload de página de efeito ao andar.
+
+Como a paleta de 15 cores do Chris não tem violeta, o slot **11** (que era um
+bucket duplicado do slot 9, mesma cor `(115,24,0)`) passa a carregar o violeta
+`(196,148,250)`: o figurino não muda de tom e a chama assada fica com o mesmo
+roxo do projétil.
+
+Achado no caminho: o cel assado já carrega índices da paleta final, mas o
+emissor rodava de novo o remapeamento de paleta sobre ele. Num lutador com
+mais de 15 cores o `palidx` é indexado por *cores de origem*, então nenhum
+centróide da paleta era encontrado e o cel saía **transparente** — era por
+isso que o Chris ficava invisível com os quadros assados. Agora esses cels
+(`baked_cels`) mantêm a identidade no emissor. Os *tweens* ficaram como
+estavam de propósito: consertá-los também estouraria o banco de 64 KiB do
+Vega (`('meta', 'vega'): 66959 bytes do not fit one 64 KiB bank`).
