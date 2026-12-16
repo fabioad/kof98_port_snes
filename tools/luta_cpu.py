@@ -91,6 +91,8 @@ HIDDEN = {
     "kyonests": (3, ("L",), "L sobre o Kyo"),
     "kyoash": (3, ("R",), "R sobre o Kyo"),
     "mrkarate": (10, ("L", "R"), "L+R sobre o Robert"),
+    # Dr. Doom shares Vega's select cell; L+R picks the hidden entry there.
+    "drdoom": (42, ("L", "R"), "L+R sobre o Vega"),
     # Orochi forms: L on the member cell; L+R on Chris picks Orochi.
     "orochichris": (29, ("L",), "L sobre o Chris"),
     "orochishermie": (28, ("L",), "L sobre a Shermie"),
@@ -117,6 +119,9 @@ DISPLAY = {
     "kyonests": "Kyo Nests", "kyoash": "Kyo Ash", "mrkarate": "Mr. Karate",
     "orochichris": "Orochi Chris", "orochishermie": "Orochi Shermie",
     "orochiyashiro": "Orochi Yashiro", "orochi": "Orochi",
+    "drdoom": "Dr. Doom", "jason": "Jason", "john": "John",
+    "lucia": "Lucia", "cj": "CJ", "linfen": "Li-Fen",
+    "sakuraclassic": "Sakura Classic",
 }
 
 # Apelidos aceitos além do nome canônico e do nome exibido.
@@ -179,6 +184,11 @@ ALIASES = {
     "orochishermie": ("orochi shermie", "shermie orochi", "o shermie"),
     "orochiyashiro": ("orochi yashiro", "yashiro orochi", "o yashiro"),
     "orochi": ("orochi", "orochi sama", "o grande orochi"),
+    "drdoom": ("dr doom", "doutor doom", "doutor destino", "dr destino",
+               "victor von doom", "doom"),
+    "cj": ("cj", "carl johnson"),
+    "linfen": ("li fen", "lin fen", "lifen"),
+    "sakuraclassic": ("sakura classic", "sakura classica", "sakura classico"),
 }
 
 
@@ -505,7 +515,7 @@ def _run_recorded(core: Core, p1: Character, p2: Character,
         raise MatchError(f"ffmpeg terminou com código {code}")
 
     if chunks:
-        fd, name = tempfile.mkstemp(suffix=".wav", dir="/tmp/kof98lab")
+        fd, name = tempfile.mkstemp(prefix="kof98_luta_", suffix=".wav")
         os.close(fd)
         wav_path = Path(name)
         try:

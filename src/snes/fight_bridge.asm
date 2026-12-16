@@ -495,11 +495,10 @@ SDF_flip:
     inc a
     sta.l DBGREG_L+132,x
     plx
+    lda.w SP_LEN,y
+    jsl BigPoseCommitFar                ; A=dmalen; flip or big-page commit
     sep #$20
     .ACCU 8
-    lda FP+F_TILEPG,x
-    eor #$60.b
-    sta FP+F_TILEPG,x                   ; newly-uploaded page becomes visible
     stz FP+F_DMAREQ,x
     lda FP+F_QFR,x                      ; ThrowBind follows what the screen
     sta FP+F_SHOWN,x                    ;   shows, not the ticking F_FRAME
@@ -784,6 +783,9 @@ CampOrochiRouteFar:
 OrochiPickNearFar:
     jsr OrochiPickNear
     rtl
+
+HiddenPickNearFar:
+    jmp HiddenPickNear                    ; tail call: HiddenPickNear ends rtl
 
 ; SURVIVOR list injection: antepenultimate = random trio member, penultimate
 ; = Orochi.  Called far from SurvBuild.
@@ -1147,6 +1149,37 @@ OPF_oyashiro:
     lda #OROCHIYA_ID.b
     bra OPF_out
 
+; A8 candidate, X16 pad offset -> A final candidate.  Resolves every hidden
+; pad-held form before MkSelectFar: Dr. Doom (L+R on Vega) and the Orochi
+; forms (L on Chris/Shermie/Yashiro, L+R on Chris).  MkSelectFar saves the
+; P1 SAFE1 latch and both helpers skip CPU sides and no-MSU runs, so every
+; human select path (Single, Team, Team VS, Survivor, Practice, join) gets
+; the same result without growing the full Fight or MrKarateCode banks.
+HiddenPickNear:
+    php
+    sep #$20
+    .ACCU 8
+    rep #$10
+    .INDEX 16
+    phx
+.IFDEF PVSNESLIB
+    jsl MkDoomPickFar
+.ENDIF
+    pha
+    jsl OrochiPickFar
+    cmp #$FF.b
+    beq HPK_keep
+    sta.b scr2
+    pla
+    lda.b scr2
+    bra HPK_done
+HPK_keep:
+    pla
+HPK_done:
+    plx
+    plp
+    rtl
+
 ; Near wrapper for the selection hook: X = pad offset from the side byte,
 ; A = replacement or $FF.  Updates scr5 directly so the caller only emits a
 ; 3-byte jsr (the Fight bank had 27 bytes too many).
@@ -1432,3 +1465,83 @@ CBK_seq:
     .ACCU 16
 +   rtl                                 ; jsl/jml from fight.asm: 24-bit return
 .ENDS
+
+; ---------------------------------------------------------------------------
+; Whole-region ("big") poses: a metasprite whose dmalen exceeds the 96-tile
+; ping-pong page streams single-buffered into the fighter's full 256-tile
+; OBJ area (Dr. Doom's composed win pose needs ~60 16x16 cells).  These
+; helpers live in a SUPERFREE section so neither the Fight bank nor the
+; fixed bank-126 upload window grows.
+; ---------------------------------------------------------------------------
+.BASE $C0
+.SECTION "BigPoseCode" SUPERFREE
+; A16 = dmalen, fofs = fighter offset.  Hide the previous metasprite at the
+; start of a big-pose upload (its visible page is about to be overwritten)
+; and mark F_BIGPG until a normal pose commits.  A normal pose after a big
+; one also stays hidden while its tiles replace the shared region.
+BigPosePrepFar:
+    rep #$20
+    .ACCU 16
+    cmp #((PGOF*2)+1).w
+    bcc BPP_normal
+    sep #$20
+    .ACCU 8
+    ldx fofs
+    lda #1.b
+    sta FP+F_BIGPG,x
+    bra BPP_hide
+BPP_normal:
+    sep #$20
+    .ACCU 8
+    ldx fofs
+    lda FP+F_BIGPG,x
+    beq BPP_done
+BPP_hide:
+    stz FP+F_META,x
+    stz FP+F_META+1,x
+BPP_done:
+    rep #$20
+    .ACCU 16
+    rtl
+
+; Called from SprDmaFar when a pose upload commits.  A = sprite dmalen.
+; A big pose displays from tile base 0 (+256 on P2), frees the spark slots
+; and cache that share the last 64 tiles, and keeps F_BIGPG set; a normal
+; pose flips the 96-tile ping-pong page and clears F_BIGPG.
+BigPoseCommitFar:
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    phy
+    ldx fofs
+    cmp #((PGOF*2)+1).w
+    bcs BPC_big
+    sep #$20
+    .ACCU 8
+    lda FP+F_TILEPG,x
+    eor #$60.b
+    sta FP+F_TILEPG,x
+    stz FP+F_BIGPG,x
+    bra BPC_done
+BPC_big:
+    sep #$20
+    .ACCU 8
+    stz FP+F_TILEPG,x                   ; big pose: tile base 0
+    lda #1.b
+    sta FP+F_BIGPG,x
+    rep #$20
+    .ACCU 16
+    stz.w FX_CACHE                      ; big pose overwrote spark pages
+    stz.w FX_CACHE+2
+    stz.w FX_CACHEBANK
+    stz.w FX_CACHEBANK+2
+    stz.w SPARKS+SPK_ANIM
+    stz.w SPARKS+SPK_ANIM+SPK_SIZE
+BPC_done:
+    ldx fofs
+    ply
+    rep #$20
+    .ACCU 16
+    rtl
+.ENDS
+.BASE $00

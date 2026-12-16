@@ -274,6 +274,7 @@
 .DEFINE F_PYOFF     F_PSPRID+$82        ;   copied to the live bytes by
 .DEFINE F_PFLAGS    F_PSPRID+$83        ;   SprDmaFar's commit step
 .DEFINE F_VMUL      F_PSPRID+$84        ; Q8 VelMul x factor; 0 = inactive
+.DEFINE F_BIGPG     160                 ; whole-region pose displayed (single-buffer OBJ page)
 .DEFINE F_NOGRAV    191                 ; CNS physics=N: Physics adds no
                                         ;   (must never share a byte with
                                         ;   F_PROJDONE: a fired shot would
@@ -3473,15 +3474,9 @@ SL_not_rugal:
     sep #$20
     .ACCU 8
     lda.b scr5
-.IFDEF PVSNESLIB
-    jsl MkDoomPickFar
+    jsl HiddenPickNearFar                 ; Doom + four Orochi forms (MSU,
+    jsl MkSelectFar                       ;   human side) before SAFE1
     sta.b scr5
-.ENDIF
-    lda.b scr5
-    jsl MkSelectFar
-    sta.b scr5
-    ; Orochi forms: bank 50 tail helper (MrKarateCode's slot is full).
-    jsl OrochiPickNearFar
     ; Kyo EX variants: L = Nests, R = Ash.  Only on the Kyo cell and only
     ; with the MSU data file present; otherwise the normal Kyo pick stands.
     lda.b scr5
@@ -4249,11 +4244,7 @@ TVS_candidate_msu:
     sep #$20
     .ACCU 8
     lda.b scr0
-.IFDEF PVSNESLIB
-    jsl MkDoomPickFar
-    sta.b scr0
-.ENDIF
-    lda.b scr0
+    jsl HiddenPickNearFar                 ; Doom + four Orochi forms
     jsl MkSelectFar
     sta.b scr0
     lda.b msuok
@@ -4756,6 +4747,8 @@ SF_full:
     stz FP+F_DMAPOS+FP2OFS
     stz FP+F_TILEPG
     stz FP+F_TILEPG+FP2OFS
+    stz FP+F_BIGPG
+    stz FP+F_BIGPG+FP2OFS
     stz FP+F_MAX
     stz FP+F_MAX+FP2OFS
     lda #$FF.b                          ; invalid sentinel: force first sprite upload
@@ -16876,6 +16869,37 @@ SP_meta_ready:
     iny
     lda [lptr],y                        ; dmalen
     sta scr1
+    ; A pose larger than the 96-tile ping-pong page streams single-buffered
+    ; into the fighter's whole 256-tile OBJ region.  Hide the previous pose
+    ; while those tiles are overwritten (the old page overlaps the new one)
+    ; and flag F_TFLAGS bit6 so spark pages do not reuse tiles 192-255 in
+    ; that region until a normal pose commits again.
+    ldx fofs
+    lda scr1
+.IFDEF PVSNESLIB
+    jsl BigPosePrepFar
+.ELSE
+    cmp #((PGOF*2)+1).w
+    bcc SP_normal_pose
+    sep #$20
+    .ACCU 8
+    lda FP+F_TFLAGS,x
+    ora #$40.b
+    sta FP+F_TFLAGS,x
+    bra SP_hide_pose
+SP_normal_pose:
+    sep #$20
+    .ACCU 8
+    lda FP+F_TFLAGS,x
+    and #$40.b
+    beq SP_big_done8
+SP_hide_pose:
+    stz FP+F_META,x
+    stz FP+F_META+1,x
+SP_big_done8:
+    rep #$20
+    .ACCU 16
+.ENDIF
     ; src = CH_CHR + tilebase*32 across aligned 32 KiB ROM half-banks
     jsr DataFighterX
     lda FP+F_CHAR,x
@@ -16960,14 +16984,19 @@ ST_tiny_src_ready:
     beq +
     lda #P2CHR.w
 +   sta scr5
-    ; dst = hidden page word addr + pos/2
+    ; dst = hidden page word addr + pos/2.  A big pose (dmalen > 3 KiB)
+    ; streams into the base of P1CHR/P2CHR, covering all 256 OBJ tiles.
+    lda scr1
+    cmp #((PGOF*2)+1).w
     lda FP+F_TILEPG,x
     and #$00FF.w
     beq +
     lda #0                              ; page $60 visible: upload into base page
     bra ++
 +   lda #PGOF.w
-++  clc
+++  bcc +
+    lda #0                              ; big pose: base of P1/P2 region
++   clc
     adc scr5
     ldy.w SP_SIDE
     sta.w SP_DST,y                      ; hidden page base
@@ -16977,9 +17006,14 @@ ST_tiny_src_ready:
     sta.w SP_LEN,y                      ; whole sprite CHR length
     ; count = min(DMACHUNK, dmalen - pos, page bytes left).  A bad sprite
     ; entry or a stale cursor must never write past the 3 KiB ping-pong
-    ; page: that wraps VRAM into BG1/BG3 and shreds the stage.
+    ; page (or the 8 KiB whole-region page for a big pose): that wraps
+    ; VRAM into BG1/BG3 and shreds the stage.
+    lda scr1
+    cmp #((PGOF*2)+1).w
     lda #(PGOF*2).w
-    sec
+    bcc +
+    lda #$2000.w                        ; 256 OBJ tiles * 32 bytes
++   sec
     sbc scr2
     bcs +
     jmp SP_commit_only                  ; pos already past this page
@@ -19041,6 +19075,7 @@ TeamMemberIn:
     stz FP+F_DMAREQ,x
     stz FP+F_DMAPOS,x
     stz FP+F_TILEPG,x
+    stz FP+F_BIGPG,x
     ; Drop any CHR chunk staged for the outgoing member.  When both sides
     ; stream in the same frame the vblank serves only one (alternating), so
     ; the other side's chunk stays in SP_KIND.  TeamMemberIn sets the new
@@ -19380,6 +19415,7 @@ TTS_cell_valid:
     .INDEX 16
     ldx #0
     lda.b scr0
+    jsl HiddenPickNearFar                 ; Doom + four Orochi forms
     jsl MkSelectFar
     sta.b scr0
     lda.b msuok
@@ -19508,6 +19544,7 @@ TTS_p2_msu:
     .INDEX 16
     ldx #FP2OFS.w
     lda.b scr0
+    jsl HiddenPickNearFar                 ; Doom + four Orochi forms
     jsl MkSelectFar
     sta.b scr0
     lda.b msuok
@@ -25048,12 +25085,17 @@ OrderPortraitPal_End:
 ; 4bpp 32x32 ORDER SELECT faces: one 512 B record per roster entry.  The
 ; roster outgrew bank 87's 32 KiB high half (65 * 512 = 33,280 B), so the
 ; stream owns the whole bank and the packer gets the 31.5 KiB tail back.
+; BASE $00 is required for a low-half section in the ExHiROM upper 4 MiB:
+; with the inherited BASE $C0, :OrderPortraits resolved to CPU bank $17
+; (WRAM/empty) and the portrait DMA read garbage instead of file bank $57.
+.BASE $00
 .BANK 87 SLOT 0
 .ORGA $0000
 .SECTION "OrderPortraitChr" FORCE
 OrderPortraits: .INCBIN "gen_fight/order_portraits.chr"
 OrderPortraits_End:
 .ENDS
+.BASE $C0                             ; restore the window for the sections below
 .ENDIF
 
 ; ---------------------------------------------------------------------------

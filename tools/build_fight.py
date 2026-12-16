@@ -5491,6 +5491,12 @@ if "orochiyashiro" in CHARS:
 # child-HitDef slots at the child state instead of the empty root.
 if "orochi" in CHARS:
     _orc = CHARS["orochi"]
+    # Orochi's KOF2002UM CNS authors every HitDef on the source's 1000-point
+    # life scale: damage = floor(max(Var(7) * FVar(1) * FVar(0), 8)), with
+    # FVar(0)=1000/120 and Var(7) set per state.  The generic MUGEN-100 x2
+    # scale read the expression as zero (all normals/specials dealt 0-1 HP).
+    # The port uses 200 HP, so the source damage is multiplied by 200/1000.
+    _orc["damage_scale"] = 0.2
     # The KOF2002UM package ships the intro/special/win voices but omits the
     # common normal-attack grunts (S10,0/1/2/4).  The KOF98UM bank in the
     # excluded tree has those; merge it as a per-pair fallback.
@@ -5504,11 +5510,15 @@ if "orochi" in CHARS:
         3050: (-128, -127, 127, 0),
     })
     _orc.setdefault("projs", {}).update({
-        48: (0x0000, 10, 4), 49: (0x0400, 12, 4),
-        50: (0x0300, 12, 4),
-        54: (0x0300, 14, 4), 55: (0x0300, 14, 4),
-        56: (0x0300, 16, 4), 57: (0x0300, 16, 4),
-        59: (0x0000, 18, 4),
+        # Harae helper 1020: Var(7)=5 -> 41 source = 8 HUD (kept at 10).
+        48: (0x0000, 10, 4),
+        # Utsushiiwai: source fall damage 12*FVar(1)*FVar(0) = 100 source
+        # points = 20 HUD each (the old 12 was half of that).
+        49: (0x0400, 20, 4), 50: (0x0300, 20, 4),
+        # Honosusori helper 1220: Var(7)=17 -> 141 source = 28 HUD
+        # (the old 14/16 was roughly half).
+        54: (0x0300, 28, 4), 55: (0x0300, 28, 4),
+        56: (0x0300, 28, 4), 57: (0x0300, 28, 4),
         # Marokare: 25/50 contacts, 2 HP each (25%/50% of 200) and
         # blockable high/low (guard nibble H|M|L|A).
         87: (0x0000, 2, 4, 0x0F), 88: (0x0000, 2, 4, 0x0F),
@@ -5517,9 +5527,31 @@ if "orochi" in CHARS:
         (50, 1101, 1100), (51, 1170, 1170),
         # Yomotsu is a real super; the default ROM diet dropped sid 89.
         (89, 3200, 3200),
+        # Throw/super follow-up states (103..114 grab window): Oomiwa
+        # 3000/3010 -> 3020, MAX Oomiwa 3050 -> 3070 (reuses the 3020
+        # animation), Yomotsu 3200 -> 3210.  Without these the HitDef
+        # p1stateno was unmapped (0xFF), so the supers fell into the generic
+        # 1-damage release instead of completing their grab states.
+        # 103-105 stay free for Orochi's three ReversalDef follow-ups.
+        (107, 3020, 3020), (108, 3070, 3020), (109, 3210, 3210),
+        # Iwato grab follow-up (source 850 HitDef p1stateno -> 860).
+        (110, 860, 860),
     ])
     POST_CAL_REACTIVATED_OVERWRITE.setdefault(
         "orochi", set()).update({50, 51, 89})
+    # TargetLifeAdd rows of the throw/super follow-ups use the same
+    # Var(7)*FVar formula the extractor cannot parse; supply the port-scale
+    # amounts (source * 0.2).  3210 (Yomotsu) has 8 contacts of Var(7)=4
+    # (33 source -> 7 HUD) and one of Var(7)=10 (83 source -> 17 HUD), then
+    # releases the victim into the thrown slot at element 56.
+    _orc.setdefault("act_extra", {}).update({
+        810: [(4, 3, -22, 0)],          # normal throw: 108 source -> 22
+        860: [(12, 3, -22, 0)],         # Iwato throw: 108 source -> 22
+        3020: [(16, 3, -70, 0)],        # Oomiwa: 350 source -> 70
+        3070: [(16, 3, -102, 0)],       # MAX Oomiwa: 508 source -> 102
+        3210: ([(f, 3, -7, 0) for f in range(25, 33)]
+               + [(33, 3, -17, 0), (55, 4, 77, 0)]),
+    })
     # KOF input shortcut: the QCFx2 supers also accept QCBx2.  The source
     # motions stay available; the shortcut rules run first so the double
     # QCB does not get eaten by the single QCB specials.
@@ -7430,6 +7462,12 @@ VICTIM_STATE_IDS = {1025: 70, 1026: 71, 1027: 72, 1028: 73,
                     3270: 76, 3271: 76, 3222: 77,
                     3210: 76, 3211: 76, 3212: 77,
                     4021: 77,
+                    # Orochi Oomiwa (3020/3070) and Yomotsu (3210) release
+                    # states: the victim stays held until these TargetState
+                    # calls, which put it in the thrown/knockdown slot.
+                    3031: 77, 3032: 77, 3222: 77, 3223: 77,
+                    # Orochi Iwato grab victim poses (870 held, 871 thrown).
+                    870: 76, 871: 77,
                     # Clark Running Three victim poses: held during the
                     # throw, thrown on the finisher.
                     3120: 76, 3121: 77,
@@ -9744,6 +9782,26 @@ def kof_damage(expr, varvals=None):
     m = re.match(r"-?\d+(?:\.\d+)?", expr)
     if m:
         return float(m.group(0))
+    # KOF2002UM Orochi computes damage as
+    #   floor(ifelse((var(7)*fvar(1)*fvar(0)) > 8, ..., 8))
+    # with the source's 1000-point life scale: fvar(0)=1000/120,
+    # fvar(1)=1 on the first hit and var(7) set by the state's inline
+    # `triggerN = Var(7) := ...` assignment.  Evaluate that expression with
+    # explicit constants instead of letting the generic fallback return 0.
+    # Parent/Root redirects (`Var(7)*Parent, FVar(1)*Parent, FVar(0)`) are
+    # the same product once the redirect prefix is removed.
+    if (varvals and "7" in varvals
+            and re.search(r"fvar\s*\(\s*[01]\s*\)", expr, re.I)):
+        clean = re.sub(r"\b(?:parent|root)\s*,\s*", "", expr, flags=re.I)
+        ctx = {"fvar(0)": 1000.0 / 120.0, "fvar(1)": 1.0,
+               "var(18)": 0, "var(0)": 0, "var(57)": 0}
+        for _k, _v in varvals.items():
+            ctx[f"var({_k})"] = _v
+        try:
+            from calibration.mugen import evaluate
+            return float(evaluate(clean, ctx))
+        except (Unsupported, ValueError, TypeError, ZeroDivisionError):
+            pass
     # mask variable reads first so `var(25)` cannot leak its index into
     # the numeric patterns below
     masked = re.sub(r"(?:sysvar|fvar|var)\s*\([^)]*\)", "0", expr, flags=re.I)
@@ -10123,6 +10181,43 @@ def parse_cns(path, coord_scale=1, damage_scale=1, char=None, char_scale=1.0,
                 mv = re.match(r"var\((\d+)\)", k)
                 if mv:
                     d = kof_damage(v)
+                    if d:
+                        varvals[mv.group(1)] = min(
+                            d, varvals.get(mv.group(1), d))
+        # Inline VarSet assignments in triggers (`triggerN = Var(7) := expr`)
+        # are how Orochi (and some other KOF2002UM imports) choose the base
+        # damage of each move.  Evaluate the non-counter, boss-mode branch:
+        # Var(18)=0 (not a counter), Var(0)=0, Var(57)=0; skip player-mode
+        # groups gated on Var(57) = [3, 5].  Keep the weakest active value.
+        for c in ctrls:
+            trig_list = c.get("triggers") or ()
+            grp_list = c.get("trigger_groups") or ()
+            by_grp = {}
+            for _i, _trig in enumerate(trig_list):
+                _grp = (grp_list[_i] if _i < len(grp_list)
+                        else "trigger%d" % (_i + 1))
+                by_grp.setdefault(_grp, []).append(_trig)
+            for _grp, _lines in by_grp.items():
+                if _grp == "triggerall":
+                    continue
+                if any(re.search(
+                        r"var\s*\(\s*57\s*\)\s*=\s*\[\s*3\s*,\s*5\s*\]",
+                        _line, re.I) for _line in _lines):
+                    continue
+                for _line in _lines:
+                    mv = re.match(
+                        r"\s*var\s*\(\s*(\d+)\s*\)\s*:=\s*(.+)$",
+                        _line, re.I)
+                    if not mv:
+                        continue
+                    try:
+                        from calibration.mugen import evaluate, Unsupported
+                        d = float(evaluate(
+                            mv.group(2),
+                            {"var(18)": 0, "var(0)": 0, "var(57)": 0}))
+                    except (Unsupported, ValueError, TypeError,
+                            ZeroDivisionError):
+                        continue
                     if d:
                         varvals[mv.group(1)] = min(
                             d, varvals.get(mv.group(1), d))
@@ -13721,25 +13816,21 @@ def _shift_palette(pal, degrees=140):
     return out
 
 
-def _oam_cap_cells(name, key, cells, tiles):
-    """Keep at most 64 OAM cells.
-
-    1.0 art can make a pose need more than the hardware's 64 sprite entries.
-    The HI demo build opts into dropping the lowest-coverage cells so the
-    rest of the roster still builds; the loss is recorded in art_loss.json.
-    Stable 0.81 builds keep the hard failure.
-    """
-    if len(cells) <= 64:
+def _oam_cap_cells(name, key, cells, tiles, max_cells=64):
+    """Keep at most max_cells OAM cells (64 normally; whole-region poses
+    may use a few more of the 128 hardware sprite entries)."""
+    if len(cells) <= max_cells:
         return cells, tiles
     if os.environ.get("KOF_OAM_TRUNCATE") != "1":
-        raise SystemExit(f"{name} {key}: {len(cells)} OBJ cells exceed 64")
+        raise SystemExit(
+            f"{name} {key}: {len(cells)} OBJ cells exceed {max_cells}")
     coverage = [sum(1 for b in t if b) for t in tiles]
     keep = sorted(sorted(range(len(cells)),
-                         key=lambda i: (-coverage[i], i))[:64])
+                         key=lambda i: (-coverage[i], i))[:max_cells])
     ART_LOSS.append({'character': name, 'sprite': list(key),
                      'kind': 'oam_cell_truncate',
-                     'dropped_cells': len(cells) - 64})
-    print(f"{name} {key}: {len(cells)} OBJ cells, truncating to 64")
+                     'dropped_cells': len(cells) - max_cells})
+    print(f"{name} {key}: {len(cells)} OBJ cells, truncating to {max_cells}")
     return [cells[i] for i in keep], [tiles[i] for i in keep]
 
 
@@ -14289,11 +14380,16 @@ def build_char(name, cfg, global_pal=None):
     # Knockdown fall (action 5050) carries two source poses.  The second
     # pose starts a separate CHR/meta upload in the middle of the fall; on
     # streamed characters that page is blank for a few frames and the victim
-    # appears to pop up from below the screen.  Hold the first falling pose
-    # until the landing state switches to the lie sprite.
+    # appears to pop up from below the screen.  Hold a single falling pose
+    # until the landing state switches to the lie sprite.  Vice's first
+    # source frame (5030,0) is still the upright hit recoil, not the fall:
+    # freezing on it made her whole knockdown look like a slow float.  Start
+    # from her second frame (5030,20), the horizontal falling pose, so its
+    # CHR upload happens on state entry and never changes mid-air.
     if 5050 in air and len(air[5050][0]) > 1:
         _frames, _loop = air[5050]
-        air[5050] = ([_frames[0]], 0)
+        _fall = _frames[-1] if name == "vice" else _frames[0]
+        air[5050] = ([_fall], 0)
     # Per-frame Clsn1 patches for ports that need the last contact of a
     # multi-hit move to land on every victim build.  The source's Vulcan
     # Punch boxes miss shorter/lower hit animations, so later contacts
@@ -14372,6 +14468,28 @@ def build_char(name, cfg, global_pal=None):
                     max(1, min(255, int(last[4]) + dropped)),
                     last[5], last[6], last[7])
         air[anum] = (kept, -1)
+    # Explicit keyframe selection for imported actions whose source timeline
+    # is mostly intermediate poses the port cannot afford.  Entries are
+    # (group, number, ticks); a non-positive/None tick holds the frame
+    # forever (255, the AnimTab hold sentinel).  Frames are copied from the
+    # parsed AIR so their offsets, flips and boxes stay intact.
+    for anum, spec in (cfg.get("air_custom") or {}).items():
+        if anum not in air:
+            continue
+        lookup = {}
+        for _f in air[anum][0]:
+            lookup.setdefault((_f[0], _f[1]), _f)
+        kept = []
+        for _g, _n, _t in spec:
+            _f = lookup.get((int(_g), int(_n)))
+            if _f is None:
+                continue
+            _ticks = 255 if (_t is None or int(_t) <= 0) else max(
+                1, min(255, int(_t)))
+            kept.append((_f[0], _f[1], _f[2], _f[3], _ticks,
+                         _f[5], _f[6], _f[7]))
+        if kept:
+            air[anum] = (kept, -1)
     anims = resolve_import_anims(cfg, air) if name in NEW_CHARS else cfg["anims"]
     anims = dict(anims)
     # Counter-grab runtime slots (RevTab p2stateno): every fighter can be the
@@ -15343,24 +15461,70 @@ def build_char(name, cfg, global_pal=None):
 
     sprites = {key: sprite_or_blank(key) for key in wanted}
 
+    # Recompose a layered pose from two already character-scaled cels.
+    # Dr. Doom's win-scene cel (181,2) paints the whole throne room at
+    # 280x183: at the fighter's normal scale that asks for 100 OBJ cells
+    # and >300 tiles.  Put the full-size solo pose (181,1) in front and
+    # shrink only the backdrop (throne + hooded figures) so Dr. Doom and
+    # the figures behind him end up the same size as his normal sprite.
+    # The foreground is drawn after the backdrop and hides the old Doom
+    # painted into the backdrop cel.
+    for _tkey, _tspec in (cfg.get("compose_pose") or {}).items():
+        _fg = sprites.get(tuple(_tspec["fg"]))
+        _bg = sprites.get(tuple(_tspec["bg"]))
+        if (_fg is None or _bg is None or _fg.pix is None
+                or _bg.pix is None):
+            continue
+        _bscale = float(_tspec.get("bg_scale", 1.0))
+        if _bscale != 1.0:
+            _bg = scale_sprite_xy(_bg, _bscale, _bscale)
+        _minx = min(-_fg.ax, -_bg.ax)
+        _miny = min(-_fg.ay, -_bg.ay)
+        _maxx = max(_fg.w - _fg.ax, _bg.w - _bg.ax)
+        _maxy = max(_fg.h - _fg.ay, _bg.h - _bg.ay)
+        _cw, _ch = _maxx - _minx, _maxy - _miny
+        _pix = bytearray(_cw * _ch)
+        for _layer in (_bg, _fg):
+            _ox, _oy = -_layer.ax - _minx, -_layer.ay - _miny
+            for _y in range(_layer.h):
+                _src = _y * _layer.w
+                _dst = (_y + _oy) * _cw + _ox
+                for _x in range(_layer.w):
+                    _v = _layer.pix[_src + _x]
+                    if _v:
+                        _pix[_dst + _x] = _v
+        _comp = Sprite()
+        _comp.group, _comp.number = _tkey
+        _comp.w, _comp.h = _cw, _ch
+        _comp.ax, _comp.ay = -_minx, -_miny
+        _comp.palidx = _fg.palidx
+        _comp.link = 0
+        _comp.pix = bytes(_pix)
+        sprites[tuple(_tkey)] = _comp
+        print(f"{name}: composed pose {_tkey} {_cw}x{_ch} "
+              f"(bg x{_bscale:.2f})")
+
     # Oversized cels cannot fit the 64-OBJ cap even after the arcade scale:
     # the packer then drops cells and leaves transparent squares inside the
     # pose.  ``cel_scale`` shrinks whole SFF groups first; the pivot scales
     # with the pixels, so the AIR offsets and the metasprite cells stay
     # valid.  The 2014 Dr. Doom package paints its win pose on 280x183 cels.
     for _grp, _fac in (cfg.get("cel_scale") or {}).items():
-        _fac = float(_fac)
-        if _fac >= 1.0:
+        if isinstance(_fac, (tuple, list)):
+            _fx, _fy = float(_fac[0]), float(_fac[1])
+        else:
+            _fx = _fy = float(_fac)
+        if _fx >= 1.0 and _fy >= 1.0:
             continue
         _keys = [k for k in sprites if k[0] == int(_grp)]
         _done = 0
         for _k in _keys:
             _s = sprites[_k]
             if _s is not None and _s.pix is not None:
-                sprites[_k] = scale_sprite_xy(_s, _fac, _fac)
+                sprites[_k] = scale_sprite_xy(_s, _fx, _fy)
                 _done += 1
         if _done:
-            print(f"{name}: cel_scale group {_grp} x{_fac:.2f} "
+            print(f"{name}: cel_scale group {_grp} x{_fx:.3f},y{_fy:.3f} "
                   f"({_done} cels)")
 
     # Dark silhouette outline.  KOF sprites carry a near-black contour; some
@@ -15970,8 +16134,14 @@ def build_char(name, cfg, global_pal=None):
     headers = []      # (ax, ay, meta offset)
     max_cells = 0
     max_dma = 0
+    # Poses flagged here stream into the fighter's full 256-tile OBJ region
+    # (single-buffered, whole region) instead of the 96-tile ping-pong page.
+    # Used for Dr. Doom's 280x183 win pose, which needs 60 16x16 cells to
+    # keep the fighter and backdrop at normal size without dropping tiles.
+    _big_page_keys = {tuple(s) for s in (cfg.get("big_page_sprites") or ())}
     def _emit_sprite(key):
         nonlocal tiles, max_cells, max_dma
+        _big_page = tuple(key) in _big_page_keys
         s = sprites[key]
         spr_ids[key] = len(spr_ids)
         remap = [0] * 256
@@ -16047,7 +16217,8 @@ def build_char(name, cfg, global_pal=None):
             if sx or sy:
                 cells = [(dx + sx, dy + sy, 0) for dx, dy, _ in cells]
             spr_shift[key] = (sx, sy)
-        cells, cell_tiles = _oam_cap_cells(name, key, cells, cell_tiles)
+        cells, cell_tiles = _oam_cap_cells(
+            name, key, cells, cell_tiles, 96 if _big_page else 64)
         # Dedup identical 16x16 cells. A ping-pong OBJ page is 96 tiles:
         # each unique 16x16 cell costs a fixed 4-tile quad slot (24 slots),
         # while 8x8 sub-cells cost a single tile in any free slot. Sprites
@@ -16055,7 +16226,12 @@ def build_char(name, cfg, global_pal=None):
         # cells into non-empty 8x8 quadrants until the page fits; the meta
         # tile word's bit15 marks an 8x8 cell.
         cov = [sum(1 for b in t if b) for t in cell_tiles]
-        big = [len({t for t in cell_tiles}) <= 24] * len(cells)
+        if _big_page:
+            # 256-tile page = 64 aligned 16x16 quads.  The flag is set only
+            # for poses whose cell grid fits 64 cells and needs no splitting.
+            big = [True] * len(cells)
+        else:
+            big = [len({t for t in cell_tiles}) <= 24] * len(cells)
         dropq = [set() for _ in cells]          # quadrants suppressed
 
         def quad_parts(i):
@@ -18350,9 +18526,13 @@ SPARK_ANIMS = {
     "SparkHit":   ("assets/characters/Kyo-KOF98/Kyo.sff",
                    "assets/characters/Kyo-KOF98/Kyo.air",
                    6001, 2, [5, 5]),
+    # Action 40 is a 12-frame expanding guard ring.  The page budget fits
+    # three of its cells, and each is held two ticks: the previous single
+    # 1-tick frame expired in TickSpark before BuildOam could draw it, so
+    # guard sparks never appeared.  Now the flash is visible for five ticks.
     "SparkGuard": ("assets/data/fightfx.sff",
                    "assets/data/fightfx.air",
-                   40, 3, [3]),
+                   40, 3, [(3, 2), (4, 2), (5, 2)]),
     "SparkSuper": ("assets/characters/Kyo-KOF98/Kyo.sff",
                    "assets/characters/Kyo-KOF98/Kyo.air",
                    6002, 1, [0]),
@@ -18487,7 +18667,7 @@ INVUL_TICKS = {
 # marker; EXPLOD_ORDER keeps the table and index order identical.
 # Orochi Chris's hand flame is baked into the idle cels (cfg["bake_effect"]),
 # not spawned: it needs no explod or spark cell at all.
-PAGE_A_EXPLODS = {"Bottle"}
+PAGE_A_EXPLODS = set()
 EXPLOD_ORDER = ([label for label in EXPLODS if label in PAGE_A_EXPLODS]
                 + [label for label in EXPLODS if label not in PAGE_A_EXPLODS])
 EXPLODS_IDX = {label: i for i, label in enumerate(
@@ -19686,6 +19866,8 @@ def build_spark():
         sff, air = spark_source(sff_rel, air_rel)
         frames, _loop = air[anum]
         for fi in idxs:
+            if isinstance(fi, (tuple, list)):
+                fi = fi[0]
             g, n, x, y, t, flip, _a, _h = frames[fi]
             s = spark_sprite(sff.get(g, n), scale)
             for idx in sorted(set(s.pix)):
@@ -19897,13 +20079,18 @@ def build_spark():
         frames, _loop = air[anum]
         out_frames = []
         for fi in idxs:
+            tick_override = None
+            if isinstance(fi, (tuple, list)):
+                fi, tick_override = fi
             g, n, x, y, t, flip, _a, _h = frames[fi]
             s = spark_sprite(sff.get(g, n), scale)
             remap = [0] * 256
             srcpal = sff.palettes[s.palidx] if s.palidx is not None else []
             for i, c in enumerate(srcpal):
                 remap[i] = 0 if i == 0 else shared_color_index(c)
-            out_frames.append((t, sprite_cells(s, remap)))
+            out_frames.append((int(t) if tick_override is None
+                               else int(tick_override),
+                               sprite_cells(s, remap)))
         anims[label] = out_frames
 
     wood_attrs = {}

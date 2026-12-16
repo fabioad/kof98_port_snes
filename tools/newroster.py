@@ -1196,11 +1196,12 @@ NEW_CHARS = {
         'display_pt': 'DR. DESTINO',
         'cmd_priority': ['SUP1', 'AIR_SUP1', 'SUP2', 'SUP3', 'SUP4', 'QCF_X', 'QCF_Y', 'QCB_X', 'QCB_Y', 'HCB_A', 'HCB_Y', 'AIR_QCF_X', 'AIR_QCF_Y', 'AIR_QCB_X', 'AIR_QCB_Y', 'AIR_DP_Y', 'DP_A', 'DDB_A', 'DDB_B', 'DDF_A', 'DDF_B'],
         'cmd_frames': {'SUP': 30, 'AIR_SUP': 30},
-        'cel_scale': {181: 0.7},
+        'compose_pose': {(181, 2): {'fg': (181, 1), 'bg': (181, 2), 'bg_scale': 0.70}},
         'victim_pose_frames': 8,
         'p1state_fix': {800: 810},
         'dark_outline': {'rgb': (0, 0, 0), 'max_lum': 160},
-        'air_tail_cap': {181: 9},
+        'air_custom': {181: [(181, 2, 0)]},
+        'big_page_sprites': [(181, 2)],
         'cmd_labels': {48: 'PLASMA BEAM W', 55: 'PLASMA BEAM S', 49: 'PHOTON SHOT W', 56: 'PHOTON SHOT S', 50: 'MOL. SHIELD W', 57: 'MOL. SHIELD S', 51: 'AIR BEAM W', 58: 'AIR BEAM S', 52: 'AIR SHOT W', 59: 'AIR SHOT S', 53: 'DOOM LAZER', 54: 'HIDDEN MISSILES', 60: 'BACK PHOTON W', 61: 'BACK PHOTON S', 62: 'FRONT PLASMA W', 63: 'FRONT PLASMA S', 67: 'DOOM PUSH', 69: 'DODGE', 85: 'PHOTON ARRAY', 86: 'AIR ARRAY', 87: 'ELECTRIC CAGE', 88: 'DOOM TIME', 89: 'LEGION OF DOOM', 94: 'EVADE BACK', 95: 'EVADE FWD'},
     },
     # Kyo EX variants (full configs cloned from base Kyo in build_fight.py).
@@ -1667,7 +1668,7 @@ NEW_CHARS['orochi'] = {
     'display': 'OROCHI',
     'hidden': True,
     'calibration_profile': 'kof98_fluida',
-    'cmd_priority': ['HCBHCB_XY', 'QQCF_XY', 'QQCF_AB', 'QQCF_X', 'QQCF_A', 'QQCF_B', 'QCF_B', 'QCF_A'],
+    'cmd_priority': ['HCBHCB_XY', 'QQCF_XY', 'QQCF_AB', 'QQCF_X', 'QQCF_A', 'QQCF_B', 'HCF_B', 'QCF_B', 'QCF_A'],
     # Teclas fisicas na frente de cada comando (Y=soco fraco, X=soco forte,
     # B=chute fraco, A=chute forte) para nao depender da letra do pacote.
     'cmd_labels': {48: 'HARAE Y', 49: 'UTSUSHIIWAI X', 50: 'UTSUSHIIWAI B', 51: 'TADASU A', 52: 'UKEI B', 53: 'UKEI A', 54: 'HONOSUSORI P Y', 55: 'HONOSUSORI P X', 56: 'HONOSUSORI K B', 57: 'HONOSUSORI K A', 58: 'IWATO A', 59: 'MAX OOMIWA A+B', 85: 'OOMIWA B', 86: 'OOMIWA A', 87: 'MAROKARE Y', 88: 'MAX MAROKARE X+Y', 89: 'YOMOTSU X+Y', 67: 'BLOWBACK', 69: 'DODGE', 94: 'ROLL BACK', 95: 'ROLL FWD'},

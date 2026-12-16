@@ -3390,6 +3390,9 @@ OrochiPickNearFar:
     jsr OrochiPickNear
     rtl
 
+HiddenPickNearFar:
+    jmp HiddenPickNear                    ; tail call: HiddenPickNear ends rtl
+
 ; SURVIVOR list injection: antepenultimate = random trio member, penultimate
 ; = Orochi.  Called far from SurvBuild.
 SurvOrochiInjectFar:
@@ -3645,6 +3648,32 @@ TOR_human_p2:
     sta.w T_I2
 TOR_no:
     clc
+    rtl
+
+; A8 candidate, X16 pad offset -> A final candidate.  Resolves every hidden
+; pad-held form before MkSelectFar so the P1 SAFE1 latch gets the real pick
+; and the Team/Team VS/Survivor paths agree with Single Play.  CPU sides
+; and no-MSU runs are left untouched by the underlying helpers.
+HiddenPickNear:
+    php
+    sep #$20
+    .ACCU 8
+    rep #$10
+    .INDEX 16
+    phx
+    pha
+    jsl OrochiPickFar
+    cmp #$FF.b
+    beq HPK_keep
+    sta.b scr2
+    pla
+    lda.b scr2
+    bra HPK_done
+HPK_keep:
+    pla
+HPK_done:
+    plx
+    plp
     rtl
 
 OrochiPickNear:

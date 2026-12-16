@@ -98,7 +98,9 @@ def solo_campaign(c):
             wait_fight(c)
             assert list(c.ram[TEAM:TEAM+3])==expected
             assert c.ram[0x1085]==expected[0]
-        size=2 if stage==6 else 3
+        # Team Play route: antepenultimate (stage 4) has the Orochi trio,
+        # penultimate (stage 5) is lone Orochi, final (stage 6) is Rugal + Omega.
+        size=1 if stage==5 else 2 if stage==6 else 3
         for member in range(size):
             # Keep the campaign human alive while the real KO/round code runs.
             ko_member(c,ending=stage==6 and member==size-1)

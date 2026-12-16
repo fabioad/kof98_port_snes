@@ -57,7 +57,7 @@ def main():
     try:
         sel = boot_select(core)
         info = character("orochi", ROOT / "build/gen_fight")
-        rec.card("KOF '98 SNES 3.6.0", "Marokare do Orochi", seconds=1.8)
+        rec.card("KOF '98 SNES 3.6.1", "Marokare do Orochi", seconds=1.8)
         for sid, hp, dist, title, sub in TAKES:
             rule = next(r for r in info["rules"] if r["sid"] == sid)
             caster_hp["v"] = hp

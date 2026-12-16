@@ -966,7 +966,7 @@ OVERRIDES.update({
             "hidden": True,
             "calibration_profile": "kof98_fluida",
             "cmd_priority": ["HCBHCB_XY", "QQCF_XY", "QQCF_AB", "QQCF_X",
-                             "QQCF_A", "QQCF_B", "QCF_B", "QCF_A"],
+                             "QQCF_A", "QQCF_B", "HCF_B", "QCF_B", "QCF_A"],
             "cmd_labels": {
                 48: "HARAE", 49: "UTSUSHIIWAI S", 50: "UTSUSHIIWAI W",
                 51: "TADASU", 52: "UKEI W", 53: "UKEI S",
@@ -1209,7 +1209,7 @@ OVERRIDES.update({
             "cmd_frames": {"SUP": 30, "AIR_SUP": 30},
             # 280x183 win-pose cels (group 181) ask for ~98 OAM cells; the
             # hardware cap is 64 and the packer would drop 34 of them.
-            "cel_scale": {181: 0.70},
+            "compose_pose": {(181, 2): {"fg": (181, 1), "bg": (181, 2), "bg_scale": 0.70}},
             # Seven held-victim poses share the 64 KiB metasprite window
             # with his sprites.  The win-pose cap below frees enough room
             # for the full 8 frames per pose (all seven slots kept).
@@ -1225,7 +1225,8 @@ OVERRIDES.update({
             # metasprite consumers.  Keep nine frames (the total duration is
             # preserved) so the seven held-victim poses fit the same 64 KiB
             # window, including slot 6, the normal throw.
-            "air_tail_cap": {181: 9},
+            "air_custom": {181: [(181, 2, 0)]},
+            "big_page_sprites": [(181, 2)],
             "cmd_labels": {
                 48: "PLASMA BEAM W", 55: "PLASMA BEAM S",
                 49: "PHOTON SHOT W", 56: "PHOTON SHOT S",
