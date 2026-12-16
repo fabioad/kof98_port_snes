@@ -335,12 +335,27 @@ $(JL_END_GEN) &: tools/build_jl_ending.py tools/build_endings.py \
 		$(JL_PNGS) $(JL_REPORT) assets/cj_ending/end21.png | $(GEN_DIR)
 	python3 tools/build_jl_ending.py $(GEN_DIR)
 
+# Dr. Doom ending: three full-screen stills + subtitles timed to his MSU-1
+# song (doom_reed_trilha_musica.mp3, track 4 via tools/build_doom_msu.py).
+DD_PNGS := $(sort $(wildcard assets/dr_doom_ending/*.png))
+DD_END_GEN := $(GEN_DIR)/dd_ending.inc $(GEN_DIR)/dd_art.inc $(GEN_DIR)/dd_font.chr \
+	$(GEN_DIR)/dd_s1.chr $(GEN_DIR)/dd_s1.map $(GEN_DIR)/dd_s1.pal \
+	$(GEN_DIR)/dd_s2.chr $(GEN_DIR)/dd_s2.map $(GEN_DIR)/dd_s2.pal \
+	$(GEN_DIR)/dd_s3.chr $(GEN_DIR)/dd_s3.map $(GEN_DIR)/dd_s3.pal
+$(DD_END_GEN) &: tools/build_doom_ending.py tools/build_endings.py \
+		tools/build_cj_ending.py tools/build_jl_ending.py tools/build_fight.py \
+		tools/kana_charset.py \
+		$(GEN_DIR)/hud.chr $(GEN_DIR)/hudkana.chr \
+		$(wildcard assets/data/quotes/*.json) \
+		$(DD_PNGS) assets/dr_doom_ending/doom_reed_trilha_musica.mp3 | $(GEN_DIR)
+	python3 tools/build_doom_ending.py $(GEN_DIR)
+
 # fight.asm .INCBIN/.INCLUDEs the generated fight data (hud2/hudround/stages/...):
 # without this the object is not rebuilt when only those files change.
 # fight_bridge.asm also .INCLUDEs these, so they must be dependencies too:
 # editing one alone used to leave the old code in the ROM.
-src/snes/fight_bridge.obj: src/engine/fight.asm src/engine/team_order.asm src/engine/frame_present.asm src/engine/cmd_match.asm src/engine/msu_seek.asm src/engine/close_normals.asm src/engine/mrkarate.asm src/engine/cjending.asm src/engine/jlending.asm src/engine/mrkarate_combat.asm src/engine/super_lock.asm src/engine/thunder.asm src/engine/voice_queue.asm src/engine/menucore.asm src/engine/menus.asm src/engine/options.asm src/engine/select_far.asm src/engine/fast_paths.asm src/engine/fighter_scale.asm src/engine/sel_nomsu.asm $(FIGHT_GEN) \
-	$(MK_SMOKE_GEN) $(CJ_END_GEN) $(JL_END_GEN) $(wildcard src/gen_menu/*) $(wildcard src/gen_menu/intro/*)
+src/snes/fight_bridge.obj: src/engine/fight.asm src/engine/team_order.asm src/engine/frame_present.asm src/engine/cmd_match.asm src/engine/cmd_simple.asm src/engine/msu_seek.asm src/engine/close_normals.asm src/engine/mrkarate.asm src/engine/cjending.asm src/engine/jlending.asm src/engine/ddending.asm src/engine/mrkarate_combat.asm src/engine/super_lock.asm src/engine/thunder.asm src/engine/voice_queue.asm src/engine/menucore.asm src/engine/menus.asm src/engine/options.asm src/engine/select_far.asm src/engine/fast_paths.asm src/engine/fighter_scale.asm src/engine/sel_nomsu.asm $(FIGHT_GEN) \
+	$(MK_SMOKE_GEN) $(CJ_END_GEN) $(JL_END_GEN) $(DD_END_GEN) $(wildcard src/gen_menu/*) $(wildcard src/gen_menu/intro/*)
 
 
 # The SDK's snes_rules recipe replaces the local soundbank recipe below, so
@@ -414,9 +429,9 @@ PROFILE_OFILES := $(filter-out src/snes/fight_bridge.obj,$(OFILES)) $(PROFILE_FI
 
 $(PROFILE_FIGHT_OBJ): src/snes/fight_bridge.asm $(ORDER_GEN) src/engine/fight.asm \
 	src/engine/voice_queue.asm src/engine/menucore.asm src/engine/menus.asm \
-	src/engine/cmd_match.asm src/engine/options.asm src/engine/team_order.asm src/engine/frame_present.asm src/engine/fast_paths.asm src/engine/fighter_scale.asm src/engine/msu_seek.asm src/engine/close_normals.asm src/engine/mrkarate.asm src/engine/cjending.asm src/engine/jlending.asm src/engine/mrkarate_combat.asm src/engine/super_lock.asm src/engine/thunder.asm src/engine/msu_intro.asm src/engine/cancel_gate.asm src/engine/sel_nomsu.asm \
+	src/engine/cmd_match.asm src/engine/cmd_simple.asm src/engine/options.asm src/engine/team_order.asm src/engine/frame_present.asm src/engine/fast_paths.asm src/engine/fighter_scale.asm src/engine/msu_seek.asm src/engine/close_normals.asm src/engine/mrkarate.asm src/engine/cjending.asm src/engine/jlending.asm src/engine/ddending.asm src/engine/mrkarate_combat.asm src/engine/super_lock.asm src/engine/thunder.asm src/engine/msu_intro.asm src/engine/cancel_gate.asm src/engine/sel_nomsu.asm \
 	$(wildcard src/gen_menu/*) $(wildcard src/gen_menu/intro/*) \
-	$(FIGHT_GEN) $(MK_SMOKE_GEN) $(CJ_END_GEN) $(JL_END_GEN) $(AUDIO_GEN) $(SOUNDBANK).asm | $(GEN_DIR)
+	$(FIGHT_GEN) $(MK_SMOKE_GEN) $(CJ_END_GEN) $(JL_END_GEN) $(DD_END_GEN) $(AUDIO_GEN) $(SOUNDBANK).asm | $(GEN_DIR)
 	@mkdir -p $(dir $@)
 	$(AS) -d -s -x $(PROFILE_DEFINE) \
 		$(if $(filter 1,$(BIGROM)),-D BIGROM -D FULL12) \
@@ -478,7 +493,7 @@ $(SOUNDBANK).asm: $(AUDIOFILES)
 	  grep -o '^SOUNDBANK__[0-9]*:' $@ | tr -d ':' | sed 's/^/	.DL /'; } > build/gen_audio/sbkeep.inc
 
 src/snes/fight_bridge.obj: src/snes/fight_bridge.asm src/engine/fight.asm \
-	src/engine/cmd_match.asm src/engine/menucore.asm src/engine/menus.asm src/engine/options.asm src/engine/team_order.asm src/engine/frame_present.asm src/engine/fast_paths.asm src/engine/fighter_scale.asm src/engine/msu_seek.asm src/engine/close_normals.asm src/engine/mrkarate.asm src/engine/mrkarate_combat.asm src/engine/super_lock.asm src/engine/thunder.asm \
+	src/engine/cmd_match.asm src/engine/cmd_simple.asm src/engine/menucore.asm src/engine/menus.asm src/engine/options.asm src/engine/team_order.asm src/engine/frame_present.asm src/engine/fast_paths.asm src/engine/fighter_scale.asm src/engine/msu_seek.asm src/engine/close_normals.asm src/engine/mrkarate.asm src/engine/mrkarate_combat.asm src/engine/super_lock.asm src/engine/thunder.asm \
 	src/engine/msu_intro.asm src/engine/cancel_gate.asm src/engine/sel_nomsu.asm \
 	$(wildcard src/gen_menu/*) $(wildcard src/gen_menu/intro/*) \
 	$(FIGHT_GEN) $(AUDIO_GEN) $(SOUNDBANK).asm

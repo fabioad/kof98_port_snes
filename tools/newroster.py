@@ -1176,6 +1176,33 @@ NEW_CHARS = {
         'wire_dash': True,
         'cmd_priority': ['SUP_TRAP_MAX', 'SUP_NAKU_MAX', 'SUP_AI_MAX', 'SUP_TRAP', 'SUP_NAKU'],
     },
+    # Dr. Doom: hidden select (L+R on M. Bison/Vega), normal CPU foe
+    'drdoom': {
+        'sff': 'assets/characters/Drdoom/Dr.Doom.sff',
+        'air': 'assets/characters/Drdoom/Dr.Doom.air',
+        'cns': 'assets/characters/Drdoom/Drdoom_SNES.cns',
+        'cmd': 'assets/characters/Drdoom/Drdoom_SNES.cmd',
+        'buttons': {'x':16384,'y':64,'a':32768,'b':128,'c':32,'z':16},
+        'anims': {0:0,1:20,2:21,3:11,4:41,5:200,6:210,7:230,8:240,9:5000,10:5050,11:5300,12:10,13:12,14:40,15:42,16:43,17:47,18:5120,19:400,20:410,21:430,22:440,23:600,24:610,25:630,26:640,27:130,28:131,29:132,30:150,31:5000,32:5000,33:5000,34:5010,35:5010,36:5010,37:5020,38:5020,39:5020,40:5030,41:5110,42:150,43:150,44:152,45:102,46:105,47:195,48:1200,49:1000,50:1400,51:1300,52:1100,53:1500,54:1600,55:1200,56:1000,57:47,58:1300,59:1100,60:1000,61:1000,62:1200,63:1200,64:47,65:47,66:47,67:250,68:47,69:700,70:5020,71:5030,72:5050,73:5050,74:800,75:800,76:47,77:47,78:47,79:47,80:47,81:47,82:47,83:47,84:47,85:3200,86:3300,87:3000,88:3400,89:3500,90:181,91:170,92:191,93:5070,94:700,95:700,96:750,97:730},
+        'moves': {5:200,6:210,7:230,8:240,19:400,20:410,21:430,22:440,23:600,24:610,25:630,26:640,45:102,46:105,47:195,48:1200,49:1000,50:1400,51:1300,52:1100,53:1500,54:1600,55:1201,56:1001,57:1404,58:1301,59:1101,60:1601,61:1602,62:1603,63:1604,67:250,69:19969,74:800,75:800,76:5000,77:5050,85:3200,86:3300,87:3000,88:3400,89:3500,90:181,91:170,92:191,94:19994,95:19995,96:750,97:730},
+        'coord_scale': 1,
+        'char_scale': 0.81,
+        'damage_scale': 0.6,
+        'msu': True,
+        'display': 'DR. DOOM',
+        'char_scale_x': 0.617,
+        'char_scale_y': 0.852,
+        'projs_drop': [50, 57],
+        'display_pt': 'DR. DESTINO',
+        'cmd_priority': ['SUP1', 'AIR_SUP1', 'SUP2', 'SUP3', 'SUP4', 'QCF_X', 'QCF_Y', 'QCB_X', 'QCB_Y', 'HCB_A', 'HCB_Y', 'AIR_QCF_X', 'AIR_QCF_Y', 'AIR_QCB_X', 'AIR_QCB_Y', 'AIR_DP_Y', 'DP_A', 'DDB_A', 'DDB_B', 'DDF_A', 'DDF_B'],
+        'cmd_frames': {'SUP': 30, 'AIR_SUP': 30},
+        'cel_scale': {181: 0.7},
+        'victim_pose_frames': 8,
+        'p1state_fix': {800: 810},
+        'dark_outline': {'rgb': (0, 0, 0), 'max_lum': 160},
+        'air_tail_cap': {181: 9},
+        'cmd_labels': {48: 'PLASMA BEAM W', 55: 'PLASMA BEAM S', 49: 'PHOTON SHOT W', 56: 'PHOTON SHOT S', 50: 'MOL. SHIELD W', 57: 'MOL. SHIELD S', 51: 'AIR BEAM W', 58: 'AIR BEAM S', 52: 'AIR SHOT W', 59: 'AIR SHOT S', 53: 'DOOM LAZER', 54: 'HIDDEN MISSILES', 60: 'BACK PHOTON W', 61: 'BACK PHOTON S', 62: 'FRONT PLASMA W', 63: 'FRONT PLASMA S', 67: 'DOOM PUSH', 69: 'DODGE', 85: 'PHOTON ARRAY', 86: 'AIR ARRAY', 87: 'ELECTRIC CAGE', 88: 'DOOM TIME', 89: 'LEGION OF DOOM', 94: 'EVADE BACK', 95: 'EVADE FWD'},
+    },
     # Kyo EX variants (full configs cloned from base Kyo in build_fight.py).
     'kyonests': {
         'sff': 'assets/characters/Kyo-KOF98/Nests/Kyo.sff',
@@ -1802,3 +1829,35 @@ NEW_CHARS['orochiyashiro']['palette_recolor_donor'] = {
     9: (105, 105, 153), 10: (64, 64, 121),
     11: _ORO_MAIN, 12: _ORO_SH, 13: _ORO_DEEP, 14: (64, 8, 24),
 }
+
+# --- Orochi trio: teclas fisicas dos normais --------------------------------
+# Os CMDs importados mapeiam y/a/b para os estados trocados (por exemplo
+# Yashiro y->210, mas 210 e o chute fraco; b->220, mas 220 e o soco forte).
+# Reposiciona os sids 6/7/8 (e os equivalentes aereos) para o padrao SNES:
+# Y=soco fraco, X=soco forte, B=chute fraco, A=chute forte.  O cmd_remap em
+# build_fight.py corrige o alvo dos comandos do CMD para o mesmo estado.
+_OROCHI_NORMALS = {
+    'orochichris': {
+        6: (230, 230), 7: (210, 210), 8: (250, 250),
+    },
+    # Shermie/Yashiro crouch: 400/420 are the punches (mid) and 410/430 the
+    # kicks (low).  Shermie air: 600/630 punch, 610/650 kick (630 is the
+    # overhead arm strike, 650 the flying kick; 620 is a handstand kick the
+    # source CMD leaves unused).  Yashiro air: 600/620 punch, 610/630 kick.
+    'orochishermie': {
+        6: (220, 220), 7: (210, 210), 8: (230, 230),
+        20: (420, 420), 21: (410, 410), 22: (430, 430),
+        24: (630, 630), 25: (610, 610), 26: (650, 650),
+    },
+    # Yashiro: 600/620 punch, 610/630 kick.
+    'orochiyashiro': {
+        6: (220, 220), 7: (210, 210), 8: (230, 230),
+        20: (420, 420), 21: (410, 410), 22: (430, 430),
+        24: (620, 620), 25: (610, 610), 26: (630, 630),
+    },
+
+}
+for _name, _rows in _OROCHI_NORMALS.items():
+    for _sid, (_state, _anim) in _rows.items():
+        NEW_CHARS[_name]['moves'][_sid] = _state
+        NEW_CHARS[_name]['anims'][_sid] = _anim

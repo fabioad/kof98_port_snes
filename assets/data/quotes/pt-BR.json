@@ -484,5 +484,29 @@
     "Me imitar? Sua aberração barata!",
     "Quem foi que você chamou de medroso?",
     "Desperte, grande terra!"
-  ]
+  ],
+  "drdoom": [
+    "Algo está vindo. Algo que talvez não consigamos deter.",
+    "Vocês viveram vidas roubadas. Agora devolvam-nas.",
+    "Há um plano maior...",
+    "O inferno me obedece! Pois eu sou DOOM!"
+  ],
+  "drdoom_ending": {
+    "01": [
+      "DOOM: Contemplem os caídos. Morreram porque suas vidas eram vidas roubadas.",
+      "DOOM: Cada um viveu tomando a vida de outro eu em outro mundo.",
+      "DOOM: O multiverso mantém seu livro. A dívida venceu.",
+      "DOOM: Só Doom percebeu. Só Doom entende o que foi tomado."
+    ],
+    "02": [
+      "DOOM: Só Doom viu a verdade. Fatal Fury. Art of Fighting. King of Fighters.",
+      "DOOM: Infinitos mundos variantes. Cópias de cópias. Doom vê todos.",
+      "DOOM: Descansem. Suas mortes eram dívidas. E dívidas se pagam.",
+      "DOOM: Vocês serão revividos. Doom erguerá um mundo bélico.",
+      "DOOM: Nele um novo King of Fighters mediado por Doom regente desse mundo."
+    ],
+    "03": [
+      "DOOM: Descansem. Renascerão no mundo bélico de Doom. Pois eu sou DOOM!"
+    ]
+  }
 }

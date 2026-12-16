@@ -195,6 +195,7 @@ MsuVideoStage dsb $1900
 
 .INCLUDE "engine/fight.asm"
 .INCLUDE "engine/cmd_match.asm"          ; arcade command-motion matcher (bank 44)
+.INCLUDE "engine/cmd_simple.asm"         ; long-motion matcher (FREE section)
 .IF MSU_VIDEO_FRAMES > 0
 .INCLUDE "engine/msu_intro.asm"         ; bank-126 opening-video player
 .ENDIF
@@ -666,9 +667,10 @@ MRA_done:
 
 ; Fighter CHR vblank budget.  A16 = bytes to transfer; C=1 when they fit
 ; the current vblank with one line of setup slack.  X/Y and DP scratch are
-; untouched.  Kept here because the SprUploadFar window is full.
+; untouched.  Bank 126 is full, so this one lives in the FastROM bank's free
+; section pool with the other late additions.
 .BANK 126 SLOT 0
-.ORGA $C580
+.ORGA $C640
 .SECTION "SprRoomFar" FORCE
 SprRoomFar:                             ; Y = side (0/2)
     rep #$20
@@ -753,6 +755,7 @@ MsuChrPageClamp:
 
 .INCLUDE "engine/cjending.asm"        ; CJ campaign ending (bank 85/86)
 .INCLUDE "engine/jlending.asm"        ; Jason & Lucia ending (bank 85 + art)
+.INCLUDE "engine/ddending.asm"        ; Dr. Doom ending (bank 85 + art)
 .INCLUDE "engine/mrkarate.asm"
 
 .INCLUDE "engine/mrkarate_combat.asm"
@@ -1214,4 +1217,218 @@ OWA_done:
     plp
     rtl
 
+.ENDS
+
+; ---------------------------------------------------------------------------
+;  K2b: half-life projectile damage (bank 125 tail, after the Orochi block)
+;  Called with jsl from the projectile hit path (Fight bank is full).
+;  X = spark slot, scr4 = damage.  Projectiles flagged with bit 6 of SPK_ATTR
+;  halve each successive contact (arcade flame: 17,8,4,1,1), floor 1.
+; ---------------------------------------------------------------------------
+.BASE $00
+.BANK 125 SLOT 0
+.ORGA $7700
+.SECTION "ProjHalfLifeFar" FORCE
+ProjHalfLifeFar:
+    .ACCU 16
+    .INDEX 16
+    lda.w SPARKS+SPK_ATTR,x
+    and #$0040.w
+    beq PHL_out
+    lda.w SPARKS+SPK_HCNT,x
+    and #$00FF.w
+    beq PHL_bump                       ; first contact: full damage
+    cmp #6.w
+    bcc +
+    lda #6.w
++   sep #$20
+    .ACCU 8
+PHL_half:
+    lsr scr4                           ; damage <= $7F, low byte only
+    bne +
+    inc scr4                           ; floor 1
++   dec a
+    bne PHL_half
+    rep #$20
+    .ACCU 16
+PHL_bump:
+    sep #$20
+    .ACCU 8
+    inc.w SPARKS+SPK_HCNT,x
+    rep #$20
+    .ACCU 16
+PHL_out:
+    rtl
+.ENDS
+
+; ---------------------------------------------------------------------------
+;  ComboDraw moved out of the Fight bank (it overflowed by 61 bytes with the
+;  K2b hook).  Called with jsl from ComboBump/CB_check, so no caller changed.
+; ---------------------------------------------------------------------------
+.BASE $00
+.BANK 125 SLOT 0
+.ORGA $7300
+.SECTION "ComboDrawFar" FORCE
+ComboDraw:
+    php
+    rep #$10
+    .INDEX 16
+    sep #$20
+    .ACCU 8
+    lda combohit,x
+    sta.w HUD_CB
+    rep #$20
+    .ACCU 16
+    txa
+    and #$00FF.w
+    beq +
+    lda #((7*32+16)*2).w                ; P2 erase base: cols 16..31
+    bra ++
++   lda #((7*32+0)*2).w                 ; P1 erase base: cols 0..15
+++  sta.w HUD_CB4
+    ; erase this side's rows 7..9 first, so a shorter count leaves nothing
+    tax
+    ldy #48                             ; 3 rows x 16 cells
+-   stz HUDMAP,x
+    inx
+    inx
+    dey
+    beq CBD_erased
+    tya
+    and #$000F.w
+    bne -
+    txa
+    clc
+    adc #32.w                           ; skip the other half of the row
+    tax
+    bra -
+CBD_erased:
+    lda.w HUD_CB
+    and #$00FF.w
+    cmp #2.w
+    bcs +
+    jmp CBD_dirty
++   cmp #100.w
+    bcc +
+    lda #99.w
++   ldy #0                              ; Y = tens, A = ones
+-   cmp #10.w
+    bcc +
+    sbc #10.w
+    iny
+    bra -
++   phy                                 ; 3,s = tens (0 = one digit)
+    pha                                 ; 1,s = ones  (WriteBlockW/CD_digit
+                                        ;   use scr3..scr6 as scratch)
+    ; RUSH start cell (row 8): P1 col 1; P2 col 21 (one digit) / 19 (two)
+    lda.w HUD_CB4
+    and #$0020.w                        ; P2 erase base has col 16 (=$20)
+    beq +
+    lda 3,s
+    beq +++
+    lda #((8*32+19)*2).w
+    bra ++
++++ lda #((8*32+21)*2).w
+    bra ++
++   lda #((8*32+1)*2).w
+++  sta.w HUD_CB2
+    sta scr0
+    lda #HudRush.w
+    sta scr2
+    lda #:HudRush.w
+    sta scr2+2
+    jsl WriteBlockW
+    rep #$20
+    .ACCU 16
+    lda.w HUD_CB2                       ; digits: row 7, 4 cells after RUSH
+    sec
+    sbc #(64-8).w
+    sta scr5
+    lda 3,s
+    beq +
+    ldx scr5
+    jsl CD_digit
+    rep #$20
+    .ACCU 16
+    lda scr5
+    clc
+    adc #4.w                            ; next 16 px digit
+    sta scr5
++   lda 1,s
+    ldx scr5
+    jsl CD_digit
+    rep #$20
+    .ACCU 16
+    lda scr5                            ; HITS: row 8, right after the digits
+    clc
+    adc #(64+4).w
+    sta scr0
+    pla                                 ; drop ones/tens
+    pla
+    lda #HudHits.w
+    sta scr2
+    lda #:HudHits.w
+    sta scr2+2
+    jsl WriteBlockW
+CBD_dirty:
+    sep #$20
+    .ACCU 8
+    lda huddirty
+    ora #HUD_COMBO
+    sta huddirty
+    rep #$20
+    .ACCU 16
+    plp
+    rtl
+
+; Italic names at row 4.  scr0 = HUDMAP offset, scr2 = string (CHARSET
+; indices).  The side comes from the column: left half = P1 (palette 3),
+; right half = P2 (gradient palette 2).  CharPtr may clobber the scratch
+; registers, so no flag is passed in.
+.ENDS
+
+; ---------------------------------------------------------------------------
+;  CB_check moved out of the Fight bank (32 KiB overflow with the K2b hook).
+;  ComboTick calls it with jsl now; it only touches DP and calls ComboDraw.
+; ---------------------------------------------------------------------------
+.BASE $00
+.BANK 125 SLOT 0
+.ORGA $7500
+.SECTION "CBcheckFar" FORCE
+CB_checkFar:                               ; X = fighter -> clear opponent's count
+    lda FP+F_STATE,x
+    and #$00FF.w
+    cmp #S_HIT.w
+    beq +
+    cmp #S_DOWN.w                       ; still falling: it may be juggled
+    bne CBK_seq
+    lda FP+F_Y,x
+    bne +
+    bra ++
+CBK_seq:
+    cmp #S_VSHAKE.w
+    bcc ++
+    cmp #S_BLAND.w+1
+    bcc +
+++  sep #$20
+    .ACCU 8
+    txa
+    eor #FP2OFS.b
+    tax
+    lda combohit,x
+    beq +++
+    lda combotmr,x                      ; victim out of a hit state: keep the
+    bne ++++                            ;   count (and the display) through a
+    lda #8.b                            ;   short grace, then erase
+    sta combotmr,x
+    bra +++
+++++
+    dec a
+    sta combotmr,x
+    bne +++
+    stz combohit,x
+    jsl ComboDraw
++++ rep #$20
+    .ACCU 16
++   rtl                                 ; jsl/jml from fight.asm: 24-bit return
 .ENDS

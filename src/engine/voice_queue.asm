@@ -530,6 +530,8 @@ SMF_apu_idle:
 SMF_out:
     sep #$20
     .ACCU 8
+    lda #$81.b                          ; PpuInit turned NMI off; the
+    sta.l NMITIMEN                      ;   early-out must still restore it
     rtl
 
 VoicePlayFar:

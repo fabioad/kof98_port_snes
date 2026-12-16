@@ -1118,6 +1118,131 @@ OVERRIDES.update({
             },
         },
     },
+    # Dr. Doom (Marvel vs. Capcom-era MUGEN conversion).  Hidden select on the
+    # M. Bison/Vega cell (L+R), but a normal CPU opponent in campaign, team
+    # and survivor modes.  The package is six-button and uses helper/projectile
+    # states; only the reachable ground/air specials, one throw and three
+    # supers are wired, with one calibrated native shot per move.
+    "drdoom": {
+        # 2014 "Infinite" package (6 buttons, all shots are Helpers).  The
+        # normals follow the standard 200/210/230/240 - 400/410/430/440 -
+        # 600/610/630/640 rows, so they are auto-derived; the seven specials
+        # and five supers are wired by hand because the CMD dispatches them
+        # through compound command chains.  projectile_rules follows each
+        # Helper into its child HitDef and puts the shot in the shared pool.
+        "no_auto_specials": True,
+        # Weak (x/a) and strong (y) share the source state; the strong rows
+        # are extra engine sids (55-59) that reuse the same statedef with a
+        # stronger projectile row and a different shared ProjFx clip.
+        # The source has one statedef per shot (command selects anim and
+        # helper strength).  Each strong sid gets a cloned statedef with
+        # the same anim so the command table can keep distinct sids.
+        "clone_states": [
+            (1200, 1201, 1200),   # Plasma Beam strong
+            (1000, 1001, 1000),   # Photon Shot strong
+            (1400, 1404, 1400),   # Mol. Shield strong
+            (1300, 1301, 1300),   # Air Plasma strong
+            (1100, 1101, 1100),   # Air Photon strong
+            # Kick-triggered shots: down-back + kick fires Photon backwards,
+            # down-forward + kick fires Plasma forwards (weak/strong clones).
+            (1000, 1601, 1000),   # Back Photon weak
+            (1000, 1602, 1000),   # Back Photon strong
+            (1200, 1603, 1200),   # Front Plasma weak
+            (1200, 1604, 1200),   # Front Plasma strong
+        ],
+        "specials": [
+            (48, 1200, "QCF_X", "~D, DF, F, x"),           # Plasma Beam weak
+            (55, 1201, "QCF_Y", "~D, DF, F, y"),           # Plasma Beam strong
+            (49, 1000, "QCB_X", "~D, DB, B, x"),           # Photon Shot weak
+            (56, 1001, "QCB_Y", "~D, DB, B, y"),           # Photon Shot strong
+            (50, 1400, "HCB_A", "~B, D, DB, a"),           # Mol. Shield weak
+            (57, 1404, "HCB_Y", "~B, D, DB, y"),           # Mol. Shield strong
+            (51, 1300, "AIR_QCF_X", "~D, DF, F, x", 4),    # Air Plasma weak
+            (58, 1301, "AIR_QCF_Y", "~D, DF, F, y", 4),    # Air Plasma strong
+            (52, 1100, "AIR_QCB_X", "~D, DB, B, x", 4),    # Air Photon weak
+            (59, 1101, "AIR_QCB_Y", "~D, DB, B, y", 4),    # Air Photon strong
+            (53, 1500, "AIR_DP_Y", "~F, D, DF, y", 4),     # Doom Lazer (air)
+            (54, 1600, "DP_A", "~F, D, DF, a"),            # Hidden Missiles
+            (60, 1601, "DDB_A", "~D, DB, a"),             # Back Photon weak
+            (61, 1602, "DDB_B", "~D, DB, b"),             # Back Photon strong
+            (62, 1603, "DDF_A", "~D, DF, a"),             # Front Plasma weak
+            (63, 1604, "DDF_B", "~D, DF, b"),             # Front Plasma strong
+            (85, 3200, "SUP1", "~D, DB, B, D, DB, B, x"),  # Photon Array
+            (86, 3300, "AIR_SUP1", "~D, DB, B, D, DB, B, x", 4),
+            (87, 3000, "SUP2", "~D, DF, F, D, DF, F, x"),  # Electric Cage
+            (88, 3400, "SUP3", "~D, DF, F, D, DF, F, a+x"),  # Doom Time
+            (89, 3500, "SUP4", "~D, DB, B, D, DB, B, a+x"),  # Legion of Doom
+        ],
+        # Ground throw: 800 is the attempt; its HitDef p1stateno leads to
+        # 810 (forward) / 805 (back), which the throw-chain wiring follows
+        # from slot 75 like every other fighter.  850 is the AIR throw.
+        "moves": {74: 800, 75: 800},
+        # Close F/B + strong punch/kick, like the rest of the imports: the
+        # p2bodydist gate gives the CmdTab row its throwable-victim bit.
+        # The generic x+y row had no gate, so the attempt never grabbed.
+        "throws": [(800, "y", 20), (800, "b", 20)],
+
+        # The package has no 5400 roll: point the port's dodge/evade sids at
+        # the source's own sidestep clip (state 700 draws anim 700).
+        "anims": {69: 700, 94: 700, 95: 700},
+        "cfg": {
+            # Hidden on the M. Bison/Vega select cell; visible to the CPU
+            # pools (campaign/team/survivor) because the hidden flag is kept
+            # false here and the roster entry itself carries the "no icon"
+            # third element in build_select.py.
+            "char_scale_x": 0.617,
+            # Height: 109/128 puts his head at Mr. Big's 88 px on screen.
+            # char_scale_y keeps the same multiplier on the new art; the SNES
+            # pass reduces both axes of this already-fitted art by 0.878, so
+            # ARCADE and SNES keep an equivalent height.
+            "char_scale_y": 0.852,
+            "damage_scale": 0.6,
+            # Molecular Shield (weak 50 / strong 57) is a ReflectTab bubble,
+            # never a spawned shot.
+            "projs_drop": [50, 57],
+            "display_pt": "DR. DESTINO",
+            "cmd_priority": ["SUP1", "AIR_SUP1", "SUP2", "SUP3", "SUP4",
+                             "QCF_X", "QCF_Y", "QCB_X", "QCB_Y",
+                             "HCB_A", "HCB_Y", "AIR_QCF_X", "AIR_QCF_Y",
+                             "AIR_QCB_X", "AIR_QCB_Y", "AIR_DP_Y", "DP_A",
+                             "DDB_A", "DDB_B", "DDF_A", "DDF_B"],
+            "cmd_frames": {"SUP": 30, "AIR_SUP": 30},
+            # 280x183 win-pose cels (group 181) ask for ~98 OAM cells; the
+            # hardware cap is 64 and the packer would drop 34 of them.
+            "cel_scale": {181: 0.70},
+            # Seven held-victim poses share the 64 KiB metasprite window
+            # with his sprites.  The win-pose cap below frees enough room
+            # for the full 8 frames per pose (all seven slots kept).
+            "victim_pose_frames": 8,
+            # Throw 800: p1stateno = ifelse(holdback, 805, 810).  Bind the
+            # forward throw (810), which also covers the back input.
+            "p1state_fix": {800: 810},
+            # The package outlines in mid grey/green (lum 65-103); the KOF
+            # roster uses a near-black contour.  Repaint the silhouette edge
+            # dark (bright glows/highlights above lum 140 stay).
+            "dark_outline": {"rgb": (0, 0, 0), "max_lum": 160},
+            # The 14-frame win pose (action 181) is one of the two biggest
+            # metasprite consumers.  Keep nine frames (the total duration is
+            # preserved) so the seven held-victim poses fit the same 64 KiB
+            # window, including slot 6, the normal throw.
+            "air_tail_cap": {181: 9},
+            "cmd_labels": {
+                48: "PLASMA BEAM W", 55: "PLASMA BEAM S",
+                49: "PHOTON SHOT W", 56: "PHOTON SHOT S",
+                50: "MOL. SHIELD W", 57: "MOL. SHIELD S",
+                51: "AIR BEAM W", 58: "AIR BEAM S",
+                52: "AIR SHOT W", 59: "AIR SHOT S",
+                53: "DOOM LAZER",
+                54: "HIDDEN MISSILES",
+                60: "BACK PHOTON W", 61: "BACK PHOTON S",
+                62: "FRONT PLASMA W", 63: "FRONT PLASMA S",
+                67: "DOOM PUSH", 69: "DODGE",
+                85: "PHOTON ARRAY", 86: "AIR ARRAY", 87: "ELECTRIC CAGE",
+                88: "DOOM TIME", 89: "LEGION OF DOOM",
+                94: "EVADE BACK", 95: "EVADE FWD",
+            },
+        },
+    },
 })
 
 # sel-id order after the existing 15 (0..13 + hidden OmegaRugal=14).
@@ -1165,6 +1290,9 @@ ROSTER = [
     ("orochishermie",  "Orochi-Shermie",  "Shermie_Kofe.def",      "O.SHERMIE"),
     ("orochiyashiro",  "Yashiro-KOF98",   "OrochiYashiro.def",      "O.YASHIRO"),
     ("orochi",         "Orochi",          "KOF2002UM-Orochi(Player).def", "OROCHI"),
+    # Hidden select on the M. Bison/Vega cell (L+R) but a normal CPU foe in
+    # campaign, team and survivor modes.
+    ("drdoom",   "Drdoom",         "Dr.Doom.def",        "DR. DOOM"),
 ]
 
 BUTTONS = {"x": 0x4000, "y": 0x0040, "a": 0x8000, "b": 0x0080,
@@ -1224,6 +1352,9 @@ SYS_STATES = {
     "orochishermie":  (100, 105, 361, 300),
     "orochiyashiro":  (100, 105, None, 500),
     "orochichris":    (900, 950, 900, 370),
+    # Dr. Doom: no evade states; 250 is the synthetic blowback added by
+    # Drdoom_extra.cns.
+    "drdoom":         (None, None, None, 250),
 }
 
 # Fallback animations for slots the source does not implement.  The state
@@ -1235,6 +1366,9 @@ SYS_ANIM_FALLBACK = {
     # Yashiro 2K2 has no neutral-dodge clip; the back-hop reads as the
     # stationary evade while the forward/back slots use the run/backdash.
     "orochiyashiro": {69: 105},
+    # Dr. Doom ships no evade states; 5400 is his raised-fist jump pose and
+    # has no Clsn1, so the native dodge stays a pure movement.
+    "drdoom": {95: 5400, 94: 5400, 69: 5400},
 }
 # english -1 names that pin down a slot (fallback for non-ikaruga cmds)
 SYS_NAMES = {
@@ -1323,6 +1457,13 @@ def merge_cns(cdir, slots, base):
             continue
         out.append(f"; ===== from {fn} =====\n\n"
                    + read_text(p).strip() + "\n\n")
+    # Optional hand-authored port additions (synthetic system states that the
+    # source package never shipped, e.g. Dr. Doom's blowback).  Kept in a
+    # separate file so regenerating the merged CNS does not lose them.
+    extra = os.path.join(cdir, f"{base}_extra.cns")
+    if os.path.exists(extra):
+        out.append(f"; ===== from {base}_extra.cns =====\n\n"
+                   + read_text(extra).strip() + "\n\n")
     dest = os.path.join(cdir, f"{base}_SNES.cns")
     open(dest, "w", encoding="utf-8").write("".join(out))
     return "".join(out), f"{base}_SNES.cns"

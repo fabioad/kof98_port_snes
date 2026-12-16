@@ -100,7 +100,11 @@ ROSTER = [
     (_nsff("kasumi"),                47),  # new row below Shingo/Rugal/Eiji
     (_nsff("duckking"),              48),
     (_nsff("yuki"),                  49),
-    # hidden Kyo EX variants (ids 51/52): L/R on the Kyo cell; they borrow
+    # Dr. Doom: hidden select on the M. Bison/Vega cell (L+R); no grid icon,
+    # so the cursor keeps using Vega's cell.  This is the last entry generated
+    # from ROSTER before the Kyo EX clones, matching newroster.py's order.
+    (_nsff("drdoom"),                42, True),
+    # hidden Kyo EX variants (ids 52/53): L/R on the Kyo cell; they borrow
     # Kyo's cell for SelChrCell so returning from a fight re-seeds there.
     (_nsff("kyonests"),               3, True),
     (_nsff("kyoash"),                 3, True),

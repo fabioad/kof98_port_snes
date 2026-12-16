@@ -35,6 +35,10 @@ CASES = {
     # and DP+P is now the Psycho Sword.
     "athena": (51, ({D}, {D, L}, {L}), A),
     "rugal": (54, None, A),
+    # Dr. Doom's Molecular Shield (weak sid 50; strong sid 57 shares the
+    # same state/box) reflects like Athena's shield; the command entry is
+    # covered by the Doom moves test.
+    "drdoom": (50, None, A),
 }
 
 

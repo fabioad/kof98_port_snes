@@ -484,5 +484,29 @@
     "M'imiter? Pauvre clown de pacotille!",
     "Qui traitais-tu de mauviette?",
     "Eveille-toi, grande terre!"
-  ]
+  ],
+  "drdoom": [
+    "Quelque chose vient. Nous ne pourrons l'arrêter.",
+    "Vous avez vécu des vies volées. Rendez-les.",
+    "Il y a un plan plus vaste...",
+    "L'enfer m'obéit ! Car je suis DOOM !"
+  ],
+  "drdoom_ending": {
+    "01": [
+      "DOOM: Contemplez les tombés. Ils sont morts car leurs vies étaient des vies volées.",
+      "DOOM: Chacun a vécu en prenant la vie d'un autre lui-même en un autre monde.",
+      "DOOM: Le multivers tient son livre. La dette est venue à échéance.",
+      "DOOM: Seul Doom l'a perçu. Seul Doom comprend ce qui fut pris."
+    ],
+    "02": [
+      "DOOM: Seul Doom a vu la vérité. Fatal Fury. Art of Fighting. King of Fighters.",
+      "DOOM: D'innombrables mondes variants. Copies de copies. Doom les voit tous.",
+      "DOOM: Reposez en paix. Vos morts étaient des dettes. Et on les paie.",
+      "DOOM: Vous renaîtrez. Doom bâtira un monde guerrier.",
+      "DOOM: Là un nouveau King of Fighters mené par Doom régent de ce monde."
+    ],
+    "03": [
+      "DOOM: Reposez. Vous renaîtrez dans le monde guerrier de Doom. Car je suis DOOM!"
+    ]
+  }
 }

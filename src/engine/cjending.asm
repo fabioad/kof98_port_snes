@@ -75,6 +75,8 @@ CjLatchFar:
     beq CJL_cl                          ;   (this engine, slots 2/3)
     cmp #CharLinfen.w
     beq CJL_cl
+    cmp #CharDrdoom.w                   ; Dr. Doom: his own ending
+    beq CJL_dd                          ;   (ddending.asm)
     sep #$20
     .ACCU 8
     lda #0
@@ -90,6 +92,10 @@ CJL_jl:
 CJL_cl:
     sep #$20
     lda #3
+    bra CJL_store
+CJL_dd:
+    sep #$20
+    lda #4
 CJL_store:
     sta.w CJ_ISCJ
 CJL_out:
@@ -116,10 +122,15 @@ CjEndRouteFar:
     lda.w CJ_ISCJ
     cmp #2
     beq CJR_jl
+    cmp #4
+    beq CJR_dd
     jsl CjEndStart
     bra CJR_started
 CJR_jl:
     jsl JlEndStartFar                   ; Jason/Lucia stills + GTA theme
+    bra CJR_started
+CJR_dd:
+    jsl DdEndStartFar                   ; Dr. Doom stills + MSU-1 track 4
 CJR_started:
     sep #$20
     .ACCU 8
@@ -437,6 +448,12 @@ CjEndTickFar:
     cmp #2
     bne +
     jsl JlEndTickFar                    ; Jason/Lucia ending (jlending.asm)
+    plp
+    plb
+    rtl
++   cmp #4
+    bne +
+    jsl DdEndTickFar                    ; Dr. Doom ending (ddending.asm)
     plp
     plb
     rtl
@@ -796,16 +813,23 @@ CjEndPresentFar:
     sta.w CJ_DIRTY
     lda #$80.b
     sta.l $2115
-    lda.w CJ_ISCJ                       ; Jason/Lucia: text map at $3800
+    lda.w CJ_ISCJ                       ; Jason/Lucia, Dr. Doom: map at $3800
     cmp #2
+    beq CEP_3800
+    cmp #4
+    beq CEP_3800
     rep #$30
     .ACCU 16
     .INDEX 16
-    beq +
     lda #((CJ_BUFROW*32)+$1400).w
-    bra ++
-+   lda #((CJ_BUFROW*32)+$3800).w
-++  sta.l $2116
+    bra CEP_map
+CEP_3800:
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    lda #((CJ_BUFROW*32)+$3800).w
+CEP_map:
+    sta.l $2116
     ldx #0
 -   lda.w CJ_BUF,x
     sta.l $2118

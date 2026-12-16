@@ -484,5 +484,29 @@
     "Ape me, will you? You bargain basement boob!",
     "Now who were you calling a sissy?",
     "Awaken, great earth!"
-  ]
+  ],
+  "drdoom": [
+    "Something's coming. Something we may not be able to deter.",
+    "You have lived stolen lives. Now give them back.",
+    "There is a greater plan...",
+    "Hell answers to me! For I am DOOM!"
+  ],
+  "drdoom_ending": {
+    "01": [
+      "DOOM: Behold the fallen. They died because their lives were stolen lives.",
+      "DOOM: Each of them lived by taking the life of another self in another world.",
+      "DOOM: The multiverse keeps its ledger. The debt has come due.",
+      "DOOM: Doom alone perceived it. Doom alone understands what was taken."
+    ],
+    "02": [
+      "DOOM: Only Doom has seen the truth. Fatal Fury. Art of Fighting. King of Fighters.",
+      "DOOM: Endless variant worlds. Copies of copies. Doom sees them all.",
+      "DOOM: So rest easy. Your deaths were debts. And debts are paid.",
+      "DOOM: You will be revived. Doom shall raise a warring world.",
+      "DOOM: In it a new King of Fighters mediated by Doom regent of that world."
+    ],
+    "03": [
+      "DOOM: Rest now. You will be reborn in Doom's warring world. For I am DOOM!"
+    ]
+  }
 }

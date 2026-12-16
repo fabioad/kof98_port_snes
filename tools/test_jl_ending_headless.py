@@ -36,7 +36,7 @@ from test_boss_intro_headless import CORE
 from test_cj_ending_headless import (CJ_FRAME, CJ_ISCJ, CJ_LATCHED, CJ_SCENE,
                                      E_SCR, GS, MK_END, ROOT, boss, single_char)
 
-JASON, LUCIA = 54, 56
+JASON, LUCIA = 55, 57
 OUT = ROOT / 'build/jl_ending_probe'
 GEN = ROOT / 'build/gen_fight/jl_ending.inc'
 

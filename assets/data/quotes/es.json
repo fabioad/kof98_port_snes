@@ -484,5 +484,29 @@
     "Imitarme? Payaso de pacotilla!",
     "A quién llamaste cobarde?",
     "Despierta, gran tierra!"
-  ]
+  ],
+  "drdoom": [
+    "Algo se acerca. Algo que quizá no podamos detener.",
+    "Habéis vivido vidas robadas. Ahora devolvedlas.",
+    "Hay un plan mayor...",
+    "¡El infierno me obedece! ¡Porque yo soy DOOM!"
+  ],
+  "drdoom_ending": {
+    "01": [
+      "DOOM: Contemplad a los caídos. Murieron porque sus vidas eran vidas robadas.",
+      "DOOM: Cada uno vivió tomando la vida de otro yo en otro mundo.",
+      "DOOM: El multiverso lleva su libro. La deuda ha vencido.",
+      "DOOM: Solo Doom lo percibió. Solo Doom entiende lo que fue tomado."
+    ],
+    "02": [
+      "DOOM: Solo Doom vio la verdad. Fatal Fury. Art of Fighting. King of Fighters.",
+      "DOOM: Infinitos mundos variantes. Copias de copias. Doom los ve todos.",
+      "DOOM: Descansad. Vuestras muertes eran deudas. Y las deudas se pagan.",
+      "DOOM: Seréis revividos. Doom alzará un mundo bélico.",
+      "DOOM: En él un nuevo King of Fighters mediado por Doom regente de ese mundo."
+    ],
+    "03": [
+      "DOOM: Descansad. Renaceréis en el mundo bélico de Doom. Pues yo soy DOOM!"
+    ]
+  }
 }

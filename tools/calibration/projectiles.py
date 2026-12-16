@@ -71,6 +71,11 @@ PROJECTILE_ACTIONS = {
     # 1020/3020; the helper bodies have no velocity, so the native rows are
     # calibrated below as stationary shots.
     "kasumi": 1020,
+    # Dr. Doom's horizontal plasma beam.  The 264x79 source cel is
+    # reduced 1/4 in PROJECTILE_RESIZE so it keeps the beam shape in
+    # the shared 16-cell effect page.  The rock blast uses the
+    # alternate clip below.
+    "drdoom": 1005,
 }
 
 # Some sources paint the flying projectile as one Explod per helper frame
@@ -252,6 +257,13 @@ PROJECTILE_ALT_EFFECTS = {
         "sids": (87,),
         "release": 4,
     },
+    # Dr. Doom's rock blast (state 1025) launches the source's 70x60 rock
+    # cluster as its final projectile.  Compile that single cel as the
+    # alternate clip for sid 50; the main plasma beam stays on the other
+    # special/super rows.
+    # Dr. Doom: the 2014 package paints every shot with helpers and has no
+    # separate rock clip (the old 1028 atlas belonged to the previous
+    # revision), so the beam clip above serves all of his projectiles.
 }
 
 # Characters that reuse another character's compiled projectile effect.  The
@@ -353,6 +365,9 @@ PROJECTILE_ZOOM_BY_CHAR = {
     # John's blast cells are 102x39 already; the default 2x zoom overflows
     # the 16-cell effect page.
     "john": 1,
+    # Dr. Doom's plasma beam is pre-resized 1/4 (264x79 -> 66x20); the
+    # generic 2x zoom would blow it back up past the atlas page.
+    "drdoom": 1,
 }
 # Projectile effects that need a non-integer resize.  The engine fits the
 # compiled 16x16-cell atlas, so these are scaled before the atlas quantizer.
@@ -360,6 +375,8 @@ PROJECTILE_ZOOM_BY_CHAR = {
 # like Kyo's 80x96 flame; the old native size was 48x80.
 PROJECTILE_RESIZE = {
     "yuri": (3, 2),
+    # 264x79 plasma beam -> 66x20 before the 16-cell atlas fit.
+    "drdoom": (1, 4),
 }
 
 GROUND_PROJECTILES = {
@@ -413,6 +430,10 @@ PROJECTILE_TORSO_SIDS = {
     # GROUND_PROJECTILES.  The helper in state 1020 spawns at pos = 64, -76
     # (roughly hand height), so the torso row (GROUND_Y-60 = 130) aligns.
     "john": {48, 49, 85, 86, 87},
+    # Dr. Doom's air shots (weak/strong Plasma 51/58 and Photon 52/59) and
+    # the air Doom Lazer (53) leave from the raised hands; spawn them on the
+    # upper-torso row instead of the default knee line.
+    "drdoom": {51, 52, 53, 58, 59},
 }
 
 # Recovery kept after the shot leaves the fighter's hands, in animation ticks.
@@ -467,6 +488,10 @@ PROJECTILE_X_OFFSET = {
     "john": {48: 56, 49: 56, 56: 32, 57: 32, 85: 56, 86: 56, 87: 56},
     # Raising Storm erupts in front of Geese's hands, like Terry's geyser.
     "geese": {85: 48, 86: 48, 87: 48},
+    # Dr. Doom's strong Photon Shot (Terry's Power Geyser clip, sids 56/59)
+    # is a wide pillar; keep it a little ahead of the casting hand.  The low
+    # nibble must stay below 8 so the shot keeps the normal lifetime.
+    "drdoom": {56: 40, 59: 40},
 }
 
 # Per-shot release frame override (0-based source animation frame).  Used
@@ -475,6 +500,14 @@ PROJECTILE_X_OFFSET = {
 # anim 1110 frame 5.
 PROJECTILE_RELEASE = {
     "andy": {52: 4, 53: 5},
+    # Dr. Doom: source Projectile controllers fire on AnimElem 12 (1000),
+    # 11 (1010), 40 (1025, capped to 20 frames -> 19), 8 (1040), 7 (1030),
+    # 5 (3020), 7 (3010) and 11 (3000).
+    "drdoom": {48: 11, 55: 11, 49: 10, 56: 10,
+               50: 19, 57: 19, 51: 7, 58: 7, 52: 6, 59: 6,
+               53: 5, 54: 4,
+               60: 10, 61: 10, 62: 11, 63: 11,
+               85: 4, 86: 6, 87: 10, 88: 4, 89: 10},
     # Kikouken's Projectile controller fires on AnimElem 7 (0-based 6);
     # the engine default third frame spawned it during the startup pose.
     "chunli": {48: 6},
@@ -633,6 +666,24 @@ PROJECTILE_CALIBRATION = {
     # Mr. Big's Ground Blaster helper only exposes a placeholder velocity in
     # the imported CNS; use the same forward wave scale as the other shots.
     "mrbig": {54: (0x0300, 14), 55: (0x0400, 18)},
+    # Dr. Doom: weak/strong pairs share the source states (1200 Plasma,
+    # 1000 Photon, 1300/1100 air versions).  The helper HitDefs have no
+    # velocity of their own, so calibrate every row.  Weak rows fire John's
+    # or Orochi Shermie's clip (sids 48/51/49/52), strong rows Yuri's or
+    # Terry's geyser (55/58/56/59).  53 is the air Doom Lazer (John clip),
+    # 54 Hidden Missiles and 85-89 the four-projectile supers (the engine
+    # queue overrides direction/speed/damage per shot).
+    "drdoom": {
+        48: (0x0300, 12), 55: (0x0400, 16),
+        49: (0x0300, 12), 56: (0x0400, 18),
+        51: (0x0300, 12), 58: (0x0400, 16),
+        52: (0x0300, 12), 59: (0x0400, 18),
+        53: (0x0500, 14), 54: (0x0500, 10),
+        60: (0x0300, 12), 61: (0x0400, 18),
+        62: (0x0300, 12), 63: (0x0400, 16),
+        85: (0x0500, 14), 86: (0x0500, 14), 87: (0x0500, 14),
+        88: (0x0500, 14), 89: (0x0500, 14),
+    },
 }
 
 # Shots that knock the victim down like a sweep (crouching strong kick) on a

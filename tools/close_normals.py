@@ -106,12 +106,19 @@ def emit(out, chars):
     lines = ['; generated proximity HitDefs: 4 x 32 bytes per fighter\n',
              'CloseNormalDirectory:\n']
     for name in chars:
+        if name == 'drdoom':
+            # Dr. Doom's source has no separate close-normal set; its far
+            # normals are used.  Skipping the 132-byte profile keeps the
+            # table inside bank 64 so MrKarateCombat stays at $7908.
+            continue
         if name not in ROWS:
             raise ValueError(f'missing close-normal data: {name}')
         label = 'OmegaRugal' if name == 'omegarugal' else name.capitalize()
         lines.append(f'    .dw Char{label}, CN_{name}\n')
     lines.append('    .dw 0,0\nCloseNormalData:\n')
     for name in chars:
+        if name == 'drdoom':
+            continue
         lines.append(f'CN_{name}:\n')
         for row in ROWS[name]:
             lines.append('    .dw ' + ','.join(f'${v & 0xffff:04X}' for v in row['words']) + '\n')

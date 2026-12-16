@@ -44,6 +44,33 @@
 ; Carry set = matched; ct_scan = ring slot to spend, ct_rel = charged slot
 ; with bit7 set (0 = none), ct_ts0 = tick of the button.
 CmdMatchFar:
+    ; Long motions (doubles and beyond) use the straight walker below.  The
+    ; arcade walker's diagonal double-consumption mis-aligns repeated
+    ; QCBx2/QCFx2, so the single QCB/QCF tail matches first.
+    sep #$20
+    .ACCU 8
+    ldy #0
+    lda [sptr],y
+    cmp #5.b
+    bcc CMF_complex
+    ; Only the 85-89 super slots use the straight walker; ordinary long
+    ; specials keep the arcade matcher.
+    rep #$20
+    .ACCU 16
+    lda ct_row
+    clc
+    adc #6
+    tay
+    sep #$20
+    .ACCU 8
+    lda [boxp],y
+    cmp #85.b
+    bcc CMF_complex
+    cmp #90.b
+    bcs CMF_complex
+    jsl SimpleMatchFar
+    rtl
+CMF_complex:
     rep #$20
     .ACCU 16
     lda ct_row

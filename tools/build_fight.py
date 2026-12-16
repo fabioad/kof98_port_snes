@@ -193,6 +193,30 @@ def char_scale_for(name, cfg):
     return base * SCALE_TRIM.get(name, 1.0)
 
 
+def char_scale_x_for(name, cfg):
+    """Horizontal art scale: ``char_scale`` plus an optional width factor.
+
+    Dr. Doom's source art is much wider than the KOF roster.  ``char_scale_x``
+    is a multiplier applied only to the X axis (sprite columns, Air offsets,
+    collision boxes and throw binds), so the fighter can be made slimmer
+    without losing height.  The FIGHTER SCALE = SNES pass derives from this
+    already-squeezed art, so its 0.878 reduction keeps the same proportions.
+    """
+    return char_scale_for(name, cfg) * float(cfg.get("char_scale_x", 1.0))
+
+
+def char_scale_y_for(name, cfg):
+    """Vertical art scale: ``char_scale`` plus an optional height factor.
+
+    Dr. Doom's source art is also taller than the KOF roster.  ``char_scale_y``
+    squashes the sprite rows, the Air Y offsets, the vertical collision boxes
+    and the throw binds, so his head sits at Mr. Big's height.  The FIGHTER
+    SCALE = SNES pass reduces both axes of this already-fitted art by the same
+    0.878, so his height stays equivalent in ARCADE and SNES modes.
+    """
+    return char_scale_for(name, cfg) * float(cfg.get("char_scale_y", 1.0))
+
+
 # FIGHTER SCALE = SNES: fighters whose arcade art is capped for budget or
 # size (Billy, Chang) are built for the SNES set from the *full-size* art, so
 # OPTIONS > FIGHTER SCALE = SNES draws them at the same height as everyone
@@ -1998,7 +2022,45 @@ REFLECTORS = {
     # when the state ends on tick 27 / 46.
     "rugal": [(54, 11, 27, 48, -100, 96, -12),
               (55, 14, 46, 48, -100, 96, -12)],
+    # Dr. Doom's Molecular Shield (state 1400, weak sid 50 / strong sid 57):
+    # the source helper orbits in front of Doom for the whole pose.  The
+    # reflection box covers the body and the forward bubble.
+    "drdoom": [(50, 0, 255, 0, -112, 72, -4),
+               (57, 0, 255, 0, -112, 72, -4)],
 }
+
+# Dr. Doom's per-sid projectile artwork, read by MkNativeProjSpawnFar from
+# DrdoomProjClipTab (emitted in drdoom_spr.inc).  Every clip below lives in
+# the shared ProjFxGlobal bank, so only the 16-bit anim pointer changes.
+#   Plasma Beans   weak 48/51 John,      strong 55/58 Yuri
+#   Photon Shots   weak 49/52 Shermie,   strong 56/59 Terry's Power Geyser
+#   Doom Lazer 53 / Hidden Missiles 54: John
+#   Back Photon 60/61 (down-back + kick): Shermie/Terry, flagged byte1=1
+#   Front Plasma 62/63 (down-forward + kick): John/Yuri, forward
+# Supers (85-89) pick their clip per shot in the engine queue (DoomProjPostFar).
+# Optional third tuple item = flags byte in DrdoomProjClipTab; bit0 makes
+# the engine launch the shot away from the caster (backwards) and flip art.
+DOOM_PROJ_CLIPS = (
+    (48, "johnProjFxAnim"),
+    (55, "yuriProjFxAnim"),
+    (49, "orochishermieProjFxAnim"),
+    (56, "terryProjFx2Anim"),
+    (51, "johnProjFxAnim"),
+    (58, "yuriProjFxAnim"),
+    (52, "orochishermieProjFxAnim"),
+    (59, "terryProjFx2Anim"),
+    (53, "johnProjFxAnim"),
+    (54, "johnProjFxAnim"),
+    (60, "orochishermieProjFxAnim", 1),
+    (61, "terryProjFx2Anim", 1),
+    (62, "johnProjFxAnim"),
+    (63, "yuriProjFxAnim"),
+    (85, "johnProjFxAnim"),
+    (86, "yuriProjFxAnim"),
+    (87, "orochishermieProjFxAnim"),
+    (88, "terryProjFx2Anim"),
+    (89, "johnProjFxAnim"),
+)
 
 # --- mass MSU import ------------------------------------------------------
 # Generated spec from tools/gen_char_cfg.py (tools/newroster.py).  All of
@@ -2128,6 +2190,9 @@ LATE_EXTRA_TRANS = {"iori": [(89, 88, 3, 0), (87, 115, 0, 0), (115, 0, 0, 0)]}
 LATE_HITDEF_OVERRIDES = {
     "iori": {89: {"fall": 1, "gvx": 0, "gvy": 0,
                   "avx": 0, "avy": 0}},
+    # Dr. Doom's crouch strong kick (state 440 / sid 22) is a sweep: floor
+    # the victim with the trip-fall clip, exactly like Kyo's 2D.
+    "drdoom": {22: {"fall": 1, "trip": 1}},
 }
 POST_CAL_ACT_OVERRIDE = {}
 # Timed step-in for specials/supers whose source travels through
@@ -2295,7 +2360,8 @@ for _c, _cfg in NEW_CHARS.items():
         # Final Psycho Crusher (3050) and MAX Knee Press Nightmare (3150)
         # are part of Vega's move list; 89 is unused.
         _drop = (89,)
-    elif _c in ("kasumi", "duckking", "yuki", "jason", "john", "lucia", "cj"):
+    elif _c in ("kasumi", "duckking", "yuki", "jason", "john", "lucia", "cj",
+                "drdoom"):
         # The 1.1.2 newcomers and the GTA trio keep their full super/MAX
         # slots 87-89 (user-facing move list requires every super and MAX).
         _drop = ()
@@ -2342,6 +2408,14 @@ if "kasumi" in CHARS:
 for _wm_c in ("jason", "lucia"):
     if _wm_c in CHARS:
         CHARS[_wm_c].setdefault("width_match_sids", []).extend([1, 2])
+
+# The same redraw shrank some of the other poses inside their canvases, so a
+# kick or special swaps to a visibly smaller fighter while the stand, walk
+# and floor art kept the full size.  Enlarge only the frames that are still
+# upright but clearly below the stand height, uniformly on both axes.
+for _ps_c in ("jason", "lucia"):
+    if _ps_c in CHARS and not os.environ.get("KOF_NO_POSE_SCALE"):
+        CHARS[_ps_c]["pose_scale_match"] = True
 
 # Re-apply the face-button contract after the mass-import configs join CHARS
 # (the pre-import loop above only covered the fixed descriptors).
@@ -5553,6 +5627,33 @@ if "orochishermie" in CHARS:
     _osh.setdefault("act_extra", {}).update({
         1801: [(0, 26, 0, 0)], 1851: [(0, 26, 0, 0)],
     })
+    # Stand y/a/b and air y/a/b in the package point at the wrong normal
+    # animations; remap them to the physical-button states.
+    _osh.setdefault("cmd_remap", {}).update({
+        210: 220, 230: 210, 240: 230,
+        410: 420, 420: 430, 430: 410,
+        610: 630, 630: 610,
+    })
+    _osh["cmd_drop_plain_normals"] = True
+    # The throw's bind sequence lives in source state 810 (anim 890): its
+    # TargetBind/velset drive the carry.  It was mapped to the grab state 800
+    # (a one-frame pose), so the port slid backward with a frozen grab sprite.
+    _osh["moves"][75] = 810
+    _osh["anims"][75] = 890
+    # 890 spends ~76 ticks on the spin before the throw launches (element
+    # 17); capping each frame's ticks cuts the carry to arcade length without
+    # changing the element-indexed bind/life-add windows.
+    _osh.setdefault("tick_cap", {})[75] = 3
+    # Giant Electric (3200) spawns its stationary orbs at Time 73 (animation
+    # element 6, frame 5) from the hand at x=61.  The generic frame-3 release
+    # fired before the charge and left the shot behind the body, so the super
+    # never connected.
+    PROJECTILE_RELEASE.setdefault("orochishermie", {}).update({89: 0})
+    PROJECTILE_X_OFFSET.setdefault("orochishermie", {}).update({89: 56})
+    # The source orbs are stationary at the palm, but its screen-wide
+    # lightning is not reproducible with the shared orb; make the MAX shot
+    # travel so it connects at range instead of sitting behind Shermie.
+    _osh.setdefault("projs", {}).update({89: (0x0300, 20, 4)})
 if "orochiyashiro" in CHARS:
     _oy = CHARS["orochiyashiro"]
     _oy.setdefault("projs", {}).update({
@@ -5574,6 +5675,11 @@ if "orochiyashiro" in CHARS:
         # its ChangeState 0 on AnimTime gives the recovery.
         # 16001 reuses the 15001 attack animation; only its helper differs.
         (87, 15001, 15001), (88, 16001, 15001),
+        # 58/59 (30000/40000) are the multi-hit rush supers: their opening
+        # HitDef redirects the attacker to 30001/40001 (p1stateno), which the
+        # port had no sid for, so the move stopped after the first contact.
+        # Free runtime slots 103/104 keep the rush and its re-armed HitDefs.
+        (103, 30001, 30001), (104, 40001, 40001),
     ])
     POST_CAL_REACTIVATED_OVERWRITE.setdefault(
         "orochiyashiro", set()).update({51, 52, 56, 57, 87, 88})
@@ -5594,6 +5700,15 @@ if "orochiyashiro" in CHARS:
         1201: [(0, 26, 0, 0)], 1251: [(0, 26, 0, 0)],
         11001: [(0, 26, 0, 0)], 12001: [(0, 26, 0, 0)],
     })
+    # Stand and air y/a/b are a three-way cycle in the source CMD
+    # (y->weak kick, a->strong kick, b->strong punch).  Point them at the
+    # physical-button states.
+    _oy.setdefault("cmd_remap", {}).update({
+        210: 220, 230: 210, 220: 230,
+        410: 420, 420: 430, 430: 410,
+        610: 620, 630: 610, 620: 630,
+    })
+    _oy["cmd_drop_plain_normals"] = True
     # Mode activations 60/89 end on AnimElem 5, a trigger the generic
     # transition extractor cannot encode; without the explicit anim-end row
     # they freeze on the last pose.
@@ -5668,8 +5783,25 @@ if "orochichris" in CHARS:
         50: (1.8, -6.5), 51: (2.8, -9.2),
     })
     _oc.setdefault("velset_sids", []).extend([50, 51])
+    # The package CMD maps y/a/b to the weak kick / strong punch states.
+    # Point those commands at the states wired to the SNES face buttons.
+    _oc.setdefault("cmd_remap", {}).update({
+        210: 230, 230: 210, 240: 250,
+    })
+    _oc["cmd_drop_plain_normals"] = True
+    # L alone (sid 69) is the in-place dodge; the package has no neutral
+    # evade state, so use the port-only 901 copy instead of the travelling
+    # forward evade 900.
+    _oc["moves"][69] = 901
     _oc.setdefault("act_extra", {}).update({
         1201: [(0, 26, 0, 0)], 1211: [(0, 26, 0, 0)],
+        # Emergency evade 900/950 moves through a `Time >= a && <= b`
+        # VelSet, a form the static extractor cannot represent.  Without
+        # these rows the rolls play their animation in place.  The source
+        # speed is 6.6 px/tick from ticks 11-23 (fwd) and 12-24 (back); the
+        # stop row ends the slide where the source's own window closes.
+        900: [(0x80 | 11, 5, 7, 0), (0x80 | 24, 5, 0, 0)],
+        950: [(0x80 | 12, 5, 249, 0), (0x80 | 25, 5, 0, 0)],
     })
     # KOF super shortcuts: QCBx2 replaces both the QCFx2 Earth Flame and
     # the QCBHCF Dark Orochinagi.  The Dark super is tried first so its
@@ -5691,10 +5823,26 @@ if "orochichris" in CHARS:
          "state": 2350, "posture": 3, "time": 30,
          "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0),
                    (0, 3)]},
+        # QCFx2 + Y+X alternative for the MAX.  QCBx2+XY also completes the
+        # Sacred Treasure's D,D command (which sits earlier), so the MAX
+        # stole the wrong super.  QCFx2 has no D,D pair.
+        {"name": "DARK_QCF_XY", "label": "MAX DARK OROCHI",
+         "state": 2350, "posture": 3, "time": 30,
+         "elems": [(2, 0), (6, 0), (4, 0), (2, 0), (6, 0), (4, 0),
+                   (0, 3)]},
     ])
-    _oc.setdefault("cmd_priority", []).extend([
-        "DARK_SC_X", "DARK_SC_XY", "EARTH_SC_X", "EARTH_SC_Y",
-    ])
+    # The priority walk prepends in list order, so the FIRST entry ends up
+    # frontmost.  Put the MAX alias first so QCFx2+Y+X beats the source
+    # Earth Flame QQCF_X/Y rules (an X+Y press also satisfies X).
+    _pri = [_m for _m in (_oc.get("cmd_priority") or ())
+            if _m not in ("DARK_QCF_XY", "DARK_SC_X")]
+    # The priority walk leaves the LAST entry frontmost.  DARK_SC_X must beat
+    # EARTH_SC_X for QCBx2+Y, so put it at the very end.
+    _oc["cmd_priority"] = ["DARK_QCF_XY"] + _pri + ["DARK_SC_X"]
+    # The PRACTICE list shows one row per slot; point the MAX row at the
+    # input that actually reaches it.
+    _oc.setdefault("cmd_text", {})[88] = "↓↘→↓↘→+Y+X"
+    _oc.setdefault("cmd_text", {})[87] = "↓↙← ↓↙← + Y"
 
 if "choi" in CHARS:
     # Standing normals of 23 tall fighters (Heidern, Kyo, Clark, Geese, ...)
@@ -6050,6 +6198,16 @@ if "chris" in CHARS:
         110: (0x01CD, 35, 0x0A),
     })
     _chr = POST_CAL_TWEAKS.setdefault("chris", {})
+    # Forward/back roll: the source VelSet is a bounded `Time = [a,b]`
+    # window, which the extractor leaves out, so 750/775 stayed put.  Feed
+    # the authored 5 px/tick (the weak-branch value) into the ActTab; the
+    # source's own AnimElem stop row still ends the slide.  Applied to the
+    # CHARS entry directly: act_extra is consumed before POST_CAL_TWEAKS is
+    # merged (same reason act_override has a late re-apply table).
+    CHARS["chris"].setdefault("act_extra", {}).update({
+        750: [(0x80 | 9, 5, 5, 0)],
+        775: [(0x80 | 8, 5, 251, 0)],
+    })
     _chr.setdefault("slice_damage", {}).update({
         107: 20, 108: 20, 109: 25, 110: 35,
         111: 0, 112: 30, 113: 35, 114: 45})
@@ -8864,6 +9022,14 @@ TORSO_PROJECTILES.add("john")
 # tools/build_audio.py (spc_ids.inc is generated from that list).
 CHAR_VOICES = {}                        # name -> {(snd group,item): voice id}
 VOICE_BASE = 40                         # op7 arg >= this -> streamed voice
+# Extra streamed voice samples appended to a character's VoiceTab (after its
+# .snd voices).  Dr. Doom's intro speech: 6 chunks of the compacted MP3, each
+# under the 6 KiB voice cache; the engine queues them one after another and
+# holds the last intro pose until the queue finishes.
+VOICE_EXTRA = {
+    "drdoom": [f"assets/audio/doom_intro/doom_intro_{i}.wav"
+               for i in range(8)],
+}
 
 # Peak normalization alone leaves Jason and Lucia noticeably quieter than
 # the rest of the cast.  Their callouts have a high crest factor: after the
@@ -8972,14 +9138,31 @@ def scale_sprite(s, scale):
 def scale_air_frames_f(frames, f):
     """Fractional char_scale: sprite placement + clsn boxes shrink with the
     artwork; velocities, positions and timing stay untouched."""
-    if f == 1.0:
+    return scale_air_frames_xy(frames, f, f)
+
+
+def scale_air_frames_xy(frames, fx, fy):
+    """Separate X/Y scale for AIR offsets and Clsn boxes.
+
+    ``fx`` also squashes the horizontal collision boxes, so a slimmer fighter
+    gets a matching hurtbox/hitbox.
+    """
+    if fx == 1.0 and fy == 1.0:
         return frames
+
+    def scale_box(box):
+        if len(box) != 4:
+            return box
+        x1, y1, x2, y2 = box
+        return (int(round(x1 * fx)), int(round(y1 * fy)),
+                int(round(x2 * fx)), int(round(y2 * fy)))
+
     out = []
     for g, n, x, y, t, flip, atk, hurt in frames:
-        out.append((g, n, int(round(x * f)), int(round(y * f)),
+        out.append((g, n, int(round(x * fx)), int(round(y * fy)),
                     t, flip,
-                    [tuple(int(round(v * f)) for v in box) for box in atk],
-                    [tuple(int(round(v * f)) for v in box) for box in hurt]))
+                    [scale_box(box) for box in atk],
+                    [scale_box(box) for box in hurt]))
     return out
 
 
@@ -9042,10 +9225,54 @@ def match_frame_widths(sprites, anim_tables, sids):
     return changed
 
 
-def scale_sprite_f(s, f):
-    """Fractional downscale of the indexed pixels (nearest keeps palette
-    indices valid) plus anchor rescale."""
-    if f == 1.0 or s is None or s.pix is None:
+# Clips that must never be pose-scaled: the frame is already the right size
+# or the silhouette is shorter because the pose folds the body, not because
+# the art was drawn small.  Jason's and Lucia's AIRs number the shared moves
+# alike (both come from the same KOF'98 template), so one table serves both.
+POSE_SCALE_SKIP = frozenset({
+    0,                                  # stand: the size reference itself
+    10, 11, 12,                         # crouch / stand>crouch / crouch>stand
+    20, 21,                             # walk (already handled by width match)
+    40, 41, 42, 43, 44, 45, 46, 47,     # jump / jumpdown / land
+    100, 105,                           # run / backstep
+    121, 131, 141, 151,                 # crouch guard start/hold/end/hit
+    170,                                # lose
+    255,                                # air CD
+    400, 410, 430, 440,                 # crouch normals
+    600, 610, 630, 640,                 # air normals
+    700, 710, 720,                      # roll fwd/back / dodge
+    800, 810,                           # throws
+    1105,                               # landing after a special
+    1200,                               # Getaway Rush (air phase)
+    1300, 1310, 3110, 3160,             # grabs and their held-victim follow-ups
+})
+
+
+def content_box(s):
+    """Bounding box of the opaque pixels: (x0, y0, x1, y1) or None."""
+    if s is None or not s.pix:
+        return None
+    w = s.w
+    xs = []
+    ys = []
+    for i, v in enumerate(s.pix):
+        if v:
+            xs.append(i % w)
+            ys.append(i // w)
+    if not xs:
+        return None
+    return min(xs), min(ys), max(xs) + 1, max(ys) + 1
+
+
+def scale_sprite_uniform(s, f):
+    """Uniform (same X/Y) nearest-neighbour resample of an indexed sprite.
+
+    Scaling both axes by the same factor keeps the drawing undistorted and
+    the palette indices valid.  The axis is placed so the sole stays at the
+    same offset below the origin, i.e. the fighter does not sink or float
+    when the frame is enlarged.
+    """
+    if s is None or s.pix is None or abs(f - 1.0) < 1e-3:
         return s
     from PIL import Image
     ns = Sprite()
@@ -9053,7 +9280,111 @@ def scale_sprite_f(s, f):
     ns.w = max(1, int(round(s.w * f)))
     ns.h = max(1, int(round(s.h * f)))
     ns.ax = int(round(s.ax * f))
-    ns.ay = int(round(s.ay * f))
+    box = content_box(s)
+    if box is not None:
+        bot = box[3]
+        ns.ay = int(round(bot * f)) - (bot - s.ay)
+    else:
+        ns.ay = int(round(s.ay * f))
+    ns.palidx, ns.link = s.palidx, s.link
+    im = Image.frombytes("P", (s.w, s.h), s.pix)
+    ns.pix = im.resize((ns.w, ns.h), Image.NEAREST).tobytes()
+    return ns
+
+
+def match_pose_scale(sprites, anim_tables, anim_map, skip=POSE_SCALE_SKIP,
+                     floor=0.86, ceiling=0.995, max_factor=1.16,
+                     max_aspect=0.92):
+    """Uniformly enlarge frames that were drawn smaller than the stand pose.
+
+    The KOF'98-style redraw of Jason and Lucia shrank several poses inside
+    their original canvases, so kicks and specials swap to a visibly smaller
+    fighter (the stand/walk art stayed full size).  Measure the opaque
+    content box of every frame and, when the frame is close to the stand
+    height and not wider than tall (i.e. still an upright pose), resample the
+    whole frame by the *same* X/Y factor so it recovers the stand size.
+
+    ``anim_map`` is the sid -> AIR action table: the skip list is written in
+    source action numbers, while ``anim_tables`` is indexed by sid.
+
+    Only enlargement is applied.  Frames whose silhouette is legitimately
+    shorter (crouch, jump, roll, knockdown) fall outside the height band and
+    are left untouched, as are frames carrying a held victim.  A sprite used
+    by a skipped clip is never touched, so Lucia's walk (group 21, reused by
+    her intro) keeps its approved size.
+    """
+    if 0 not in anim_tables or not anim_tables[0][0]:
+        return []
+    first = anim_tables[0][0][0]
+    ref = sprites.get((first[0], first[1]))
+    box = content_box(ref)
+    if box is None:
+        return []
+    target = box[3] - box[1]
+    if target <= 0:
+        return []
+
+    def _skip(sid):
+        return anim_map.get(sid, sid) in skip or anim_map.get(sid, sid) >= 5000
+
+    # Freeze every sprite that belongs to a skipped clip, even if an allowed
+    # clip reuses it.
+    locked = set()
+    for sid, table in anim_tables.items():
+        if _skip(sid):
+            for g, n, *_rest in table[0]:
+                locked.add((g, n))
+
+    seen = set()
+    changed = []
+    for sid in sorted(anim_tables):
+        if _skip(sid):
+            continue
+        for g, n, *_rest in anim_tables[sid][0]:
+            key = (g, n)
+            if key in seen or key in locked:
+                continue
+            seen.add(key)
+            s = sprites.get(key)
+            box = content_box(s)
+            if box is None:
+                continue
+            w = box[2] - box[0]
+            h = box[3] - box[1]
+            ratio = h / target
+            if not floor <= ratio <= ceiling:
+                continue
+            if w / h > max_aspect:
+                continue
+            f = min(target / h, max_factor)
+            if f <= 1.001:
+                continue
+            sprites[key] = scale_sprite_uniform(s, f)
+            changed.append((sid, g, n, h, f))
+    return changed
+
+
+def scale_sprite_f(s, f):
+    """Fractional downscale of the indexed pixels (nearest keeps palette
+    indices valid) plus anchor rescale."""
+    return scale_sprite_xy(s, f, f)
+
+
+def scale_sprite_xy(s, fx, fy):
+    """Separate horizontal/vertical sprite scale.
+
+    Dr. Doom is squeezed in X (``char_scale_x``) and in Y (``char_scale_y``)
+    so the wider/taller source art lands on the roster's proportions.
+    """
+    if (fx == 1.0 and fy == 1.0) or s is None or s.pix is None:
+        return s
+    from PIL import Image
+    ns = Sprite()
+    ns.group, ns.number = s.group, s.number
+    ns.w = max(1, int(round(s.w * fx)))
+    ns.h = max(1, int(round(s.h * fy)))
+    ns.ax = int(round(s.ax * fx))
+    ns.ay = int(round(s.ay * fy))
     ns.palidx = s.palidx
     ns.link = s.link
     im = Image.frombytes("P", (s.w, s.h), s.pix)
@@ -9532,13 +9863,30 @@ def state_is_max(cns_path, headers, statedefs, state):
     return False
 
 
-def parse_cns(path, coord_scale=1, damage_scale=1, char=None, char_scale=1.0):
+def first_number_in(text, default):
+    """First numeric literal in a MUGEN expression, or ``default``.
+
+    Imported packages often write controller parameters as conditionals
+    (``ampl = Ifelse(random<500, 2, 3)``); the native tables only store one
+    value, so take the first number the expression mentions and never raise
+    on the ones that have none.
+    """
+    m = re.search(r"-?\d+(?:\.\d+)?", str(text))
+    return float(m.group(0)) if m else float(default)
+
+
+def parse_cns(path, coord_scale=1, damage_scale=1, char=None, char_scale=1.0,
+              char_scale_x=None, char_scale_y=None):
     """Return the small HitDef subset needed by the native fight engine.
 
     ``char`` selects per-character Explod anim overrides (for source anim ids
     that are reused by several packages); native calibration callers can omit
     it because they never compile Explod rows.
     """
+    if char_scale_x is None:
+        char_scale_x = char_scale
+    if char_scale_y is None:
+        char_scale_y = char_scale
     statedefs = {}
     headers = {}                             # statedef -> header fields
     powadds = {}                             # statedef -> power delta
@@ -10072,16 +10420,16 @@ def parse_cns(path, coord_scale=1, damage_scale=1, char=None, char_scale=1.0):
                         xv = int(m.group(1))
                         xv = (xv + int(m.group(3)) if m.group(2) == "+"
                               else xv - int(m.group(3)))
-                        dx = int(round(xv / coord_scale * char_scale))
+                        dx = int(round(xv / coord_scale * char_scale_x))
                         dy = int(round(float(m.group(4)) / coord_scale
-                                       * char_scale))
+                                       * char_scale_y))
                     else:
                         dx, dy = 0, 0
                 else:
                     dx, dy = (int(round(float(m.group(1)) / coord_scale
-                                        * char_scale)),
+                                        * char_scale_x)),
                               int(round(float(m.group(2)) / coord_scale
-                                        * char_scale)))
+                                        * char_scale_y)))
                 # The playfield ceiling is resolved per frame at table
                 # emission from the victim pose actually on screen (see
                 # `bind_floor`); keep the source offset here.
@@ -10141,8 +10489,8 @@ def parse_cns(path, coord_scale=1, damage_scale=1, char=None, char_scale=1.0):
             elif ctype == "envshake":
                 # op10 arg packs (ampl << 5) | ticks; freq is folded into a
                 # fixed alternate-frames oscillation in the presenter
-                tt = int(float(ctrl.get("time", "8").split(",")[0] or 8))
-                amp = int(float(ctrl.get("ampl", "4").split(",")[0] or 4))
+                tt = int(first_number_in(ctrl.get("time", "8").split(",")[0], 8))
+                amp = int(first_number_in(ctrl.get("ampl", "4").split(",")[0], 4))
                 acts.setdefault(state, []).append(
                     (frame if frame is not None else 0x80, 10,
                      ((min(amp, 7) << 5) | min(tt, 31)) & 0xFF, 0))
@@ -10492,12 +10840,15 @@ def parse_cns(path, coord_scale=1, damage_scale=1, char=None, char_scale=1.0):
             reversals, hitdef_lists, snds, hitsnds, exprows, pose_entries)
 
 
-def parse_cmd(path, buttons, move_ids):
+def parse_cmd(path, buttons, move_ids, cmd_remap=None):
     """Extract one-button attacks from CMD State -1 entries.
 
     Returns {"stand": [...], "crouch": [...], "air": [...]} of
     (pad_mask, internal_state_id) pairs.  Crouch attacks are the entries
     that require "holddown"; air attacks trigger on statetype A.
+    ``cmd_remap`` rewrites the source command's target state before the
+    sid lookup, so a package that maps y/a/b to the wrong normal can be
+    corrected for both ButtonTab and the command rules.
     """
     entries = []
     entry = None
@@ -10533,6 +10884,8 @@ def parse_cmd(path, buttons, move_ids):
             state = int(float(entry.get("value", "-1").split(",", 1)[0]))
         except ValueError:
             continue
+        if cmd_remap:
+            state = cmd_remap.get(state, state)
         sid = state_to_sid.get(state)
         if sid is None:
             continue
@@ -11154,7 +11507,7 @@ def add_shortcut_rules(rules, cmddefs):
     return out
 
 
-def cmd_rules(path, cmddefs, wired):
+def cmd_rules(path, cmddefs, wired, cmd_remap=None):
     """State -1 entries -> ordered matcher rules for wired states.
 
     wired maps MUGEN state -> internal state id.  Each emitted rule:
@@ -11162,6 +11515,9 @@ def cmd_rules(path, cmddefs, wired):
      "posture": int bitmask S=1 C=2 A=4, "state": internal sid}
     A triggerall+triggerN group is skipped when it needs something the
     matcher cannot evaluate (power, p2*, stateno, time, movecontact...).
+    ``cmd_remap`` rewrites a source ChangeState target before the sid
+    lookup, matching the ButtonTab remap for packages whose CMD maps the
+    face buttons to the wrong normals.
     """
     entries = parse_neg1(path)
 
@@ -11186,6 +11542,8 @@ def cmd_rules(path, cmddefs, wired):
             mstate = int(float(entry.get("value", "-1").split(",", 1)[0]))
         except ValueError:
             continue
+        if cmd_remap:
+            mstate = cmd_remap.get(mstate, mstate)
         sid = wired.get(mstate)
         if sid is None:
             continue
@@ -12628,10 +12986,17 @@ NORMAL_LIGHT_PUSH = 29
 NORMAL_HEAVY_PUSH = 63
 NORMAL_LIGHT_SIDS = frozenset((5, 7, 19, 21, 23, 25))
 NORMAL_HEAVY_SIDS = frozenset((6, 8, 20, 22, 24, 26))
+# Per-character combo levers for the normals: (light hittime, heavy hittime,
+# light push px, heavy push px, light impulse, heavy impulse).  Dr. Doom's
+# imported normals are short (14-25 ticks); longer hitstun and a short push
+# keep the victim in range so any normal links into another normal/special.
+NORMAL_COMBO_EASE = {
+    "drdoom": (30, 40, 12, 20, 640, 1088),
+}
 _KYO_DAMAGE_PROFILE = None
 
 
-def limit_normal_pushback(rows):
+def limit_normal_pushback(rows, name=None):
     """Arcade light/heavy push impulse and reaction windows for normals.
 
     MAME Kyo after contact (including ~11 ticks of hitstop): lights allow
@@ -12639,6 +13004,7 @@ def limit_normal_pushback(rows):
     reaction class.  The hitstop runs separately from the generated hittime.
     The motor damps ground velocity by 13/16 after each movement tick.
     """
+    ease = NORMAL_COMBO_EASE.get(name)
     for sid in DAMAGE_NORMAL_SIDS:
         if sid >= len(rows):
             continue
@@ -12646,16 +13012,22 @@ def limit_normal_pushback(rows):
         if not row.get("active") or not row.get("damage"):
             continue
         light = sid in NORMAL_LIGHT_SIDS
-        row["hittime"] = 15 if light else 23
-        row["slidetime"] = 18 if light else 24
-        # 8.8 impulse: braking lands at ~29 / 62 px, while the first visible
-        # pixel delta still rounds to the arcade's ~6 / ~12 px.
-        impulse = 1472 if light else 3008
+        if ease:
+            row["hittime"] = ease[0] if light else ease[1]
+            row["slidetime"] = min(row["hittime"], 18 if light else 24)
+            impulse = ease[4] if light else ease[5]
+            target = ease[2] if light else ease[3]
+        else:
+            row["hittime"] = 15 if light else 23
+            row["slidetime"] = 18 if light else 24
+            # 8.8 impulse: braking lands at ~29 / 62 px, while the first
+            # visible pixel delta still rounds to the arcade's ~6 / ~12 px.
+            impulse = 1472 if light else 3008
+            target = NORMAL_LIGHT_PUSH if light else NORMAL_HEAVY_PUSH
         if row.get("gvx", 0) > 0:
             row["gvx"] = impulse
         # Guard and air hit/guard don't use StHit's ground friction.  Bound
         # their fixed-speed push by the measured total travel instead.
-        target = NORMAL_LIGHT_PUSH if light else NORMAL_HEAVY_PUSH
         for key, window in (("grvx", min(row["hittime"], row["slidetime"])),
                             ("avx", row["slidetime"]),
                             ("agvx", row["slidetime"])):
@@ -12863,7 +13235,13 @@ def wire_throw_chain(name, cfg, anims, air, cns_moves, cns_headers,
     if _aa in air and len(air[_aa][0]) > 3:
         frames, loop = air[_aa]
         af = frames[0]
-        air[65002] = ([(af[0], af[1], af[2], af[3], f[4], af[5], *af[6:])
+        # The grab window is the first element that owns a Clsn1.  Dr. Doom's
+        # 800 opens with a box-less wind-up cel and grabs on element 2: copying
+        # frame 0's boxes onto the whole timeline left the throw with no
+        # attack box at all, so it could never connect.
+        _grab = next((f for f in frames if f[6]), af)
+        air[65002] = ([(af[0], af[1], af[2], af[3], f[4], af[5],
+                        list(_grab[6]), list(af[7]))
                        for f in frames], loop)
         cfg.setdefault("anims", {})[74] = 65002
         anims[74] = 65002
@@ -13845,6 +14223,8 @@ def source_motion_rows(name, cfg, statedefs, headers, air, anims,
 def build_char(name, cfg, global_pal=None):
     coord_scale = cfg.get("coord_scale", 1)
     char_scale = char_scale_for(name, cfg)
+    char_scale_x = char_scale_x_for(name, cfg)
+    char_scale_y = char_scale_y_for(name, cfg)
     sff = Sff(asset_path(cfg["sff"]))
     # Some SFFv1 imports point the body cels at a shadow/alternate palette
     # bank (e.g. Athena ships palette 1 as a dark-red dim copy while palette
@@ -13972,6 +14352,26 @@ def build_char(name, cfg, global_pal=None):
             air[anum] = air[src]
     apply_air_unroll(cfg, air)
     apply_air_elem_patch(cfg, air)
+    # Cap long imported clips at the tail.  Dr. Doom's source super states
+    # spend 20-40 frames on wind-up/follow-through; the native engine has no
+    # helpers, so the extra projectiles those elements would spawn are already
+    # replaced by a single calibrated shot.  Keeping the first N elements
+    # preserves every HitDef/Projectile element index the CNS references and
+    # just folds the removed ticks into the final pose.
+    for anum, max_frames in (cfg.get("air_tail_cap") or {}).items():
+        if anum not in air:
+            continue
+        frames, _loop = air[anum]
+        max_frames = max(1, int(max_frames))
+        if len(frames) <= max_frames:
+            continue
+        kept = list(frames[:max_frames])
+        dropped = sum(int(f[4]) for f in frames[max_frames:])
+        last = kept[-1]
+        kept[-1] = (last[0], last[1], last[2], last[3],
+                    max(1, min(255, int(last[4]) + dropped)),
+                    last[5], last[6], last[7])
+        air[anum] = (kept, -1)
     anims = resolve_import_anims(cfg, air) if name in NEW_CHARS else cfg["anims"]
     anims = dict(anims)
     # Counter-grab runtime slots (RevTab p2stateno): every fighter can be the
@@ -14003,7 +14403,17 @@ def build_char(name, cfg, global_pal=None):
      cns_snds, cns_hitsnds, cns_exprows, cns_poses) = parse_cns(
         asset_path(cfg["cns"]), coord_scale,
         cfg.get("damage_scale", 1), char=name,
-        char_scale=char_scale)
+        char_scale=char_scale, char_scale_x=char_scale_x,
+        char_scale_y=char_scale_y)
+
+    # A HitDef whose p1stateno is an expression (Dr. Doom's throw:
+    # `ifelse(command="holdback", 805, 810)`) parses as -1, so the throw
+    # attempt has no bind state and never grabs.  ``p1state_fix`` pins the
+    # source state -> bind state before wire_throw_chain reads it.
+    for _state, _p1 in (cfg.get("p1state_fix") or {}).items():
+        if _state in cns_moves:
+            cns_moves[_state] = dict(cns_moves[_state], p1mugen=int(_p1))
+            print(f"{name}: p1stateno of {_state} pinned to {_p1}")
 
     # Per-character TargetLifeAdd values are authored on the source's life
     # scale (Blue Mary uses 1500) and are not HitDef damage rows.  Override
@@ -14123,6 +14533,16 @@ def build_char(name, cfg, global_pal=None):
     # Runs after apply_profile so profiles written against the reduced
     # config stay valid.
     for _sid, _state, _anim in POST_CAL_REACTIVATED.get(name, ()):
+        # The source CMD still points its command at the root/charge state
+        # (e.g. Orochi Chris 2000 -> 2001).  Remember that root so the
+        # command matcher can resolve it to the reactivated sid, otherwise
+        # cmd_rules drops every move whose state was retargeted: the DP,
+        # double-QCF and Dark Orochinagi commands disappeared from the
+        # matcher (and from the PRACTICE list) entirely.
+        _old_state = cfg["moves"].get(_sid)
+        if _old_state is not None and _old_state != _state:
+            cfg.setdefault("_reactivated_root", {}).setdefault(
+                _sid, _old_state)
         cfg["moves"][_sid] = _state
         cfg["anims"][_sid] = _anim
         anims[_sid] = _anim
@@ -14391,8 +14811,8 @@ def build_char(name, cfg, global_pal=None):
                 _brows[_ph] = len(cns_exprows)
                 cns_exprows.append((
                     EXPLODS_IDX["ChangBall"],
-                    int(round(_bx / coord_scale * char_scale)),
-                    int(round(_by / coord_scale * char_scale)),
+                    int(round(_bx / coord_scale * char_scale_x)),
+                    int(round(_by / coord_scale * char_scale_y)),
                     0, 0, 0, 3, EXPLODS["ChangBall"][3]))
             cns_acts.setdefault(_broot, []).append((_el, 14, _brows[_ph], 0))
 
@@ -14554,7 +14974,8 @@ def build_char(name, cfg, global_pal=None):
     # override reaches ButtonTab and the command-list labels too.
     calibration = resolve_input_calibration(name, cfg)
     button_rows = parse_cmd(asset_path(cfg["cmd"]),
-                            cfg["buttons"], cfg["moves"])
+                            cfg["buttons"], cfg["moves"],
+                            cfg.get("cmd_remap"))
 
     # ProjTab rows are needed both for the animation pass below (recovery
     # trim) and for the emitted table, so resolve them before anim_tables.
@@ -14599,6 +15020,25 @@ def build_char(name, cfg, global_pal=None):
     # gap with the stand clip; the removed states can never be entered.
     for _sid in range(max(anims) + 1):
         anims.setdefault(_sid, anims.get(0, 0))
+
+    # A package may also drop an *action* the sid map still names (the 2014
+    # Dr. Doom set has no 5400 roll, so the port's dodge/evade sids pointed
+    # at a clip that is not in the AIR).  Fall back to the stand clip and
+    # report the slots so a later pass can wire the package's own roll.
+    # Sids filled from a donor package (the Orochi trio's dodge/dash) are
+    # resolved further down from the donor AIR; leave them alone here.
+    _donor_sids = {int(k) for k in
+                   ((cfg.get("anim_donor") or {}).get("sids") or {})}
+    _missing_anims = sorted({a for s, a in anims.items()
+                             if a not in air and s not in _donor_sids})
+    if _missing_anims:
+        _stand = anims.get(0, 0)
+        _fixed = sorted(s for s, a in anims.items()
+                        if a not in air and s not in _donor_sids)
+        for _sid in _fixed:
+            anims[_sid] = _stand
+        print(f"{name}: missing actions {_missing_anims} -> stand clip "
+              f"(sids {_fixed})")
 
     # Whole animations borrowed from the traditional package (sprites AND
     # per-frame offsets): the Orochi trio plays the normal Chris/Yashiro/
@@ -14650,7 +15090,7 @@ def build_char(name, cfg, global_pal=None):
         if sid == 97:
             frames, loopstart = charge_frames(name, air, anum)
         frames = scale_air_frames(frames, coord_scale)
-        frames = scale_air_frames_f(frames, char_scale)
+        frames = scale_air_frames_xy(frames, char_scale_x, char_scale_y)
         if sid == 92:
             # the mugen intro anim ends on a t=-1 hold (parse_air maps it
             # to 255) and statedef 191 exits on AnimElemTime -- a trigger
@@ -14667,6 +15107,16 @@ def build_char(name, cfg, global_pal=None):
             last = frames[-1]
             frames = frames + [(last[0], last[1], last[2], last[3], 255,
                                 last[5], last[6], last[7])]
+        if sid == 46 and frames and frames[-1][4] < 60:
+            # Backdash (S_BACKD): the source/donor clip is a single 3-tick
+            # jump-back pose.  StBackD itself hops for ~17 ticks and leaves
+            # through BD_land when Physics touches the floor, but AnimTick
+            # ends the state at AnimTime=0 and drops the fighter to stand in
+            # mid-air after three ticks.  Keep the last pose alive long
+            # enough for the hop to land.
+            last = frames[-1]
+            frames = frames[:-1] + [(last[0], last[1], last[2], last[3], 90,
+                                     last[5], last[6], last[7])]
         if sid in cfg.get("slices", ()):
             # one mugen state split over several sids (super 3000): this sid
             # plays only elems lo..hi of the shared anim
@@ -14741,8 +15191,10 @@ def build_char(name, cfg, global_pal=None):
         if not _frames:
             continue
         _frames = scale_air_frames(_frames, coord_scale)
-        _frames = scale_air_frames_f(_frames, char_scale)
-        _frames = compact_pose(_frames)
+        _frames = scale_air_frames_xy(_frames, char_scale_x, char_scale_y)
+        _frames = compact_pose(
+            _frames, int(cfg.get("victim_pose_frames",
+                                 VICTIM_POSE_MAX_FRAMES)))
         # Same pixels, different sprite number (5030,30 == 5030,40 in most
         # packs): reuse whatever the character already streams so the pose
         # set does not add a metasprite per cel.
@@ -14870,8 +15322,9 @@ def build_char(name, cfg, global_pal=None):
         failures and absent group,number pairs get a transparent 8x8."""
         nonlocal blank
         src = sprite_source(key)
-        s = scale_sprite_f(
-            scale_sprite(src.get(*key), coord_scale), char_scale)
+        s = scale_sprite_xy(
+            scale_sprite(src.get(*key), coord_scale), char_scale_x,
+            char_scale_y)
         if s is not None and s.pix is not None:
             if src is donor_sff:
                 if s is src.get(*key):
@@ -14889,6 +15342,101 @@ def build_char(name, cfg, global_pal=None):
         return blank
 
     sprites = {key: sprite_or_blank(key) for key in wanted}
+
+    # Oversized cels cannot fit the 64-OBJ cap even after the arcade scale:
+    # the packer then drops cells and leaves transparent squares inside the
+    # pose.  ``cel_scale`` shrinks whole SFF groups first; the pivot scales
+    # with the pixels, so the AIR offsets and the metasprite cells stay
+    # valid.  The 2014 Dr. Doom package paints its win pose on 280x183 cels.
+    for _grp, _fac in (cfg.get("cel_scale") or {}).items():
+        _fac = float(_fac)
+        if _fac >= 1.0:
+            continue
+        _keys = [k for k in sprites if k[0] == int(_grp)]
+        _done = 0
+        for _k in _keys:
+            _s = sprites[_k]
+            if _s is not None and _s.pix is not None:
+                sprites[_k] = scale_sprite_xy(_s, _fac, _fac)
+                _done += 1
+        if _done:
+            print(f"{name}: cel_scale group {_grp} x{_fac:.2f} "
+                  f"({_done} cels)")
+
+    # Dark silhouette outline.  KOF sprites carry a near-black contour; some
+    # imported packages (the 2014 Dr. Doom set) outline in mid grey/green, so
+    # next to the roster they read washed out.  ``dark_outline`` repaints the
+    # opaque pixels that touch transparency (after every scale pass, so the
+    # contour is exactly one port pixel) with a dark colour, skipping bright
+    # edge pixels (glows, highlights).  The colour goes into a palette slot
+    # the art never uses, so the 15-colour quantiser below keeps it as its
+    # own dark bucket in both FIGHTER SCALE modes.
+    _do = cfg.get("dark_outline")
+    if _do:
+        _rgb = tuple(int(v) for v in _do.get("rgb", (24, 24, 32)))
+        _maxl = float(_do.get("max_lum", 140))
+        _used = {}
+        for _s in sprites.values():
+            if _s is None or _s.pix is None or _s.palidx is None:
+                continue
+            _used.setdefault(_s.palidx, set()).update(set(_s.pix))
+        _slot = {}
+        for _pi, _u in _used.items():
+            _free = [i for i in range(255, 0, -1) if i not in _u]
+            if not _free:
+                continue
+            _pal = list(sff.palettes[_pi])
+            while len(_pal) < 256:
+                _pal.append((0, 0, 0))
+            _pal[_free[0]] = _rgb
+            sff.palettes[_pi] = _pal
+            _slot[_pi] = _free[0]
+        _px = 0
+        for _k, _s in list(sprites.items()):
+            if _s is None or _s.pix is None or _s.palidx not in _slot:
+                continue
+            _pal = sff.palettes[_s.palidx]
+            _w, _h, _src = _s.w, _s.h, _s.pix
+            _new = bytearray(_src)
+            _hit = 0
+            for _y in range(_h):
+                _row = _y * _w
+                for _x in range(_w):
+                    _v = _src[_row + _x]
+                    if not _v:
+                        continue
+                    if (_x and _y and _x < _w - 1 and _y < _h - 1
+                            and _src[_row + _x - 1] and _src[_row + _x + 1]
+                            and _src[_row - _w + _x] and _src[_row + _w + _x]):
+                        continue
+                    _c = _pal[_v] if _v < len(_pal) else (0, 0, 0)
+                    if 0.299 * _c[0] + 0.587 * _c[1] + 0.114 * _c[2] > _maxl:
+                        continue
+                    _new[_row + _x] = _slot[_s.palidx]
+                    _hit += 1
+            if _hit:
+                _ns = copy.copy(_s)
+                _ns.pix = bytes(_new)
+                sprites[_k] = _ns
+                _px += _hit
+        print(f"{name}: dark outline {_rgb} on {_px} px")
+
+    if cfg.get("pose_scale_match"):
+        _ps = match_pose_scale(
+            sprites, anim_tables, anims,
+            skip=cfg.get("pose_scale_skip_actions", POSE_SCALE_SKIP),
+            max_factor=float(cfg.get("pose_scale_max", 1.16)))
+        if _ps:
+            _by_sid = {}
+            for _s, _g, _n, _h, _f in _ps:
+                _by_sid.setdefault(_s, []).append((_g, _n, _h, _f))
+            print(f"{name}: pose-scaled {len(_ps)} frames ("
+                  + ", ".join(
+                      f"sid {_s}: " + " ".join(
+                          f"{_g},{_n} {_h}px x{_f:.2f}"
+                          for _g, _n, _h, _f in _rows[:6])
+                      + (f" (+{len(_rows) - 6})" if len(_rows) > 6 else "")
+                      for _s, _rows in sorted(_by_sid.items())) + ")")
 
     _wm_sids = cfg.get("width_match_sids") or ()
     if _wm_sids:
@@ -14915,6 +15463,14 @@ def build_char(name, cfg, global_pal=None):
                 return s
             return sprite_or_blank(key)
         snes_sprites = {key: full_scale_sprite(key) for key in wanted}
+
+    # The reduced SNES set of a full-scale fighter is resampled from the
+    # full-size cels, so the pose normalization has to run on it too.
+    if snes_sprites is not None and cfg.get("pose_scale_match"):
+        match_pose_scale(
+            snes_sprites, anim_tables, anims,
+            skip=cfg.get("pose_scale_skip_actions", POSE_SCALE_SKIP),
+            max_factor=float(cfg.get("pose_scale_max", 1.16)))
 
     # Optional ACT palette reference: map each per-sprite PCX color onto the
     # nearest color from the character's declared default palette before the
@@ -15950,6 +16506,9 @@ def build_char(name, cfg, global_pal=None):
               f"metasprite blob past the {_budget}-byte window")
         break
     victim_poses = _kept
+    if victim_poses or pose_sprites:
+        print(f"{name}: held poses {len(victim_poses)}/{len(pose_sprites)} "
+              f"kept, blob {sum(len(m) for m in spr_meta)}/{_budget}")
 
     # FIGHTER SCALE = SNES: the same sprites, in the same id order, reduced.
     if build_snes_set() and name not in SNES_EXCLUDE:
@@ -16368,7 +16927,7 @@ def build_char(name, cfg, global_pal=None):
             move_rows[sid] = row
     # Cap normal pushback after the source/calibration values are final so
     # every fighter -- Yuri included -- stays within the same screen budget.
-    limit_normal_pushback(move_rows)
+    limit_normal_pushback(move_rows, name)
     with open(os.path.join(OUT, f"{name}_sprite_ids.json"), "w") as _mapfile:
         json.dump({f"{g},{n}": sid for (g, n), sid in spr_ids.items()},
                   _mapfile, sort_keys=True)
@@ -16594,11 +17153,24 @@ def build_char(name, cfg, global_pal=None):
     wired = {}
     for _sid, _mu in move_ids.items():
         wired.setdefault(_mu, _sid)            # first slice sid wins
+    # Root/charge states retargeted by POST_CAL_REACTIVATED: the source CMD
+    # still names them, so map each back to the sid that now owns the hit.
+    for _sid, _root in (cfg.get("_reactivated_root") or {}).items():
+        wired.setdefault(_root, _sid)
     # Keep the classic records for the PRACTICE command list; the matcher
     # uses the diagonal-free HCF/HCB forms plus DP/RDP shortcut rules.
     display_defs = dict(cmddefs)
     apply_half_circle_shortcuts(cmddefs, cfg.get("cmd_no_shortcut") or ())
-    rules = cmd_rules(asset_path(cfg["cmd"]), cmddefs, wired)
+    rules = cmd_rules(asset_path(cfg["cmd"]), cmddefs, wired,
+                      cfg.get("cmd_remap"))
+    if cfg.get("cmd_drop_plain_normals"):
+        # One-button attacks belong to the per-character ButtonTab
+        # (StTryAttack/StTryCrouch/StTryAir), which already has the correct
+        # physical-button mapping.  Leaving them in the CmdTab duplicates
+        # that path and, when cmd_remap rewrites the same normal twice, lets
+        # a stale rule shadow the button table (Orochi trio: X entered the
+        # light-kick slot).  Normal slots 5-26 are all one-button presses.
+        rules = [r for r in rules if not 5 <= r["state"] <= 26]
     rules = add_shortcut_rules(rules, cmddefs)
     _disabled = set(cfg.get("cmd_disable") or ())
     if _disabled:
@@ -16611,6 +17183,12 @@ def build_char(name, cfg, global_pal=None):
     for _spec in (cfg.get("cmd_extra") or ()):
         _sid = next((s for s, m in move_ids.items()
                      if m == _spec["state"]), None)
+        if _sid is None:
+            # Reactivated slots moved to their attack phase (2300 -> 2301);
+            # match the alias against the remembered root state.
+            _sid = next((s for s, _root in
+                         (cfg.get("_reactivated_root") or {}).items()
+                         if _root == _spec["state"]), None)
         if _sid is None:
             continue
         rules.append({"motion": _spec["name"],
@@ -16995,6 +17573,7 @@ def build_char(name, cfg, global_pal=None):
         _xcode = max(0, min(15, int(round(_xoff / 8.0))))
         inc.append(f"    .db ${vx&0xFF:02X},${vx>>8:02X},{dmg},{hit_sfx},"
                    f"${((guard & 0x0F) << 4) | _xcode:02X},{present}\n")
+
 
     # AiTab: header (count, style, aggression, defense, special rate,
     # super rate, preferred range, anti-air/throw/mixup rates, personality
@@ -17514,6 +18093,11 @@ def build_char(name, cfg, global_pal=None):
     name_ids = [char_code(c) for c in display]
     CHAR_NAMES.append(f"{name}Name: .db {len(name_ids)}," +
                       ",".join(str(i) for i in name_ids) + "\n")
+    display_pt = cfg.get("display_pt")
+    if display_pt:
+        pt_ids = [char_code(c) for c in display_pt]
+        CHAR_NAMES.append(f"{name}NamePt: .db {len(pt_ids)}," +
+                          ",".join(str(i) for i in pt_ids) + "\n")
 
     # PRACTICE command list: names/commands/categories for every input the
     # engine can execute.  Strings stay in this character's F_TBANK window;
@@ -17695,6 +18279,16 @@ def build_char(name, cfg, global_pal=None):
         shade_pal(alt_base_pal, 140, 0))
     open(os.path.join(OUT, f"{name}_pal_p2_hi.bin"), "wb").write(
         shade_pal(alt_base_pal, 160, 160))
+    if name == "drdoom":
+        # Per-sid projectile clips from the shared ProjFxGlobal bank:
+        # (sid, 0) + 16-bit anim pointer, $FF terminator (MkNativeProjSpawnFar).
+        inc.append("; per-sid projectile clips (engine: MkNativeProjSpawnFar)\n"
+                   "DrdoomProjClipTab:\n")
+        for _dent in DOOM_PROJ_CLIPS:
+            _dsid, _dlab = _dent[:2]
+            _dflg = _dent[2] if len(_dent) > 2 else 0
+            inc.append(f"    .db {_dsid},${_dflg:02X}\n    .dw {_dlab}\n")
+        inc.append("    .db $FF,0\n    .dw 0\n")
     open(os.path.join(OUT, f"{name}_spr.inc"), "w").write("".join(inc))
     # Mass-import chars also get their SprData blob split into _meta.inc so
     # the bulky metasprite cells can sit in a second bank (CH_MBANK) while
@@ -18436,6 +19030,7 @@ def projectile_effect(name, cfg, sff, air, statedefs, headers, move_ids,
     verified = set(cfg.get("projectile_anims", ()))
     if name in PROJECTILE_ACTIONS:
         verified.add(PROJECTILE_ACTIONS[name])
+    resize = PROJECTILE_RESIZE.get(name)
 
     action = None
     frames = None
@@ -18455,6 +19050,10 @@ def projectile_effect(name, cfg, sff, air, statedefs, headers, move_ids,
             if source is None:
                 continue
             spr = crop_projectile_sprite(source)
+            if spr is not None and resize is not None:
+                # Large source beams (Dr. Doom's 264x79 plasma) must be
+                # reduced before the 192-px source-cell budget check.
+                spr = resize_projectile(spr, resize[0], resize[1])
             if spr is None or spr.w <= 0 or spr.h <= 0 or spr.w > 192 or spr.h > 128:
                 continue
             if not any(spr.pix):
@@ -18482,7 +19081,11 @@ def projectile_effect(name, cfg, sff, air, statedefs, headers, move_ids,
     for fi in frames:
         g, n, xoff, yoff, ticks, _flip, _ab, _hb = source_frames[fi]
         spr = crop_projectile_sprite(sff.get(g, n))
-        if legacy_fit:
+        if resize is not None:
+            spr = resize_projectile(spr, resize[0], resize[1])
+            xoff = int(round(xoff * resize[0] / resize[1]))
+            yoff = int(round(yoff * resize[0] / resize[1]))
+        elif legacy_fit:
             spr = upscale_projectile(spr, zoom)
         originals.append((spr, xoff, yoff, ticks))
 
@@ -20327,6 +20930,8 @@ def build_hud():
         if _k in CHARS:
             strs["Str" + _k[0].upper() + _k[1:]] = \
                 CHARS[_k].get("display", _k.upper())
+    if "drdoom" in CHARS and CHARS["drdoom"].get("display_pt"):
+        strs["StrDrdoomPt"] = CHARS["drdoom"]["display_pt"]
     # PRACTICE command-list tags: three-letter row tag + full category name
     # for the selected-move detail line.
     for _i, (_short, _full) in enumerate(CMD_CATEGORIES):
@@ -20410,6 +21015,8 @@ def build_hud():
         if _k in CHARS:
             bstrs["BStr" + _k[0].upper() + _k[1:]] = \
                 CHARS[_k].get("display", _k.upper())
+    if "drdoom" in CHARS and CHARS["drdoom"].get("display_pt"):
+        bstrs["BStrDrdoomPt"] = CHARS["drdoom"]["display_pt"]
     for label, s in bstrs.items():
         ids = [big_ids[c] for c in s]
         inc.append(f"{label}: .db {len(ids)}," +
@@ -20650,6 +21257,8 @@ def emit_newchars_inc(new_keys, msu_slices):
           f"OROCHIYA_ID = {new_ids.get('orochiyashiro', 255)}\n",
           f"OROCHI_ID = {new_ids.get('orochi', 255)}\n",
           f"ROBERT_ID = {new_ids.get('robert', 0)}\n",
+          f"VEGA_ID = {new_ids.get('vega', 255)}\n",
+          f"DRDOOM_ID = {new_ids.get('drdoom', 255)}\n",
           f"MRKARATE_ID = {new_ids.get('mrkarate', 255)}\n",
           f"JOHN_ID = {new_ids.get('john', 255)}\n",
           f"CJ_ID = {new_ids.get('cj', 255)}\n",
@@ -20873,8 +21482,14 @@ def emit_newchars_inc(new_keys, msu_slices):
     # ShingoChrS once the allocation order changes, so leave the bank to
     # the fixed sections.
     # Bank 117 is reserved for the Japanese quote strings + glyph lists.
+    # Bank 87's whole window now holds the ORDER SELECT 32x32 tile stream
+    # (one 512-byte record per roster entry).  Give the packer the tail after
+    # that fixed section instead of the old 32 KiB high-half slot.
+    _order_por_sz = 512 * (4 if os.environ.get("KOF_BASE4")
+                           else 15 + len(NEW_CHARS))
     PVS_SLOTS += [(bank, 0, 32768)
-                  for bank in range(84, 117) if bank != 88]
+                  for bank in range(84, 117) if bank not in (87, 88)]
+    PVS_SLOTS += [(87, _order_por_sz, 65536 - _order_por_sz)]
     # Bank 82 is otherwise unused in the PVS build: its low half starts
     # after EndData18 (13 KiB) and its upper half is free.  Small overflow
     # tables/projectile atlases use these tail windows.
@@ -20955,7 +21570,9 @@ def emit_newchars_inc(new_keys, msu_slices):
         _merged = (set(range(2, 17))
                    | set(range(27, 43))
                    | set(range(70, 82))
-                   | {84, 85, 86, 87}
+                   # Bank 87's low half carries the fixed ORDER SELECT tile
+                   # stream; leave its tail slot alone.
+                   | {84, 85, 86}
                    # Terry's CHR left 95-107 in HI builds; both halves are
                    # free again, so give the packer whole 64 KiB windows.
                    | set(range(95, 108))
@@ -21903,6 +22520,23 @@ def emit_voices(msu, rom_voice_chars):
                 # Apply the mix gain last so peak normalization doesn't undo it.
                 pcm = [int(v * override_gains[pair]) for v in pcm]
             items.append(encode_brr(pcm or [0] * 16, loop=False))
+        extras = VOICE_EXTRA.get(name) or ()
+        if extras:
+            extras_base = len(items)
+            for ext in extras:
+                pcm, rate = load_wav_mono(Path(ROOT) / ext)
+                pcm = resample_mono(pcm, rate, 4000)
+                peak = max((abs(v) for v in pcm), default=1) or 1
+                pcm = [int(v * 30000 / peak) for v in pcm]
+                brr = encode_brr(pcm or [0] * 16, loop=False)
+                if len(brr) > 4608:
+                    raise SystemExit(
+                        f"{name}: voice extra {ext} is {len(brr)} BRR bytes "
+                        f"(stream region is 4608)")
+                items.append(brr)
+            L.append(f".DEFINE VOICE_{name.upper()}_EXTRA_BASE {extras_base}\n"
+                     f".DEFINE VOICE_{name.upper()}_EXTRA_COUNT "
+                     f"{len(extras)}\n")
         tab_label = f"VoiceTab_{name}"
         ofs_label = f"VoiceOfs_{name}"
         # ROM-CHR fighters (RomFlags=1) are selectable with no .msu file,

@@ -272,12 +272,43 @@ def _pcx_size(pcx):
     return x1 - x0 + 1, y1 - y0 + 1
 
 
+def _pcx_data_end(pcx):
+    """Offset just past the RLE pixel stream (where a palette normally sits)."""
+    pcx = _pcx_body(pcx)
+    w, h = _pcx_size(pcx)
+    bpl = struct.unpack_from("<H", pcx, 66)[0]
+    need = bpl * h
+    i = 128
+    got = 0
+    n = len(pcx)
+    while got < need and i < n:
+        d = pcx[i]
+        i += 1
+        if d >= 0xC0:
+            got += d & 0x3F
+            i += 1
+        else:
+            got += 1
+    return i
+
+
 def _pcx_palette(pcx):
-    """The trailing 256-colour palette (0x0C marker + 768 bytes)."""
-    tail = _pcx_body(pcx)[-769:]
-    if len(tail) == 769 and tail[0] == 0x0C:
-        return [tuple(tail[1 + i * 3: 4 + i * 3]) for i in range(256)]
-    return [(0, 0, 0)] * 256
+    """The trailing 256-colour palette (0x0C marker + 768 bytes).
+
+    Most packs end the cel right after the palette, but some SFF v1 writers
+    append a 32-byte record (the next subheader is only 32 bytes past the
+    palette, so the size field overlaps it).  When the marker is not at EOF,
+    walk the RLE stream to find where the pixels end and read it there.
+    """
+    body = _pcx_body(pcx)
+    if len(body) >= 769 and body[-769] == 0x0C:
+        tail = body[-769:]
+    else:
+        end = _pcx_data_end(body)
+        if end + 769 > len(body) or body[end] != 0x0C:
+            return [(0, 0, 0)] * 256
+        tail = body[end:end + 769]
+    return [tuple(tail[1 + i * 3: 4 + i * 3]) for i in range(256)]
 
 
 def _pcx_pixels(pcx):
@@ -370,10 +401,11 @@ def cmd_dump(path, out):
             pal += [0] * (768 - len(pal))
             img = Image.frombytes("P", (sp.w, sp.h), sp.pix)
             img.putpalette(pal)
-            img.save(os.path.join(out, name + ".png"))
+            img.save(os.path.join(out, name + ".png"), transparency=0)
         meta.append({"group": sp.group, "number": sp.number, "w": sp.w,
                      "h": sp.h, "ax": sp.ax, "ay": sp.ay,
-                     "pal": sp.palidx, "empty": sp.pix is None})
+                     "pal": sp.palidx, "empty": sp.pix is None,
+                     "file": name + ".png"})
     json.dump(meta, open(os.path.join(out, "meta.json"), "w"), indent=0)
     print(f"dumped {len(meta)} sprite entries to {out}")
 

@@ -27,6 +27,9 @@ class Phase:
 # never wrap raw -130/-152 into a positive signed byte. Capture adds 1 HP.
 PLANS = {
     "kyo": (Phase(810, 810, ((5, 40),)),),
+    # Dr. Doom: TargetLifeAdd = floor(-100*fvar(10)) on AnimElem 8 of 810;
+    # the expression is not evaluated natively, so pin the KOF throw value.
+    "drdoom": (Phase(810, 810, ((7, 40),)),),
     "kyonests": (Phase(810, 810, ((5, 40),)),),
     "kyoash": (Phase(810, 810, ((5, 40),)),),
     # AIR 810 is reduced to three cels but CNS uses seven elements and

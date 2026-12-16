@@ -27,6 +27,8 @@
 .DEFINE MKQ_SERIAL  $F210
 .DEFINE MKQ_CLAIM   $F211
 .DEFINE MKQ_LATCH   $F212
+.DEFINE MKQ_STEP    $F214               ; Doom volley: index of the next shot
+.DEFINE MKQ_KIND    $F215               ; Doom volley: 1 Hidden Missiles, 2 super
 .DEFINE MKW_VX     $F280
 .DEFINE MKW_DMG    $F282
 .DEFINE MKW_GUARD  $F284
@@ -35,12 +37,12 @@
 .DEFINE MKW_SLOT   $F28A
 
 .BASE $00
+; This block used to sit at bank 64 $7908, right after CloseNormalProfiles.
+; Dr. Doom's close-normal profile grew that table past $7988 and left no
+; room before bank 64's $8000 boundary, so the whole combat helper moves to
+; a free section in the FastROM bank (the engine reaches it with jsl/jml).
 .BANK 64 SLOT 0
-.ORGA $7908                         ; right after CloseNormalProfiles (ends at
-                                    ; $7904; grows with the roster -- Li-Fen
-                                    ; once pushed it past $7600).  The Oomiwa
-                                    ; additions made 1717 bytes, so the old
-                                    ; $7970 start crossed $8000.
+.ORGA $7908
 .SECTION "MrKarateCombat" FORCE
 .INCLUDE "gen_fight/mrkarate_kind.inc"
 
@@ -794,7 +796,7 @@ MkProjectileSpawnFar:
     ldx fofs
     jsr MkIsFighter
     bcs MKPS_karate
-    jml MkNativeProjSpawnFar
+    jml DoomSpawnGateFar               ; Doom's queued shots, else native spawn
 MKPS_karate:
     lda scr0
     sta.w MKW_VX
@@ -942,7 +944,8 @@ MkLaunchQueued:
     sec
     sbc scr2
     sta.w SPARKS+2,x                    ; cast height follows the aerial user
-+   sec
++   jsl DoomVolleyAfterFar              ; Dr. Doom: per-shot clip/vector/TTL
+    sec
     rts
 MKL_failed:
     rep #$30
@@ -1195,12 +1198,93 @@ PS_kyo_primary:
     lda [sptr]
     sta.w SPARKS+SPK_ANIM,x
 PS_kyo_done:
+    ; Dr. Doom: per-sid clip table.  All four borrowed clips (John, Yuri,
+    ; Orochi Shermie, Terry's Power Geyser) already live in the shared
+    ; ProjFx bank, so only the 16-bit anim pointer changes.  Entry flags
+    ; bit0 = fire away from the caster (backwards projectile).
+    sep #$20
+    .ACCU 8
+    stz scr5                            ; default: forward shot
+    rep #$20
+    .ACCU 16
+    ldy fofs
+    lda FP+F_CHAR,y
+    cmp #CharDrdoom.w
+    bne PS_doomclip_done
+    lda #DrdoomProjClipTab.w
+    sta lptr
+    sep #$20
+    .ACCU 8
+    lda #:DrdoomProjClipTab.b
+    sta lptr+2
+    ldy fofs
+    lda FP+F_STATE,y
+    sta scr2
+    ldy #0
+PS_doomclip_loop:
+    lda [lptr],y
+    cmp #$FF.b
+    beq PS_doomclip_miss
+    cmp scr2
+    beq PS_doomclip_hit
+    iny
+    iny
+    iny
+    iny
+    bra PS_doomclip_loop
+PS_doomclip_hit:
+    iny
+    lda [lptr],y                        ; flags: bit0 = backwards shot
+    sta scr5
+    iny
+    rep #$20
+    .ACCU 16
+    lda [lptr],y
+    sta.w SPARKS+SPK_ANIM,x
+    bra PS_doomclip_done
+PS_doomclip_miss:
+    rep #$20
+    .ACCU 16
+PS_doomclip_done:
     sep #$20
     .ACCU 8
     lda.w FSC_PJBANK                    ; arcade or reduced clips
     sta.w SPARKS+SPK_BANK,x
+    lda scr5
+    and #$01.b
+    beq PS_doomclip_fwd
     rep #$20
     .ACCU 16
+    lda scr0                            ; negate the forward-relative speed
+    eor #$FFFF.w
+    inc a
+    sta scr0
+    ldy fofs                            ; and mirror the spawn behind Doom
+    lda.w FSC_PROJX
+    asl a
+    xba
+    and #$00FF.w
+    sta scr2
+    lda FP+F_FACING,y
+    bmi PS_doomclip_backleft
+    lda.w SPARKS,x
+    sec
+    sbc scr2
+    sta.w SPARKS,x
+    bra PS_doomclip_fwd16
+PS_doomclip_backleft:
+    lda.w SPARKS,x
+    clc
+    adc scr2
+    sta.w SPARKS,x
+PS_doomclip_fwd16:
+    rep #$20
+    .ACCU 16
+    bra PS_doomclip_vx
+PS_doomclip_fwd:
+    rep #$20
+    .ACCU 16
+PS_doomclip_vx:
     lda scr0                            ; vx magnitude -> signed by facing
     ldy fofs
     lda FP+F_FACING,y
@@ -1258,6 +1342,12 @@ PS_kyo_done:
     bpl +
     lda.w SPARKS+SPK_ATTR,x
     ora #$10.b
+    sta.w SPARKS+SPK_ATTR,x
++   lda scr5                            ; backwards shots face opposite way
+    and #$01.b
+    beq +
+    lda.w SPARKS+SPK_ATTR,x
+    eor #$10.b
     sta.w SPARKS+SPK_ATTR,x
 +   ldy fofs
     lda FP+F_STATE,y                     ; remember whether the launch state
@@ -1685,4 +1775,3 @@ CS_have:
     rtl
 
 .ENDS
-
