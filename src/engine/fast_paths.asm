@@ -2137,7 +2137,14 @@ DfcTryFar:
 +   sta.w OAMC_TMP+10
     lda FP+F_CHAR,x
     sta.w OAMC_TMP+11
+    lda FP+F_GDRWFACE,x                 ; guard turn: the same mirror the
+    beq DFC_face_norm                   ;   full draw (DrawFighter) applies
+    lda FP+F_FACING+1,x
+    eor #$80.b
+    bra DFC_face_mask
+DFC_face_norm:
     lda FP+F_FACING+1,x                 ; facing flips the cel like FLAGS bit0
+DFC_face_mask:
     and #$80.b
     sta.w OAMC_FACE
     cmp.w OC_FACE,y

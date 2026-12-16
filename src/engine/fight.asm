@@ -332,6 +332,11 @@
                                         ; F_TFLAGS bit2 = afterimage trail on
                                         ; F_TFLAGS bit3 = PosFreeze latch
 .DEFINE F_SFRZ      173                 ; super flash: ticks this side stays frozen
+.DEFINE F_GDRWFACE  174                 ; guard visual turn: 1 = draw the guard
+                                        ;   pose mirrored toward the opponent
+                                        ;   that crossed behind.  F_FACING is
+                                        ;   left alone so the held "back"
+                                        ;   keeps blocking (HoldsBack)
 .DEFINE F_JUGOPEN   172                 ; victim: this fall may be juggled by
                                         ;   anything (CD counter) until it lands
 
@@ -4780,6 +4785,8 @@ SF_full:
     stz FP+F_JUGOPEN+FP2OFS
     stz FP+F_SFRZ
     stz FP+F_SFRZ+FP2OFS
+    stz FP+F_GDRWFACE                   ; no guard visual turn yet
+    stz FP+F_GDRWFACE+FP2OFS
     rep #$20
     .ACCU 16
     lda #1                              ; P1 faces right (mugen facing is +/-1;
@@ -15657,6 +15664,8 @@ BuildOam:
     inx
     cpx #32
     bne -
+    jsl GuardFaceFar                    ; crossup: flip a guard pose toward
+                                        ;   an opponent that crossed behind
     ldx #0
     stx fofs
     ; Cinematic blackout (Sakura Shun Goku Satsu): draw only the hit-spark
@@ -15781,7 +15790,14 @@ DrawFighter:
     sta scr5
     lda FP+F_FLAGS,x                    ; anim flips (bit0 H, bit1 V)
     sta scr0
+    lda FP+F_GDRWFACE,x                 ; guard turn: draw the block pose
+    beq DFH_norm                        ;   mirrored toward the opponent
+    lda FP+F_FACING+1,x                 ;   that crossed behind
+    eor #$80.b
+    bra DFH_face
+DFH_norm:
     lda FP+F_FACING+1,x                 ; sign byte: $FF when facing left
+DFH_face:
     bpl +
     lda scr0
     eor #$01.b
@@ -26670,6 +26686,57 @@ FE_done:
     rep #$20
     .ACCU 16
     rtl
+
+; Guard visual turn.  While a fighter holds a guard pose, the drawn cel is
+; mirrored toward an opponent that crossed behind it (jump-over/crossup).
+; Only the draw flips: F_FACING stays as it was, so the held "back" keeps
+; reading the same pad direction and HoldsBack does not drop the guard.
+; Called from BuildOam once per frame, after both fighters ticked, so the
+; pose already matches the frame being drawn.  In: DB = ENGINE_DB.
+GuardFaceFar:
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    ldx #0
+    jsr GF_side
+    ldx #FP2OFS
+    jsr GF_side
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    rtl
+
+; X = fighter offset.
+GF_side:
+    lda FP+F_STATE,x
+    and #$00FF.w
+    sec
+    sbc #S_GUARD.w                      ; 27-30: stand/crouch/air guard and
+    cmp #4                              ;   the guard-hit flinch
+    bcc GF_pose
+    lda FP+F_STATE,x
+    and #$00FF.w
+    sec
+    sbc #S_BLOCK.w                      ; 78-81: parry stance / blocked
+    cmp #4
+    bcs GF_none
+GF_pose:
+    txa
+    eor #FP2OFS.w
+    tay
+    lda FP+F_X,y                        ; opponent x
+    sec
+    sbc FP+F_X,x                        ; d = opponent - self (signed 8.8)
+    beq GF_none
+    eor FP+F_FACING,x                   ; same sign: already facing it
+    bmi GF_flip
+GF_none:
+    stz FP+F_GDRWFACE,x
+    rts
+GF_flip:
+    lda #1
+    sta FP+F_GDRWFACE,x
+    rts
 
 ; VRAM copy helper.  Moved out of the 32 KiB Fight section together with
 ; the OAM push; all call sites use the long form.
