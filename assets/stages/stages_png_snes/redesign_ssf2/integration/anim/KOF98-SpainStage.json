@@ -1,0 +1,135 @@
+{
+ "stage": "KOF98-SpainStage",
+ "tick_rate": 60,
+ "static_tiles": 348,
+ "pool_tiles": 15,
+ "pool_budget": 160,
+ "dropped_layers": [],
+ "clips": [
+  {
+   "id": "KOF98-SpainStage_agua",
+   "arcade_layers": [
+    {
+     "bg_index": 2,
+     "name": "BG 10",
+     "action": 10
+    }
+   ],
+   "cells_ty_tx": [
+    [
+     11,
+     31
+    ],
+    [
+     11,
+     32
+    ],
+    [
+     22,
+     27
+    ],
+    [
+     22,
+     28
+    ],
+    [
+     22,
+     30
+    ],
+    [
+     22,
+     31
+    ],
+    [
+     22,
+     35
+    ],
+    [
+     22,
+     36
+    ],
+    [
+     22,
+     37
+    ],
+    [
+     22,
+     38
+    ]
+   ],
+   "pool_tiles": 15,
+   "pool_tile_base": 0,
+   "cycle_ticks": 78,
+   "sequence_state_ticks": [
+    [
+     0,
+     26
+    ],
+    [
+     1,
+     18
+    ],
+    [
+     2,
+     18
+    ],
+    [
+     1,
+     16
+    ]
+   ],
+   "state_tilemap_words": [
+    [
+     3072,
+     3072,
+     3073,
+     3074,
+     3073,
+     3073,
+     3073,
+     3073,
+     3075,
+     3076
+    ],
+    [
+     3077,
+     3078,
+     3073,
+     3079,
+     3073,
+     3080,
+     3081,
+     3073,
+     3082,
+     3076
+    ],
+    [
+     3083,
+     3084,
+     3080,
+     3074,
+     3079,
+     3073,
+     3073,
+     3085,
+     3075,
+     3086
+    ]
+   ],
+   "note": "words = pool tile | (2+pal)<<10; pose 0 = arte estatica"
+  }
+ ],
+ "movers_not_in_tiles": [
+  {
+   "id": "lagarto",
+   "source": "KOF98-SpainStage.sff grupo 20",
+   "mode": "obj_resident (mesmo mecanismo da gaivota da Coreia)",
+   "poses": 9,
+   "sprite_size": [
+    24,
+    16
+   ],
+   "path": "atravessa o chao da esquerda para a direita"
+  }
+ ]
+}
