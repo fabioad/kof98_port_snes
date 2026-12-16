@@ -5490,24 +5490,29 @@ if "orochishermie" in CHARS:
     ])
     POST_CAL_REACTIVATED_OVERWRITE.setdefault(
         "orochishermie", set()).update({50, 51})
-    # Faiscas/eletricidade envolta dela no idle.  O clipe ElecArc usa um
-    # unico quadro do proprio raio (AIR 1630) e cabe na celula livre da
-    # pagina de sparks; as posicoes alternam dos dois lados do corpo.
-    _osh.setdefault("explod_override", {})[0] = [
-        (0, "ElecArc", -26, -78, 24, 0x34),
-        (4, "ElecArc", 24, -62, 24, 0x34),
-        (8, "ElecArc", -28, -46, 24, 0x34),
-        (12, "ElecArc", 26, -30, 24, 0x34),
-        (16, "ElecArc", -24, -70, 24, 0x34),
-        (20, "ElecArc", 28, -52, 24, 0x34),
-        (24, "ElecArc", -26, -34, 24, 0x34),
-        (28, "ElecArc", 24, -76, 24, 0x34),
-        (32, "ElecArc", -28, -58, 24, 0x34),
-        (36, "ElecArc", 26, -42, 24, 0x34),
-        (40, "ElecArc", -24, -28, 24, 0x34),
-        (44, "ElecArc", 28, -68, 24, 0x34),
-        (48, "ElecArc", -26, -50, 24, 0x34),
-    ]
+    # Eletricidade envolta dela no idle.  Era um explod por elemento (13
+    # linhas, um raio de cada vez trocando de lugar), que nao acompanha o
+    # corpo e reemite a pagina de sparks a cada disparo -- o mesmo problema
+    # das chamas do Orochi Chris.  Agora os raios entram nas 52 cels do idle:
+    # tres por quadro, girando por uma lista de posicoes (passo 5 e 4, mod 13,
+    # sempre distintas entre si), com espelhamento alternado para nao repetir
+    # o mesmo desenho lado a lado.
+    _osh["bake_effect"] = {
+        "sid": 0,
+        "layers": [{
+            "sprite": (1630, 0), "scale": 2,
+            "slots": [(-26, -78), (24, -62), (-28, -46), (26, -30),
+                      (-24, -70), (28, -52), (-26, -34), (24, -76),
+                      (-28, -58), (26, -42), (-24, -28), (28, -68),
+                      (-26, -50)],
+            "per_frame": 3, "stride": 5, "offset": 4, "flip_alt": True,
+        }],
+    }
+    # Raios sao ciano/azul e a paleta dela nao tem nenhum dos dois.  Os slots
+    # 2 e 4 sao quase pretos e quase nao aparecem (1 e 2 cores distintas em
+    # todo o pacote, contra 700-3000 dos vizinhos), entao viram o ciano claro
+    # e o azul do raio; os poucos pixels que usavam esses tons caem no slot 1.
+    _osh["palette_force"] = {2: (176, 240, 248), 4: (32, 160, 232)}
     # QCFx2 lightning supers also accept the KOF QCBx2 shortcut.
     _osh.setdefault("cmd_extra", []).extend([
         {"name": "LIGHT_SC_X", "label": "LIGHTNING SC",
@@ -15792,47 +15797,93 @@ def build_char(name, cfg, global_pal=None):
     _bf = cfg.get("bake_effect")
     if _bf:
         _bsid = int(_bf["sid"])
-        _banim = int(_bf["anim"])
-        _bpx, _bpy = _bf.get("pos", (0, 0))
         _bframes = anim_tables.get(_bsid, ([], 0))[0]
-        _fframes = air.get(_banim, ([], 0))[0]
+        _banim = _bf.get("anim")
+        _bpx, _bpy = _bf.get("pos", (0, 0))
+        _fframes = (air.get(int(_banim), ([], 0))[0]
+                    if _banim is not None else [])
+        _fscale = coord_scale * char_scale
+        _layers = []
+        for _L in (_bf.get("layers") or ()):
+            _lsrc = sff.get(*_L["sprite"])
+            if _lsrc is None or _lsrc.pix is None:
+                continue
+            _ls = spark_sprite(_lsrc, int(_L.get("scale", 1)))
+            if char_scale != 1.0:
+                _ls = scale_sprite_f(_ls, char_scale)
+            _layers.append((_ls, _L))
         _fg_base = -32000
         _baked = []
         for _i, _fr in enumerate(_bframes):
             _g, _n, _x, _y, _t, _flip, _atk, _hurt = _fr
             _body = sprites.get((_g, _n))
-            if not _fframes or _body is None or _body.pix is None:
+            if _body is None or _body.pix is None:
                 _baked.append(_fr)
                 continue
-            _fg, _fn, *_ = _fframes[_i % len(_fframes)]
-            _flame = scale_sprite_f(scale_sprite(sff.get(_fg, _fn),
-                                                 coord_scale), char_scale)
-            if _flame is None or _flame.pix is None:
+            # What to stamp over this frame: either one action frame per
+            # idle frame (the source Explod is one bound cel) or a rotating
+            # set of slots (a crackle that jumps around the body).
+            _place = []
+            if _layers:
+                for _ls, _L in _layers:
+                    _slots = _L["slots"]
+                    _cnt = int(_L.get("per_frame", 1))
+                    _stride = int(_L.get("stride", 1))
+                    _off = int(_L.get("offset", 1))
+                    for _k in range(_cnt):
+                        _sx, _sy = _slots[(_i * _stride + _k * _off)
+                                          % len(_slots)]
+                        _fl = bool(_L.get("flip_alt")) and ((_i + _k) & 1)
+                        _place.append((_ls, _sx, _sy, _fl))
+            elif _fframes:
+                _fg, _fn, *_ = _fframes[_i % len(_fframes)]
+                _flame = scale_sprite_f(scale_sprite(sff.get(_fg, _fn),
+                                                     coord_scale), char_scale)
+                if _flame is not None and _flame.pix is not None:
+                    _place.append((_flame, _bpx, _bpy, False))
+            if not _place:
                 _baked.append(_fr)
                 continue
             _bmap = [source_palette_index(_body, _k,
                                           sprite_index_map((_g, _n)))
                      for _k in range(256)]
-            _fpal = (sff.palettes[_flame.palidx]
-                     if _flame.palidx is not None else [])
-            _fmap = [0] * 256
-            for _k in range(1, min(256, len(_fpal))):
-                _c = _fpal[_k]
-                _fmap[_k] = min(range(1, len(global_pal)),
-                                key=lambda j: sum(
-                                    (global_pal[j][ch] - _c[ch]) ** 2
-                                    for ch in range(3)))
-            # body axis = composite origin; the source Explod pos is
-            # (x right, y up) from that same axis
-            _bx, _by = -_body.ax, -_body.ay
-            _fx = int(round(_bpx * coord_scale * char_scale)) - _flame.ax
-            _fy = int(round(-_bpy * coord_scale * char_scale)) - _flame.ay
-            _x0 = min(_bx, _fx)
-            _y0 = min(_by, _fy)
-            _x1 = max(_bx + _body.w, _fx + _flame.w)
-            _y1 = max(_by + _body.h, _fy + _flame.h)
+            _rects = [(-_body.ax, -_body.ay, _body.w, _body.h)]
+            _imgs = []
+            for _ls, _px, _py, _fl in _place:
+                _ls_pix = _ls.pix
+                _ax, _ay = _ls.ax, _ls.ay
+                if _fl:
+                    _mw, _mh = _ls.w, _ls.h
+                    _mir = bytearray(_mw * _mh)
+                    for _yy in range(_mh):
+                        _row = _yy * _mw
+                        for _xx in range(_mw):
+                            _mir[_row + _xx] = _ls_pix[_row + (_mw - 1 - _xx)]
+                    _ls_pix = bytes(_mir)
+                    _ax = _ls.w - _ls.ax
+                _fpal = (sff.palettes[_ls.palidx]
+                         if _ls.palidx is not None else [])
+                _fmap = [0] * 256
+                for _k in range(1, min(256, len(_fpal))):
+                    _c = _fpal[_k]
+                    _fmap[_k] = min(range(1, len(global_pal)),
+                                    key=lambda j: sum(
+                                        (global_pal[j][ch] - _c[ch]) ** 2
+                                        for ch in range(3)))
+                # body axis = composite origin.  Explod pos is (x right,
+                # y up) measured from the feet; image rows grow downward, so
+                # a negative pos moves the cel up the same way.
+                _tx = int(round(_px * _fscale)) - _ax
+                _ty = int(round(_py * _fscale)) - _ay
+                _imgs.append((_ls_pix, _ls.w, _ls.h, _fmap, _tx, _ty))
+                _rects.append((_tx, _ty, _ls.w, _ls.h))
+            _x0 = min(_r[0] for _r in _rects)
+            _y0 = min(_r[1] for _r in _rects)
+            _x1 = max(_r[0] + _r[2] for _r in _rects)
+            _y1 = max(_r[1] + _r[3] for _r in _rects)
             _w, _h = _x1 - _x0, _y1 - _y0
             _pix = bytearray(_w * _h)
+            _bx, _by = _rects[0][0], _rects[0][1]
             for _yy in range(_body.h):
                 _row = _yy * _body.w
                 _dst = (_yy + _by - _y0) * _w + (_bx - _x0)
@@ -15840,13 +15891,14 @@ def build_char(name, cfg, global_pal=None):
                     _v = _body.pix[_row + _xx]
                     if _v:
                         _pix[_dst + _xx] = _bmap[_v]
-            for _yy in range(_flame.h):
-                _row = _yy * _flame.w
-                _dst = (_yy + _fy - _y0) * _w + (_fx - _x0)
-                for _xx in range(_flame.w):
-                    _v = _flame.pix[_row + _xx]
-                    if _v:
-                        _pix[_dst + _xx] = _fmap[_v]
+            for _src, _pw, _ph, _fmap, _tx, _ty in _imgs:
+                for _yy in range(_ph):
+                    _row = _yy * _pw
+                    _dst = (_yy + _ty - _y0) * _w + (_tx - _x0)
+                    for _xx in range(_pw):
+                        _v = _src[_row + _xx]
+                        if _v:
+                            _pix[_dst + _xx] = _fmap[_v]
             _key = (_fg_base, _i)
             _cel = Sprite()
             _cel.group, _cel.number = _key
@@ -17762,12 +17814,6 @@ EXPLODS = {
     "ChangBall": ("assets/characters/chang-kofa/Chang.sff", (2, 5),
                   [(1005, 0, 3)],
                   0x3E),
-    # Orochi Shermie's idle crackle: one frame of her own lightning burst
-    # (AIR 1630) at 1/6 scale.  It fits a single 16x16 cell on the spark
-    # page, so the shared explod atlas needs no extra room.
-    "ElecArc": ("assets/characters/Orochi-Shermie/files/Shermie.sff", 6,
-                [(1630, 0, 24)],
-                0x34),
 }
 # Explods flagged `ownpal` are painted from the owner's palette, not the
 # sprite sheet's built-in copy.  The magic burst's own copy (palette 1) is
@@ -19174,10 +19220,6 @@ def build_spark():
     # used colours and remap the rest to their nearest kept neighbour.
     counts = {}
     for _label, (sff_rel, scale, frs, _a) in EXPLODS.items():
-        # ElecArc rides the magic palette on page A; letting its blue/white
-        # pixels into WoodPal would steal slots from the page-B flames.
-        if _label == "ElecArc":
-            continue
         csff = Sff(os.path.join(ROOT, sff_rel))
         for g, n, _t in frs:
             if g < 0:

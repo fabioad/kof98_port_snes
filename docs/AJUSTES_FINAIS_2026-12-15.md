@@ -181,3 +181,33 @@ isso que o Chris ficava invisível com os quadros assados. Agora esses cels
 (`baked_cels`) mantêm a identidade no emissor. Os *tweens* ficaram como
 estavam de propósito: consertá-los também estouraria o banco de 64 KiB do
 Vega (`('meta', 'vega'): 66959 bytes do not fit one 64 KiB bank`).
+
+## 10. Orochi Shermie: raios assados no idle
+
+Mesma técnica das chamas do Chris.  Antes eram 13 linhas de explod (um raio
+por elemento do idle, trocando de lado/altura a cada 28 ticks), com o mesmo
+problema: o efeito não é preso ao corpo, some tarde e cada disparo reemite a
+página de sparks.
+
+Agora o raio (sprite 1630,0 do próprio pacote) entra nas **52 cels do idle**:
+três raios por quadro, girando por uma lista de 13 posições (passo 5 e 4 mod
+13, sempre distintas), com espelhamento alternado para o desenho não repetir
+lado a lado.  A cada quadro o conjunto muda, então lê como faísca elétrica
+correndo em volta do corpo.
+
+- `bake_effect` ganhou o formato `layers` (sprite + escala + lista de posições
+  + raios por quadro), que é o que o Chris usa na forma simples (`anim`/`pos`);
+- o raio é desenhado a 1/2 (32x47, 6 células) em vez de 1/6 (11x16), então
+  aparece de verdade;
+- o registro `ElecArc` saiu da página de sparks (`spark: misc page 15/16`,
+  antes 16/16).
+
+Paleta: o raio é ciano/azul e a paleta dela não tem nenhum dos dois.  Os slots
+**2** e **4** (quase pretos, com 1 e 2 cores distintas em todo o pacote, contra
+centenas/milhares dos vizinhos) viraram ciano claro `(176,240,248)` e azul
+`(32,160,232)`; os pouquíssimos pixels que usavam esses tons caem no slot 1,
+que é praticamente a mesma cor.
+
+De quebra, o eixo Y do bake foi corrigido: o `pos` do explod é (x direita,
+y **para cima**), mas o composto usa linhas crescentes para baixo — sem isso
+os raios eram estampados abaixo dos pés.
