@@ -671,8 +671,8 @@ PROJECTILE_CALIBRATION = {
     # velocity of their own, so calibrate every row.  Weak rows fire John's
     # or Orochi Shermie's clip (sids 48/51/49/52), strong rows Yuri's or
     # Terry's geyser (55/58/56/59).  53 is the air Doom Lazer (John clip),
-    # 54 Hidden Missiles and 85-89 the four-projectile supers (the engine
-    # queue overrides direction/speed/damage per shot).
+    # 54 Hidden Missiles and 85-89 the seven-direction supers (21 shots on
+    # MAX); the engine queue overrides direction/speed/damage per shot.
     "drdoom": {
         48: (0x0300, 12), 55: (0x0400, 16),
         49: (0x0300, 12), 56: (0x0400, 18),

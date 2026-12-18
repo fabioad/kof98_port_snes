@@ -28,7 +28,7 @@
 .DEFINE MKQ_CLAIM   $F211
 .DEFINE MKQ_LATCH   $F212
 .DEFINE MKQ_STEP    $F214               ; Doom volley: index of the next shot
-.DEFINE MKQ_KIND    $F215               ; Doom volley: 1 Hidden Missiles, 2 super
+.DEFINE MKQ_KIND    $F215               ; Doom volley: 1 Hidden Missiles, 2 super, 3 MAX super
 .DEFINE MKW_VX     $F280
 .DEFINE MKW_DMG    $F282
 .DEFINE MKW_GUARD  $F284

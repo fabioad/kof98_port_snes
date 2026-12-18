@@ -2037,7 +2037,8 @@ REFLECTORS = {
 #   Doom Lazer 53 / Hidden Missiles 54: John
 #   Back Photon 60/61 (down-back + kick): Shermie/Terry, flagged byte1=1
 #   Front Plasma 62/63 (down-forward + kick): John/Yuri, forward
-# Supers (85-89) pick their clip per shot in the engine queue (DoomProjPostFar).
+# Supers (85-89) pick their clip per shot in the engine queue (DoomVolleyAfterFar):
+# seven directions normally, 21 shots while MAX is active.
 # Optional third tuple item = flags byte in DrdoomProjClipTab; bit0 makes
 # the engine launch the shot away from the caster (backwards) and flip art.
 DOOM_PROJ_CLIPS = (

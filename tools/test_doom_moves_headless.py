@@ -8,7 +8,8 @@ Covers:
   * Molecular Shield reflection (weak 50 / strong 57)
   * crouch strong kick (sid 22) sweep knockdown
   * Hidden Missiles: three John-clip shots entering off-screen
-  * supers: four varied clips in four diagonal directions; MAX = 3 hits each
+  * supers: seven directions (four diagonals + up/back/forward); MAX spawns
+    three volleys (21 shots) and every shot hits 3 times
   * normal link combo (light punch -> strong punch)
 
 Run after a PVSnesLib build:
@@ -76,6 +77,14 @@ def boot_select(core):
     wait(core, lambda: core.word(GS) == 0, "title")
     core.step(60)
     tap(core, START)
+    # PRESS START opens the ARCADE/SNESFEST chooser (TITLE_CHOICE $F1CD);
+    # confirm its default (SNESFEST, full roster) to reach the mode menu.
+    for _ in range(10):
+        if core.word(GS) == 6:
+            break
+        core.step(20)
+        if core.ram[0xF1CD] == 1:
+            tap(core, START)
     wait(core, lambda: core.word(GS) == 6, "mode menu")
     core.ram[0xF070] = 1
     tap(core, START)
@@ -299,8 +308,13 @@ def count_spawns(core, ticks, clips, syms):
     for _ in range(ticks):
         for i, slot in enumerate((0, SPK_SIZE)):
             anim = core.word(SPARKS + slot + SPK_ANIM)
-            if anim and not seen[i]:
+            # A slot can go straight from a projectile to its impact spark
+            # (and later to another projectile) without ever reading zero;
+            # treat any anim change as a new occupant.
+            if anim != seen[i]:
                 seen[i] = anim
+                if not anim:
+                    continue
                 vx = core.word(SPARKS + slot + SPK_VX)
                 vy = core.word(SPARKS + slot + SPK_VY)
                 if vx >= 0x8000:
@@ -312,8 +326,6 @@ def count_spawns(core, ticks, clips, syms):
                     x -= 0x10000
                 hits = core.ram[RT_PROJHITS + i]
                 launches.append((anim, vx, vy, x, hits))
-            elif not anim:
-                seen[i] = 0
         core.step()
     return launches
 
@@ -361,27 +373,41 @@ def test_supers(core, select_state, roster, syms):
         core.buttons[0] = set()
         wait(core, lambda: core.ram[F_STATE] == 87,
              "super state", 200)
-        launches = count_spawns(core, 220, None, syms)
+        launches = count_spawns(core, 560, None, syms)
         ms = [l for l in launches if l[0] in clips]
-        if len(ms) < 4:
+        expected = 21 if max_mode else 7
+        if len(ms) != expected:
             raise AssertionError(
-                f"super spawned {len(ms)} shots, expected 4: {launches}")
-        got_clips = {l[0] for l in ms[:4]}
+                f"super spawned {len(ms)} shots, expected {expected}: "
+                f"{launches}")
+        got_clips = {l[0] for l in ms[:7]}
         if got_clips != clips:
             raise AssertionError(
                 f"super clips {sorted(got_clips)} != {sorted(clips)}")
-        vys = {1 if l[2] < 0 else (-1 if l[2] > 0 else 0) for l in ms[:4]}
-        vxs = {1 if l[1] < 0 else (-1 if l[1] > 0 else 0) for l in ms[:4]}
-        if not ({1, -1} <= vys and {1, -1} <= vxs):
-            raise AssertionError(f"super directions not diagonal/four-way: "
-                                 f"{ms[:4]}")
-        hits = {l[4] for l in ms[:4]}
+        dirs = [(1 if l[1] > 0 else (-1 if l[1] < 0 else 0),
+                 1 if l[2] > 0 else (-1 if l[2] < 0 else 0)) for l in ms]
+        want_dirs = {
+            (1, -1), (-1, -1), (1, 1), (-1, 1),   # original diagonals
+            (0, -1),                               # up
+            (-1, 0),                               # back
+            (1, 0),                                # forward
+        }
+        if set(dirs[:7]) != want_dirs:
+            raise AssertionError(
+                f"normal super directions {dirs[:7]} != {sorted(want_dirs)}")
+        if max_mode:
+            counts = {d: dirs.count(d) for d in want_dirs}
+            if any(n != 3 for n in counts.values()):
+                raise AssertionError(
+                    f"MAX super directions not tripled: {counts} ({dirs})")
+        hits = {l[4] for l in ms}
         if max_mode and hits != {3}:
             raise AssertionError(f"MAX super hits {hits}, expected {{3}}")
         if not max_mode and hits != {0}:
             raise AssertionError(f"normal super hits {hits}, expected {{0}}")
-        print(f"PASS super ({'MAX' if max_mode else 'normal'}): 4 clips, "
-              f"4 directions, hits={sorted(hits)}")
+        print(f"PASS super ({'MAX' if max_mode else 'normal'}): "
+              f"{expected} shots, 7 directions, 4 clips, "
+              f"hits={sorted(hits)}")
 
 
 def test_combo(core, select_state, roster, syms):

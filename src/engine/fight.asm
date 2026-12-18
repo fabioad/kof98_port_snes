@@ -21303,10 +21303,18 @@ DQS_start:
     beq DQS_missiles
     lda #2
     sta.w MKQ_KIND,x
-    lda #4
+    lda #7
     sta.w MKQ_LEFT,x
+    lda FP+F_MAX,x
+    beq DQS_sup_ttl
+    inc.w MKQ_KIND,x                    ; 3 = MAX: triple every direction
+    lda #21
+    sta.w MKQ_LEFT,x
+DQS_sup_ttl:
     rep #$20
     .ACCU 16
+    lda #600.w                          ; room for 21 queued shots (2 slots)
+    sta.w MKQ_TTL,x
     sec
     rtl
 DQS_missiles:
@@ -21342,7 +21350,7 @@ DoomVolleyAfterFar:
     cmp #1.b
     beq DVA_missiles
     cmp #2.b
-    beq DVA_super
+    bcs DVA_super                    ; 2 = super, 3 = MAX super
 DVA_out:
     ply
     plx
@@ -21406,17 +21414,19 @@ DVA_super:
     .ACCU 8
     ldy fofs
     lda.w MKQ_STEP,y
-    sta scr4                        ; shot index 0..3
+    sta scr4                        ; shot index 0..20
     inc a
     sta.w MKQ_STEP,y
     rep #$20
     .ACCU 16
     lda scr4
     and #$00FF.w
-    cmp #4.w
-    bcc DVA_super_ok
-    jmp DVA_super_done
-DVA_super_ok:
+DVA_sup_dir:
+    cmp #7.w                        ; seven directions, replayed 3x on MAX
+    bcc DVA_sup_dirok
+    sbc #7.w
+    bra DVA_sup_dir
+DVA_sup_dirok:
     sta scr4
     asl a
     sta scr5
@@ -21427,6 +21437,16 @@ DVA_super_ok:
     ldx scr5
     lda.l SuperVXTab,x
     sta scr0
+    bpl DVA_sup_notback
+    ldx scr6                        ; backward shot: match art to travel
+    sep #$20
+    .ACCU 8
+    lda.w SPARKS+SPK_ATTR,x
+    eor #$10.b
+    sta.w SPARKS+SPK_ATTR,x
+    rep #$20
+    .ACCU 16
+DVA_sup_notback:
     ldy fofs
     lda FP+F_FACING,y
     bpl +
@@ -21482,8 +21502,9 @@ DVA_sup_xs:
     sep #$20
     .ACCU 8
     ldy fofs
-    lda FP+F_MAX,y
-    beq DVA_sup_single
+    lda.w MKQ_KIND,y
+    cmp #3.b
+    bne DVA_sup_single
     ; MAX: each projectile connects three times
     rep #$20
     .ACCU 16
@@ -21531,11 +21552,6 @@ DVA_super_done:
 MissileYTab:    .dw 76, 112, 148
 MissileVXTab:   .dw $0680, $0480, $0580
 MissileTTLTab:  .dw 36, 54, 44
-; Supers: one borrowed clip per diagonal (forward-relative vx, signed vy).
-SuperClipTab:   .dw johnProjFxAnim, yuriProjFxAnim
-                .dw orochishermieProjFxAnim, terryProjFx2Anim
-SuperVXTab:     .dw $0580, $FA80, $0580, $FA80
-SuperVYTab:     .dw $FC00, $FC00, $0400, $0400
 .ENDS
 
 ; Super flash/dim (Kyo helper 7000): four frames of additive white on the
@@ -28808,6 +28824,24 @@ SlamBounceFar:
                                         ;   y=-6.5) must not replace the
                                         ;   bounce.  Time=0 already ran.
 
+.ENDS
+
+; Dr. Doom's super volley tables.  The seven directions keep the original four
+; diagonals (indices 0..3) and add up, back and forward (4..6).  VX is in
+; facing-relative space; the engine mirrors it for a left-facing Doom and
+; flips the art for every negative-VX (backward) shot.  The queue replays
+; the seven directions three times (21 shots) while MAX is active.
+; Kept in the free $F3D0-$F3FF gap between TossFar ($F3CC) and TinyHelpers
+; ($F400) so the DoomProjectile section stays below $DF00.
+.BANK 126 SLOT 0
+.ORGA $F3D0
+.SECTION "DoomSuperTabs" FORCE
+SuperClipTab:   .dw johnProjFxAnim, yuriProjFxAnim
+                .dw orochishermieProjFxAnim, terryProjFx2Anim
+                .dw terryProjFx2Anim, orochishermieProjFxAnim
+                .dw johnProjFxAnim
+SuperVXTab:     .dw $0580, $FA80, $0580, $FA80, $0000, $FA80, $0580
+SuperVYTab:     .dw $FC00, $FC00, $0400, $0400, $FA80, $0000, $0000
 .ENDS
 
 ; ---------------------------------------------------------------------------
