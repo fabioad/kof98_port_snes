@@ -794,6 +794,8 @@ SurvOrochiInjectFar:
     .ACCU 8
     rep #$10
     .INDEX 16
+    lda.w ROSTER_MODE
+    beq SOI_out                           ; ARCADE: no extra CPU opponents
     lda.b msuok
     beq SOI_out
     lda.w SURV_COUNT
@@ -833,6 +835,8 @@ SOI_out:
 CampOrochiRoute:
     sep #$20
     .ACCU 8
+    lda.w ROSTER_MODE
+    beq COR_out                           ; ARCADE: no Orochi route
     lda.b msuok
     beq COR_out
     lda.w G_MODE
@@ -1077,7 +1081,7 @@ OrochiPickFar:
     sta.b scr3
     lda.b msuok
     beq OPF_none
-    cpx #0
+    cpx #0                                ; ARCADE keeps L = Orochi forms
     bne OPF_p2
     lda.b cpu1
     bra OPF_cpu
@@ -1107,7 +1111,10 @@ OPF_chris:
     cmp #(JOY_L|JOY_R).w
     sep #$20
     .ACCU 8
-    beq OPF_orochi
+    bne OPF_chris_l
+    lda.w ROSTER_MODE
+    bne OPF_orochi                        ; SNESFEST: L+R = Orochi
+OPF_chris_l:                              ; ARCADE L+R: L held -> O.Chris
     rep #$20
     .ACCU 16
     lda FP+F_JOY,x

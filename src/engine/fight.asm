@@ -2784,16 +2784,7 @@ ShowSelect:
     ldx #160.w
     jsr MnCgRam
     ; --- BG1 map + tiles ---
-    lda #SelMap.w
-    sta.b I_SRC
-    sep #$20
-    .ACCU 8
-    lda #:SelMap
-    sta.b I_SRC+2
-    rep #$20
-    .ACCU 16
-    lda #(SelMap_End-SelMap).w
-    sta.b I_LEN
+    jsl SelMapSetupFar                    ; ROSTER_MODE selects full/arcade map
     ldx #MENU_MAPW.w
     jsr MnDma
     lda #SelChr.w
@@ -3415,132 +3406,15 @@ CharFlags:
     lda [cptr],y
     rts
 
-; lock the side's pick: selN = char under the cursor.  X = side (0/1).
-SelLockN:
-    sep #$20
-    .ACCU 8
-    ; Every fighter's CHR streams from the .msu data file now, so without it
-    ; a locked pick would load blank tiles.  Refuse the press and leave the
-    ; blinking notice to explain: the select screen is a viewer until the
-    ; file is in place.  The refusal is a jmp: SL_denied sits past the range
-    ; of a short branch.
-    lda.b msuok
-    bne +
-    jmp SL_denied
-+   stx.b scr6
-SL_cell:
-    ldx.b scr6
-    lda.w SCUR1,x
-    rep #$20
-    .ACCU 16
-    and #$00FF.w
-    tax
-    sep #$20
-    .ACCU 8
-    lda.l SelCellChr,x
-    bpl +
-    jmp SL_denied                         ; $FF: empty cell can't lock
-+   sta.b scr5                            ; candidate char id
-    ; Hidden Omega Rugal: L+R held on the Rugal cell selects id 14.  This
-    ; is ROM-resident, so it works with or without the MSU file.  With MSU
-    ; absent the cell stays on the cursor path (see SelMoveFar) but a plain
-    ; A press is denied: the normal Rugal form needs streamed CHR.
-    lda.b scr5
-    cmp #3.b
-    bne SL_not_rugal
-    rep #$20
-    .ACCU 16
-    lda.b scr6
-    and #$00FF.w
-    beq +
-    lda #FP2OFS.w
-+   tax
-    lda FP+F_JOY,x                        ; held buttons (not edges)
-    and #(JOY_L|JOY_R).w
-    cmp #(JOY_L|JOY_R).w
-    sep #$20
-    .ACCU 8
-    bne SL_not_rugal
-    lda #14.b
-    sta.b scr5
-SL_not_rugal:
-    rep #$20
-    .ACCU 16
-    lda.b scr6
-    and #$00FF.w
-    beq +
-    lda #FP2OFS.w
-+   tax
-    sep #$20
-    .ACCU 8
-    lda.b scr5
-    jsl HiddenPickNearFar                 ; Doom + four Orochi forms (MSU,
-    jsl MkSelectFar                       ;   human side) before SAFE1
-    sta.b scr5
-    ; Kyo EX variants: L = Nests, R = Ash.  Only on the Kyo cell and only
-    ; with the MSU data file present; otherwise the normal Kyo pick stands.
-    lda.b scr5
-    cmp #KYO_BASE_ID.b
-    bne SL_ckmsu
-    lda.b msuok
-    beq SL_ckmsu
-    rep #$20
-    .ACCU 16
-    lda.b scr6
-    and #$00FF.w
-    beq +
-    lda #FP2OFS.w
-    tax
-    bra ++
-+   ldx #0
-++  lda FP+F_JOY,x
-    and #(JOY_L|JOY_R).w
-    sep #$20
-    .ACCU 8
-    cmp #JOY_L.b
-    bne +
-    lda #KYO_NESTS_ID.b
-    sta.b scr5
-    bra SL_ckmsu
-+   cmp #JOY_R.b
-    bne SL_ckmsu
-    lda #KYO_ASH_ID.b
-    sta.b scr5
-SL_ckmsu:
-.IFDEF KOF_TINY
-    ; Availability table: the Rugal cell's L+R path sets id 14 first, so
-    ; the hidden Omega is accepted while a plain A on Rugal (id 3) and the
-    ; non-roster cells are denied even when the .msu is present.
-    lda.b scr5
-    tax
-    lda.l TinyAvailTab,x
-    beq SL_denied
-.ENDIF
-    ; Omega Rugal is streamed from MSU-1 now.  The CharFlags check below
-    ; denies id 14 when the .msu file is absent, with or without L+R.
-    lda.b msuok
-    bne SL_ok
-    lda.b scr5
+CharFlagsFar:
     jsr CharFlags
-    and #$01.b
-    bne SL_denied                         ; external chr + no MSU -> deny
-SL_ok:
-    ldx.b scr6
-    lda.b scr5
-    sta.b sel1,x                          ; sel1/sel2 are adjacent DP bytes
-    sta.w SFACE1,x                        ; hidden picks show their own name
-    lda #1
-    sta.b lock1,x
-    lda #SFX_SELECT.b
-    jsr SfxPlay
-    sep #$20
-    .ACCU 8
-    rts
-SL_denied:
-    lda #SFX_BACK.b
-    jsr SfxPlay
-    sep #$20
-    .ACCU 8
+    rtl
+
+; lock the side's pick: selN = char under the cursor.  X = side (0/1).
+; Moved to bank 126 because the Fight section is full; the stub keeps the
+; existing near callers unchanged.
+SelLockN:
+    jsl SelLockNFar
     rts
 
 ; CPU auto-lock: X = side (0/1).  Without MSU a CPU cursor parked on an
@@ -3580,7 +3454,12 @@ SLC_try:
     tax
     sep #$20
     .ACCU 8
+    lda.w ROSTER_MODE
+    bne +
     lda.l SelCellChr,x
+    cmp #(ARCADE_GUEST_ID).b
+    bcs SLC_roll                          ; ARCADE: non-arcade char cell
++   lda.l SelCellChr,x
     bmi SLC_roll                          ; empty cell -> reroll
 .IFDEF KOF_TINY
     sta.b scr4
@@ -4209,7 +4088,7 @@ TVS_pick:
     tax
     sep #$20
     .ACCU 8
-    lda.l SelCellChr,x
+    jsl SelCellPickFar                    ; ARCADE "?" cell -> random char
     bpl TVS_candidate_ok
     jmp TVS_deny
 TVS_candidate_ok:
@@ -17735,7 +17614,11 @@ SB_fill:
     bcs SB_filled
     lda.l HiddenTab,x
     bne SB_fskip0
-    txa
+    lda.w ROSTER_MODE
+    bne +
+    cpx #(ARCADE_GUEST_ID).w
+    bcs SB_fskip0                         ; ARCADE: original roster only
++   txa
     sta.w SURV_LIST,y
     iny
 SB_fskip0:
@@ -18139,6 +18022,12 @@ CPS_try:
     ldx.b scr1
     lda.l CpuPool,x
     sta.b scr0
+    lda.w ROSTER_MODE
+    bne CPS_chk_msu
+    lda.b scr0
+    cmp #(ARCADE_GUEST_ID).b
+    bcs CPS_advance                       ; ARCADE: original roster only
+CPS_chk_msu:
     lda.b msuok
     bne CPS_unused
     ldx.b scr0
@@ -18204,8 +18093,17 @@ CT2_member:
 CT2_try:
     ldx.b scr1
     lda.l CpuPool,x
+    sta.b scr0
+    lda.w ROSTER_MODE
+    bne CT2_used
+    lda.b scr0
+    cmp #(ARCADE_GUEST_ID).b
+    bcs CT2_next                          ; ARCADE: original roster only
+CT2_used:
+    lda.b scr0
     jsr CampIsUsed
     bcc CT2_accept
+CT2_next:
     ldx.b scr1
     inx
     cpx #NPOOL.b
@@ -19290,7 +19188,12 @@ TTS_reroll:
     tax
     sep #$20
     .ACCU 8
+    lda.w ROSTER_MODE
+    bne +
     lda.l SelCellChr,x
+    cmp #(ARCADE_GUEST_ID).b
+    bcs TTS_reroll                        ; ARCADE: non-arcade char cell
++   lda.l SelCellChr,x
     bmi TTS_reroll                        ; empty -> reroll
     sta.b scr0                            ; candidate char
     lda.b msuok
@@ -19391,7 +19294,7 @@ TTS_lock_go:
     tax
     sep #$20
     .ACCU 8
-    lda.l SelCellChr,x
+    jsl SelCellPickFar                    ; ARCADE "?" cell -> random char
     bpl TTS_cell_valid
     jmp TTS_deny
 TTS_cell_valid:
@@ -19521,7 +19424,7 @@ TTS_p2_go:
     tax
     sep #$20
     .ACCU 8
-    lda.l SelCellChr,x
+    jsl SelCellPickFar                    ; ARCADE "?" cell -> random char
     bpl +
     jmp TTS_p2_deny
 +
@@ -23133,14 +23036,22 @@ SMC_val:
     tax
     lda.l selcand
     cmp.w SCUR1,x
-    beq SMC_out                            ; wrapped back to current cell
-    rep #$20
+    bne +
+    brl SMC_out                            ; wrapped back to current cell
++   rep #$20
     .ACCU 16
     and #$00FF.w
     tax
     sep #$20
     .ACCU 8
+    lda.w ROSTER_MODE
+    bne +
     lda.l SelCellChr,x
+    cmp #ARCADE_RANDOM_CHR.b
+    beq SMC_take                           ; ARCADE: "?" random box
+    cmp #(ARCADE_GUEST_ID).b
+    bcs SMC_next                           ; ARCADE: non-arcade char cell
++   lda.l SelCellChr,x
     bmi SMC_next                           ; empty cell -> keep looking
     ; All CHR streams from the .msu now (RomFlags is 0 for every fighter),
     ; so filtering here would strand the cursor on its first cell.  Walk the
@@ -23344,6 +23255,696 @@ FD_nmi:
     .ACCU 16
     rtl
 .ENDS
+
+; ---------------------------------------------------------------------------
+; Roster-mode/select/title helpers moved out of the full Fight bank.
+; FREE section: bank 126's fixed windows have no contiguous room left, so
+; the linker places this block in a spare FREE window (bank 31 in PVS).
+; ---------------------------------------------------------------------------
+.IFDEF PVSNESLIB
+.BASE $C0
+.BANK 31 SLOT 0
+.ORG 0
+.SECTION "RosterModeFar" FREE
+.ELSE
+.SECTION "RosterModeFar" FREE
+.ENDIF
+
+; I_SRC/I_LEN <- full or ARCADE select BG1 map according to ROSTER_MODE.
+; I_SRC/I_LEN <- full or ARCADE select BG1 map according to ROSTER_MODE.
+SelMapSetupFar:
+    php
+    sep #$20
+    .ACCU 8
+    lda.w ROSTER_MODE
+    bne SMF_full
+    rep #$20
+    .ACCU 16
+    lda #SelMapArcade.w
+    sta.b I_SRC
+    lda #(SelMapArcade_End-SelMapArcade).w
+    sta.b I_LEN
+    sep #$20
+    .ACCU 8
+    lda #:SelMapArcade
+    sta.b I_SRC+2
+    plp
+    rtl
+SMF_full:
+    rep #$20
+    .ACCU 16
+    lda #SelMap.w
+    sta.b I_SRC
+    lda #(SelMap_End-SelMap).w
+    sta.b I_LEN
+    sep #$20
+    .ACCU 8
+    lda #:SelMap
+    sta.b I_SRC+2
+    plp
+    rtl
+
+; X = select cell -> A8 = char a confirm on that cell picks; N/Z follow A.
+; ARCADE turns Eiji's cell (ARCADE_RANDOM_CHR) into the "?" random box: it
+; returns a random arcade fighter from CpuPool (no bosses, ids below
+; ARCADE_GUEST_ID).  Every other cell/mode returns the plain SelCellChr
+; byte.  Called with A8; X/Y and the register widths are preserved.
+SelCellPickFar:
+    lda.l SelCellChr,x
+    cmp #ARCADE_RANDOM_CHR.b
+    bne SCP_out
+    lda.w ROSTER_MODE
+    beq SCP_random
+    lda #ARCADE_RANDOM_CHR.b
+SCP_out:
+    ora #0.b                              ; N/Z from the char like lda
+    rtl
+SCP_random:
+    php
+    rep #$10
+    .INDEX 16
+    phx
+    phy
+    ldy #(NPOOL*2).w                      ; bounded rerolls
+SCP_roll:
+    inc.b rng                             ; each attempt must differ
+    lda.b rng
+    clc
+    adc.b framecnt
+-   cmp #NPOOL.b
+    bcc +
+    sec
+    sbc #NPOOL.b
+    bra -
++   rep #$20
+    .ACCU 16
+    and #$00FF.w
+    tax
+    sep #$20
+    .ACCU 8
+    lda.l CpuPool,x
+    cmp #(ARCADE_GUEST_ID).b
+    bcc SCP_got
+    dey
+    bne SCP_roll
+    lda.l CpuPool                         ; fallback: first pool entry (Kyo)
+SCP_got:
+    ply
+    plx
+    plp
+    ora #0.b
+    rtl
+
+; lock the side's pick: selN = char under the cursor.  X = side (0/1).
+SelLockNFar:
+    sep #$20
+    .ACCU 8
+    lda.b msuok
+    bne +
+    jmp SL_denied
++   stx.b scr6
+SL_cell:
+    ldx.b scr6
+    lda.w SCUR1,x
+    rep #$20
+    .ACCU 16
+    and #$00FF.w
+    tax
+    sep #$20
+    .ACCU 8
+    jsl SelCellPickFar                    ; ARCADE "?" cell -> random char
+    bpl +
+    jmp SL_denied                         ; $FF: empty cell can't lock
++   sta.b scr5                            ; candidate char id
+    lda.w ROSTER_MODE
+    bne SL_cell_ok
+    lda.b scr5
+    cmp #(ARCADE_GUEST_ID).b
+    bcc SL_cell_ok
+    jmp SL_denied                         ; ARCADE: non-arcade char cell
+SL_cell_ok:
+    lda.b scr5
+    ; Hidden Omega Rugal: L+R held on the Rugal cell selects id 14.
+    lda.b scr5
+    cmp #3.b
+    bne SL_not_rugal
+    rep #$20
+    .ACCU 16
+    lda.b scr6
+    and #$00FF.w
+    beq +
+    lda #FP2OFS.w
++   tax
+    lda FP+F_JOY,x                        ; held buttons (not edges)
+    and #(JOY_L|JOY_R).w
+    cmp #(JOY_L|JOY_R).w
+    sep #$20
+    .ACCU 8
+    bne SL_not_rugal
+    lda #14.b
+    sta.b scr5
+SL_not_rugal:
+    rep #$20
+    .ACCU 16
+    lda.b scr6
+    and #$00FF.w
+    beq +
+    lda #FP2OFS.w
++   tax
+    sep #$20
+    .ACCU 8
+    lda.b scr5
+    jsl HiddenPickNearFar                 ; Doom + four Orochi forms (MSU,
+    jsl MkSelectFar                       ;   human side) before SAFE1
+    sta.b scr5
+    ; Kyo EX variants: L = Nests, R = Ash.  Only on the Kyo cell and only
+    ; with the MSU data file present; otherwise the normal Kyo pick stands.
+    lda.b scr5
+    cmp #KYO_BASE_ID.b
+    bne SL_ckmsu
+    lda.w ROSTER_MODE
+    beq SL_ckmsu                          ; ARCADE: no Kyo EX variants
+    lda.b msuok
+    beq SL_ckmsu
+    rep #$20
+    .ACCU 16
+    lda.b scr6
+    and #$00FF.w
+    beq +
+    lda #FP2OFS.w
+    tax
+    bra ++
++   ldx #0
+++  lda FP+F_JOY,x
+    and #(JOY_L|JOY_R).w
+    sep #$20
+    .ACCU 8
+    cmp #JOY_L.b
+    bne +
+    lda #KYO_NESTS_ID.b
+    sta.b scr5
+    bra SL_ckmsu
++   cmp #JOY_R.b
+    bne SL_ckmsu
+    lda #KYO_ASH_ID.b
+    sta.b scr5
+SL_ckmsu:
+.IFDEF KOF_TINY
+    ; Availability table: the Rugal cell's L+R path sets id 14 first, so
+    ; the hidden Omega is accepted while a plain A on Rugal (id 3) and the
+    ; non-roster cells are denied even when the .msu is present.
+    lda.b scr5
+    tax
+    lda.l TinyAvailTab,x
+    beq SL_denied
+.ENDIF
+    ; Omega Rugal is streamed from MSU-1 now.  The CharFlags check below
+    ; denies id 14 when the .msu file is absent, with or without L+R.
+    lda.b msuok
+    bne SL_ok
+    lda.b scr5
+    jsl CharFlagsFar
+    and #$01.b
+    bne SL_denied                         ; external chr + no MSU -> deny
+SL_ok:
+    ldx.b scr6
+    lda.b scr5
+    sta.b sel1,x                          ; sel1/sel2 are adjacent DP bytes
+    sta.w SFACE1,x                        ; hidden picks show their own name
+    lda #1
+    sta.b lock1,x
+    lda #SFX_SELECT.b
+    jsl SfxPlayFar
+    sep #$20
+    .ACCU 8
+    rtl
+SL_denied:
+    lda #SFX_BACK.b
+    jsl SfxPlayFar
+    sep #$20
+    .ACCU 8
+    rtl
+
+; Called at confrontation 6 only. Survivor intentionally has no secret route.
+MkChooseBossFar:
+    sep #$20
+    .ACCU 8
+    lda.w ROSTER_MODE
+    bne +
+    jmp MKCB_no                            ; ARCADE: no secret extra boss
++   lda.w G_MODE
+    cmp #1
+    beq +
+    cmp #2
+    beq +
+    jmp MKCB_no
++   lda.b msuok
+    bne +
+    jmp MKCB_no
++   lda.b cpu1
+    and.b cpu2
+    beq +
+    jmp MKCB_no
++   lda.w MK_LOST
+    beq MKCB_yes
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    ldx #0
+    lda.w C_HUMAN_SIDE
+    and #$00FF.w
+    beq +
+    ldx #FP2OFS.w
++   lda FP+F_JOY,x
+    and #(JOY_L|JOY_R|JOY_A).w
+    cmp #(JOY_L|JOY_R|JOY_A).w
+    sep #$20
+    .ACCU 8
+    beq MKCB_yes
+    jmp MKCB_no
+MKCB_yes:
+    lda #1
+    sta.w MK_BOSS
+    stz.w MK_SEEN
+    stz.w MK_MUSIC
+    lda #5
+    sta.w C_STAGE
+    lda.w G_MODE
+    cmp #2
+    beq MKCB_team
+    lda.w C_HUMAN_SIDE
+    bne +
+    lda #MRKARATE_ID.b
+    sta.b sel2
+    bra MKCB_done
++   lda #MRKARATE_ID.b
+    sta.b sel1
+    bra MKCB_done
+MKCB_team:
+    lda.w C_HUMAN_SIDE
+    bne +
+    lda #MRKARATE_ID.b
+    sta.w T_TEAM2
+    sta.w T_TEAM2+1
+    bra ++
++   lda #MRKARATE_ID.b
+    sta.w T_TEAM1
+    sta.w T_TEAM1+1
+++  stz.w T_I1
+    stz.w T_I2
+    lda #2
+    sta.w T_N2
+MKCB_done:
+    rep #$10
+    .INDEX 16
+    sec
+    rtl
+MKCB_no:
+    rep #$10
+    .INDEX 16
+    clc
+    rtl
+
+; ---------------------------------------------------------------------------
+; Title screen prompt, roster chooser and title tick (bank 126, moved from
+; the full FightMenuTail window).  Far callers use the bridges in menucore.
+; ---------------------------------------------------------------------------
+; draw the PRESS 1P OR 2P START row (20 cells at oamtop 0..79)
+TitleSpritesFar:
+    php
+    sep #$20
+    .ACCU 8
+    lda #0
+    sta.l $4200                           ; NMI off: lib ISR clobbers DP scratch
+    lda #$80.b
+    sta.l $2100                           ; blank for CGRAM/OAM setup
+    jsl TitlePaletteFar
+    jsl TitleRingFar                      ; black outline behind the texts
+    rep #$20
+    .ACCU 16
+    lda #48.w                             ; centre the 20-cell prompt
+    sta.b scr0
+    lda #152.w                            ; middle of the gap between THE
+    sta.b scr1                            ;   SNESFEST (y<=134) and SNK (178)
+    lda #StrStart.w
+    sta.b scr2
+    sep #$20
+    .ACCU 8
+    lda #:StrStart
+    sta.b scr2+2
+    lda #$38.b                            ; prio3, OBJ pal4: orange prompt
+    sta.b scr4
+    jsl OptCall_MtStr
+    ; one compact credit row sits in the black strip directly below the
+    ; baked-in SNK CORP OF AMERICA 1998 line.
+    rep #$20
+    .ACCU 16
+    lda #16.w                             ; SNK logo's left edge
+    sta.b scr0
+    lda #206.w                            ; below the art's (C) SNK line (<=198)
+    sta.b scr1
+    lda #TitleCredit2.w
+    sta.b scr2
+    sep #$20
+    .ACCU 8
+    lda #:TitleCredit2
+    sta.b scr2+2
+    jsl OptCall_MtStr                             ; scr4 still $38 (MtStr only reads
+                                          ;   it): same orange as the prompt.
+                                          ;   Those 4 bytes pay for the jsl:
+                                          ;   bank 50 has no slack.
+    jsl TitleVersionFar                   ; VERSION, top right (fight.asm)
+    sep #$20
+    .ACCU 8
+    lda #$0F.b
+    sta.l $2100                           ; display on with the new palette
+    lda #$81.b
+    sta.l $4200
+    plp
+    rtl
+
+; ---------------------------------------------------------------------------
+; Roster chooser shown on the title art after PRESS START.
+; The two labels are drawn one below the other; SNESFEST starts selected.
+; ---------------------------------------------------------------------------
+TitleChoiceEnter:
+    sep #$20
+    .ACCU 8
+    lda #1
+    sta.w TITLE_CHOICE
+    sta.w TITLE_SEL                      ; SNESFEST selected by default
+    jsr TitleChoiceDraw
+    lda #SFX_SELECT.b
+    jsl OptCall_SfxPlay
+    jsl OptCall_ConsumePadEdges
+    rts
+
+; Erase the baked PRESS prompt outline (BG2 map rows 18-19) while the
+; chooser labels occupy the title screen.  TitleRingFar restores it on B.
+TitleChoiceRingHide:
+    php
+    sep #$20
+    .ACCU 8
+    lda #$80.b
+    sta.l $2115
+    rep #$20
+    .ACCU 16
+    lda #$1640.w                         ; word $1400 + row 18 * 32
+    sta.l $2116
+    sep #$20
+    .ACCU 8
+    lda #0
+    ldx #64.w                            ; two full 32-word rows
+-   sta.l $2118
+    sta.l $2119
+    dex
+    bne -
+    plp
+    rts
+
+; Upload the chooser's bracket pair to OBJ tiles TITLE_CUR_TILE/+1.  The
+; shared menu cursor (CUR_TILE) only uses color 14, which is black in the
+; title palette; these use the font's fill (3) and drop shadow (1) so the
+; brackets match the ARCADE/SNESFEST labels.  Caller is in force blank.
+TitleChoiceCurLoad:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    lda #$0080.w
+    sta.l $2115                           ; word increment after $2119
+    lda #(MENU_OBJW + TITLE_CUR_TILE*16).w
+    sta.l $2116
+    ldx #0.w
+-   lda.l TitleCurTiles,x
+    sta.l $2118
+    inx
+    inx
+    cpx #(TitleCurTiles_End-TitleCurTiles).w
+    bcc -
+    plp
+    rts
+
+TitleCurTiles:                            ; 4bpp "[" and "]" (fill 3, shadow 1)
+    .db $F8,$F0,$F8,$E0,$F0,$E0,$F0,$E0,$F0,$E0,$F0,$E0,$F8,$F0,$F8,$00
+    .db $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    .db $1F,$1E,$1F,$0E,$0F,$0E,$0F,$0E,$0F,$0E,$0F,$0E,$1F,$1E,$1F,$00
+    .db $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+TitleCurTiles_End:
+
+TitleChoiceDraw:
+    php
+    sep #$20
+    .ACCU 8
+    lda #0
+    sta.l $4200                           ; NMI off while rebuilding OAM
+    lda #$80.b
+    sta.l $2100                           ; force blank for VRAM/OAM setup
+    jsr TitleChoiceRingHide
+    jsr TitleChoiceCurLoad
+    jsl TitlePaletteFar
+    jsl OptCall_MtClear
+    sep #$20
+    .ACCU 8
+    ; ARCADE label (6 cells -> x=104, y=140)
+    lda #104
+    sta.b scr0
+    lda #140
+    sta.b scr1
+    lda.w TITLE_SEL
+    bne +
+    lda #$38.b                            ; selected: gold
+    bra ++
++   lda #$30.b                            ; unselected: white
+++  sta.b scr4
+    rep #$20
+    .ACCU 16
+    lda #StrArcade.w
+    sta.b scr2
+    sep #$20
+    .ACCU 8
+    lda #:StrArcade
+    sta.b scr2+2
+    jsl OptCall_MtStr
+    sep #$20
+    .ACCU 8
+    ; SNESFEST label (8 cells -> x=96, y=158)
+    lda #96
+    sta.b scr0
+    lda #158
+    sta.b scr1
+    lda.w TITLE_SEL
+    beq +
+    lda #$38.b
+    bra ++
++   lda #$30.b
+++  sta.b scr4
+    rep #$20
+    .ACCU 16
+    lda #StrSnesfest.w
+    sta.b scr2
+    sep #$20
+    .ACCU 8
+    lda #:StrSnesfest
+    sta.b scr2+2
+    jsl OptCall_MtStr
+    sep #$20
+    .ACCU 8
+    ; cursor brackets around the selected row
+    lda.w TITLE_SEL
+    bne TC_snes_cur
+    lda #88                              ; ARCADE text x=104 minus 16
+    sta.b scr0
+    lda #140
+    sta.b scr1
+    bra TC_cur_draw
+TC_snes_cur:
+    lda #80                              ; SNESFEST text x=96 minus 16
+    sta.b scr0
+    lda #158
+    sta.b scr1
+TC_cur_draw:
+    lda #TITLE_CUR_TILE.b
+    sta.b scr3
+    lda #$38.b
+    sta.b scr4
+    jsl OptCall_MtCell
+    sep #$20
+    .ACCU 8
+    lda.w TITLE_SEL
+    bne +
+    lda #160                             ; ARCADE right bracket
+    bra ++
++   lda #168                             ; SNESFEST right bracket
+++  sta.b scr0
+    lda #(TITLE_CUR_TILE+1).b
+    sta.b scr3
+    lda #$38.b
+    sta.b scr4
+    jsl OptCall_MtCell
+    sep #$20
+    .ACCU 8
+    ; credit row as on the title screen
+    rep #$20
+    .ACCU 16
+    lda #16.w
+    sta.b scr0
+    lda #206.w
+    sta.b scr1
+    lda #TitleCredit2.w
+    sta.b scr2
+    sep #$20
+    .ACCU 8
+    lda #:TitleCredit2
+    sta.b scr2+2
+    lda #$38.b
+    sta.b scr4
+    jsl OptCall_MtStr
+    jsl TitleVersionFar
+    sep #$20
+    .ACCU 8
+    lda #$0F.b
+    sta.l $2100
+    lda #$81.b
+    sta.l $4200
+    plp
+    rts
+
+TitleChoiceTick:
+    rep #$20
+    .ACCU 16
+    lda FP+F_JOYPR.w
+    ora FP+F_JOYPR+FP2OFS.w
+    sta.b scr0
+    and #(JOY_UP|JOY_DN).w
+    beq TC_no_dir
+    sep #$20
+    .ACCU 8
+    lda.w TITLE_SEL
+    eor #1
+    sta.w TITLE_SEL
+    jsr TitleChoiceDraw
+    sep #$20
+    .ACCU 8
+    lda #SFX_MOVE.b
+    jsl OptCall_SfxPlay
+    rts
+TC_no_dir:
+    lda.b scr0
+    and #(JOY_ST|JOY_A).w
+    beq TC_try_b
+    sep #$20
+    .ACCU 8
+    lda #SFX_SELECT.b
+    jsl OptCall_SfxPlay
+    lda.w TITLE_SEL
+    sta.w ROSTER_MODE                     ; 0 ARCADE / 1 SNESFEST
+    stz.w TITLE_CHOICE
+    jsl MenuEnterFar
+    rts
+TC_try_b:
+    lda.b scr0
+    and #JOY_B.w
+    beq TC_out
+    sep #$20
+    .ACCU 8
+    stz.w TITLE_CHOICE
+    lda #SFX_BACK.b
+    jsl OptCall_SfxPlay
+    jsl OptCall_MtClear
+    jsl TitleSpritesFar                      ; restore prompt + outline
+    sep #$20
+    .ACCU 8
+    jsl OptCall_ConsumePadEdges
+TC_out:
+    rts
+
+; real title (gs 0 + nextflag 0); intermission/banner paths (nextflag
+; 1/2) keep the old TitleTick behaviour
+TitleTickNewFar:
+    sep #$20
+    .ACCU 8
+    lda.w TITLE_CHOICE
+    beq +
+    jsr TitleChoiceTick
+    rtl
++   lda.b TITLE_RELOAD
+    beq +
+    dec a                                 ; A=1 -> 0 (title art selector)
+    sta.b TITLE_RELOAD
+    jsl OptCall_MnLoadArt
++   rep #$20
+    .ACCU 16
+    lda FP+F_JOYPR.w                      ; either pad's edges
+    ora FP+F_JOYPR+FP2OFS.w
+    sta.b scr0
+    and #(JOY_ST|JOY_A|JOY_B).w
+    beq TTN_nostrt
+    sep #$20
+    .ACCU 8
+    lda #SFX_SELECT.b
+    jsl OptCall_SfxPlay
+    jsr TitleChoiceEnter
+    rtl
+TTN_nostrt:
+    lda.b scr0                            ; any edge resets the idle timer
+    bne TTN_reset
+    rep #$20
+    .ACCU 16
+    inc.w S_WAIT                          ; one complete 16-bit tick per frame
+    lda.w S_WAIT
+    cmp #1330.w
+    bcc TTN_wait_valid
+    beq TTN_idle_done
+    ; Scratch may contain an old/uninitialized value after a warm reset.
+    ; Do not interpret values beyond the deadline as elapsed idle time.
+    stz.w S_WAIT
+    bra TTN_blink
+TTN_wait_valid:
+    ; Let Cipher Beta's 1329-frame sequence finish before restarting it.
+    bra TTN_blink
+TTN_idle_done:
+    sep #$20
+    .ACCU 8
+    jsl DemoEnterFar
+    rtl
+TTN_reset:
+    rep #$20
+    .ACCU 16
+    stz.w S_WAIT
+TTN_blink:
+    ; blink at ~1 Hz: framecnt bit5 flips the text row on/off.  The palette
+    ; is re-asserted every frame above, so the visible phase is always gold.
+    sep #$20
+    .ACCU 8
+    lda.b framecnt
+    and #$20.b
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    lsr a                                 ; 0/1
+    cmp.w S_BLINK
+    beq TTN_out
+    sta.w S_BLINK
+    ldx #0                                ; toggle y on the 20 prompt cells
+-   lda.w OAMBUF+1,x
+    cmp #$F0.b
+    beq +
+    lda #$F0.b                            ; hide
+    bra ++
++   lda #152.b                            ; show at y=152 (TitleSprites)
+++  sta.w OAMBUF+1,x
+    inx
+    inx
+    inx
+    inx
+    cpx #80.w
+    bne -
+TTN_out:
+    rtl
+.ENDS
+.BASE $C0
 
 ; ---------------------------------------------------------------------------
 
@@ -24689,7 +25290,17 @@ SFS_loop:
     ldx.b scr4
     lda.w SFACE1,x                        ; empty cell: keep the last char
     bra SFS_cmp
-+   cmp #3.b                              ; Rugal cell
++   cmp #ARCADE_RANDOM_CHR.b
+    bne SFS_rugal
+    lda.w ROSTER_MODE
+    bne SFS_random_eiji
+    lda #$FF.b                            ; ARCADE "?" box: blank name plate
+    bra SFS_cmp
+SFS_random_eiji:
+    lda #ARCADE_RANDOM_CHR.b
+    bra SFS_cmp
+SFS_rugal:
+    cmp #3.b                              ; Rugal cell
     bne SFS_cmp
     ; The hidden Omega form is MSU-only now; keep the Rugal face as the
     ; cell preview in both profiles.
@@ -24716,6 +25327,13 @@ SFS_next:
 ; the full Fight section (bank 50) does not grow.
 MkDoomPickFar:
 .IFNDEF KOF_TINY
+    pha
+    lda.w ROSTER_MODE
+    bne MKDP_normal
+    pla
+    bra MKDP_out                           ; ARCADE: no Dr. Doom secret
+MKDP_normal:
+    pla
     cmp #VEGA_ID.b
     bne MKDP_out
     lda.b msuok
@@ -27422,12 +28040,19 @@ GF_pose:
     txa
     eor #FP2OFS.w
     tay
+    ; Unsigned 8.8 compare (stage 24..232 px), like FaceEachOtherFar.  A
+    ; signed opponent-self difference wraps past 128 px, so a cornered
+    ; fighter guarding from across the screen was drawn facing away.
     lda FP+F_X,y                        ; opponent x
-    sec
-    sbc FP+F_X,x                        ; d = opponent - self (signed 8.8)
+    cmp FP+F_X,x
     beq GF_none
-    eor FP+F_FACING,x                   ; same sign: already facing it
-    bmi GF_flip
+    bcs GF_opp_right
+    lda FP+F_FACING,x                   ; opponent on the left:
+    bmi GF_none                         ;   facing left already
+    bra GF_flip
+GF_opp_right:
+    lda FP+F_FACING,x                   ; opponent on the right:
+    bmi GF_flip                         ;   facing left -> mirror
 GF_none:
     sep #$20
     .ACCU 8

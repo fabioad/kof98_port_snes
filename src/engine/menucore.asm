@@ -50,6 +50,14 @@
 .DEFINE S_WAIT      $F074                 ; .w idle frames on title
 .DEFINE S_BLINK     $F076                 ; title prompt visibility phase
 .DEFINE M_WHICH     $F077
+; Roster mode chosen on the title chooser after PRESS START.
+; 0 = ARCADE (original roster only), 1 = SNESFEST (full roster).
+.DEFINE ROSTER_MODE $F1CC
+.DEFINE TITLE_CHOICE $F1CD                ; 1 while the title chooser is open
+.DEFINE TITLE_SEL $F1CE                   ; chooser row: 0 ARCADE, 1 SNESFEST
+.DEFINE ARCADE_GUEST_ID 39                ; first non-KOF98-arcade char id (Geese);
+                                          ; ARCADE hides ids >= this (and $FF cells)
+.DEFINE ARCADE_RANDOM_CHR 42              ; Eiji's cell = ARCADE "?" random box
 .DEFINE DM_TICK     $F068                 ; .w attract-demo frames left
 .DEFINE DM_ON       $F06A                 ; 1 while the title attract fight runs
 .DEFINE TH_TICK     $F2C0                 ; .w secret flash-card frame counter
@@ -195,6 +203,7 @@
 .DEFINE MENU_TILEW  $4000                 ; BG1 tiles word
 .DEFINE MENU_OBJW   $2000                 ; OBJ table0 word (font/cur) — OBSEL base aligned
 .DEFINE CUR_TILE    60                    ; bracket tiles at OBJ idx 60/61
+.DEFINE TITLE_CUR_TILE 62                 ; title chooser brackets (text colors)
 
 ; =====================================================================
 ;  intro driver (port of sibling asm/intro.asm, JSR interface)
@@ -1821,7 +1830,7 @@ TitleEnter:
 .ENDIF
     jsr MnLoadArt
     jsr MtClear
-    jsr TitleSprites
+    jsl TitleSpritesFar
     sep #$20
     .ACCU 8
     rep #$20                             ; S_WAIT is a word: a byte store
@@ -1830,6 +1839,10 @@ TitleEnter:
     sep #$20
     .ACCU 8
     stz.w S_BLINK
+    stz.w TITLE_CHOICE                    ; title always starts at PRESS START
+    lda #1
+    sta.w ROSTER_MODE                     ; unattended attract demo = SNESFEST
+    sta.w TITLE_SEL                       ; chooser default = SNESFEST
     stz FP+F_DMAREQ                       ; kill stale sprite uploads
     stz FP+F_DMAREQ+FP2OFS
     lda #SONG_CIPHERB.b
@@ -1840,138 +1853,18 @@ TitleEnter:
     jsr ConsumePadEdges
     rts
 
-; draw the PRESS 1P OR 2P START row (20 cells at oamtop 0..79)
-TitleSprites:
-    php
-    sep #$20
-    .ACCU 8
-    lda #0
-    sta.l $4200                           ; NMI off: lib ISR clobbers DP scratch
-    lda #$80.b
-    sta.l $2100                           ; blank for CGRAM/OAM setup
-    jsl TitlePaletteFar
-    jsl TitleRingFar                      ; black outline behind the texts
-    rep #$20
-    .ACCU 16
-    lda #48.w                             ; centre the 20-cell prompt
-    sta.b scr0
-    lda #152.w                            ; middle of the gap between THE
-    sta.b scr1                            ;   SNESFEST (y<=134) and SNK (178)
-    lda #StrStart.w
-    sta.b scr2
-    sep #$20
-    .ACCU 8
-    lda #:StrStart
-    sta.b scr2+2
-    lda #$38.b                            ; prio3, OBJ pal4: orange prompt
-    sta.b scr4
-    jsr MtStr
-    ; one compact credit row sits in the black strip directly below the
-    ; baked-in SNK CORP OF AMERICA 1998 line.
-    rep #$20
-    .ACCU 16
-    lda #16.w                             ; SNK logo's left edge
-    sta.b scr0
-    lda #206.w                            ; below the art's (C) SNK line (<=198)
-    sta.b scr1
-    lda #TitleCredit2.w
-    sta.b scr2
-    sep #$20
-    .ACCU 8
-    lda #:TitleCredit2
-    sta.b scr2+2
-    jsr MtStr                             ; scr4 still $38 (MtStr only reads
-                                          ;   it): same orange as the prompt.
-                                          ;   Those 4 bytes pay for the jsl:
-                                          ;   bank 50 has no slack.
-    jsl TitleVersionFar                   ; VERSION, top right (fight.asm)
-    sep #$20
-    .ACCU 8
-    lda #$0F.b
-    sta.l $2100                           ; display on with the new palette
-    lda #$81.b
-    sta.l $4200
-    plp
-    rts
-
-; real title (gs 0 + nextflag 0); intermission/banner paths (nextflag
-; 1/2) keep the old TitleTick behaviour
+; Title prompt, roster chooser and tick live in bank 126 (SelMoveCode):
+; the FightMenuTail window ($70BF-$7FFF) is full.  Near callers keep the
+; same names through these thin bridges.
 TitleTickNew:
-    sep #$20
-    .ACCU 8
-    lda.b TITLE_RELOAD
-    beq +
-    dec a                                 ; A=1 -> 0 (title art selector)
-    sta.b TITLE_RELOAD
-    jsr MnLoadArt
-+   rep #$20
-    .ACCU 16
-    lda FP+F_JOYPR.w                      ; either pad's edges
-    ora FP+F_JOYPR+FP2OFS.w
-    sta.b scr0
-    and #(JOY_ST|JOY_A|JOY_B).w
-    beq TTN_nostrt
-    sep #$20
-    .ACCU 8
-    lda #SFX_SELECT.b
-    jsr SfxPlay
-    jmp MenuEnter
-TTN_nostrt:
-    lda.b scr0                            ; any edge resets the idle timer
-    bne TTN_reset
-    rep #$20
-    .ACCU 16
-    inc.w S_WAIT                          ; one complete 16-bit tick per frame
-    lda.w S_WAIT
-    cmp #1330.w
-    bcc TTN_wait_valid
-    beq TTN_idle_done
-    ; Scratch may contain an old/uninitialized value after a warm reset.
-    ; Do not interpret values beyond the deadline as elapsed idle time.
-    stz.w S_WAIT
-    bra TTN_blink
-TTN_wait_valid:
-    ; Let Cipher Beta's 1329-frame sequence finish before restarting it.
-    bra TTN_blink
-TTN_idle_done:
-    sep #$20
-    .ACCU 8
-    jmp DemoEnter
-TTN_reset:
-    rep #$20
-    .ACCU 16
-    stz.w S_WAIT
-TTN_blink:
-    ; blink at ~1 Hz: framecnt bit5 flips the text row on/off.  The palette
-    ; is re-asserted every frame above, so the visible phase is always gold.
-    sep #$20
-    .ACCU 8
-    lda.b framecnt
-    and #$20.b
-    lsr a
-    lsr a
-    lsr a
-    lsr a
-    lsr a                                 ; 0/1
-    cmp.w S_BLINK
-    beq TTN_out
-    sta.w S_BLINK
-    ldx #0                                ; toggle y on the 20 prompt cells
--   lda.w OAMBUF+1,x
-    cmp #$F0.b
-    beq +
-    lda #$F0.b                            ; hide
-    bra ++
-+   lda #152.b                            ; show at y=152 (TitleSprites)
-++  sta.w OAMBUF+1,x
-    inx
-    inx
-    inx
-    inx
-    cpx #80.w
-    bne -
-TTN_out:
+    jsl TitleTickNewFar
     rts
+DemoEnterFar:
+    jsr DemoEnter
+    rtl
+MenuEnterFar:
+    jsr MenuEnter
+    rtl
 
 ; ---- attract demo: title idle -> random CPU vs CPU bout -> opening intro ---
 ; The idle title used to cut straight to OpnEnter.  It now runs one exhibition
@@ -2374,6 +2267,16 @@ MTS_side_done:
 ++  tax
     lda.l CpuPool,x
     sta.b sel2
+    lda.w ROSTER_MODE
+    bne MTS_chk_msu
+    lda.b sel2
+    cmp #(ARCADE_GUEST_ID).b             ; ARCADE: original roster only
+    bcc MTS_chk_msu
+    dec.b scr5
+    beq MTS_cpu_fallback
+    inc.b rframe
+    bra MTS_side_done
+MTS_chk_msu:
     lda.b msuok
     bne MTS_cpu_legal                   ; MSU-1: every pool char is legal
     ldx.b sel2
@@ -2389,12 +2292,17 @@ MTS_cpu_fallback:
 MTS_cfb_scan:
     lda.l RomFlags,x
     bne MTS_cfb_found
+MTS_cfb_next:
     inx
     cpx #NROSTER.b
     bcc MTS_cfb_scan
     ldx #0
 MTS_cfb_found:
-    stx.b sel2
+    lda.w ROSTER_MODE
+    bne +
+    cpx #(ARCADE_GUEST_ID).b
+    bcs MTS_cfb_next                     ; ARCADE: skip guest/extra ids
++   stx.b sel2
 MTS_cpu_legal:
     rep #$10
     .INDEX 16
@@ -3400,6 +3308,8 @@ SurvOrochiInjectFar:
     .ACCU 8
     rep #$10
     .INDEX 16
+    lda.w ROSTER_MODE
+    beq SOI_out                           ; ARCADE: no extra CPU opponents
     lda.b msuok
     beq SOI_out
     lda.w SURV_COUNT
@@ -3424,6 +3334,8 @@ SOI_out:
 CampOrochiRoute:
     sep #$20
     .ACCU 8
+    lda.w ROSTER_MODE
+    beq COR_out                           ; ARCADE: no Orochi route
     lda.b msuok
     beq COR_out
     lda.w G_MODE
@@ -3701,7 +3613,7 @@ OrochiPickFar:
     sta.b scr3
     lda.b msuok
     beq OPF_none
-    cpx #0
+    cpx #0                                ; ARCADE keeps L = Orochi forms
     bne OPF_p2
     lda.b cpu1
     bra OPF_cpu
@@ -3731,7 +3643,10 @@ OPF_chris:
     cmp #(JOY_L|JOY_R).w
     sep #$20
     .ACCU 8
-    beq OPF_orochi
+    bne OPF_chris_l
+    lda.w ROSTER_MODE
+    bne OPF_orochi                        ; SNESFEST: L+R = Orochi
+OPF_chris_l:                              ; ARCADE L+R: L held -> O.Chris
     rep #$20
     .ACCU 16
     lda FP+F_JOY,x

@@ -14681,6 +14681,15 @@ def build_char(name, cfg, global_pal=None):
         for _r in _cmdn:
             if _r[1] == 320:
                 cfg.setdefault("extra_trans", []).append((_r[0], 17, 1, 0))
+    # Mai's Koku Gyaku (f+B, mstate 250) hops at Time 17 and the source
+    # leaves for its landing state 251 on `Vel Y + Pos Y >= 0`, a form the
+    # TransTab extractor does not read.  The kick then held its last (-1)
+    # frame on the floor for about two seconds.  Land into S_LAND on descent,
+    # like the Naraku Otoshi above.
+    if name == "mai":
+        for _r in _cmdn:
+            if _r[1] == 250:
+                cfg.setdefault("extra_trans", []).append((_r[0], 17, 1, 0))
     for _sid, _state, _anim in [_r[:3] for _r in _cmdn
                                 if _r[0] not in cfg["moves"]]:
         cfg["moves"][_sid] = _state

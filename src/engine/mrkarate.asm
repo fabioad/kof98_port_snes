@@ -21,6 +21,13 @@ MkResetFar:
 ; the side is latched so the round sanitizer can tell a real pick apart from
 ; a form the CPU was never allowed to choose.
 MkSelectFar:
+    pha
+    lda.w ROSTER_MODE
+    bne MKSEL_roster_ok
+    pla                                   ; ARCADE: only original picks
+    jmp MKSEL_out
+MKSEL_roster_ok:
+    pla
 MKSEL_chunli_start:
     ; Li-Fen (Lin Fen): L+R held while picking Chun-Li selects the hidden
     ; 18-year-old alternate.  Her tiles stream from MSU-1, so without the
@@ -154,6 +161,14 @@ MKSEL_out:
     lda.b cpu1
     bne MKSEL_ret_pla
     pla
+    pha
+    lda.w ROSTER_MODE
+    bne MKSEL_kyo_check
+MKSEL_arc_kyo:
+    pla                                   ; ARCADE: no Kyo EX variants
+    bra MKSEL_save
+MKSEL_kyo_check:
+    pla
     cmp #KYO_BASE_ID.b
     bne MKSEL_save
     lda.b msuok
@@ -252,77 +267,8 @@ MKST_no:
     rtl
 
 ; Called at confrontation 6 only. Survivor intentionally has no secret route.
-MkChooseBossFar:
-    sep #$20
-    .ACCU 8
-    lda.w G_MODE
-    cmp #1
-    beq +
-    cmp #2
-    bne MKCB_no
-+   lda.b msuok
-    beq MKCB_no
-    lda.b cpu1
-    and.b cpu2
-    bne MKCB_no
-    lda.w MK_LOST
-    beq MKCB_yes
-    rep #$30
-    .ACCU 16
-    .INDEX 16
-    ldx #0
-    lda.w C_HUMAN_SIDE
-    and #$00FF.w
-    beq +
-    ldx #FP2OFS.w
-+   lda FP+F_JOY,x
-    and #(JOY_L|JOY_R|JOY_A).w
-    cmp #(JOY_L|JOY_R|JOY_A).w
-    sep #$20
-    .ACCU 8
-    bne MKCB_no
-MKCB_yes:
-    lda #1
-    sta.w MK_BOSS
-    stz.w MK_SEEN
-    stz.w MK_MUSIC
-    lda #5
-    sta.w C_STAGE
-    lda.w G_MODE
-    cmp #2
-    beq MKCB_team
-    lda.w C_HUMAN_SIDE
-    bne +
-    lda #MRKARATE_ID.b
-    sta.b sel2
-    bra MKCB_done
-+   lda #MRKARATE_ID.b
-    sta.b sel1
-    bra MKCB_done
-MKCB_team:
-    lda.w C_HUMAN_SIDE
-    bne +
-    lda #MRKARATE_ID.b
-    sta.w T_TEAM2
-    sta.w T_TEAM2+1
-    bra ++
-+   lda #MRKARATE_ID.b
-    sta.w T_TEAM1
-    sta.w T_TEAM1+1
-++  stz.w T_I1
-    stz.w T_I2
-    lda #2
-    sta.w T_N2
-MKCB_done:
-    rep #$10
-    .INDEX 16
-    sec
-    rtl
-MKCB_no:
-    rep #$10
-    .INDEX 16
-    clc
-    rtl
+; Moved to bank 126 (see fight.asm SelMoveCode): MrKarateCode's bank 122 low
+; half is exactly full.
 
 ; Record every lost round, including individual team members and
 ; continues. Carry set means this routine handled the secret solo scoring.

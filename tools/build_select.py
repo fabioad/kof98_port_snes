@@ -51,7 +51,7 @@ ROSTER = [
     ("Kyo-KOF98/Kyo.sff",            3),   # 0  KYO    mid row0 col0
     ("Iori-KOF98/Iori.sff",          6),   # 1  IORI   right row0 col0
     ("Shingo-KOF98/Shingo.sff",      36),  # 2  SHINGO bottom row left
-    ("Rugal-KOF98/OmegaRugal.sff",   37),  # 3  RUGAL  bottom row center
+    ("Rugal-KOF98/OmegaRugal.sff",   38),  # 3  RUGAL  bottom row right
     ("Saisyu-KOF98/Saisyu.sff",      12),  # 4  SAISYU mid row1 col0
     ("Heidern-KOF98/Heidern.sff",    13),  # 5  HEIDERN mid row1 col1
     ("Takuma-KOF98/Takuma.sff",      14),  # 6  TAKUMA mid row1 col2
@@ -62,7 +62,7 @@ ROSTER = [
     ("Vice-KOF98/Vice.sff",          8),   # 11 VICE   right row0 col2
     ("Benimaru-KOF98/Benimaru.sff",  4),   # 12 BENIMARU mid row0 col1
     ("Daimon-KOF98/Daimon.sff",      5),   # 13 DAIMON mid row0 col2
-    ("Rugal-KOF98/OmegaRugal.sff",   37, True),  # 14 hidden O.RUGAL
+    ("Rugal-KOF98/OmegaRugal.sff",   38, True),  # 14 hidden O.RUGAL
     # --- mass MSU import (ids 15-42, NEW_CHARS order) ---
     (_nsff("terry"),                 0),   # 15 TERRY   left row0
     (_nsff("andy"),                  1),   # 16 ANDY
@@ -91,7 +91,7 @@ ROSTER = [
     (_nsff("geese"),                 39),  # 39 GEESE   boss window L
     (_nsff("krauser"),               40),  # 40 KRAUSER
     (_nsff("mrbig"),                 41),  # 41 MR.BIG
-    (_nsff("eiji"),                  38),  # 42 EIJI    next to Rugal
+    (_nsff("eiji"),                  37),  # 42 EIJI    next to Shingo
     (_nsff("vega"),                  42),  # 43 VEGA    beside Mr. Big
     (_nsff("ryu"),                   43),  # 44 RYU     lower-right top-left
     (_nsff("ken"),                   44),  # 45 KEN
@@ -608,88 +608,158 @@ def main():
     while len(pals) < 8:
         pals.append([(0, 0, 0)] * 15)
 
+    # ---- ARCADE select variant: hide everything not in the KOF98 arcade ----
+    # Char ids >= ARCADE_GUEST_ID (Geese, Krauser, Mr. Big, Eiji and every
+    # guest/extra) and empty cells keep their boxes transparent in ARCADE
+    # mode so the scrolling BG2 backdrop shows through.  Must match
+    # ARCADE_GUEST_ID in src/engine/menucore.asm.
+    ARCADE_GUEST_ID = 39
+    cell_chr = {cell: cid for cid, cell in vis}
+    bga = Image.new("RGB", (256, 224), BG_KEY)
+    dra = ImageDraw.Draw(bga)
+    # Eiji's cell (between Shingo and Rugal) becomes the arcade "?" random
+    # select box.  Must match ARCADE_RANDOM_CHR in src/engine/menucore.asm.
+    ARCADE_RANDOM_CHR = 42
+    random_cell = ROSTER[ARCADE_RANDOM_CHR][1]
+    assert cell_chr.get(random_cell) == ARCADE_RANDOM_CHR
+    for idx, box in enumerate(cells):
+        if cell_chr.get(idx, 255) < ARCADE_GUEST_ID or idx == random_cell:
+            dra.rectangle(box, fill=CELL_COLORS[1],
+                          outline=CELL_COLORS[0], width=1)
+    vis_arcade = [(cid, cell) for cid, cell in vis if cid < ARCADE_GUEST_ID]
+    # Pixel-art "?" in the PLAYER SELECT colors (both are pinned art colors).
+    # It must stay inside the 8px tiles no neighbor portrait shares, so the
+    # glyph is kept within x 120..135 / y 144..159 for the current layout.
+    QMARK = [".######.",
+             "########",
+             "##....##",
+             "......##",
+             ".....###",
+             "....###.",
+             "...###..",
+             "...##...",
+             "...##...",
+             "........",
+             "...##...",
+             "...##..."]
+    rbox = cells[random_cell]
+    qx = (rbox[0] + rbox[2] + 1) // 2 - len(QMARK[0]) // 2
+    qy = 147
+    qpx = bga.load()
+    on = {(qx + x, qy + y) for y, row in enumerate(QMARK)
+          for x, ch in enumerate(row) if ch == "#"}
+    for (x, y) in on:
+        for ox, oy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            if (x + ox, y + oy) not in on:
+                qpx[x + ox, y + oy] = (2, 6, 20)
+    for (x, y) in on:
+        qpx[x, y] = (255, 238, 170)
+    qxs = [p[0] for p in on]
+    qys = [p[1] for p in on]
+    assert min(qxs) - 1 >= 120 and max(qxs) + 1 <= 135, (min(qxs), max(qxs))
+    assert min(qys) - 1 >= 144 and max(qys) + 1 <= 159, (min(qys), max(qys))
+    for cid, cell in vis_arcade:
+        box = cells[cell]
+        bga.paste(faces_px[cid], (box[0] + 1, box[1] + 1), faces_px[cid])
+    draw_centered(bga, glyphs, "PLAYER SELECT", 128, 199,
+                  (255, 238, 170), (2, 6, 20))
+    dra = ImageDraw.Draw(bga)
+    for x0, x1 in ((4, 76), (180, 252)):
+        dra.rectangle([x0, 194, x1, 212], outline=(230, 180, 40))
+
     # ---- tile pool -------------------------------------------------------
     ts = TileSet()
-    mapw = [0] * (32 * 32)
 
     # art: whole composed frame quantized once to 15 colors -> pal0
     bpx = bgi.load()
+    bpx_arc = bga.load()
     art_lookup = {color: 1 + min(range(len(ART_COLORS)), key=lambda i:
                                 sum((color[c] - ART_COLORS[i][c]) ** 2
                                     for c in range(3)))
-                  for color in set(bgi.getdata())}
+                  for color in set(bgi.getdata()) | set(bga.getdata())}
     art_lookup[BG_KEY] = 0                  # transparent: BG2 shows through
-    # pixels of cell interiors that belong to a char pal get written later
-    for ty in range(28):
-        for tx in range(32):
-            px = [art_lookup[bpx[tx * 8 + x, ty * 8 + y]]
-                  for y in range(8) for x in range(8)]
-            mapw[ty * 32 + tx] = ts.append(px)
+
+    def base_map(px):
+        mp = [0] * (32 * 32)
+        # pixels of cell interiors that belong to a char pal get written later
+        for ty in range(28):
+            for tx in range(32):
+                cell_px = [art_lookup[px[tx * 8 + x, ty * 8 + y]]
+                           for y in range(8) for x in range(8)]
+                mp[ty * 32 + tx] = ts.append(cell_px)
+        return mp
 
     # Cells do not line up to the 8px SNES tile grid. Adjacent portraits can
     # therefore share a tile; compose each tile once so processing a later
     # cell cannot erase pixels from the previous one.
-    owners = {}                 # (x,y) -> (charid, local_x, local_y)
-    tile_candidates = {}        # (tx,ty) -> {charid: opaque pixel count}
-    for cid, cell in vis:
-        box = cells[cell]
-        iw, ih = box[2] - box[0] - 1, box[3] - box[1] - 1
-        for iy in range(ih):
-            for ix in range(iw):
-                gx, gy = box[0] + 1 + ix, box[1] + 1 + iy
-                owners[(gx, gy)] = (cid, ix, iy)
-                if faces_px[cid].getpixel((ix, iy))[3] >= 128:
-                    key = (gx // 8, gy // 8)
-                    by_char = tile_candidates.setdefault(key, {})
-                    by_char[cid] = by_char.get(cid, 0) + 1
-    for cid, cell in vis:
-        box = cells[cell]
-        x0 = max(0, box[0] - 1) // 8
-        y0 = max(0, box[1] - 1) // 8
-        x1 = min(255, box[2] + 1) // 8
-        y1 = min(223, box[3] + 1) // 8
-        for ty in range(y0, y1 + 1):
-            for tx in range(x0, x1 + 1):
-                tile_candidates.setdefault((tx, ty), {}).setdefault(cid, 0)
+    def patch_cells(mp, vis_list, px):
+        owners = {}             # (x,y) -> (charid, local_x, local_y)
+        tile_candidates = {}    # (tx,ty) -> {charid: opaque pixel count}
+        for cid, cell in vis_list:
+            box = cells[cell]
+            iw, ih = box[2] - box[0] - 1, box[3] - box[1] - 1
+            for iy in range(ih):
+                for ix in range(iw):
+                    gx, gy = box[0] + 1 + ix, box[1] + 1 + iy
+                    owners[(gx, gy)] = (cid, ix, iy)
+                    if faces_px[cid].getpixel((ix, iy))[3] >= 128:
+                        key = (gx // 8, gy // 8)
+                        by_char = tile_candidates.setdefault(key, {})
+                        by_char[cid] = by_char.get(cid, 0) + 1
+        for cid, cell in vis_list:
+            box = cells[cell]
+            x0 = max(0, box[0] - 1) // 8
+            y0 = max(0, box[1] - 1) // 8
+            x1 = min(255, box[2] + 1) // 8
+            y1 = min(223, box[3] + 1) // 8
+            for ty in range(y0, y1 + 1):
+                for tx in range(x0, x1 + 1):
+                    tile_candidates.setdefault((tx, ty), {}).setdefault(cid, 0)
 
-    for (tx, ty), candidates in tile_candidates.items():
-        # A shared tile gets the palette used by the most visible pixels.
-        # Colors from another portrait are mapped to the nearest available
-        # icon color in this tile's palette, preserving its silhouette.
-        cid = max(candidates, key=candidates.get)
-        pidx = group_of[cid]
-        icon_colors = pals[pidx][len(CELL_COLORS):15]
-        outpx = []
-        for y in range(8):
-            for x in range(8):
-                gx, gy = tx * 8 + x, ty * 8 + y
-                owner = owners.get((gx, gy))
-                if owner:
-                    owner_cid, ix, iy = owner
-                    ic = faces_px[owner_cid].getpixel((ix, iy))
-                    if ic[3] < 128:
-                        outpx.append(2)      # transparent -> orange
-                    elif group_of[owner_cid] == pidx:
-                        iw = faces_px[owner_cid].width
-                        outpx.append(cell_palidx[owner_cid][iy * iw + ix])
+        for (tx, ty), candidates in tile_candidates.items():
+            # A shared tile gets the palette used by the most visible pixels.
+            # Colors from another portrait are mapped to the nearest available
+            # icon color in this tile's palette, preserving its silhouette.
+            cid = max(candidates, key=candidates.get)
+            pidx = group_of[cid]
+            icon_colors = pals[pidx][len(CELL_COLORS):15]
+            outpx = []
+            for y in range(8):
+                for x in range(8):
+                    gx, gy = tx * 8 + x, ty * 8 + y
+                    owner = owners.get((gx, gy))
+                    if owner:
+                        owner_cid, ix, iy = owner
+                        ic = faces_px[owner_cid].getpixel((ix, iy))
+                        if ic[3] < 128:
+                            outpx.append(2)      # transparent -> orange
+                        elif group_of[owner_cid] == pidx:
+                            iw = faces_px[owner_cid].width
+                            outpx.append(cell_palidx[owner_cid][iy * iw + ix])
+                        else:
+                            nearest = min(range(len(icon_colors)),
+                                          key=lambda i:
+                                          sum((ic[c] - icon_colors[i][c]) ** 2
+                                              for c in range(3)))
+                            outpx.append(nearest + ICON_FIRST)
                     else:
-                        nearest = min(range(len(icon_colors)), key=lambda i:
-                                      sum((ic[c] - icon_colors[i][c]) ** 2
+                        p = px[gx, gy]
+                        if p == BG_KEY:
+                            outpx.append(0)      # scrolling backdrop
+                            continue
+                        # Keep the actual one-pixel border; replacing the tile
+                        # margin with a solid color made thick frames.
+                        nearest = min(range(15), key=lambda i:
+                                      sum((p[c] - pals[pidx][i][c]) ** 2
                                           for c in range(3)))
-                        outpx.append(nearest + ICON_FIRST)
-                else:
-                    p = bpx[gx, gy]
-                    if p == BG_KEY:
-                        outpx.append(0)      # scrolling backdrop
-                        continue
-                    # Keep the actual one-pixel border; replacing the tile
-                    # margin with a solid color made thick frames.
-                    nearest = min(range(15), key=lambda i:
-                                  sum((p[c] - pals[pidx][i][c]) ** 2
-                                      for c in range(3)))
-                    outpx.append(nearest + 1)
-        t = ts.append(outpx)
-        mapw[ty * 32 + tx] = (t, pidx)
+                        outpx.append(nearest + 1)
+            t = ts.append(outpx)
+            mp[ty * 32 + tx] = (t, pidx)
+
+    mapw = base_map(bpx)
+    patch_cells(mapw, vis, bpx)
+    mapw_arc = base_map(bpx_arc)
+    patch_cells(mapw_arc, vis_arcade, bpx_arc)
 
     # Discard art tiles replaced by portrait patches. Without compaction
     # the 50-cell screen exceeded the 10-bit tile index and corrupted the
@@ -698,17 +768,20 @@ def main():
     # (Palette bits are attached only after compacting below.)
     remap = {}
     compact = []
-    for i, word in enumerate(mapw):
-        tile, palette = word if isinstance(word, tuple) else (word, 0)
-        if tile not in remap:
-            remap[tile] = len(compact)
-            compact.append(ts.tiles[tile])
-        mapw[i] = remap[tile] | (palette << 10)
+    maps = [mapw, mapw_arc]
+    for mp in maps:
+        for i, word in enumerate(mp):
+            tile, palette = word if isinstance(word, tuple) else (word, 0)
+            if tile not in remap:
+                remap[tile] = len(compact)
+                compact.append(ts.tiles[tile])
+            mp[i] = remap[tile] | (palette << 10)
     ts.tiles = compact
     assert len(ts.tiles) <= 1024, "select screen exceeds SNES 10-bit tile indices"
 
     chr_b = ts.blob()
     map_b = b"".join(struct.pack("<H", w) for w in mapw)
+    map_arc_b = b"".join(struct.pack("<H", w) for w in mapw_arc)
 
     # BG palette file: pal0 art + pals 1-7 grouped icon pals (built above)
     # CGRAM 0 (backdrop, i.e. BG2 color 0) is the gradient's black centre.
@@ -831,6 +904,7 @@ def main():
 
     open(os.path.join(DST, "select.chr"), "wb").write(chr_b)
     open(os.path.join(DST, "select.map"), "wb").write(map_b)
+    open(os.path.join(DST, "select_arcade.map"), "wb").write(map_arc_b)
     open(os.path.join(DST, "select.pal"), "wb").write(bytes(pal_b))
     open(os.path.join(DST, "selbg.chr"), "wb").write(bg2_chr)
     open(os.path.join(DST, "selbg.map"), "wb").write(bg2_map)

@@ -70,6 +70,14 @@ def boot_select(core, item=1):
     wait(core, lambda: core.word(GS) == 0, "title")
     core.step(60)
     tap(core, START)
+    # PRESS START opens the ARCADE/SNESFEST chooser (TITLE_CHOICE $F1CD);
+    # confirm its default (SNESFEST, full roster) to reach the mode menu.
+    for _ in range(10):
+        if core.word(GS) == 6:
+            break
+        core.step(20)
+        if core.ram[0xF1CD] == 1:
+            tap(core, START)
     wait(core, lambda: core.word(GS) == 6, "mode menu")
     core.ram[0xF070] = item
     tap(core, START)
