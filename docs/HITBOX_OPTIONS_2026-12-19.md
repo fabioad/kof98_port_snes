@@ -136,7 +136,7 @@ mas em execução normal o jogo agora apresenta todos os quadros.
 
 `python3 tools/capture_hitbox_showcase.py --output work/videos/hitbox_showcase_2026-12-19.mp4`
 
-Saída: `work/videos/hitbox_showcase_2026-12-19.mp4` (22,5 min, 306 MB, 81.292 quadros, 32 cenas com K.O.) e `.json` ao lado, com
+Saída: `work/videos/hitbox_showcase_2026-12-19.mp4` (22,5 min, 334 MB, 81.260 quadros, 32 cenas com K.O., razão de tempo 1,021) e `.json` ao lado, com
 cabeçalho em duas linhas por cena (`NN/32  P1 vs P2` e
 `HITBOX ON • 1 ROUND • CPU vs CPU`), imagem de jogo 512×448 (2× nearest)
 com faixa de cabeçalho, total 512×504, e áudio reacelerado pelo fator de
