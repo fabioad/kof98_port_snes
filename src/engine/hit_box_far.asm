@@ -50,6 +50,13 @@ BoxDecode:
     sta scr3
     rts
 
+; The visual overlay lives in another ROM bank, but decodes the very same
+; authored compact/wide records as the combat engine.
+BoxDecodeFar:
+    jsr BoxDecode
+    rtl
+
+
 ; The same, in the FIGHTER SCALE in effect.  Clobbers X.
 BoxDecodeS:
     jsr BoxDecode

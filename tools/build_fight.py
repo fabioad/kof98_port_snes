@@ -2170,6 +2170,41 @@ POST_CAL_REACTIVATED_DISABLED = {}
 # Keys use the same names as the CHARS entry (hitdef_override, slice_damage,
 # hit_soft_resets, slice_no_fall, extra_trans, cmd_extra, cmd_priority...).
 POST_CAL_TWEAKS = {}
+# Far standing normals that the import wired to the source's CLOSE states
+# (KOF '98 UMFE check, tools/neogeo/umfe_compare.py, 2026-12-18).  The MAME
+# arcade boxes and frame data match these states exactly:
+#   mai     the source CMD picks 200/210/220/230 at point blank and
+#           205/215/225/235 at range; the import had them backwards.
+#   yuri    state 200/202/204/206 ChangeState to 201/203/205/207 at range
+#           (p2bodydist), a redirect the native tables do not run.
+#   ralf    same redirect as Yuri: 202/204/206 -> 203/205/207 at range.
+#   mature  s.C / s.D at range are 211 / 231 (210 / 230 are the close ones).
+#   kensou  kensou.cmd: B at range is 220; 230 is the point-blank kick.
+# Applied after apply_profile, like the other late tweaks, so the existing
+# calibration profiles stay valid (they correct by source state).
+UMFE_FAR_NORMALS = {
+    "mai": {5: 205, 6: 215, 7: 225, 8: 235},
+    "yuri": {5: 201, 6: 203, 7: 205, 8: 207},
+    "ralf": {6: 203, 7: 205, 8: 207},
+    "mature": {6: 211, 8: 231},
+    "kensou": {7: 220},
+}
+# The source CMD still names the old far states (Ralf/Yuri's 202/204/206,
+# Kensou's B 230); cmd_remap points them at the state that now owns the far
+# normal so ButtonTab and the command rules still resolve to the same sid.
+UMFE_CMD_REMAP = {
+    "mai": {200: 205, 210: 215, 220: 225, 230: 235},
+    "yuri": {200: 201, 202: 203, 204: 205, 206: 207},
+    "ralf": {202: 203, 204: 205, 206: 207},
+    "mature": {210: 211, 230: 231},
+    "kensou": {230: 220},
+}
+for _name, _far in UMFE_FAR_NORMALS.items():
+    if _name in CHARS:
+        _tw = POST_CAL_TWEAKS.setdefault(_name, {})
+        _tw.setdefault("anims", {}).update(_far)
+        _tw.setdefault("moves", {}).update(_far)
+        _tw.setdefault("cmd_remap", {}).update(UMFE_CMD_REMAP.get(_name, {}))
 # Projectile rows that only exist for post-calibration moves.  sid ->
 # (vx, damage, guard mask).
 POST_CAL_PROJS = {}
@@ -13092,15 +13127,140 @@ NORMAL_COMBO_EASE = {
 _KYO_DAMAGE_PROFILE = None
 
 
+# KOF '98 UMFE system data, measured on the MAME arcade for the 33 fighters
+# with a savestate (tools/neogeo/umfe_measure.py, 2026-12-18): after the
+# 11-tick hitstop, lights stun 11 on hit / 9 on guard, heavies 19 / 17, the
+# CD 21 on guard.  Deep jump-ins follow the same classes (a jump heavy that
+# connects high, early in the jump, stuns only 11 -- not modelled).
+UMFE_HITSTUN = {True: 11, False: 19}           # light? -> ticks
+_UMFE_BOX_FILE = os.path.join(ROOT, "tools", "umfe_attack_boxes.json")
+UMFE_ATTACK_BOXES = (json.load(open(_UMFE_BOX_FILE))
+                     if os.path.isfile(_UMFE_BOX_FILE) else {})
+_UMFE_ANIM_FILE = os.path.join(ROOT, "tools", "umfe_normal_anims.json")
+UMFE_NORMAL_ANIMS = (json.load(open(_UMFE_ANIM_FILE))
+                     if os.path.isfile(_UMFE_ANIM_FILE) else {})
+# Hurtboxes outside the attacks (stand, walk, crouch, jumps, run, backdash,
+# guard, hit reactions), measured per element (tools/neogeo/umfe_poses.py).
+_UMFE_POSE_FILE = os.path.join(ROOT, "tools", "umfe_pose_hurt.json")
+UMFE_POSE_HURT = (json.load(open(_UMFE_POSE_FILE))
+                  if os.path.isfile(_UMFE_POSE_FILE) else {})
+# Close normals (tools/neogeo/umfe_anims.py): the far clip's elements on the
+# arcade close timing/boxes, emitted as a second body per sid 5-8.
+_UMFE_CLOSE_FILE = os.path.join(ROOT, "tools", "umfe_close_anims.json")
+UMFE_CLOSE_ANIMS = (json.load(open(_UMFE_CLOSE_FILE))
+                    if os.path.isfile(_UMFE_CLOSE_FILE) else {})
+# Close bodies left out for bank space: Mature's tables fill the tail of
+# bank 59 (MATURE_ORG) to the byte; her close C is an approximate fit
+# (more wind-up elements than the arcade's startup ticks) anyway.
+UMFE_CLOSE_SKIP = {"mature": {6}}
+# Specials and supers: ticks the victim stays stuck after the last guarded
+# contact (hitstop + blockstun), measured per move in the arcade
+# (tools/neogeo/umfe_specials.py).
+_UMFE_SPECIAL_FILE = os.path.join(ROOT, "tools", "umfe_special_guard.json")
+UMFE_SPECIAL_GUARD = (json.load(open(_UMFE_SPECIAL_FILE))
+                      if os.path.isfile(_UMFE_SPECIAL_FILE) else {})
+UMFE_GUARDSTUN = {True: 9, False: 17}
+UMFE_CD_GUARDSTUN = 21
+UMFE_COMMAND_STUN = (19, 17)                   # command normals: hit, guard
+CD_SID = 67
+
+
+def pack_hittime(row):
+    """HitTimeTab word: hitstun | blockstun << 8 (0 = same as hitstun)."""
+    hit = max(0, min(255, int(row.get("hittime", 0))))
+    guard = max(0, min(255, int(row.get("guardtime", 0) or 0)))
+    return hit | guard << 8
+
+
+def move_pause(row, sid, cfg):
+    """Global freeze on contact, as emitted in <name>PauseTab (a split
+    byte, bit7, for the supers of UMFE_SPECIAL_GUARD: see pause_ticks)."""
+    if row.get("umfe_pause") is not None:
+        return row["umfe_pause"]
+    pause = row.get("p1gpause", 0) if row.get("guard") else \
+        row.get("p1pause", 0)
+    if sid == 74 and row.get("throw") and not pause:
+        pause = cfg.get("throw_grab_pause", NORMAL_THROW_GRAB_PAUSE)
+    return pause
+
+
+# Split PauseTab byte (src/engine/close_normals.asm PauseSplitFar): bit7,
+# bits 5-6 = per-hit class, bits 0-4 = final (launching) contact / 2.
+PAUSE_CLASSES = (1, 2, 7, 11)
+UMFE_FREEZE_MAX = 62
+UMFE_HIT_RULE = 30          # specials on hit: 11 hitstop + 19 hitstun
+
+
+def pause_ticks(byte):
+    """Ticks of the hitstop on every contact but a super's final one."""
+    return PAUSE_CLASSES[(byte >> 5) & 3] if byte & 0x80 else byte
+
+
+def umfe_pause(meas, sid):
+    """Arcade hitstop as a PauseTab byte, or None to keep the source's.
+
+    hit_stops lists the hitstop of every contact on hit (attacker timer and
+    victim both frozen).  1 means nothing froze: shots, whose contact the
+    engine does not pause anyway, keep the source value.  A super whose
+    earlier hits stop briefly and whose final contact freezes long (Kyo's
+    Mu Shiki: 1, 1, 2, 50) gets the split byte; everything else the stop
+    of its last contact."""
+    stops = meas.get("hit_stops") or []
+    if not stops or max(stops) <= 1:
+        return None
+    last = min(stops[-1], UMFE_FREEZE_MAX)
+    mids = sorted(stops[:-1])
+    if 85 <= sid <= 89 and mids:
+        per = mids[len(mids) // 2]
+        if abs(last - per) > 3:
+            cls = min(range(4), key=lambda i: abs(PAUSE_CLASSES[i] - per))
+            return 0x80 | cls << 5 | (last + 1) // 2
+    return min(last, 0x7F)
+
+
+def apply_special_guard(rows, name, cfg):
+    """Arcade hitstop, guard time and hit time for the specials and supers.
+
+    The port freezes both fighters for the move's pause and only then counts
+    the stun, so each stun is the arcade total minus that pause: the guard
+    total always (measured, or the 28-tick rule), the hit total when the
+    victim recovered on its feet in the arcade (measured, or the 30-tick
+    rule for a move without a knockdown).  Projectile hits keep the
+    projectile engine's own timers (PROJ_GUARD_STUN / PROJ_HIT_STUN)."""
+    for sid, meas in UMFE_SPECIAL_GUARD.get(name, {}).items():
+        sid = int(sid)
+        if sid >= len(rows) or not rows[sid].get("hittime"):
+            continue
+        row = dict(rows[sid])
+        byte = None if meas.get("rule") else umfe_pause(meas, sid)
+        if byte is not None:
+            row["umfe_pause"] = byte
+        pause = pause_ticks(move_pause(row, sid, cfg))
+        if meas.get("total"):
+            row["guardtime"] = max(1, min(255, meas["total"] - pause))
+        # knockdown as emitted in FlagsTab (slice_no_fall clears it)
+        down = row.get("fall") and sid not in cfg.get("slice_no_fall", ())
+        hit = meas.get("hit_total")
+        if hit is None and meas.get("rule") and not down:
+            hit = UMFE_HIT_RULE
+        if hit is not None and not down:
+            row["hittime"] = max(1, min(255, hit - pause))
+        rows[sid] = row
+
+
 def limit_normal_pushback(rows, name=None):
     """Arcade light/heavy push impulse and reaction windows for normals.
 
-    MAME Kyo after contact (including ~11 ticks of hitstop): lights allow
-    action after ~26 ticks, heavies after ~34.  Air normals use the same
-    reaction class.  The hitstop runs separately from the generated hittime.
+    Hit/guard stun follow KOF '98 UMFE (UMFE_HITSTUN / UMFE_GUARDSTUN): the
+    engine counts them after the global hitstop, so a light leaves the
+    victim actionable 22 ticks after the contact on hit and 20 on guard.
     The motor damps ground velocity by 13/16 after each movement tick.
     """
     ease = NORMAL_COMBO_EASE.get(name)
+    if CD_SID < len(rows) and rows[CD_SID].get("damage") and not ease:
+        row = dict(rows[CD_SID])
+        row["guardtime"] = UMFE_CD_GUARDSTUN
+        rows[CD_SID] = row
     for sid in DAMAGE_NORMAL_SIDS:
         if sid >= len(rows):
             continue
@@ -13114,17 +13274,22 @@ def limit_normal_pushback(rows, name=None):
             impulse = ease[4] if light else ease[5]
             target = ease[2] if light else ease[3]
         else:
-            row["hittime"] = 15 if light else 23
+            row["hittime"] = UMFE_HITSTUN[light]
+            row["guardtime"] = UMFE_GUARDSTUN[light]
             row["slidetime"] = 18 if light else 24
             # 8.8 impulse: braking lands at ~29 / 62 px, while the first
             # visible pixel delta still rounds to the arcade's ~6 / ~12 px.
-            impulse = 1472 if light else 3008
+            # The slide window is min(hittime, slidetime) = 11 / 19 ticks
+            # with the UMFE hitstun, so the impulse is a bit higher than
+            # the 1472 / 3008 that the old 15 / 23 windows needed.
+            impulse = 1593 if light else 3050
             target = NORMAL_LIGHT_PUSH if light else NORMAL_HEAVY_PUSH
         if row.get("gvx", 0) > 0:
             row["gvx"] = impulse
         # Guard and air hit/guard don't use StHit's ground friction.  Bound
         # their fixed-speed push by the measured total travel instead.
-        for key, window in (("grvx", min(row["hittime"], row["slidetime"])),
+        guard = row.get("guardtime") or row["hittime"]
+        for key, window in (("grvx", min(guard, row["slidetime"])),
                             ("avx", row["slidetime"]),
                             ("agvx", row["slidetime"])):
             if row.get(key, 0) > 0 and window:
@@ -14869,6 +15034,54 @@ def build_char(name, cfg, global_pal=None):
             g, n, x, y, t, flip, atk, hurt = frames[idx]
             frames[idx] = (g, n, x, y, t, flip, list(boxes), hurt)
         air[anum] = (frames, loopstart)
+    # KOF '98 UMFE reach: the normals whose source Clsn1 is far from the
+    # arcade box (tools/neogeo/umfe_boxes.py) get the MAME-measured
+    # rectangle on every active element.  The timing stays the source's.
+    for anum, rect in UMFE_ATTACK_BOXES.get(name, {}).items():
+        anum = int(anum)
+        if anum not in air:
+            continue
+        frames, loopstart = air[anum]
+        air[anum] = ([(*f[:6], [tuple(rect)], f[7]) if f[6] else f
+                      for f in frames], loopstart)
+    # KOF '98 UMFE timing and boxes (tools/neogeo/umfe_anims.py): the
+    # standing/crouching/CD normals take the arcade length of every element
+    # and the arcade hurt/attack boxes of its ticks.  Element order and count
+    # are kept (a recovery element may be appended), so every element-
+    # indexed table stays valid.  Skipped when a port patch changed sprites.
+    for anum, row in UMFE_NORMAL_ANIMS.get(name, {}).items():
+        anum = int(anum)
+        if anum not in air:
+            continue
+        frames, loopstart = air[anum]
+        if loopstart or [[f[0], f[1]] for f in frames] != row["sprites"]:
+            print(f"{name}: UMFE timing for anim {anum} skipped "
+                  f"(the clip changed)")
+            continue
+        new = [(f[0], f[1], f[2], f[3], int(t), f[5],
+                [tuple(b) for b in att], [tuple(b) for b in hurt])
+               for f, (t, att, hurt) in zip(frames, row["frames"])]
+        if row.get("append"):
+            g, n, x, y, flip = row["append"]
+            t, _att, hurt = row["frames"][len(frames)]
+            new.append((g, n, x, y, int(t), flip, [],
+                        [tuple(b) for b in hurt]))
+        air[anum] = (new, 0)
+
+    # KOF '98 UMFE hurtboxes of the non-attack clips: each element takes the
+    # arcade set of the ticks it covers; lengths and attack boxes stay.
+    for anum, row in UMFE_POSE_HURT.get(name, {}).items():
+        anum = int(anum)
+        if anum not in air:
+            continue
+        frames, loopstart = air[anum]
+        if [[f[0], f[1]] for f in frames] != row["sprites"] or \
+                any(f[6] for f in frames):
+            print(f"{name}: UMFE hurtboxes for anim {anum} skipped "
+                  f"(the clip changed)")
+            continue
+        air[anum] = ([(*f[:7], [tuple(b) for b in hurt])
+                      for f, hurt in zip(frames, row["hurt"])], loopstart)
 
     # Source motion the static extractor cannot express: VelAdd ramps and
     # VelSet/PosAdd bounded by a Time window (MUGEN `Time = [a,b]`), which
@@ -16804,12 +17017,64 @@ def build_char(name, cfg, global_pal=None):
                 kept.append(b)
         return tuple(kept)
 
+    # Close normals: same elements (and tween cels) as the far clip in its
+    # final form, with the arcade close lengths and boxes.  Only built when
+    # the far clip still has the elements the rows were fitted on.
+    close_tables = {}
+    for _sid, _row in sorted(UMFE_CLOSE_ANIMS.get(name, {}).items()):
+        _sid = int(_sid)
+        if _sid in UMFE_CLOSE_SKIP.get(name, ()):
+            continue
+        _anum = anims.get(_sid)
+        if _anum != _row["anim"] or _anum not in air or \
+                _sid not in anim_tables:
+            print(f"{name}: UMFE close anim {_sid} skipped (anim changed)")
+            continue
+        _base = air[_anum][0]
+        if [[f[0], f[1]] for f in _base] != _row["sprites"]:
+            print(f"{name}: UMFE close anim {_sid} skipped (clip changed)")
+            continue
+        _src = list(_base)
+        if _row.get("append"):
+            _g, _n, _x, _y, _flip = _row["append"]
+            _src.append((_g, _n, _x, _y, 1, _flip, [], []))
+        _cl = [(f[0], f[1], f[2], f[3], int(t), f[5],
+                [tuple(b) for b in att], [tuple(b) for b in hurt])
+               for f, (t, att, hurt) in zip(_src, _row["frames"])]
+        _cl = scale_air_frames(_cl, coord_scale)
+        _cl = scale_air_frames_xy(_cl, char_scale_x, char_scale_y)
+        _final, _loop = anim_tables[_sid]
+        _real = [i for i, f in enumerate(_final)
+                 if (f[0], f[1]) not in synthetic]
+        if len(_real) != len(_base) or _loop not in (0, -1):
+            print(f"{name}: UMFE close anim {_sid} skipped "
+                  f"({len(_real)} elements, fitted on {len(_base)})")
+            continue
+        _out, _k = [], 0
+        for i, f in enumerate(_final):
+            if (f[0], f[1]) in synthetic:
+                # tween cel: one tick borrowed from the pose before it
+                _p = _out[-1]
+                if _p[4] > 1:
+                    _out[-1] = (*_p[:4], _p[4] - 1, *_p[5:])
+                _out.append((*f[:4], 1, f[5], _p[6], _p[7]))
+                continue
+            c = _cl[_k]
+            _out.append((*f[:4], c[4], f[5], c[6], c[7]))
+            _k += 1
+        if len(_cl) > len(_base):
+            f, c = _final[_real[0]], _cl[-1]
+            _out.append((*f[:4], c[4], f[5], c[6], c[7]))
+        close_tables[_sid] = (_out, _loop)
+
     pending = []
-    for sid, (frames, _loopstart) in anim_tables.items():
+    for sid, (frames, _loopstart) in list(anim_tables.items()) + [
+            (("cn", _s), _t) for _s, _t in close_tables.items()]:
         for i, frame in enumerate(frames):
             _boxes = frame[6]
-            if _boxes and sid in _atk_pad:
-                _pad = _atk_pad[sid]
+            _psid = sid[1] if isinstance(sid, tuple) else sid
+            if _boxes and _psid in _atk_pad:
+                _pad = _atk_pad[_psid]
                 _boxes = [(b[0] - _pad, b[1], b[2], b[3]) for b in _boxes]
             pending.append((sid, i, _norm_boxes(_boxes),
                             _norm_boxes(_raise_hurt(frame[7]))))
@@ -16977,6 +17242,21 @@ def build_char(name, cfg, global_pal=None):
                        f"    .db {min(t, 255)},{(x - sx) & 0xFF},"
                        f"{(y - sy) & 0xFF},"
                        f"{flags},{atk_id},{hurt_id}\n")
+    # Close-normal bodies (same bank as AnimTab: the engine reads them with
+    # F_TBANK).  The close profile's word 15 points here.
+    close_anim_labels = {}
+    for sid, (frames, loopstart) in sorted(close_tables.items()):
+        close_anim_labels[sid] = f"{name}AnimCN{sid}"
+        inc.append(f"{name}AnimCN{sid}:\n    .db {len(frames)},{loopstart}\n")
+        for i, (g, n, x, y, t, flip, _atk, _hurt) in enumerate(frames):
+            flags = (("H" in flip and 1 or 0) | ("V" in flip and 2 or 0)
+                     | ("B" in flip and 4 or 0))
+            atk_id, hurt_id = frame_boxes[(("cn", sid), i)]
+            sx, sy = spr_shift.get((g, n), (0, 0))
+            inc.append(f"    .dw {spr_ids[(g, n)]}\n"
+                       f"    .db {min(t, 255)},{(x - sx) & 0xFF},"
+                       f"{(y - sy) & 0xFF},"
+                       f"{flags},{atk_id},{hurt_id}\n")
 
     # Held-victim pose clips: one pointer per slot (0 = absent) plus the anim
     # bodies in the same format as AnimTab.  The TargetPose ActTab op swaps
@@ -17114,6 +17394,7 @@ def build_char(name, cfg, global_pal=None):
     # Cap normal pushback after the source/calibration values are final so
     # every fighter -- Yuri included -- stays within the same screen budget.
     limit_normal_pushback(move_rows, name)
+    apply_special_guard(move_rows, name, cfg)
     with open(os.path.join(OUT, f"{name}_sprite_ids.json"), "w") as _mapfile:
         json.dump({f"{g},{n}": sid for (g, n), sid in spr_ids.items()},
                   _mapfile, sort_keys=True)
@@ -17155,7 +17436,7 @@ def build_char(name, cfg, global_pal=None):
                 24, max(8, row["damage"]))
             # Same impulse as a heavy normal; friction comes from the engine.
             row["gvx"] = min(row.get("gvx", 0), 3 * 256)
-            row["hittime"] = max(row.get("hittime", 0), 23)
+            row["hittime"], row["guardtime"] = UMFE_COMMAND_STUN
             row["slidetime"] = min(row.get("slidetime", 8) or 8, 10)
             if not _air:                # the arcade leaves the victim standing
                 row["fall"] = 0
@@ -17199,7 +17480,8 @@ def build_char(name, cfg, global_pal=None):
         move_rows[67] = row
     close_normals.profiles(name, cfg, cns_moves, cns_hitdef_lists,
                            move_rows, limit_normal_pushback,
-                           cns_headers, cns_statedefs)
+                           cns_headers, cns_statedefs,
+                           anims=close_anim_labels)
     # first-wins: one mugen state mapped to several sids (slices) resolves
     # to the first slice for command/state lookups
     state_to_sid = {}
@@ -17211,7 +17493,10 @@ def build_char(name, cfg, global_pal=None):
                        ("GDmgTab", "gdamage")):
         inc.append(f"{name}{label}:\n")
         for move in move_rows:
-            inc.append(f"    .dw {move[key]}\n")
+            if key == "hittime":
+                inc.append(f"    .dw ${pack_hittime(move):04X}\n")
+            else:
+                inc.append(f"    .dw {move[key]}\n")
     # HitVel records are 8 bytes/state: ground vx,vy then air vx,vy.
     inc.append(f"{name}HitVelTab:\n")
     for move in move_rows:
@@ -18232,13 +18517,8 @@ def build_char(name, cfg, global_pal=None):
     # the sources are within ~2 ticks of each other on every HitDef here.
     inc.append(f"{name}PauseTab:\n")
     for sid in range(nsid):
-        mv = move_rows[sid]
-        pause = (mv.get("p1gpause", 0) if mv.get("guard") else
-                 mv.get("p1pause", 0))
-        if sid == 74 and mv.get("throw") and not pause:
-            # Normal throw: short stop on the grab frame (SNK style).
-            pause = cfg.get("throw_grab_pause", NORMAL_THROW_GRAB_PAUSE)
-        inc.append("    .db %d\n" % pause)
+        # normal throw: short stop on the grab frame (SNK style)
+        inc.append("    .db %d\n" % move_pause(move_rows[sid], sid, cfg))
 
     # Per-state HitDef envshake byte ((ampl<<5)|ticks, 0 = none); the engine
     # starts a screen shake when the state's HitDef connects.
@@ -20585,6 +20865,58 @@ def _fnt_v2_sff(path):
                         sections['def']['file'].strip('"'))
 
 
+def _hitbox_tiles():
+    """BG3 pieces of the OPTIONS > HITBOX overlay (kof-combo-hitboxes look).
+
+    Colour 2 draws a solid 1 px edge and a 25 % dither fill (the tool's
+    edge alpha 255 / fill alpha 64); the palette picks the box colour (HUD
+    pal3 blue = hurt, pal6 red = attack, pal4 green = push).  Boxes snap to
+    4 px horizontally and 8 px vertically, so a left edge sits at column 0
+    or 4 of its cell, a right edge at 3 or 7, a top edge on row 0 and a
+    bottom edge on row 7.  Order (index from HB_TILE0) must match
+    src/engine/hitbox_overlay.asm:
+      0 fill   1 top   2 bottom   3/4 left 0/4   5/6 right 3/7
+      7/8 top-left   9/10 top-right   11/12 bottom-left   13/14 bottom-right
+      15/16 ground "+" (colour 3, dark colour-1 rim) centred on column 2/5
+      17 spare (blank)
+    """
+    def fill(x, y):
+        return (x + 2 * y) % 4 == 0
+
+    def piece(lo=None, ro=None, top=False, bot=False):
+        cell = []
+        for y in range(8):
+            for x in range(8):
+                inside = (lo is None or x >= lo) and (ro is None or x <= ro)
+                edge = inside and ((top and y == 0) or (bot and y == 7) or
+                                   x == lo or x == ro)
+                cell.append(2 if edge or (inside and fill(x, y)) else 0)
+        return cell
+
+    def cross(cx, cy=5):
+        cell = [0] * 64
+        pts = {(cx + d, cy) for d in range(-2, 3)} | \
+              {(cx, cy + d) for d in range(-2, 3)}
+        for x, y in pts:
+            if 0 <= x < 8 and 0 <= y < 8:
+                cell[y * 8 + x] = 3
+        for x, y in pts:
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                xx, yy = x + dx, y + dy
+                if 0 <= xx < 8 and 0 <= yy < 8 and cell[yy * 8 + xx] == 0:
+                    cell[yy * 8 + xx] = 1
+        return cell
+
+    cells = [piece(), piece(top=True), piece(bot=True),
+             piece(lo=0), piece(lo=4), piece(ro=3), piece(ro=7)]
+    for top, bot in ((True, False), (False, True)):
+        cells += [piece(lo=0, top=top, bot=bot), piece(lo=4, top=top, bot=bot),
+                  piece(ro=3, top=top, bot=bot), piece(ro=7, top=top, bot=bot)]
+    cells += [cross(2), cross(5), [0] * 64]
+    assert len(cells) == 18
+    return cells
+
+
 def _lifebar_backdrop(imgs, tiles, top_keys, bottom_keys):
     """Compile the two 640x480 fight.def halves into BG3 tilemap strips.
 
@@ -21069,6 +21401,17 @@ def build_hud():
     # uses three fewer tiles, but the real-hardware upload/VRAM extent must
     # stay at 6144 bytes (the portrait and stage-anim DMAs follow the same
     # layout), so pad the tail with transparent tiles.
+    # OPTIONS > HITBOX overlay pieces live in the last HB_NTILES slots of the
+    # 384-tile window (src/engine/hitbox_overlay.asm).
+    hb_cells = _hitbox_tiles()
+    hb_tile0 = 384 - len(hb_cells)
+    if len(tiles) // 16 > hb_tile0:
+        raise ValueError(f"HUD uses {len(tiles) // 16} BG3 tiles; the HITBOX "
+                         f"overlay needs tiles {hb_tile0}..383")
+    while len(tiles) < hb_tile0 * 16:
+        tiles += bytes(16)
+    for cell in hb_cells:
+        tiles += tiles2bpp(bytes(cell), 8, 8)
     while len(tiles) < 384 * 16:
         tiles += bytes(16)
     # BG3 tiles are DMA'd to VRAM word $2000 (BG3CHR); dynamic stage-anim
@@ -21246,7 +21589,8 @@ def build_hud():
                f"ATT_RED = $38\n"
                f"ATT_SIL = $3C\n"
                f"FONT_BASE = 0\n"
-               f"FONT_SOLID = {solid_idx}\n")
+               f"FONT_SOLID = {solid_idx}\n"
+               f"HB_TILE0 = {hb_tile0}\n")
     open(os.path.join(OUT, "hud.inc"), "w").write("".join(inc))
 
     pals = [
@@ -22917,7 +23261,10 @@ def _build_char_job(name):
     with contextlib.redirect_stdout(log):
         try:
             build_char(name, CHARS[name])
-        except Exception as e:
+        except BaseException as e:
+            # SystemExit (e.g. an unmapped CMD normal) is not an Exception:
+            # letting it kill the worker leaves Pool.imap waiting for the
+            # result for ever.  Report it like any other error instead.
             if os.environ.get("KOF_TRACE"):
                 import traceback
                 traceback.print_exc(file=log)

@@ -2,6 +2,9 @@
 
 Mappings are source Statedefs, in LP/HP/LK/HK order. None means the source
 has no separate close normal for that button; do not invent an extra hit.
+
+Profile word 15 is the close animation body ({name}AnimCN{sid}, or 0 = the
+far clip): the far sprites on the arcade close timing and boxes.
 """
 import arcade_combat
 import copy
@@ -18,8 +21,10 @@ SOURCE = {
     'vice': (None, None, None, None),
     'yuri': (200, 202, 204, 206),
     'kensou': (None, 250, 230, 270),
-    'king': (200, 220, 210, 230),
-    'mai': (205, 215, 225, 235),
+    # King_SNES.cns: 200 close LP, 210 close HP, 220 close LK, 230 close HK
+    'king': (200, 210, 220, 230),
+    # Mai.cmd: 200/210/220/230 at point blank (205.. are the far normals)
+    'mai': (200, 210, 220, 230),
     'chizuru': (None, None, None, None),
     'shermie': (None, 245, None, None),
     'chris': (None, 245, 225, 265),
@@ -33,8 +38,12 @@ ROWS = {}
 
 
 def profiles(name, cfg, moves, hitdefs, final_rows, limit_pushback,
-             headers=None, statedefs=None):
+             headers=None, statedefs=None, anims=None):
+    """anims: {sid: label} of the close-normal animation bodies (arcade
+    close timing on the far sprites).  Profile word 15 points at it; a
+    profile with a body but no close HitDef of its own keeps the far row."""
     result = []
+    close_anims = anims or {}
     for sid, source in zip(range(5, 9), SOURCE.get(name, STANDARD)):
         far = final_rows[sid]
         candidates = list(hitdefs.get(source, []))
@@ -51,6 +60,7 @@ def profiles(name, cfg, moves, hitdefs, final_rows, limit_pushback,
             candidates = selected
         row = copy.deepcopy(candidates[0] if candidates else moves.get(source, far))
         enabled = source is not None and source in moves and row.get('damage', 0) > 0
+        anim = close_anims.get(sid)
         hits = sorted({r['active'] for r in candidates
                        if r.get('damage', 0) > 0 and r.get('active', 0) > 0})
         # Positive HitDefs on distinct elements represent contacts. Zero-damage
@@ -63,7 +73,7 @@ def profiles(name, cfg, moves, hitdefs, final_rows, limit_pushback,
         if arcade:
             count = max(1, min(2, len(arcade)))
         base = moves.get(cfg['moves'].get(sid), far).get('damage', 0)
-        factor = far['damage'] / base if base else 1
+        factor = far['damage'] / base if base and enabled else 1
         for key in ('damage', 'gdamage'):
             row[key] = max(1, round(row.get(key, 0) * factor)) if row.get(key) else 0
         if arcade:
@@ -81,12 +91,14 @@ def profiles(name, cfg, moves, hitdefs, final_rows, limit_pushback,
         flags = (row.get('fall', 0) | row.get('low', 0) << 1 |
                  row.get('guard', 0) << 4 | row.get('animtype', 0) << 8 |
                  row.get('trip', 0) << 11 | 0x6000)
-        words = [40 if enabled else 0, count - 1, row['damage'],
-                 row['hittime'], row['slidetime'], row.get('gdamage', 0),
+        on = enabled or anim is not None
+        words = [40 if on else 0, count - 1, row['damage'],
+                 row['hittime'] | (row.get('guardtime', 0) or 0) << 8,
+                 row['slidetime'], row.get('gdamage', 0),
                  row['gvx'], row['gvy'], row['avx'], row['avy'],
                  row['grvx'], row['agvx'], row['agvy'], flags,
-                 row.get('p1gpause', 0) or row.get('p1pause', 0), source or 0]
-        result.append({'sid': sid, 'source': source, 'enabled': enabled,
+                 row.get('p1gpause', 0) or row.get('p1pause', 0), anim or 0]
+        result.append({'sid': sid, 'source': source, 'enabled': on,
                        'contacts': count, 'words': words})
     ROWS[name] = result
 
@@ -121,6 +133,8 @@ def emit(out, chars):
             continue
         lines.append(f'CN_{name}:\n')
         for row in ROWS[name]:
-            lines.append('    .dw ' + ','.join(f'${v & 0xffff:04X}' for v in row['words']) + '\n')
+            lines.append('    .dw ' + ','.join(
+                v if isinstance(v, str) else f'${v & 0xffff:04X}'
+                for v in row['words']) + '\n')
     Path(out, 'close_normals.inc').write_text(''.join(lines))
     Path(out, 'close_normals.json').write_text(json.dumps(ROWS, indent=2) + '\n')

@@ -2,9 +2,10 @@
 .BANK 64 SLOT 0
 .ORGA $0000
 .SECTION "OptionsCode" FORCE
+.DEFINE HB_ON      $58FE               ; persistent HITBOX option, independent of MSU
 .DEFINE OPT_VALX    144                 ; x of the values
-.DEFINE OPT_R_SOUND 3                   ; SOUND TEST row
-.DEFINE OPT_R_EXIT  4                   ; EXIT row (the last one)
+.DEFINE OPT_R_SOUND 4                   ; SOUND TEST row
+.DEFINE OPT_R_EXIT  5                   ; EXIT row (the last one)
 
 OptionsEnter:
     rep #$10
@@ -133,8 +134,29 @@ OptionsDraw:
     ldy #:OptArcade
     jsr OptDrawString
     .ACCU 8
-    ; SOUND TEST label
+    ; HITBOX label and persisted ON/OFF choice
     lda #3
+    jsr OptLabelPos
+    rep #$20
+    .ACCU 16
+    lda #OptHitbox.w
+    ldy #:OptHitbox
+    jsr OptDrawString
+    .ACCU 8
+    lda #OPT_VALX.b
+    sta.b scr0
+    rep #$20
+    .ACCU 16
+    lda.w HB_ON
+    and #$00FF.w
+    asl a
+    tax
+    lda.l OptHitboxPtrTab,x
+    ldy #:OptOff
+    jsr OptDrawString
+    .ACCU 8
+    ; SOUND TEST label
+    lda #4
     jsr OptLabelPos
     rep #$20
     .ACCU 16
@@ -156,7 +178,7 @@ OptionsDraw:
     jsr OptDrawString
     .ACCU 8
     ; EXIT label
-    lda #4
+    lda #5
     jsr OptLabelPos
     rep #$20
     .ACCU 16
@@ -276,6 +298,8 @@ OptAdjust:
     beq OAD_lang
     cmp #2
     beq OAD_scale
+    cmp #3
+    beq OAD_hitbox
     cmp #OPT_R_SOUND.b
     beq OAD_song
     rts
@@ -316,6 +340,13 @@ OAD_scale:
     jsl FighterScaleApplyFar
     jsl SettingsSaveFar
 +   rts
+OAD_hitbox:
+    lda.w HB_ON
+    eor #$01.b
+    and #$01.b
+    sta.w HB_ON
+    jsl SettingsSaveFar
+    rts
 OAD_song:
     lda.w OPT_SONG
     clc

@@ -126,4 +126,7 @@ HR_room:
 ; fit before the picture resumes; there is no separate byte budget to check.
 StageAnimPresentFar:
     jml StageAnimTickFar
+VblankRoomFar:
+    jsr VblankRoom
+    rtl
 .ENDS

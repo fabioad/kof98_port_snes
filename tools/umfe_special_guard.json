@@ -1,0 +1,8784 @@
+{
+ "andy": {
+  "48": {
+   "action": 148,
+   "chip": 4,
+   "damage": 13,
+   "hit_hits": 4,
+   "hit_hitstop": 7,
+   "hit_stops": [
+    7,
+    7,
+    11
+   ],
+   "hit_total": 26,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "4,1,2,3,6B",
+   "knockdown": false,
+   "modes": [
+    "block"
+   ],
+   "state": 1300,
+   "total": 28
+  },
+  "49": {
+   "action": 149,
+   "chip": 4,
+   "damage": 13,
+   "hit_hits": 3,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    7,
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "4,1,2,3,6D",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 1310,
+   "total": 28
+  },
+  "50": {
+   "action": 133,
+   "chip": 1,
+   "damage": 11,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": 30,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "1,6A",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1000,
+   "total": 28
+  },
+  "51": {
+   "action": 133,
+   "chip": 1,
+   "damage": 11,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": 30,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "1,6C",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1010,
+   "total": 28
+  },
+  "52": {
+   "action": 137,
+   "chip": 1,
+   "damage": 9,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,1,4A",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1100,
+   "total": 28
+  },
+  "53": {
+   "action": 140,
+   "chip": 1,
+   "damage": 11,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,1,4C",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1110,
+   "total": 28
+  },
+  "85": {
+   "action": 178,
+   "damage": 37,
+   "guard_rule": true,
+   "hit_hits": 3,
+   "hit_hitstop": 7,
+   "hit_stops": [
+    7,
+    7
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,2,3,6A",
+   "knockdown": true,
+   "state": 3100,
+   "total": 28
+  },
+  "86": {
+   "action": 179,
+   "damage": 35,
+   "guard_rule": true,
+   "hit_hits": 3,
+   "hit_hitstop": 7,
+   "hit_stops": [
+    7,
+    7
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,2,3,6C",
+   "knockdown": true,
+   "state": 3110,
+   "total": 28
+  }
+ },
+ "athena": {
+  "48": {
+   "action": 128,
+   "chip": 1,
+   "damage": 10,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": 42,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,1,4A",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "action": 147,
+   "chip": 3,
+   "damage": 12,
+   "hit_hits": 6,
+   "hit_hitstop": 2,
+   "hit_stops": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hit_total": null,
+   "hits": 3,
+   "hitstop": 2,
+   "keys": "6,2,3A",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "sids": [
+    49,
+    66
+   ],
+   "state": 1020,
+   "total": 19
+  },
+  "50": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1040,
+   "total": 28
+  },
+  "51": {
+   "action": 141,
+   "damage": 15,
+   "guard_rule": true,
+   "hit_hits": 3,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1,
+    1
+   ],
+   "hit_total": null,
+   "keys": "2,1,4D",
+   "knockdown": true,
+   "sids": [
+    51,
+    63
+   ],
+   "state": 1050,
+   "total": 28
+  },
+  "52": {
+   "keys": "2,3,6B",
+   "rule": true,
+   "state": 1060,
+   "total": 28
+  },
+  "55": {
+   "action": 129,
+   "chip": 1,
+   "damage": 12,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": 42,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,1,4C",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1010,
+   "total": 28
+  },
+  "56": {
+   "action": 5,
+   "damage": 13,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "keys": "4,2,3,6A",
+   "knockdown": true,
+   "sids": [
+    56,
+    57
+   ],
+   "state": 1070,
+   "total": 28
+  },
+  "57": {
+   "action": 5,
+   "damage": 13,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "keys": "4,2,3,6A",
+   "knockdown": true,
+   "sids": [
+    56,
+    57
+   ],
+   "state": 1070,
+   "total": 28
+  },
+  "58": {
+   "action": 148,
+   "chip": 3,
+   "damage": 8,
+   "hit_hits": 4,
+   "hit_hitstop": 2,
+   "hit_stops": [
+    2,
+    2,
+    2
+   ],
+   "hit_total": null,
+   "hits": 3,
+   "hitstop": 2,
+   "keys": "6,2,3C",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 1030,
+   "total": 19
+  },
+  "59": {
+   "keys": "2,3,6D",
+   "rule": true,
+   "state": 1065,
+   "total": 28
+  },
+  "60": {
+   "keys": "2,3,6B",
+   "rule": true,
+   "state": 1060,
+   "total": 28
+  },
+  "63": {
+   "action": 141,
+   "damage": 15,
+   "guard_rule": true,
+   "hit_hits": 3,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1,
+    1
+   ],
+   "hit_total": null,
+   "keys": "2,1,4D",
+   "knockdown": true,
+   "sids": [
+    51,
+    63
+   ],
+   "state": 1050,
+   "total": 28
+  },
+  "64": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1040,
+   "total": 28
+  },
+  "66": {
+   "action": 147,
+   "chip": 3,
+   "damage": 12,
+   "hit_hits": 6,
+   "hit_hitstop": 2,
+   "hit_stops": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hit_total": null,
+   "hits": 3,
+   "hitstop": 2,
+   "keys": "6,2,3A",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "sids": [
+    49,
+    66
+   ],
+   "state": 1020,
+   "total": 19
+  },
+  "85": {
+   "action": 128,
+   "chip": 1,
+   "damage": 11,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": 42,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "6,3,2,1,4,6,3,2,1,4A",
+   "knockdown": false,
+   "modes": [
+    "block"
+   ],
+   "state": 3000,
+   "total": 28
+  },
+  "86": {
+   "action": 147,
+   "chip": 3,
+   "damage": 12,
+   "hit_hits": 6,
+   "hit_hitstop": 2,
+   "hit_stops": [
+    2,
+    2,
+    2,
+    2
+   ],
+   "hit_total": null,
+   "hits": 3,
+   "hitstop": 2,
+   "keys": "2,3,6,2,3,6A",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 3050,
+   "total": 19
+  }
+ },
+ "benimaru": {
+  "48": {
+   "action": 128,
+   "damage": 12,
+   "guard_rule": true,
+   "hit_hits": 3,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1,
+    1,
+    1
+   ],
+   "hit_total": 31,
+   "keys": "2,3,6A",
+   "knockdown": false,
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "action": 129,
+   "damage": 12,
+   "guard_rule": true,
+   "hit_hits": 3,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1,
+    1,
+    1
+   ],
+   "hit_total": 31,
+   "keys": "2,3,6C",
+   "knockdown": false,
+   "state": 1010,
+   "total": 28
+  },
+  "52": {
+   "keys": "4,2,1B",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "53": {
+   "keys": "4,2,1D",
+   "rule": true,
+   "state": 1210,
+   "total": 28
+  },
+  "54": {
+   "action": 151,
+   "chip": 1,
+   "damage": 14,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": 30,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,2,3B",
+   "knockdown": false,
+   "modes": [
+    "block"
+   ],
+   "state": 1400,
+   "total": 28
+  },
+  "55": {
+   "action": 152,
+   "chip": 2,
+   "damage": 16,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,2,3D",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1410,
+   "total": 28
+  },
+  "56": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1500,
+   "total": 28
+  },
+  "57": {
+   "keys": "2,1,4D",
+   "rule": true,
+   "state": 1510,
+   "total": 28
+  },
+  "85": {
+   "action": 139,
+   "damage": 25,
+   "guard_rule": true,
+   "hit_hits": 5,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,2,3,6A",
+   "knockdown": true,
+   "state": 3000,
+   "total": 28
+  },
+  "86": {
+   "action": 140,
+   "damage": 25,
+   "guard_rule": true,
+   "hit_hits": 5,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,2,3,6C",
+   "knockdown": true,
+   "state": 3010,
+   "total": 28
+  }
+ },
+ "billy": {
+  "48": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "49": {
+   "keys": "2,1,4D",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "50": {
+   "action": 139,
+   "chip": 1,
+   "damage": 9,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,2,3A",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1500,
+   "total": 28
+  },
+  "51": {
+   "action": 140,
+   "chip": 2,
+   "damage": 16,
+   "hit_hits": 2,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11,
+    11
+   ],
+   "hit_total": null,
+   "hits": 2,
+   "hitstop": 11,
+   "keys": "6,2,3C",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 1510,
+   "total": 28
+  },
+  "52": {
+   "action": 145,
+   "chip": 1,
+   "damage": 6,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,2,3B",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1300,
+   "total": 28
+  },
+  "53": {
+   "action": 140,
+   "chip": 2,
+   "damage": 16,
+   "hit_hits": 2,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11,
+    11
+   ],
+   "hit_total": null,
+   "hits": 2,
+   "hitstop": 11,
+   "keys": "6,2,3C",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 1520,
+   "total": 28
+  },
+  "54": {
+   "keys": "2,2A",
+   "rule": true,
+   "state": 1600,
+   "total": 28
+  },
+  "55": {
+   "keys": "2,3,6C",
+   "rule": true,
+   "state": 1710,
+   "total": 28
+  },
+  "56": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1700,
+   "total": 28
+  },
+  "57": {
+   "keys": "2,4C",
+   "rule": true,
+   "state": 1790,
+   "total": 28
+  },
+  "58": {
+   "action": 146,
+   "damage": 9,
+   "guard_rule": true,
+   "hit_hits": 2,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "keys": "6,2,3D",
+   "knockdown": true,
+   "state": 1305,
+   "total": 28
+  },
+  "59": {
+   "keys": "2,2C",
+   "rule": true,
+   "state": 1610,
+   "total": 28
+  },
+  "85": {
+   "keys": "2,6,4A",
+   "rule": true,
+   "state": 3000,
+   "total": 28
+  },
+  "86": {
+   "keys": "2,6,4C",
+   "rule": true,
+   "state": 3020,
+   "total": 28
+  }
+ },
+ "brian": {
+  "48": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "keys": "2,3,6C",
+   "rule": true,
+   "state": 1050,
+   "total": 28
+  },
+  "50": {
+   "keys": "2,3,6B",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "keys": "2,3,6D",
+   "rule": true,
+   "state": 1150,
+   "total": 28
+  },
+  "52": {
+   "action": 154,
+   "chip": 1,
+   "damage": 13,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,2,3B",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1300,
+   "total": 28
+  },
+  "53": {
+   "action": 155,
+   "damage": 18,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": 30,
+   "keys": "6,2,3D",
+   "knockdown": false,
+   "state": 1350,
+   "total": 28
+  },
+  "54": {
+   "action": 160,
+   "chip": 2,
+   "damage": 15,
+   "hit_hits": 2,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 2,
+   "hitstop": 1,
+   "keys": "2,1,4A",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "sids": [
+    54,
+    55
+   ],
+   "state": 1400,
+   "total": 17
+  },
+  "55": {
+   "action": 160,
+   "chip": 2,
+   "damage": 15,
+   "hit_hits": 2,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 2,
+   "hitstop": 1,
+   "keys": "2,1,4A",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "sids": [
+    54,
+    55
+   ],
+   "state": 1400,
+   "total": 17
+  },
+  "85": {
+   "keys": "2,3,6,2,3,6A",
+   "rule": true,
+   "state": 3000,
+   "total": 28
+  },
+  "86": {
+   "keys": "2,3,6,2,3,6C",
+   "rule": true,
+   "state": 3050,
+   "total": 28
+  },
+  "87": {
+   "keys": "2,3,6,2,3,6A",
+   "rule": true,
+   "state": 3100,
+   "total": 28
+  },
+  "88": {
+   "keys": "2,3,6,2,3,6B",
+   "rule": true,
+   "state": 3200,
+   "total": 28
+  }
+ },
+ "chang": {
+  "48": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "keys": "2,3,6C",
+   "rule": true,
+   "state": 1010,
+   "total": 28
+  },
+  "50": {
+   "keys": "2,1,4A",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "keys": "2,1,4C",
+   "rule": true,
+   "state": 1150,
+   "total": 28
+  },
+  "52": {
+   "keys": "6,2,3B",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "53": {
+   "keys": "6,2,3D",
+   "rule": true,
+   "state": 1210,
+   "total": 28
+  },
+  "54": {
+   "keys": "6,3,2,1,4A",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "55": {
+   "keys": "6,3,2,1,4C",
+   "rule": true,
+   "state": 1350,
+   "total": 28
+  },
+  "85": {
+   "keys": "2,3,6,3,2,1,4B",
+   "rule": true,
+   "state": 3200,
+   "total": 28
+  },
+  "86": {
+   "keys": "2,3,6,2,3,6C",
+   "rule": true,
+   "state": 3300,
+   "total": 28
+  }
+ },
+ "chin": {
+  "48": {
+   "keys": "2,4,2,4A",
+   "rule": true,
+   "state": 1950,
+   "total": 28
+  },
+  "51": {
+   "keys": "2,2C",
+   "rule": true,
+   "state": 1461,
+   "total": 28
+  },
+  "52": {
+   "keys": "2,2A",
+   "rule": true,
+   "state": 1460,
+   "total": 28
+  },
+  "58": {
+   "keys": "2,4,2,4B",
+   "rule": true,
+   "state": 1550,
+   "total": 28
+  },
+  "60": {
+   "keys": "2,3,6B",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "62": {
+   "action": 158,
+   "chip": 1,
+   "damage": 12,
+   "hit_hits": 1,
+   "hit_hitstop": null,
+   "hit_stops": [],
+   "hit_total": 30,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,1,4A",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1000,
+   "total": 28
+  },
+  "63": {
+   "keys": "2,3,6D",
+   "rule": true,
+   "state": 1205,
+   "total": 28
+  },
+  "64": {
+   "keys": "2,2B",
+   "rule": true,
+   "state": 1500,
+   "total": 28
+  },
+  "65": {
+   "action": 159,
+   "chip": 1,
+   "damage": 18,
+   "hit_hits": 2,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": 30,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,1,4C",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1100,
+   "total": 28
+  },
+  "66": {
+   "action": 128,
+   "damage": 6,
+   "guard_rule": true,
+   "hit_hits": 2,
+   "hit_hitstop": 2,
+   "hit_stops": [
+    2,
+    2
+   ],
+   "hit_total": null,
+   "keys": "6,2,3A",
+   "knockdown": true,
+   "state": 1450,
+   "total": 28
+  },
+  "85": {
+   "keys": "2,3,6,2,3,6A",
+   "rule": true,
+   "state": 1900,
+   "total": 28
+  },
+  "86": {
+   "keys": "2,3,6,2,3,6C",
+   "rule": true,
+   "state": 1910,
+   "total": 28
+  }
+ },
+ "chizuru": {
+  "48": {
+   "action": 169,
+   "chip": 1,
+   "damage": 13,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,3,6A",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "action": 171,
+   "chip": 2,
+   "damage": 19,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,3,6C",
+   "knockdown": true,
+   "modes": [
+    "blockhigh"
+   ],
+   "state": 1004,
+   "total": 28
+  },
+  "50": {
+   "keys": "2,1,4A",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "keys": "2,1,4C",
+   "rule": true,
+   "state": 1102,
+   "total": 28
+  },
+  "52": {
+   "action": 128,
+   "chip": 2,
+   "damage": 17,
+   "hit_hits": 2,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1,
+    1
+   ],
+   "hit_total": null,
+   "hits": 2,
+   "hitstop": 1,
+   "keys": "6,2,3A",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 1200,
+   "total": 28
+  },
+  "54": {
+   "keys": "6,3,2,1,4A",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "55": {
+   "keys": "6,3,2,1,4C",
+   "rule": true,
+   "state": 1400,
+   "total": 28
+  },
+  "56": {
+   "keys": "4,2,1A",
+   "rule": true,
+   "state": 1500,
+   "total": 28
+  },
+  "85": {
+   "keys": "2,3,6,2,3,6B",
+   "rule": true,
+   "state": 2000,
+   "total": 28
+  },
+  "86": {
+   "keys": "2,1,4,1,2,3,6D",
+   "rule": true,
+   "state": 2100,
+   "total": 28
+  }
+ },
+ "choi": {
+  "48": {
+   "keys": "6,2,3B",
+   "rule": true,
+   "state": 1500,
+   "total": 28
+  },
+  "49": {
+   "keys": "6,2,3D",
+   "rule": true,
+   "state": 1510,
+   "total": 28
+  },
+  "50": {
+   "action": 226,
+   "damage": 10,
+   "guard_rule": true,
+   "hit_hits": 9,
+   "hit_hitstop": 3,
+   "hit_stops": [
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "hit_total": 22,
+   "keys": "2,1,4A",
+   "knockdown": false,
+   "state": 1300,
+   "total": 28
+  },
+  "51": {
+   "action": 226,
+   "damage": 10,
+   "guard_rule": true,
+   "hit_hits": 9,
+   "hit_hitstop": 3,
+   "hit_stops": [
+    2,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   "hit_total": 22,
+   "keys": "2,1,4C",
+   "knockdown": false,
+   "state": 1310,
+   "total": 28
+  },
+  "85": {
+   "keys": "2,4,2,4A",
+   "rule": true,
+   "state": 3050,
+   "total": 28
+  },
+  "86": {
+   "keys": "2,4,2,4C",
+   "rule": true,
+   "state": 3060,
+   "total": 28
+  }
+ },
+ "chris": {
+  "48": {
+   "action": 166,
+   "damage": 48,
+   "guard_rule": true,
+   "hit_hits": 8,
+   "hit_hitstop": 2,
+   "hit_stops": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    44
+   ],
+   "hit_total": null,
+   "keys": "5ABC*3,5*50,2,3,6,2,3,6A",
+   "knockdown": true,
+   "sids": [
+    48,
+    49
+   ],
+   "state": 2250,
+   "total": 28
+  },
+  "49": {
+   "action": 166,
+   "damage": 48,
+   "guard_rule": true,
+   "hit_hits": 8,
+   "hit_hitstop": 2,
+   "hit_stops": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    44
+   ],
+   "hit_total": null,
+   "keys": "5ABC*3,5*50,2,3,6,2,3,6A",
+   "knockdown": true,
+   "sids": [
+    48,
+    49
+   ],
+   "state": 2250,
+   "total": 28
+  },
+  "50": {
+   "action": 135,
+   "chip": 1,
+   "damage": 11,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,2,3B",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "action": 136,
+   "chip": 1,
+   "damage": 11,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": 30,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,2,3D",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1150,
+   "total": 28
+  },
+  "52": {
+   "keys": "2,3,6B",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "53": {
+   "keys": "2,3,6D",
+   "rule": true,
+   "state": 1050,
+   "total": 28
+  },
+  "54": {
+   "keys": "2,1,4,2,1,4A",
+   "rule": true,
+   "state": 2000,
+   "total": 28
+  },
+  "55": {
+   "keys": "5ABC*3,5*50,2,1,4,2,1,4D",
+   "rule": true,
+   "state": 2150,
+   "total": 28
+  },
+  "58": {
+   "action": 147,
+   "chip": 2,
+   "damage": 11,
+   "hit_hits": 2,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11,
+    11
+   ],
+   "hit_total": 30,
+   "hits": 2,
+   "hitstop": 11,
+   "keys": "6,3,2,1,4A",
+   "knockdown": false,
+   "modes": [
+    "block"
+   ],
+   "state": 1400,
+   "total": 28
+  },
+  "59": {
+   "action": 147,
+   "chip": 2,
+   "damage": 14,
+   "hit_hits": 2,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11,
+    11
+   ],
+   "hit_total": 30,
+   "hits": 2,
+   "hitstop": 11,
+   "keys": "6,3,2,1,4C",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1450,
+   "total": 28
+  },
+  "85": {
+   "action": 130,
+   "chip": 1,
+   "damage": 12,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "5ABC*3,5*50,2,1,4,1,2,3,6A",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 8150,
+   "total": 28
+  },
+  "86": {
+   "action": 131,
+   "chip": 1,
+   "damage": 15,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "5ABC*3,5*50,2,1,4,1,2,3,6C",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 8155,
+   "total": 28
+  }
+ },
+ "chunli": {
+  "48": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "50": {
+   "keys": "6,2,3B",
+   "rule": true,
+   "state": 1400,
+   "total": 28
+  },
+  "52": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "54": {
+   "keys": "6,2,4B",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "58": {
+   "keys": "6,2,4A",
+   "rule": true,
+   "state": 1500,
+   "total": 28
+  }
+ },
+ "clark": {
+  "48": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "keys": "2,3,6C",
+   "rule": true,
+   "state": 1010,
+   "total": 28
+  },
+  "50": {
+   "keys": "2,1,4A",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "keys": "2,1,4C",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "52": {
+   "action": 220,
+   "damage": 17,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "keys": "4,1,2,3,6A",
+   "knockdown": true,
+   "state": 1200,
+   "total": 28
+  },
+  "54": {
+   "action": 142,
+   "damage": 24,
+   "guard_rule": true,
+   "hit_hits": 2,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "keys": "4,1,2,3,6B",
+   "knockdown": true,
+   "state": 1300,
+   "total": 28
+  },
+  "56": {
+   "action": 149,
+   "damage": 19,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 2,
+   "hit_stops": [
+    2
+   ],
+   "hit_total": null,
+   "keys": "6,2,3B",
+   "knockdown": true,
+   "state": 1400,
+   "total": 28
+  },
+  "57": {
+   "action": 149,
+   "damage": 19,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 2,
+   "hit_stops": [
+    2
+   ],
+   "hit_total": null,
+   "keys": "6,2,3D",
+   "knockdown": true,
+   "state": 1410,
+   "total": 28
+  },
+  "85": {
+   "keys": "6,3,2,1,4,6,3,2,1,4A",
+   "rule": true,
+   "state": 3000,
+   "total": 28
+  }
+ },
+ "daimon": {
+  "48": {
+   "action": 128,
+   "damage": 21,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "keys": "6,2,3A",
+   "knockdown": true,
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1010,
+   "total": 28
+  },
+  "50": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "keys": "2,1,4D",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "52": {
+   "keys": "4,1,2,3,6A",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "53": {
+   "keys": "4,1,2,3,6B",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "54": {
+   "action": 154,
+   "damage": 18,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "keys": "6,3,2,1,4,6B",
+   "knockdown": true,
+   "state": 1500,
+   "total": 28
+  },
+  "55": {
+   "action": 154,
+   "damage": 18,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "keys": "6,3,2,1,4,6D",
+   "knockdown": true,
+   "state": 1510,
+   "total": 28
+  },
+  "56": {
+   "action": 189,
+   "damage": 25,
+   "guard_rule": true,
+   "hit_hits": 2,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1,
+    1
+   ],
+   "hit_total": null,
+   "keys": "6,2,3B",
+   "knockdown": true,
+   "sids": [
+    56,
+    57
+   ],
+   "state": 1700,
+   "total": 28
+  },
+  "57": {
+   "action": 189,
+   "damage": 25,
+   "guard_rule": true,
+   "hit_hits": 2,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1,
+    1
+   ],
+   "hit_total": null,
+   "keys": "6,2,3B",
+   "knockdown": true,
+   "sids": [
+    56,
+    57
+   ],
+   "state": 1700,
+   "total": 28
+  },
+  "85": {
+   "keys": "6,3,2,1,4,6,3,2,1,4C",
+   "rule": true,
+   "state": 3000,
+   "total": 28
+  },
+  "86": {
+   "keys": "6,3,2,1,4,6,3,2,1,4C",
+   "rule": true,
+   "state": 3010,
+   "total": 28
+  }
+ },
+ "drdoom": {
+  "48": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "49": {
+   "keys": "2,1,4A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "50": {
+   "keys": "4,2,1B",
+   "rule": true,
+   "state": 1400,
+   "total": 28
+  },
+  "54": {
+   "keys": "6,2,3B",
+   "rule": true,
+   "state": 1600,
+   "total": 28
+  },
+  "55": {
+   "keys": "2,3,6C",
+   "rule": true,
+   "state": 1201,
+   "total": 28
+  },
+  "56": {
+   "keys": "2,1,4C",
+   "rule": true,
+   "state": 1001,
+   "total": 28
+  },
+  "57": {
+   "keys": "4,2,1C",
+   "rule": true,
+   "state": 1404,
+   "total": 28
+  },
+  "60": {
+   "keys": "2,1B",
+   "rule": true,
+   "state": 1601,
+   "total": 28
+  },
+  "61": {
+   "keys": "2,1D",
+   "rule": true,
+   "state": 1602,
+   "total": 28
+  },
+  "62": {
+   "keys": "2,3B",
+   "rule": true,
+   "state": 1603,
+   "total": 28
+  },
+  "63": {
+   "keys": "2,3D",
+   "rule": true,
+   "state": 1604,
+   "total": 28
+  },
+  "85": {
+   "keys": "2,1,4,2,1,4A",
+   "rule": true,
+   "state": 3200,
+   "total": 28
+  },
+  "87": {
+   "keys": "2,3,6,2,3,6A",
+   "rule": true,
+   "state": 3000,
+   "total": 28
+  },
+  "88": {
+   "keys": "2,3,6,2,3,6BA",
+   "rule": true,
+   "state": 3400,
+   "total": 28
+  },
+  "89": {
+   "keys": "2,1,4,2,1,4BA",
+   "rule": true,
+   "state": 3500,
+   "total": 28
+  }
+ },
+ "duckking": {
+  "48": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "52": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "53": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "54": {
+   "keys": "6,2,3B",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "55": {
+   "keys": "6,2,3B",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "57": {
+   "keys": "2,3,6,2,3,6A",
+   "rule": true,
+   "state": 2120,
+   "total": 28
+  },
+  "58": {
+   "keys": "2,1,4,2,1,4B",
+   "rule": true,
+   "state": 2130,
+   "total": 28
+  },
+  "61": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "85": {
+   "keys": "2,4,6B",
+   "rule": true,
+   "state": 2000,
+   "total": 28
+  },
+  "86": {
+   "keys": "2,4,6A",
+   "rule": true,
+   "state": 2200,
+   "total": 28
+  },
+  "87": {
+   "keys": "2,6,4AC",
+   "rule": true,
+   "state": 2300,
+   "total": 28
+  },
+  "88": {
+   "keys": "2,3,6,2,3,6B",
+   "rule": true,
+   "state": 2140,
+   "total": 28
+  },
+  "89": {
+   "keys": "2,3,6,2,3,6AC",
+   "rule": true,
+   "state": 2150,
+   "total": 28
+  }
+ },
+ "eiji": {
+  "48": {
+   "keys": "6,3,2,1,4B",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "49": {
+   "keys": "6,3,2,1,4D",
+   "rule": true,
+   "state": 1310,
+   "total": 28
+  },
+  "50": {
+   "keys": "6,2,3A",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "51": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1210,
+   "total": 28
+  },
+  "52": {
+   "keys": "4,2,1B",
+   "rule": true,
+   "state": 1400,
+   "total": 28
+  },
+  "53": {
+   "keys": "4,2,1D",
+   "rule": true,
+   "state": 1410,
+   "total": 28
+  },
+  "54": {
+   "keys": "2,3,6B",
+   "rule": true,
+   "state": 1500,
+   "total": 28
+  },
+  "55": {
+   "keys": "2,3,6D",
+   "rule": true,
+   "state": 1510,
+   "total": 28
+  },
+  "56": {
+   "keys": "2,1,4A",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "57": {
+   "keys": "2,1,4C",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "85": {
+   "keys": "2,3,6,3,2,1,4A",
+   "rule": true,
+   "state": 3000,
+   "total": 28
+  },
+  "86": {
+   "keys": "2,3,6,3,2,1,4C",
+   "rule": true,
+   "state": 3010,
+   "total": 28
+  }
+ },
+ "geese": {
+  "48": {
+   "keys": "6,3,2,1,4B",
+   "rule": true,
+   "state": 1400,
+   "total": 28
+  },
+  "51": {
+   "keys": "6,3,2,1,4D",
+   "rule": true,
+   "state": 1401,
+   "total": 28
+  },
+  "52": {
+   "keys": "6,3,2,1,4A",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "53": {
+   "keys": "6,3,2,1,4C",
+   "rule": true,
+   "state": 1210,
+   "total": 28
+  },
+  "54": {
+   "keys": "6,2,3A",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "57": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1310,
+   "total": 28
+  },
+  "60": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "62": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1050,
+   "total": 28
+  },
+  "65": {
+   "keys": "2,3,6C",
+   "rule": true,
+   "state": 1010,
+   "total": 28
+  },
+  "85": {
+   "keys": "2,3,6,2,3,6A",
+   "rule": true,
+   "state": 3000,
+   "total": 28
+  },
+  "86": {
+   "keys": "2,3,6,2,3,6C",
+   "rule": true,
+   "state": 3010,
+   "total": 28
+  }
+ },
+ "heavyd": {
+  "48": {
+   "action": 132,
+   "chip": 1,
+   "damage": 11,
+   "hit_hits": 1,
+   "hit_hitstop": null,
+   "hit_stops": [],
+   "hit_total": 30,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,3,6A",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "action": 133,
+   "chip": 3,
+   "damage": 11,
+   "hit_hits": 3,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    7,
+    11
+   ],
+   "hit_total": 30,
+   "hits": 2,
+   "hitstop": 7,
+   "keys": "2,3,6C",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1050,
+   "total": 39
+  },
+  "50": {
+   "action": 148,
+   "chip": 1,
+   "damage": 10,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,3,6B",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "action": 149,
+   "chip": 1,
+   "damage": 10,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,3,6D",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1150,
+   "total": 28
+  },
+  "52": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "53": {
+   "keys": "2,1,4D",
+   "rule": true,
+   "state": 1250,
+   "total": 28
+  },
+  "54": {
+   "action": 176,
+   "chip": 1,
+   "damage": 10,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": 30,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,1,4A",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1300,
+   "total": 28
+  },
+  "55": {
+   "action": 177,
+   "chip": 1,
+   "damage": 10,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": 30,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,1,4C",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1350,
+   "total": 28
+  },
+  "56": {
+   "action": 216,
+   "damage": 19,
+   "guard_rule": true,
+   "hit_hits": 5,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11,
+    11
+   ],
+   "hit_total": null,
+   "keys": "6,2,3A",
+   "knockdown": true,
+   "state": 1400,
+   "total": 28
+  },
+  "57": {
+   "action": 216,
+   "damage": 19,
+   "guard_rule": true,
+   "hit_hits": 5,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11,
+    11
+   ],
+   "hit_total": null,
+   "keys": "6,2,3C",
+   "knockdown": true,
+   "state": 1450,
+   "total": 28
+  },
+  "58": {
+   "keys": "2,2A",
+   "rule": true,
+   "state": 1900,
+   "total": 28
+  },
+  "59": {
+   "keys": "2,2C",
+   "rule": true,
+   "state": 1950,
+   "total": 28
+  },
+  "85": {
+   "action": 148,
+   "chip": 1,
+   "damage": 10,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,1,4,1,2,3,6B",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 2000,
+   "total": 28
+  },
+  "86": {
+   "action": 149,
+   "chip": 1,
+   "damage": 12,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "5ABC*3,5*50,2,1,4,1,2,3,6D",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 2050,
+   "total": 28
+  },
+  "87": {
+   "action": 483,
+   "chip": 4,
+   "damage": 29,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "hits": 2,
+   "hitstop": 1,
+   "keys": "2,3,6,2,3,6C",
+   "knockdown": true,
+   "modes": [
+    "blockhigh"
+   ],
+   "sids": [
+    87,
+    88
+   ],
+   "state": 2105,
+   "total": 28
+  },
+  "88": {
+   "action": 483,
+   "chip": 4,
+   "damage": 29,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "hits": 2,
+   "hitstop": 1,
+   "keys": "2,3,6,2,3,6C",
+   "knockdown": true,
+   "modes": [
+    "blockhigh"
+   ],
+   "sids": [
+    87,
+    88
+   ],
+   "state": 2105,
+   "total": 28
+  }
+ },
+ "heidern": {
+  "48": {
+   "keys": "2,1,4A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "keys": "2,1,4C",
+   "rule": true,
+   "state": 1010,
+   "total": 28
+  },
+  "50": {
+   "keys": "6,2,3A",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "52": {
+   "keys": "6,2,3B",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "53": {
+   "keys": "6,2,3D",
+   "rule": true,
+   "state": 1210,
+   "total": 28
+  },
+  "54": {
+   "keys": "4,1,2,3,6A",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "55": {
+   "keys": "6,3,2,1,4B",
+   "rule": true,
+   "state": 1400,
+   "total": 28
+  },
+  "56": {
+   "keys": "6,3,2,1,4D",
+   "rule": true,
+   "state": 1410,
+   "total": 28
+  },
+  "85": {
+   "keys": "2,3,6,2,3,6A",
+   "rule": true,
+   "state": 3000,
+   "total": 28
+  },
+  "86": {
+   "keys": "2,3,6,2,3,6C",
+   "rule": true,
+   "state": 3010,
+   "total": 28
+  }
+ },
+ "iori": {
+  "48": {
+   "action": 153,
+   "chip": 1,
+   "damage": 11,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": 42,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,3,6A",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "action": 154,
+   "chip": 1,
+   "damage": 11,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": 42,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,3,6C",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1010,
+   "total": 28
+  },
+  "50": {
+   "action": 128,
+   "chip": 3,
+   "damage": 10,
+   "hit_hits": 1,
+   "hit_hitstop": null,
+   "hit_stops": [],
+   "hit_total": null,
+   "hits": 3,
+   "hitstop": 11,
+   "keys": "6,2,3A",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "action": 129,
+   "chip": 2,
+   "damage": 16,
+   "hit_hits": 3,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11,
+    11,
+    12
+   ],
+   "hit_total": null,
+   "hits": 2,
+   "hitstop": 11,
+   "keys": "6,2,3C",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 1110,
+   "total": 28
+  },
+  "52": {
+   "keys": "4,1,2,3,6D",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "54": {
+   "action": 212,
+   "chip": 1,
+   "damage": 5,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": 30,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,2,3B",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1500,
+   "total": 28
+  },
+  "55": {
+   "action": 213,
+   "chip": 1,
+   "damage": 5,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": 30,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,2,3D",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1510,
+   "total": 28
+  },
+  "58": {
+   "keys": "6,3,2,1,4,6A",
+   "rule": true,
+   "state": 1400,
+   "total": 28
+  },
+  "59": {
+   "keys": "6,3,2,1,4,6A",
+   "rule": true,
+   "state": 1400,
+   "total": 28
+  },
+  "61": {
+   "action": 141,
+   "chip": 1,
+   "damage": 4,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": 30,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,1,4A",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1200,
+   "total": 28
+  },
+  "65": {
+   "keys": "4,1,2,3,6D",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "66": {
+   "action": 142,
+   "chip": 1,
+   "damage": 4,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": 30,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,1,4C",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1210,
+   "total": 28
+  },
+  "85": {
+   "action": 165,
+   "damage": 33,
+   "guard_rule": true,
+   "hit_hits": 8,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,3,2,1,4AC",
+   "knockdown": true,
+   "state": 3000,
+   "total": 28
+  },
+  "87": {
+   "action": 128,
+   "chip": 3,
+   "damage": 9,
+   "hit_hits": 1,
+   "hit_hitstop": null,
+   "hit_stops": [],
+   "hit_total": null,
+   "hits": 3,
+   "hitstop": 11,
+   "keys": "2,3,6,2,3,6A",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 3020,
+   "total": 28
+  },
+  "88": {
+   "action": 129,
+   "chip": 2,
+   "damage": 15,
+   "hit_hits": 3,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11,
+    11,
+    12
+   ],
+   "hit_total": null,
+   "hits": 2,
+   "hitstop": 11,
+   "keys": "2,3,6,2,3,6C",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 3210,
+   "total": 28
+  },
+  "89": {
+   "action": 128,
+   "chip": 3,
+   "damage": 9,
+   "hit_hits": 1,
+   "hit_hitstop": null,
+   "hit_stops": [],
+   "hit_total": null,
+   "hits": 3,
+   "hitstop": 11,
+   "keys": "2,3,6,2,3,6AC",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 3200,
+   "total": 28
+  }
+ },
+ "jason": {
+  "48": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "keys": "2,3,6C",
+   "rule": true,
+   "state": 1001,
+   "total": 28
+  },
+  "50": {
+   "keys": "6,2,3A",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1101,
+   "total": 28
+  },
+  "52": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "53": {
+   "keys": "2,1,4D",
+   "rule": true,
+   "state": 1201,
+   "total": 28
+  },
+  "54": {
+   "keys": "6,3,2,1,4A",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "55": {
+   "keys": "6,3,2,1,4C",
+   "rule": true,
+   "state": 1301,
+   "total": 28
+  },
+  "85": {
+   "keys": "2,3,6,2,3,6A",
+   "rule": true,
+   "state": 3000,
+   "total": 28
+  },
+  "86": {
+   "keys": "2,3,6,2,3,6A",
+   "rule": true,
+   "state": 3000,
+   "total": 28
+  },
+  "87": {
+   "keys": "2,3,6,2,3,6AC",
+   "rule": true,
+   "state": 3050,
+   "total": 28
+  },
+  "88": {
+   "keys": "2,1,4,2,1,4A",
+   "rule": true,
+   "state": 3100,
+   "total": 28
+  },
+  "89": {
+   "keys": "2,1,4,2,1,4AC",
+   "rule": true,
+   "state": 3150,
+   "total": 28
+  }
+ },
+ "joe": {
+  "48": {
+   "keys": "6,2,3A",
+   "rule": true,
+   "state": 1500,
+   "total": 28
+  },
+  "51": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1510,
+   "total": 28
+  },
+  "52": {
+   "action": 134,
+   "chip": 2,
+   "damage": 15,
+   "hit_hits": 2,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11,
+    11
+   ],
+   "hit_total": null,
+   "hits": 2,
+   "hitstop": 11,
+   "keys": "6,2,3B",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 1200,
+   "total": 28
+  },
+  "55": {
+   "action": 135,
+   "chip": 2,
+   "damage": 16,
+   "hit_hits": 2,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11,
+    11
+   ],
+   "hit_total": null,
+   "hits": 2,
+   "hitstop": 11,
+   "keys": "6,2,3D",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 1210,
+   "total": 28
+  },
+  "56": {
+   "action": 143,
+   "chip": 1,
+   "damage": 13,
+   "hit_hits": 2,
+   "hit_hitstop": 7,
+   "hit_stops": [
+    7,
+    7
+   ],
+   "hit_total": 26,
+   "hits": 1,
+   "hitstop": 7,
+   "keys": "2,1,4B",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1400,
+   "total": 24
+  },
+  "59": {
+   "action": 144,
+   "chip": 2,
+   "damage": 11,
+   "hit_hits": 2,
+   "hit_hitstop": 7,
+   "hit_stops": [
+    7,
+    7
+   ],
+   "hit_total": 26,
+   "hits": 2,
+   "hitstop": 7,
+   "keys": "2,1,4D",
+   "knockdown": false,
+   "modes": [
+    "blockhigh"
+   ],
+   "state": 1410,
+   "total": 24
+  },
+  "60": {
+   "action": 128,
+   "chip": 1,
+   "damage": 9,
+   "hit_hits": 1,
+   "hit_hitstop": null,
+   "hit_stops": [],
+   "hit_total": 42,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "4,1,2,3,6A",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1050,
+   "total": 28
+  },
+  "62": {
+   "action": 128,
+   "chip": 1,
+   "damage": 9,
+   "hit_hits": 1,
+   "hit_hitstop": null,
+   "hit_stops": [],
+   "hit_total": 42,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "4,1,2,3,6A",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1000,
+   "total": 28
+  },
+  "65": {
+   "action": 129,
+   "chip": 2,
+   "damage": 12,
+   "hit_hits": 2,
+   "hit_hitstop": 2,
+   "hit_stops": [
+    2
+   ],
+   "hit_total": null,
+   "hits": 2,
+   "hitstop": 1,
+   "keys": "4,1,2,3,6C",
+   "knockdown": true,
+   "modes": [
+    "blockhigh"
+   ],
+   "state": 1010,
+   "total": 28
+  }
+ },
+ "john": {
+  "48": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "keys": "2,3,6C",
+   "rule": true,
+   "state": 1010,
+   "total": 28
+  },
+  "50": {
+   "keys": "2,1,4A",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "keys": "2,1,4C",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "52": {
+   "keys": "2,8B",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "53": {
+   "keys": "2,8D",
+   "rule": true,
+   "state": 1210,
+   "total": 28
+  },
+  "54": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "55": {
+   "keys": "2,1,4D",
+   "rule": true,
+   "state": 1310,
+   "total": 28
+  },
+  "56": {
+   "keys": "6,2,3A",
+   "rule": true,
+   "state": 1400,
+   "total": 28
+  },
+  "57": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1410,
+   "total": 28
+  },
+  "85": {
+   "keys": "6,4,1,2,3,6A",
+   "rule": true,
+   "state": 3000,
+   "total": 28
+  },
+  "86": {
+   "keys": "6,4,1,2,3,6C",
+   "rule": true,
+   "state": 3010,
+   "total": 28
+  },
+  "87": {
+   "keys": "6,4,1,2,3,6AC",
+   "rule": true,
+   "state": 3050,
+   "total": 28
+  },
+  "88": {
+   "keys": "6,4,1,2,3,6B",
+   "rule": true,
+   "state": 3100,
+   "total": 28
+  },
+  "89": {
+   "keys": "6,4,1,2,3,6BD",
+   "rule": true,
+   "state": 3150,
+   "total": 28
+  }
+ },
+ "kasumi": {
+  "48": {
+   "keys": "4,1,2,3,6B",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "49": {
+   "keys": "4,1,2,3,6D",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "50": {
+   "keys": "6,3,2,1,4,6A",
+   "rule": true,
+   "state": 1400,
+   "total": 28
+  },
+  "51": {
+   "keys": "6,3,2,1,4,6A",
+   "rule": true,
+   "state": 1400,
+   "total": 28
+  },
+  "52": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "53": {
+   "keys": "2,3,6C",
+   "rule": true,
+   "state": 1010,
+   "total": 28
+  },
+  "54": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "55": {
+   "keys": "2,1,4D",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "56": {
+   "keys": "6,2,3A",
+   "rule": true,
+   "state": 1500,
+   "total": 28
+  },
+  "57": {
+   "keys": "6,2,3A",
+   "rule": true,
+   "state": 1500,
+   "total": 28
+  },
+  "58": {
+   "keys": "6,2,3B",
+   "rule": true,
+   "state": 1700,
+   "total": 28
+  },
+  "59": {
+   "keys": "6,2,3B",
+   "rule": true,
+   "state": 1700,
+   "total": 28
+  },
+  "85": {
+   "keys": "2,3,6,2,3,6A",
+   "rule": true,
+   "state": 3000,
+   "total": 28
+  },
+  "86": {
+   "keys": "2,3,6,2,3,6A",
+   "rule": true,
+   "state": 3000,
+   "total": 28
+  },
+  "87": {
+   "keys": "2,3,6,2,3,6AC",
+   "rule": true,
+   "state": 3050,
+   "total": 28
+  },
+  "88": {
+   "keys": "2,3,6,3,2,1,4A",
+   "rule": true,
+   "state": 3100,
+   "total": 28
+  },
+  "89": {
+   "keys": "2,3,6,3,2,1,4AC",
+   "rule": true,
+   "state": 3150,
+   "total": 28
+  }
+ },
+ "ken": {
+  "48": {
+   "keys": "4,1,2,3,6B",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "51": {
+   "keys": "4,1,2,3,6D",
+   "rule": true,
+   "state": 1310,
+   "total": 28
+  },
+  "52": {
+   "keys": "6,2,3A",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "53": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "54": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "55": {
+   "keys": "2,3,6C",
+   "rule": true,
+   "state": 1010,
+   "total": 28
+  },
+  "56": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "57": {
+   "keys": "2,1,4D",
+   "rule": true,
+   "state": 1210,
+   "total": 28
+  },
+  "58": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "59": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  }
+ },
+ "kensou": {
+  "48": {
+   "keys": "2,1,4,2,1,4A",
+   "rule": true,
+   "state": 2050,
+   "total": 28
+  },
+  "49": {
+   "keys": "2,1,4,2,1,4A",
+   "rule": true,
+   "state": 2050,
+   "total": 28
+  },
+  "50": {
+   "action": 188,
+   "damage": 52,
+   "guard_rule": true,
+   "hit_hits": 12,
+   "hit_hitstop": 2,
+   "hit_stops": [
+    1,
+    2
+   ],
+   "hit_total": null,
+   "keys": "5ABC*3,5*50,2,3,6,2,3,6A",
+   "knockdown": true,
+   "sids": [
+    50,
+    51
+   ],
+   "state": 2150,
+   "total": 28
+  },
+  "51": {
+   "action": 188,
+   "damage": 52,
+   "guard_rule": true,
+   "hit_hits": 12,
+   "hit_hitstop": 2,
+   "hit_stops": [
+    1,
+    2
+   ],
+   "hit_total": null,
+   "keys": "5ABC*3,5*50,2,3,6,2,3,6A",
+   "knockdown": true,
+   "sids": [
+    50,
+    51
+   ],
+   "state": 2150,
+   "total": 28
+  },
+  "52": {
+   "action": 140,
+   "damage": 18,
+   "guard_rule": true,
+   "hit_hits": 3,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    8,
+    11
+   ],
+   "hit_total": null,
+   "keys": "2,1,4,1,2,3,6A",
+   "knockdown": true,
+   "sids": [
+    52,
+    53
+   ],
+   "state": 2250,
+   "total": 28
+  },
+  "53": {
+   "action": 140,
+   "damage": 18,
+   "guard_rule": true,
+   "hit_hits": 3,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    8,
+    11
+   ],
+   "hit_total": null,
+   "keys": "2,1,4,1,2,3,6A",
+   "knockdown": true,
+   "sids": [
+    52,
+    53
+   ],
+   "state": 2250,
+   "total": 28
+  },
+  "56": {
+   "action": 128,
+   "chip": 1,
+   "damage": 10,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": 42,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,1,4A",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1000,
+   "total": 28
+  },
+  "57": {
+   "action": 129,
+   "chip": 1,
+   "damage": 11,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": 42,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,1,4C",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1010,
+   "total": 28
+  },
+  "58": {
+   "action": 132,
+   "damage": 8,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "keys": "4,2,1B",
+   "knockdown": true,
+   "state": 1200,
+   "total": 28
+  },
+  "59": {
+   "action": 133,
+   "damage": 10,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": 30,
+   "keys": "4,2,1D",
+   "knockdown": false,
+   "state": 1230,
+   "total": 28
+  },
+  "60": {
+   "action": 140,
+   "damage": 18,
+   "guard_rule": true,
+   "hit_hits": 3,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    8,
+    11
+   ],
+   "hit_total": null,
+   "keys": "4,1,2,3,6A",
+   "knockdown": true,
+   "state": 1600,
+   "total": 28
+  },
+  "61": {
+   "action": 145,
+   "damage": 10,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "keys": "4,1,2,3,6C",
+   "knockdown": true,
+   "state": 1650,
+   "total": 28
+  },
+  "62": {
+   "keys": "2,3,6B",
+   "rule": true,
+   "state": 1400,
+   "total": 28
+  },
+  "63": {
+   "keys": "2,3,6D",
+   "rule": true,
+   "state": 1425,
+   "total": 28
+  },
+  "64": {
+   "action": 154,
+   "damage": 6,
+   "guard_rule": true,
+   "hit_hits": 4,
+   "hit_hitstop": 5,
+   "hit_stops": [
+    5,
+    5,
+    5,
+    11
+   ],
+   "hit_total": null,
+   "keys": "6,2,3A",
+   "knockdown": true,
+   "state": 1500,
+   "total": 28
+  },
+  "65": {
+   "action": 154,
+   "damage": 6,
+   "guard_rule": true,
+   "hit_hits": 4,
+   "hit_hitstop": 5,
+   "hit_stops": [
+    5,
+    5,
+    5,
+    11
+   ],
+   "hit_total": null,
+   "keys": "6,2,3C",
+   "knockdown": true,
+   "state": 1525,
+   "total": 28
+  },
+  "85": {
+   "action": 161,
+   "damage": 26,
+   "guard_rule": true,
+   "hit_hits": 6,
+   "hit_hitstop": 8,
+   "hit_stops": [
+    7,
+    7,
+    8,
+    8,
+    8
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,3,2,1,4B",
+   "knockdown": true,
+   "sids": [
+    85,
+    86
+   ],
+   "state": 2400,
+   "total": 28
+  },
+  "86": {
+   "action": 161,
+   "damage": 26,
+   "guard_rule": true,
+   "hit_hits": 6,
+   "hit_hitstop": 8,
+   "hit_stops": [
+    7,
+    7,
+    8,
+    8,
+    8
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,3,2,1,4B",
+   "knockdown": true,
+   "sids": [
+    85,
+    86
+   ],
+   "state": 2400,
+   "total": 28
+  }
+ },
+ "kim": {
+  "48": {
+   "keys": "2,8A",
+   "rule": true,
+   "state": 1400,
+   "total": 28
+  },
+  "49": {
+   "action": 122,
+   "damage": 10,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": 22,
+   "keys": "2,8C",
+   "knockdown": false,
+   "state": 1410,
+   "total": 28
+  },
+  "50": {
+   "action": 121,
+   "damage": 5,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": 22,
+   "keys": "2,8B",
+   "knockdown": false,
+   "state": 1000,
+   "total": 28
+  },
+  "51": {
+   "action": 123,
+   "damage": 9,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": 22,
+   "keys": "2,8D",
+   "knockdown": false,
+   "state": 1010,
+   "total": 28
+  },
+  "52": {
+   "action": 234,
+   "chip": 1,
+   "damage": 5,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": 30,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,1,4A",
+   "knockdown": false,
+   "modes": [
+    "block"
+   ],
+   "state": 1600,
+   "total": 28
+  },
+  "53": {
+   "action": 235,
+   "chip": 1,
+   "damage": 5,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": 30,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,1,4C",
+   "knockdown": false,
+   "modes": [
+    "block"
+   ],
+   "state": 1610,
+   "total": 28
+  },
+  "54": {
+   "action": 144,
+   "chip": 2,
+   "damage": 12,
+   "hit_hits": 2,
+   "hit_hitstop": 7,
+   "hit_stops": [
+    7,
+    7
+   ],
+   "hit_total": 26,
+   "hits": 2,
+   "hitstop": 7,
+   "keys": "2,1,4B",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1100,
+   "total": 24
+  },
+  "55": {
+   "action": 145,
+   "chip": 2,
+   "damage": 14,
+   "hit_hits": 2,
+   "hit_hitstop": 7,
+   "hit_stops": [
+    7,
+    7
+   ],
+   "hit_total": 26,
+   "hits": 2,
+   "hitstop": 7,
+   "keys": "2,1,4D",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1110,
+   "total": 24
+  },
+  "56": {
+   "keys": "4,6B",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "57": {
+   "keys": "4,6D",
+   "rule": true,
+   "state": 1310,
+   "total": 28
+  },
+  "58": {
+   "keys": "2,2B",
+   "rule": true,
+   "state": 1500,
+   "total": 28
+  },
+  "59": {
+   "keys": "2,2D",
+   "rule": true,
+   "state": 1510,
+   "total": 28
+  }
+ },
+ "king": {
+  "48": {
+   "action": 128,
+   "chip": 1,
+   "damage": 11,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": 42,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,3,6B",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "action": 129,
+   "chip": 1,
+   "damage": 13,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": 42,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,3,6D",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1050,
+   "total": 28
+  },
+  "50": {
+   "action": 160,
+   "damage": 17,
+   "guard_rule": true,
+   "hit_hits": 11,
+   "hit_hitstop": 27,
+   "hit_stops": [
+    27
+   ],
+   "hit_total": null,
+   "keys": "6,2,3B",
+   "knockdown": true,
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "action": 160,
+   "damage": 17,
+   "guard_rule": true,
+   "hit_hits": 11,
+   "hit_hitstop": 27,
+   "hit_stops": [
+    27
+   ],
+   "hit_total": null,
+   "keys": "6,2,3D",
+   "knockdown": true,
+   "state": 1150,
+   "total": 28
+  },
+  "52": {
+   "keys": "2,1,4A",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "53": {
+   "keys": "2,1,4C",
+   "rule": true,
+   "state": 1250,
+   "total": 28
+  },
+  "54": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "55": {
+   "keys": "2,3,6C",
+   "rule": true,
+   "state": 1350,
+   "total": 28
+  },
+  "56": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1400,
+   "total": 28
+  },
+  "57": {
+   "keys": "2,1,4D",
+   "rule": true,
+   "state": 1450,
+   "total": 28
+  },
+  "85": {
+   "action": 174,
+   "damage": 33,
+   "guard_rule": true,
+   "hit_hits": 11,
+   "hit_hitstop": 8,
+   "hit_stops": [
+    8,
+    8
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,3,2,1,4B",
+   "knockdown": true,
+   "state": 3000,
+   "total": 28
+  },
+  "86": {
+   "action": 174,
+   "damage": 34,
+   "guard_rule": true,
+   "hit_hits": 11,
+   "hit_hitstop": 8,
+   "hit_stops": [
+    8,
+    8
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,3,2,1,4D",
+   "knockdown": true,
+   "state": 3100,
+   "total": 28
+  }
+ },
+ "krauser": {
+  "48": {
+   "keys": "6,2,3B",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "49": {
+   "keys": "6,2,3D",
+   "rule": true,
+   "state": 1310,
+   "total": 28
+  },
+  "50": {
+   "keys": "4,2,1B",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "51": {
+   "keys": "4,2,1D",
+   "rule": true,
+   "state": 1210,
+   "total": 28
+  },
+  "52": {
+   "keys": "2,3,6B",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "53": {
+   "keys": "2,3,6D",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "54": {
+   "keys": "2,1,4A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "55": {
+   "keys": "2,1,4C",
+   "rule": true,
+   "state": 1010,
+   "total": 28
+  },
+  "56": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1050,
+   "total": 28
+  },
+  "57": {
+   "keys": "2,1,4D",
+   "rule": true,
+   "state": 1060,
+   "total": 28
+  },
+  "85": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 3050,
+   "total": 28
+  },
+  "86": {
+   "keys": "2,3,6C",
+   "rule": true,
+   "state": 3060,
+   "total": 28
+  }
+ },
+ "kyo": {
+  "48": {
+   "keys": "4*44,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "keys": "4*44,6C",
+   "rule": true,
+   "state": 1010,
+   "total": 28
+  },
+  "50": {
+   "action": 128,
+   "chip": 2,
+   "damage": 11,
+   "hit_hits": 1,
+   "hit_hitstop": 8,
+   "hit_stops": [
+    8
+   ],
+   "hit_total": null,
+   "hits": 2,
+   "hitstop": 11,
+   "keys": "6,2,3A",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "action": 129,
+   "chip": 1,
+   "damage": 16,
+   "hit_hits": 2,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11,
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,2,3C",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 1110,
+   "total": 28
+  },
+  "52": {
+   "action": 178,
+   "damage": 7,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "keys": "2,1,4A",
+   "knockdown": true,
+   "state": 1300,
+   "total": 28
+  },
+  "53": {
+   "action": 178,
+   "damage": 6,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "keys": "2,1,4C",
+   "knockdown": true,
+   "state": 1310,
+   "total": 28
+  },
+  "54": {
+   "action": 144,
+   "damage": 4,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "keys": "2,3,6B",
+   "knockdown": true,
+   "state": 1200,
+   "total": 28
+  },
+  "55": {
+   "action": 145,
+   "damage": 4,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "keys": "2,3,6D",
+   "knockdown": true,
+   "state": 1210,
+   "total": 28
+  },
+  "56": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1500,
+   "total": 28
+  },
+  "57": {
+   "keys": "2,1,4D",
+   "rule": true,
+   "state": 1510,
+   "total": 28
+  },
+  "58": {
+   "action": 152,
+   "chip": 1,
+   "damage": 17,
+   "hit_hits": 1,
+   "hit_hitstop": 7,
+   "hit_stops": [
+    7
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 7,
+   "keys": "4,2,1B",
+   "knockdown": true,
+   "modes": [
+    "blockhigh"
+   ],
+   "state": 1800,
+   "total": 24
+  },
+  "59": {
+   "keys": "4,2,1D",
+   "rule": true,
+   "state": 1810,
+   "total": 28
+  },
+  "61": {
+   "action": 156,
+   "chip": 1,
+   "damage": 8,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": 30,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,3,6A",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1600,
+   "total": 28
+  },
+  "66": {
+   "action": 168,
+   "chip": 1,
+   "damage": 7,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": 30,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,3,6C",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1700,
+   "total": 28
+  },
+  "85": {
+   "action": 202,
+   "damage": 41,
+   "guard_rule": true,
+   "hit_hits": 5,
+   "hit_hitstop": 2,
+   "hit_stops": [
+    1,
+    1,
+    2,
+    50
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,2,3,6A",
+   "knockdown": true,
+   "state": 3200,
+   "total": 28
+  },
+  "86": {
+   "action": 203,
+   "chip": 6,
+   "damage": 41,
+   "hit_hits": 5,
+   "hit_hitstop": 2,
+   "hit_stops": [
+    1,
+    2,
+    2,
+    45
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,3,6,2,3,6C",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 3210,
+   "total": 93
+  },
+  "87": {
+   "action": 211,
+   "chip": 14,
+   "damage": 59,
+   "hit_hits": 14,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    8,
+    11,
+    12
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "5ABC*3,5*50,2,3,6,2,3,6AC",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 3550,
+   "total": 130
+  },
+  "88": {
+   "action": 202,
+   "damage": 41,
+   "guard_rule": true,
+   "hit_hits": 5,
+   "hit_hitstop": 2,
+   "hit_stops": [
+    1,
+    1,
+    2,
+    50
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,2,3,6AC",
+   "knockdown": true,
+   "state": 3305,
+   "total": 28
+  },
+  "89": {
+   "action": 202,
+   "damage": 41,
+   "guard_rule": true,
+   "hit_hits": 5,
+   "hit_hitstop": 2,
+   "hit_stops": [
+    1,
+    1,
+    2,
+    50
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,2,3,6A",
+   "knockdown": true,
+   "state": 3500,
+   "total": 28
+  }
+ },
+ "kyoash": {
+  "48": {
+   "keys": "4*44,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "keys": "4*44,6C",
+   "rule": true,
+   "state": 1010,
+   "total": 28
+  },
+  "50": {
+   "keys": "6,2,3A",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "52": {
+   "keys": "2,1,4A",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "53": {
+   "keys": "2,1,4C",
+   "rule": true,
+   "state": 1310,
+   "total": 28
+  },
+  "54": {
+   "keys": "2,3,6B",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "55": {
+   "keys": "2,3,6D",
+   "rule": true,
+   "state": 1210,
+   "total": 28
+  },
+  "56": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1500,
+   "total": 28
+  },
+  "57": {
+   "keys": "2,1,4D",
+   "rule": true,
+   "state": 1510,
+   "total": 28
+  },
+  "58": {
+   "keys": "4,2,1B",
+   "rule": true,
+   "state": 1800,
+   "total": 28
+  },
+  "59": {
+   "keys": "4,2,1D",
+   "rule": true,
+   "state": 1810,
+   "total": 28
+  },
+  "61": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1600,
+   "total": 28
+  },
+  "66": {
+   "keys": "2,3,6C",
+   "rule": true,
+   "state": 1700,
+   "total": 28
+  },
+  "85": {
+   "keys": "2,3,6,2,3,6A",
+   "rule": true,
+   "state": 3200,
+   "total": 28
+  },
+  "86": {
+   "keys": "2,3,6,2,3,6C",
+   "rule": true,
+   "state": 3210,
+   "total": 28
+  },
+  "87": {
+   "keys": "6,3,2,1,4,6,3,2,1,4AC",
+   "rule": true,
+   "state": 3550,
+   "total": 28
+  },
+  "88": {
+   "keys": "2,3,6,2,3,6AC",
+   "rule": true,
+   "state": 3305,
+   "total": 28
+  },
+  "89": {
+   "keys": "6,3,2,1,4,6,3,2,1,4A",
+   "rule": true,
+   "state": 3500,
+   "total": 28
+  }
+ },
+ "kyonests": {
+  "48": {
+   "keys": "4*44,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "keys": "4*44,6C",
+   "rule": true,
+   "state": 1010,
+   "total": 28
+  },
+  "50": {
+   "keys": "6,2,3A",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "52": {
+   "keys": "2,1,4A",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "53": {
+   "keys": "2,1,4C",
+   "rule": true,
+   "state": 1310,
+   "total": 28
+  },
+  "54": {
+   "keys": "2,3,6B",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "55": {
+   "keys": "2,3,6D",
+   "rule": true,
+   "state": 1210,
+   "total": 28
+  },
+  "56": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1500,
+   "total": 28
+  },
+  "57": {
+   "keys": "2,1,4D",
+   "rule": true,
+   "state": 1510,
+   "total": 28
+  },
+  "58": {
+   "keys": "4,2,1B",
+   "rule": true,
+   "state": 1800,
+   "total": 28
+  },
+  "59": {
+   "keys": "4,2,1D",
+   "rule": true,
+   "state": 1810,
+   "total": 28
+  },
+  "61": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1600,
+   "total": 28
+  },
+  "66": {
+   "keys": "2,3,6C",
+   "rule": true,
+   "state": 1700,
+   "total": 28
+  },
+  "85": {
+   "keys": "2,3,6,2,3,6A",
+   "rule": true,
+   "state": 3200,
+   "total": 28
+  },
+  "86": {
+   "keys": "2,3,6,2,3,6C",
+   "rule": true,
+   "state": 3210,
+   "total": 28
+  },
+  "87": {
+   "keys": "6,3,2,1,4,6,3,2,1,4AC",
+   "rule": true,
+   "state": 3550,
+   "total": 28
+  },
+  "88": {
+   "keys": "2,3,6,2,3,6AC",
+   "rule": true,
+   "state": 3305,
+   "total": 28
+  },
+  "89": {
+   "keys": "6,3,2,1,4,6,3,2,1,4A",
+   "rule": true,
+   "state": 3500,
+   "total": 28
+  }
+ },
+ "leona": {
+  "48": {
+   "keys": "6,2,3A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1001,
+   "total": 28
+  },
+  "50": {
+   "keys": "2,3,6B",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "keys": "2,3,6D",
+   "rule": true,
+   "state": 1101,
+   "total": 28
+  },
+  "54": {
+   "keys": "6,3,2,1,4A",
+   "rule": true,
+   "state": 1400,
+   "total": 28
+  },
+  "55": {
+   "keys": "6,3,2,1,4C",
+   "rule": true,
+   "state": 1401,
+   "total": 28
+  },
+  "56": {
+   "action": 236,
+   "chip": 1,
+   "damage": 10,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,1,4B",
+   "knockdown": true,
+   "modes": [
+    "blockhigh"
+   ],
+   "state": 1500,
+   "total": 28
+  },
+  "57": {
+   "action": 237,
+   "chip": 1,
+   "damage": 11,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,1,4D",
+   "knockdown": true,
+   "modes": [
+    "blockhigh"
+   ],
+   "state": 1510,
+   "total": 28
+  }
+ },
+ "linfen": {
+  "48": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "50": {
+   "keys": "6,2,3B",
+   "rule": true,
+   "state": 1400,
+   "total": 28
+  },
+  "52": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "54": {
+   "keys": "6,2,4B",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "58": {
+   "keys": "6,2,4A",
+   "rule": true,
+   "state": 1500,
+   "total": 28
+  }
+ },
+ "lucia": {
+  "48": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "keys": "2,3,6C",
+   "rule": true,
+   "state": 1001,
+   "total": 28
+  },
+  "50": {
+   "keys": "6,2,3B",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "keys": "6,2,3D",
+   "rule": true,
+   "state": 1101,
+   "total": 28
+  },
+  "52": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "53": {
+   "keys": "2,1,4D",
+   "rule": true,
+   "state": 1201,
+   "total": 28
+  },
+  "54": {
+   "keys": "4,1,2,3,6B",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "55": {
+   "keys": "4,1,2,3,6D",
+   "rule": true,
+   "state": 1301,
+   "total": 28
+  },
+  "56": {
+   "keys": "2,1,4A",
+   "rule": true,
+   "state": 1400,
+   "total": 28
+  },
+  "57": {
+   "keys": "2,1,4C",
+   "rule": true,
+   "state": 1401,
+   "total": 28
+  },
+  "85": {
+   "keys": "2,3,6,2,3,6A",
+   "rule": true,
+   "state": 3000,
+   "total": 28
+  },
+  "86": {
+   "keys": "2,3,6,2,3,6A",
+   "rule": true,
+   "state": 3000,
+   "total": 28
+  },
+  "87": {
+   "keys": "2,3,6,2,3,6AC",
+   "rule": true,
+   "state": 3050,
+   "total": 28
+  },
+  "88": {
+   "keys": "2,1,4,2,1,4B",
+   "rule": true,
+   "state": 3100,
+   "total": 28
+  },
+  "89": {
+   "keys": "2,1,4,2,1,4BD",
+   "rule": true,
+   "state": 3150,
+   "total": 28
+  }
+ },
+ "lucky": {
+  "48": {
+   "keys": "2,3,6B",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "keys": "2,3,6D",
+   "rule": true,
+   "state": 1010,
+   "total": 28
+  },
+  "50": {
+   "action": 136,
+   "chip": 1,
+   "damage": 9,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,2,3B",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "sids": [
+    50,
+    60
+   ],
+   "state": 1050,
+   "total": 28
+  },
+  "51": {
+   "action": 137,
+   "chip": 1,
+   "damage": 9,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,2,3D",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "sids": [
+    51,
+    63
+   ],
+   "state": 1060,
+   "total": 28
+  },
+  "52": {
+   "keys": "6,2,3A",
+   "rule": true,
+   "state": 1250,
+   "total": 28
+  },
+  "55": {
+   "action": 149,
+   "chip": 1,
+   "damage": 11,
+   "hit_hits": 1,
+   "hit_hitstop": null,
+   "hit_stops": [],
+   "hit_total": 30,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,3,6C",
+   "knockdown": false,
+   "modes": [
+    "block"
+   ],
+   "state": 2600,
+   "total": 28
+  },
+  "56": {
+   "action": 130,
+   "chip": 1,
+   "damage": 12,
+   "hit_hits": 3,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11,
+    11,
+    11
+   ],
+   "hit_total": 30,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,1,4B",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 2000,
+   "total": 28
+  },
+  "59": {
+   "action": 131,
+   "chip": 1,
+   "damage": 16,
+   "hit_hits": 3,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11,
+    11,
+    11
+   ],
+   "hit_total": 30,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,1,4D",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 2050,
+   "total": 28
+  },
+  "60": {
+   "action": 136,
+   "chip": 1,
+   "damage": 9,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,2,3B",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "sids": [
+    50,
+    60
+   ],
+   "state": 1050,
+   "total": 28
+  },
+  "63": {
+   "action": 137,
+   "chip": 1,
+   "damage": 9,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,2,3D",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "sids": [
+    51,
+    63
+   ],
+   "state": 1060,
+   "total": 28
+  },
+  "64": {
+   "keys": "2,3,6B",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "66": {
+   "action": 136,
+   "chip": 1,
+   "damage": 9,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,2,3B",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 2099,
+   "total": 28
+  },
+  "85": {
+   "action": 136,
+   "chip": 1,
+   "damage": 10,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,6,2,6B",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 3200,
+   "total": 28
+  },
+  "86": {
+   "action": 137,
+   "chip": 1,
+   "damage": 10,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,6,2,6D",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 3300,
+   "total": 28
+  }
+ },
+ "mai": {
+  "48": {
+   "action": 188,
+   "damage": 28,
+   "guard_rule": true,
+   "hit_hits": 3,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,2,3,6A",
+   "knockdown": true,
+   "state": 2010,
+   "total": 28
+  },
+  "50": {
+   "action": 168,
+   "damage": 18,
+   "guard_rule": true,
+   "hit_hits": 3,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "keys": "2,1,4,1,2,3,6B",
+   "knockdown": true,
+   "state": 2000,
+   "total": 28
+  },
+  "52": {
+   "action": 158,
+   "chip": 3,
+   "damage": 10,
+   "hit_hits": 3,
+   "hit_hitstop": 2,
+   "hit_stops": [
+    2,
+    2,
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 2,
+   "keys": "6,2,3A",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1090,
+   "total": 49
+  },
+  "53": {
+   "action": 159,
+   "damage": 15,
+   "guard_rule": true,
+   "hit_hits": 5,
+   "hit_hitstop": 2,
+   "hit_stops": [
+    2,
+    2,
+    2,
+    2,
+    11
+   ],
+   "hit_total": null,
+   "keys": "6,2,3C",
+   "knockdown": true,
+   "state": 1091,
+   "total": 28
+  },
+  "56": {
+   "action": 142,
+   "chip": 2,
+   "damage": 14,
+   "hit_hits": 2,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 2,
+   "hitstop": 11,
+   "keys": "4,2,6B",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1030,
+   "total": 28
+  },
+  "57": {
+   "action": 143,
+   "chip": 2,
+   "damage": 17,
+   "hit_hits": 2,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 2,
+   "hitstop": 11,
+   "keys": "4,2,6D",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1031,
+   "total": 28
+  },
+  "58": {
+   "action": 132,
+   "chip": 1,
+   "damage": 10,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": 42,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,1,4A",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1010,
+   "total": 28
+  },
+  "59": {
+   "action": 133,
+   "chip": 2,
+   "damage": 14,
+   "hit_hits": 2,
+   "hit_hitstop": 7,
+   "hit_stops": [
+    1,
+    7
+   ],
+   "hit_total": 43,
+   "hits": 2,
+   "hitstop": 1,
+   "keys": "2,1,4C",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1011,
+   "total": 28
+  },
+  "61": {
+   "keys": "2,1,4D",
+   "rule": true,
+   "state": 1021,
+   "total": 28
+  },
+  "62": {
+   "keys": "6,2,4B",
+   "rule": true,
+   "state": 1020,
+   "total": 28
+  },
+  "64": {
+   "action": 128,
+   "chip": 1,
+   "damage": 9,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": 42,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,3,6A",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1000,
+   "total": 28
+  },
+  "65": {
+   "action": 129,
+   "damage": 9,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": 42,
+   "keys": "2,3,6C",
+   "knockdown": false,
+   "state": 1001,
+   "total": 28
+  }
+ },
+ "mary": {
+  "49": {
+   "keys": "6,3,2,1,4,6D",
+   "rule": true,
+   "state": 1900,
+   "total": 28
+  },
+  "50": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1500,
+   "total": 28
+  },
+  "51": {
+   "keys": "2,1,4D",
+   "rule": true,
+   "state": 1520,
+   "total": 28
+  },
+  "52": {
+   "keys": "4,1,2,3,6A",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "54": {
+   "action": 154,
+   "chip": 2,
+   "damage": 10,
+   "hit_hits": 2,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 2,
+   "hitstop": 11,
+   "keys": "6,2,3B",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 1100,
+   "total": 28
+  },
+  "55": {
+   "action": 155,
+   "chip": 2,
+   "damage": 11,
+   "hit_hits": 2,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 2,
+   "hitstop": 11,
+   "keys": "6,2,3D",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 1110,
+   "total": 28
+  },
+  "59": {
+   "action": 131,
+   "chip": 1,
+   "damage": 14,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": 30,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,3,6D",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1160,
+   "total": 28
+  },
+  "60": {
+   "action": 130,
+   "chip": 1,
+   "damage": 11,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": 30,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,3,6B",
+   "knockdown": false,
+   "modes": [
+    "blockhigh"
+   ],
+   "state": 1150,
+   "total": 28
+  }
+ },
+ "mature": {
+  "48": {
+   "action": 128,
+   "damage": 6,
+   "guard_rule": true,
+   "hit_hits": 3,
+   "hit_hitstop": 3,
+   "hit_stops": [
+    2,
+    3,
+    3
+   ],
+   "hit_total": 22,
+   "keys": "2,1,4A",
+   "knockdown": false,
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "action": 129,
+   "chip": 3,
+   "damage": 8,
+   "hit_hits": 3,
+   "hit_hitstop": 3,
+   "hit_stops": [
+    2,
+    3,
+    3
+   ],
+   "hit_total": 26,
+   "hits": 1,
+   "hitstop": 2,
+   "keys": "2,1,4C",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1020,
+   "total": 27
+  },
+  "50": {
+   "keys": "6,4,6B",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "keys": "6,4,6D",
+   "rule": true,
+   "state": 1120,
+   "total": 28
+  },
+  "52": {
+   "keys": "4,1,2,3,6D",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "54": {
+   "action": 145,
+   "chip": 1,
+   "damage": 12,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,3,6A",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1300,
+   "total": 28
+  },
+  "55": {
+   "keys": "2,3,6C",
+   "rule": true,
+   "state": 1320,
+   "total": 28
+  },
+  "56": {
+   "action": 156,
+   "damage": 12,
+   "guard_rule": true,
+   "hit_hits": 4,
+   "hit_hitstop": 2,
+   "hit_stops": [
+    2,
+    2,
+    2,
+    3
+   ],
+   "hit_total": 21,
+   "keys": "6,2,3A",
+   "knockdown": false,
+   "state": 1400,
+   "total": 28
+  },
+  "57": {
+   "action": 157,
+   "damage": 13,
+   "guard_rule": true,
+   "hit_hits": 5,
+   "hit_hitstop": 3,
+   "hit_stops": [
+    2,
+    3,
+    3,
+    3
+   ],
+   "hit_total": 21,
+   "keys": "6,2,3C",
+   "knockdown": false,
+   "state": 1420,
+   "total": 28
+  },
+  "85": {
+   "action": 176,
+   "damage": 34,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "keys": "2,1,4,1,2,3,6B",
+   "knockdown": true,
+   "state": 3000,
+   "total": 28
+  },
+  "87": {
+   "action": 186,
+   "damage": 33,
+   "guard_rule": true,
+   "hit_hits": 5,
+   "hit_hitstop": 7,
+   "hit_stops": [
+    1,
+    7,
+    7,
+    7,
+    8
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,2,3,6A",
+   "knockdown": true,
+   "state": 3500,
+   "total": 28
+  },
+  "88": {
+   "keys": "5ABC*3,5*50,2,3,6,2,3,6C",
+   "rule": true,
+   "state": 3600,
+   "total": 28
+  }
+ },
+ "mrbig": {
+  "48": {
+   "keys": "6,3,2,1,4B",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "49": {
+   "keys": "6,3,2,1,4D",
+   "rule": true,
+   "state": 1310,
+   "total": 28
+  },
+  "50": {
+   "keys": "6,3,2,1,4A",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "51": {
+   "keys": "6,3,2,1,4C",
+   "rule": true,
+   "state": 1210,
+   "total": 28
+  },
+  "52": {
+   "keys": "6,2,3A",
+   "rule": true,
+   "state": 1400,
+   "total": 28
+  },
+  "53": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1410,
+   "total": 28
+  },
+  "54": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "55": {
+   "keys": "2,3,6C",
+   "rule": true,
+   "state": 1010,
+   "total": 28
+  },
+  "56": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1410,
+   "total": 28
+  },
+  "57": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1410,
+   "total": 28
+  },
+  "58": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1410,
+   "total": 28
+  },
+  "59": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1410,
+   "total": 28
+  },
+  "85": {
+   "keys": "2,3,6,3,2,1,4A",
+   "rule": true,
+   "state": 3200,
+   "total": 28
+  },
+  "86": {
+   "keys": "2,3,6,3,2,1,4C",
+   "rule": true,
+   "state": 3210,
+   "total": 28
+  }
+ },
+ "mrkarate": {
+  "48": {
+   "keys": "6,4,6B",
+   "rule": true,
+   "state": 1600,
+   "total": 28
+  },
+  "49": {
+   "keys": "6,4,6D",
+   "rule": true,
+   "state": 1610,
+   "total": 28
+  },
+  "50": {
+   "keys": "6,2,3A",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "52": {
+   "keys": "6,2,3B",
+   "rule": true,
+   "state": 1500,
+   "total": 28
+  },
+  "53": {
+   "keys": "6,2,3D",
+   "rule": true,
+   "state": 1510,
+   "total": 28
+  },
+  "56": {
+   "keys": "6,3,2,1,4B",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "58": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "59": {
+   "keys": "2,3,6C",
+   "rule": true,
+   "state": 1010,
+   "total": 28
+  },
+  "85": {
+   "keys": "2,3,6,3,2,1,4A",
+   "rule": true,
+   "state": 3100,
+   "total": 28
+  },
+  "86": {
+   "keys": "2,3,6,3,2,1,4C",
+   "rule": true,
+   "state": 3110,
+   "total": 28
+  }
+ },
+ "omegarugal": {
+  "48": {
+   "keys": "6,2,3B",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "keys": "6,2,3D",
+   "rule": true,
+   "state": 1005,
+   "total": 28
+  },
+  "50": {
+   "keys": "6,2,4A",
+   "rule": true,
+   "state": 1020,
+   "total": 28
+  },
+  "51": {
+   "keys": "6,2,4C",
+   "rule": true,
+   "state": 1025,
+   "total": 28
+  },
+  "52": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1040,
+   "total": 28
+  },
+  "53": {
+   "keys": "2,3,6C",
+   "rule": true,
+   "state": 1045,
+   "total": 28
+  },
+  "54": {
+   "keys": "2,3,6B",
+   "rule": true,
+   "state": 2000,
+   "total": 28
+  },
+  "55": {
+   "keys": "2,3,6D",
+   "rule": true,
+   "state": 2002,
+   "total": 28
+  },
+  "59": {
+   "keys": "2,6,2,4A",
+   "rule": true,
+   "state": 1070,
+   "total": 28
+  },
+  "60": {
+   "keys": "2,6,2,4C",
+   "rule": true,
+   "state": 1085,
+   "total": 28
+  },
+  "62": {
+   "keys": "2,6,2,6D",
+   "rule": true,
+   "state": 2100,
+   "total": 28
+  },
+  "63": {
+   "keys": "2,6,2,6BD",
+   "rule": true,
+   "state": 2200,
+   "total": 28
+  },
+  "64": {
+   "keys": "2,6,2,6A",
+   "rule": true,
+   "state": 2300,
+   "total": 28
+  },
+  "65": {
+   "keys": "2,6,2,6AC",
+   "rule": true,
+   "state": 2400,
+   "total": 28
+  },
+  "87": {
+   "keys": "6,4,6,4,2,6AC",
+   "rule": true,
+   "state": 6000,
+   "total": 28
+  }
+ },
+ "orochi": {
+  "48": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "keys": "2,3,6C",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "50": {
+   "keys": "2,3,6B",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "keys": "2,3,6D",
+   "rule": true,
+   "state": 1150,
+   "total": 28
+  },
+  "52": {
+   "keys": "6,2,3B",
+   "rule": true,
+   "state": 1050,
+   "total": 28
+  },
+  "53": {
+   "keys": "6,2,3D",
+   "rule": true,
+   "state": 1060,
+   "total": 28
+  },
+  "54": {
+   "keys": "2,1,4A",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "55": {
+   "keys": "2,1,4C",
+   "rule": true,
+   "state": 1210,
+   "total": 28
+  },
+  "56": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1205,
+   "total": 28
+  },
+  "57": {
+   "keys": "2,1,4D",
+   "rule": true,
+   "state": 1215,
+   "total": 28
+  },
+  "58": {
+   "keys": "4,2,3,6D",
+   "rule": true,
+   "state": 850,
+   "total": 28
+  },
+  "59": {
+   "keys": "2,3,6,2,3,6BD",
+   "rule": true,
+   "state": 3050,
+   "total": 28
+  },
+  "85": {
+   "keys": "2,3,6,2,3,6B",
+   "rule": true,
+   "state": 3000,
+   "total": 28
+  },
+  "86": {
+   "keys": "2,3,6,2,3,6B",
+   "rule": true,
+   "state": 3000,
+   "total": 28
+  },
+  "87": {
+   "keys": "2,3,6,2,3,6A",
+   "rule": true,
+   "state": 3100,
+   "total": 28
+  },
+  "88": {
+   "keys": "2,3,6,2,3,6AC",
+   "rule": true,
+   "state": 3150,
+   "total": 28
+  }
+ },
+ "orochichris": {
+  "48": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "keys": "2,3,6C",
+   "rule": true,
+   "state": 1010,
+   "total": 28
+  },
+  "50": {
+   "keys": "6,2,3A",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "51": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1210,
+   "total": 28
+  },
+  "52": {
+   "keys": "2,1,4A",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "53": {
+   "keys": "2,1,4C",
+   "rule": true,
+   "state": 1310,
+   "total": 28
+  },
+  "54": {
+   "keys": "4,2,3,6B",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "55": {
+   "keys": "4,2,3,6B",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "59": {
+   "keys": "2,3,6B",
+   "rule": true,
+   "state": 390,
+   "total": 28
+  },
+  "85": {
+   "keys": "2,3,6,2,3,6A",
+   "rule": true,
+   "state": 2000,
+   "total": 28
+  },
+  "86": {
+   "keys": "2,3,6,2,3,6A",
+   "rule": true,
+   "state": 2000,
+   "total": 28
+  },
+  "87": {
+   "keys": "2,1,4,2,3,6A",
+   "rule": true,
+   "state": 2300,
+   "total": 28
+  },
+  "88": {
+   "keys": "2,1,4,2,3,6AC",
+   "rule": true,
+   "state": 2350,
+   "total": 28
+  },
+  "89": {
+   "keys": "2,2AC",
+   "rule": true,
+   "state": 4000,
+   "total": 28
+  }
+ },
+ "orochishermie": {
+  "48": {
+   "keys": "2,1,4A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "keys": "2,1,4C",
+   "rule": true,
+   "state": 1050,
+   "total": 28
+  },
+  "50": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1800,
+   "total": 28
+  },
+  "51": {
+   "keys": "2,1,4D",
+   "rule": true,
+   "state": 1850,
+   "total": 28
+  },
+  "52": {
+   "keys": "4,1,2,3,6A",
+   "rule": true,
+   "state": 1700,
+   "total": 28
+  },
+  "53": {
+   "keys": "4,1,2,3,6B",
+   "rule": true,
+   "state": 1701,
+   "total": 28
+  },
+  "54": {
+   "keys": "4,1,2,3,6C",
+   "rule": true,
+   "state": 1702,
+   "total": 28
+  },
+  "55": {
+   "keys": "4,1,2,3,6D",
+   "rule": true,
+   "state": 1703,
+   "total": 28
+  },
+  "56": {
+   "keys": "6,2,3B",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "57": {
+   "keys": "6,2,3B",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "58": {
+   "keys": "6,2,4,6B",
+   "rule": true,
+   "state": 3010,
+   "total": 28
+  },
+  "59": {
+   "keys": "6,2,4,6B",
+   "rule": true,
+   "state": 3010,
+   "total": 28
+  },
+  "60": {
+   "keys": "6,2,4,6BD",
+   "rule": true,
+   "state": 3100,
+   "total": 28
+  },
+  "85": {
+   "keys": "2,3,6,2,3,6A",
+   "rule": true,
+   "state": 3000,
+   "total": 28
+  },
+  "86": {
+   "keys": "2,3,6,2,3,6C",
+   "rule": true,
+   "state": 3002,
+   "total": 28
+  },
+  "87": {
+   "keys": "2,3,6,2,3,6B",
+   "rule": true,
+   "state": 3001,
+   "total": 28
+  },
+  "88": {
+   "keys": "2,3,6,2,3,6D",
+   "rule": true,
+   "state": 3003,
+   "total": 28
+  },
+  "89": {
+   "keys": "2,3,6,2,3,6AC",
+   "rule": true,
+   "state": 3200,
+   "total": 28
+  }
+ },
+ "orochiyashiro": {
+  "48": {
+   "keys": "4,2,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "keys": "4,2,6C",
+   "rule": true,
+   "state": 1600,
+   "total": 28
+  },
+  "50": {
+   "keys": "4,2,6B",
+   "rule": true,
+   "state": 1650,
+   "total": 28
+  },
+  "51": {
+   "keys": "2,4A",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "53": {
+   "keys": "2,4C",
+   "rule": true,
+   "state": 20000,
+   "total": 28
+  },
+  "54": {
+   "keys": "2,4B",
+   "rule": true,
+   "state": 20001,
+   "total": 28
+  },
+  "55": {
+   "keys": "6,4,6A",
+   "rule": true,
+   "state": 1400,
+   "total": 28
+  },
+  "56": {
+   "keys": "2,6,2,6C",
+   "rule": true,
+   "state": 11000,
+   "total": 28
+  },
+  "57": {
+   "keys": "2,6,2,6B",
+   "rule": true,
+   "state": 12000,
+   "total": 28
+  },
+  "58": {
+   "keys": "2,4,2,4B",
+   "rule": true,
+   "state": 40000,
+   "total": 28
+  },
+  "59": {
+   "keys": "2,4,2,4C",
+   "rule": true,
+   "state": 30000,
+   "total": 28
+  },
+  "85": {
+   "keys": "2,4,2,4A",
+   "rule": true,
+   "state": 3000,
+   "total": 28
+  },
+  "87": {
+   "keys": "2,6,2,6A",
+   "rule": true,
+   "state": 15000,
+   "total": 28
+  }
+ },
+ "ralf": {
+  "48": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 400,
+   "total": 28
+  },
+  "49": {
+   "keys": "2,3,6C",
+   "rule": true,
+   "state": 401,
+   "total": 28
+  },
+  "50": {
+   "keys": "2,1,4A",
+   "rule": true,
+   "state": 420,
+   "total": 28
+  },
+  "51": {
+   "keys": "2,1,4C",
+   "rule": true,
+   "state": 421,
+   "total": 28
+  },
+  "52": {
+   "action": 209,
+   "damage": 20,
+   "guard_rule": true,
+   "hit_hits": 2,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1,
+    1
+   ],
+   "hit_total": null,
+   "keys": "4,1,2,3,6B",
+   "knockdown": true,
+   "state": 440,
+   "total": 28
+  },
+  "53": {
+   "action": 209,
+   "damage": 20,
+   "guard_rule": true,
+   "hit_hits": 2,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1,
+    1
+   ],
+   "hit_total": null,
+   "keys": "4,1,2,3,6D",
+   "knockdown": true,
+   "state": 441,
+   "total": 28
+  },
+  "85": {
+   "action": 162,
+   "damage": 33,
+   "guard_rule": true,
+   "hit_hits": 15,
+   "hit_hitstop": 8,
+   "hit_stops": [
+    8,
+    8,
+    27
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,3,2,1,4A",
+   "knockdown": true,
+   "state": 500,
+   "total": 28
+  },
+  "86": {
+   "action": 163,
+   "damage": 32,
+   "guard_rule": true,
+   "hit_hits": 15,
+   "hit_hitstop": 8,
+   "hit_stops": [
+    8,
+    8,
+    28
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,3,2,1,4C",
+   "knockdown": true,
+   "state": 501,
+   "total": 28
+  }
+ },
+ "robert": {
+  "48": {
+   "keys": "6,4,6B",
+   "rule": true,
+   "state": 1600,
+   "total": 28
+  },
+  "49": {
+   "keys": "6,4,6D",
+   "rule": true,
+   "state": 1610,
+   "total": 28
+  },
+  "50": {
+   "action": 132,
+   "chip": 1,
+   "damage": 10,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,2,3A",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "action": 133,
+   "chip": 1,
+   "damage": 7,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": 30,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,2,3C",
+   "knockdown": false,
+   "modes": [
+    "block"
+   ],
+   "state": 1110,
+   "total": 28
+  },
+  "52": {
+   "action": 155,
+   "chip": 1,
+   "damage": 11,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,2,3B",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 1500,
+   "total": 28
+  },
+  "53": {
+   "action": 156,
+   "chip": 1,
+   "damage": 14,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,2,3D",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 1510,
+   "total": 28
+  },
+  "56": {
+   "action": 141,
+   "chip": 2,
+   "damage": 17,
+   "hit_hits": 3,
+   "hit_hitstop": 8,
+   "hit_stops": [
+    8,
+    8,
+    8
+   ],
+   "hit_total": 30,
+   "hits": 2,
+   "hitstop": 8,
+   "keys": "6,3,2,1,4B",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1200,
+   "total": 28
+  },
+  "58": {
+   "action": 128,
+   "chip": 1,
+   "damage": 10,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,3,6A",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1000,
+   "total": 28
+  },
+  "59": {
+   "action": 129,
+   "chip": 1,
+   "damage": 12,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,3,6C",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1010,
+   "total": 28
+  },
+  "85": {
+   "action": 181,
+   "damage": 34,
+   "guard_rule": true,
+   "hit_hits": 14,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    11
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,3,2,1,4C",
+   "knockdown": true,
+   "state": 3100,
+   "total": 28
+  },
+  "86": {
+   "action": 181,
+   "damage": 34,
+   "guard_rule": true,
+   "hit_hits": 14,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    11
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,3,2,1,4C",
+   "knockdown": true,
+   "state": 3110,
+   "total": 28
+  }
+ },
+ "rugal": {
+  "48": {
+   "action": 128,
+   "chip": 1,
+   "damage": 10,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": 42,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,3,6A",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "action": 129,
+   "chip": 1,
+   "damage": 12,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": 42,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,3,6C",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1010,
+   "total": 28
+  },
+  "50": {
+   "action": 145,
+   "damage": 13,
+   "guard_rule": true,
+   "hit_hits": 2,
+   "hit_hitstop": 12,
+   "hit_stops": [
+    11,
+    12
+   ],
+   "hit_total": null,
+   "keys": "6,2,3B",
+   "knockdown": true,
+   "state": 1200,
+   "total": 28
+  },
+  "51": {
+   "action": 146,
+   "chip": 1,
+   "damage": 15,
+   "hit_hits": 2,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,2,3D",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1210,
+   "total": 28
+  },
+  "54": {
+   "action": 153,
+   "damage": 9,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "keys": "2,3,6B",
+   "knockdown": true,
+   "state": 1300,
+   "total": 28
+  },
+  "55": {
+   "keys": "2,3,6D",
+   "rule": true,
+   "state": 1310,
+   "total": 28
+  },
+  "58": {
+   "action": 128,
+   "chip": 1,
+   "damage": 11,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": 42,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "4,1,2,3,6A",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1400,
+   "total": 28
+  },
+  "59": {
+   "action": 129,
+   "chip": 1,
+   "damage": 12,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": 42,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "4,1,2,3,6C",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1410,
+   "total": 28
+  },
+  "60": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1500,
+   "total": 28
+  },
+  "62": {
+   "keys": "6,3,2,1B",
+   "rule": true,
+   "state": 1600,
+   "total": 28
+  },
+  "63": {
+   "keys": "6,3,2,1D",
+   "rule": true,
+   "state": 1610,
+   "total": 28
+  },
+  "64": {
+   "keys": "6,3,2,1,4,6A",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "65": {
+   "keys": "6,3,2,1,4,6C",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "78": {
+   "action": 128,
+   "chip": 1,
+   "damage": 10,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": 42,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,3,6,2,3,6AC",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 3150,
+   "total": 28
+  },
+  "79": {
+   "action": 153,
+   "damage": 10,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "keys": "2,1,4,1,2,3,6B",
+   "knockdown": true,
+   "state": 3200,
+   "total": 28
+  },
+  "80": {
+   "keys": "2,1,4,1,2,3,6D",
+   "rule": true,
+   "state": 3210,
+   "total": 28
+  },
+  "81": {
+   "action": 128,
+   "chip": 1,
+   "damage": 10,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": 42,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,1,4,1,2,3,6AC",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 3250,
+   "total": 28
+  },
+  "85": {
+   "action": 202,
+   "damage": 31,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,3,2,1,4A",
+   "knockdown": true,
+   "state": 3000,
+   "total": 28
+  },
+  "86": {
+   "action": 202,
+   "damage": 31,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,3,2,1,4C",
+   "knockdown": true,
+   "state": 3010,
+   "total": 28
+  },
+  "87": {
+   "action": 202,
+   "damage": 29,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "keys": "2,1,4,1,2,3,6,2,1,4AC",
+   "knockdown": true,
+   "state": 3050,
+   "total": 28
+  },
+  "88": {
+   "keys": "2,3,6,2,3,6B",
+   "rule": true,
+   "state": 3100,
+   "total": 28
+  },
+  "89": {
+   "keys": "2,3,6,2,3,6D",
+   "rule": true,
+   "state": 3110,
+   "total": 28
+  }
+ },
+ "ryo": {
+  "48": {
+   "keys": "6,4,6A",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "49": {
+   "keys": "6,4,6C",
+   "rule": true,
+   "state": 1310,
+   "total": 28
+  },
+  "50": {
+   "action": 155,
+   "chip": 1,
+   "damage": 14,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,3,6B",
+   "knockdown": true,
+   "modes": [
+    "blockhigh"
+   ],
+   "state": 1500,
+   "total": 28
+  },
+  "51": {
+   "keys": "2,3,6D",
+   "rule": true,
+   "state": 1510,
+   "total": 28
+  },
+  "52": {
+   "action": 131,
+   "chip": 2,
+   "damage": 11,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 2,
+   "hitstop": 22,
+   "keys": "6,2,3A",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 1100,
+   "total": 28
+  },
+  "54": {
+   "action": 140,
+   "chip": 2,
+   "damage": 13,
+   "hit_hits": 2,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11,
+    11
+   ],
+   "hit_total": null,
+   "hits": 2,
+   "hitstop": 11,
+   "keys": "6,3,2,1,4B",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "sids": [
+    54,
+    58
+   ],
+   "state": 1200,
+   "total": 28
+  },
+  "57": {
+   "action": 132,
+   "chip": 1,
+   "damage": 16,
+   "hit_hits": 2,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,2,3C",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 1110,
+   "total": 28
+  },
+  "58": {
+   "action": 140,
+   "chip": 2,
+   "damage": 13,
+   "hit_hits": 2,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11,
+    11
+   ],
+   "hit_total": null,
+   "hits": 2,
+   "hitstop": 11,
+   "keys": "6,3,2,1,4B",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "sids": [
+    54,
+    58
+   ],
+   "state": 1200,
+   "total": 28
+  },
+  "59": {
+   "action": 141,
+   "chip": 1,
+   "damage": 20,
+   "hit_hits": 3,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11,
+    11,
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,3,2,1,4D",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1210,
+   "total": 28
+  },
+  "60": {
+   "action": 128,
+   "chip": 1,
+   "damage": 11,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,3,6A",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1000,
+   "total": 28
+  },
+  "61": {
+   "action": 129,
+   "chip": 1,
+   "damage": 12,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,3,6C",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1010,
+   "total": 28
+  },
+  "85": {
+   "keys": "6,4,1,2,3,6A",
+   "rule": true,
+   "state": 3000,
+   "total": 28
+  },
+  "86": {
+   "keys": "6,4,1,2,3,6C",
+   "rule": true,
+   "state": 3010,
+   "total": 28
+  },
+  "88": {
+   "action": 181,
+   "damage": 34,
+   "guard_rule": true,
+   "hit_hits": 14,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    11
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,3,2,1,4C",
+   "knockdown": true,
+   "state": 3100,
+   "total": 28
+  },
+  "89": {
+   "action": 181,
+   "damage": 34,
+   "guard_rule": true,
+   "hit_hits": 14,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    11
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,3,2,1,4C",
+   "knockdown": true,
+   "state": 3110,
+   "total": 28
+  }
+ },
+ "ryu": {
+  "48": {
+   "keys": "4,1,2,3,6A",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "49": {
+   "keys": "4,1,2,3,6C",
+   "rule": true,
+   "state": 1310,
+   "total": 28
+  },
+  "50": {
+   "keys": "6,2,3A",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "52": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "53": {
+   "keys": "2,3,6C",
+   "rule": true,
+   "state": 1010,
+   "total": 28
+  },
+  "54": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "55": {
+   "keys": "2,1,4D",
+   "rule": true,
+   "state": 1210,
+   "total": 28
+  },
+  "85": {
+   "keys": "2,3,6,2,3,6A",
+   "rule": true,
+   "state": 3000,
+   "total": 28
+  },
+  "86": {
+   "keys": "2,3,6,2,3,6C",
+   "rule": true,
+   "state": 3010,
+   "total": 28
+  },
+  "87": {
+   "keys": "2,1,4,2,1,4B",
+   "rule": true,
+   "state": 3200,
+   "total": 28
+  },
+  "88": {
+   "keys": "2,3,6,2,3,6AC",
+   "rule": true,
+   "state": 3050,
+   "total": 28
+  }
+ },
+ "saisyu": {
+  "48": {
+   "action": 128,
+   "chip": 1,
+   "damage": 10,
+   "hit_hits": 1,
+   "hit_hitstop": null,
+   "hit_stops": [],
+   "hit_total": 42,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,3,6A",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "action": 129,
+   "chip": 1,
+   "damage": 12,
+   "hit_hits": 1,
+   "hit_hitstop": null,
+   "hit_stops": [],
+   "hit_total": 42,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,3,6C",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1010,
+   "total": 28
+  },
+  "50": {
+   "action": 132,
+   "chip": 1,
+   "damage": 12,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,2,3A",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "action": 133,
+   "chip": 1,
+   "damage": 11,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": 31,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,2,3C",
+   "knockdown": false,
+   "modes": [
+    "block"
+   ],
+   "state": 1110,
+   "total": 28
+  },
+  "52": {
+   "action": 150,
+   "chip": 1,
+   "damage": 6,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": 30,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,1,4A",
+   "knockdown": false,
+   "modes": [
+    "block"
+   ],
+   "state": 1200,
+   "total": 28
+  },
+  "53": {
+   "action": 151,
+   "chip": 1,
+   "damage": 7,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": 30,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,1,4C",
+   "knockdown": false,
+   "modes": [
+    "block"
+   ],
+   "state": 1210,
+   "total": 28
+  },
+  "54": {
+   "keys": "4,2,1B",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "55": {
+   "keys": "4,2,1D",
+   "rule": true,
+   "state": 1310,
+   "total": 28
+  },
+  "56": {
+   "action": 144,
+   "damage": 7,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 5,
+   "hit_stops": [
+    5
+   ],
+   "hit_total": null,
+   "keys": "6,2,3B",
+   "knockdown": true,
+   "state": 1400,
+   "total": 28
+  },
+  "57": {
+   "action": 145,
+   "damage": 13,
+   "guard_rule": true,
+   "hit_hits": 2,
+   "hit_hitstop": 5,
+   "hit_stops": [
+    5
+   ],
+   "hit_total": null,
+   "keys": "6,2,3D",
+   "knockdown": true,
+   "state": 1410,
+   "total": 28
+  },
+  "85": {
+   "action": 165,
+   "chip": 4,
+   "damage": 37,
+   "hit_hits": 1,
+   "hit_hitstop": null,
+   "hit_stops": [],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,1,4,1,2,3,6A",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 3000,
+   "total": 28
+  },
+  "86": {
+   "action": 166,
+   "chip": 4,
+   "damage": 37,
+   "hit_hits": 1,
+   "hit_hitstop": null,
+   "hit_stops": [],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,1,4,1,2,3,6C",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 3010,
+   "total": 28
+  }
+ },
+ "sakura": {
+  "48": {
+   "keys": "6,2,3A",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "49": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "50": {
+   "keys": "6,2,3B",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "51": {
+   "keys": "6,2,3D",
+   "rule": true,
+   "state": 1310,
+   "total": 28
+  },
+  "52": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "53": {
+   "keys": "2,3,6C",
+   "rule": true,
+   "state": 1010,
+   "total": 28
+  },
+  "54": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "55": {
+   "keys": "2,1,4D",
+   "rule": true,
+   "state": 1210,
+   "total": 28
+  },
+  "60": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "61": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "62": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "63": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "85": {
+   "keys": "2,3,6,2,3,6A",
+   "rule": true,
+   "state": 3000,
+   "total": 28
+  },
+  "86": {
+   "keys": "2,3,6,2,3,6C",
+   "rule": true,
+   "state": 3010,
+   "total": 28
+  },
+  "88": {
+   "keys": "2,3,6,2,3,6B",
+   "rule": true,
+   "state": 3100,
+   "total": 28
+  },
+  "89": {
+   "keys": "2,3,6,2,3,6B",
+   "rule": true,
+   "state": 3100,
+   "total": 28
+  }
+ },
+ "sakuraclassic": {
+  "48": {
+   "keys": "6,2,3A",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "49": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "50": {
+   "keys": "6,2,3B",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "51": {
+   "keys": "6,2,3D",
+   "rule": true,
+   "state": 1310,
+   "total": 28
+  },
+  "52": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "53": {
+   "keys": "2,3,6C",
+   "rule": true,
+   "state": 1010,
+   "total": 28
+  },
+  "54": {
+   "keys": "2,1,4B",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "55": {
+   "keys": "2,1,4D",
+   "rule": true,
+   "state": 1210,
+   "total": 28
+  },
+  "60": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "61": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "62": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "63": {
+   "keys": "6,2,3C",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "85": {
+   "keys": "2,3,6,2,3,6A",
+   "rule": true,
+   "state": 3000,
+   "total": 28
+  },
+  "86": {
+   "keys": "2,3,6,2,3,6C",
+   "rule": true,
+   "state": 3010,
+   "total": 28
+  },
+  "88": {
+   "keys": "2,3,6,2,3,6B",
+   "rule": true,
+   "state": 3100,
+   "total": 28
+  },
+  "89": {
+   "keys": "2,3,6,2,3,6B",
+   "rule": true,
+   "state": 3100,
+   "total": 28
+  }
+ },
+ "shermie": {
+  "48": {
+   "keys": "3,4,3,4A",
+   "rule": true,
+   "state": 2200,
+   "total": 28
+  },
+  "49": {
+   "keys": "3,4,3,4C",
+   "rule": true,
+   "state": 2250,
+   "total": 28
+  },
+  "50": {
+   "keys": "2,1,4,2,1,4A",
+   "rule": true,
+   "state": 2000,
+   "total": 28
+  },
+  "52": {
+   "keys": "1,6,1,6A",
+   "rule": true,
+   "state": 2150,
+   "total": 28
+  },
+  "53": {
+   "keys": "1,6,1,6A",
+   "rule": true,
+   "state": 2150,
+   "total": 28
+  },
+  "54": {
+   "keys": "6,2,3B",
+   "rule": true,
+   "state": 1400,
+   "total": 28
+  },
+  "55": {
+   "keys": "6,2,3D",
+   "rule": true,
+   "state": 1450,
+   "total": 28
+  },
+  "85": {
+   "keys": "5ABC*3,5*50,2,3,6,2,3,6D",
+   "rule": true,
+   "state": 8050,
+   "total": 28
+  },
+  "86": {
+   "keys": "5ABC*3,5*50,2,3,6,2,3,6D",
+   "rule": true,
+   "state": 8050,
+   "total": 28
+  }
+ },
+ "shingo": {
+  "48": {
+   "action": 190,
+   "chip": 1,
+   "damage": 10,
+   "hit_hits": 1,
+   "hit_hitstop": 33,
+   "hit_stops": [
+    33
+   ],
+   "hit_total": 51,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,3,6A",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "action": 129,
+   "chip": 1,
+   "damage": 9,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,3,6C",
+   "knockdown": true,
+   "modes": [
+    "blockhigh"
+   ],
+   "state": 1010,
+   "total": 28
+  },
+  "50": {
+   "action": 132,
+   "chip": 1,
+   "damage": 10,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,2,3A",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "action": 133,
+   "chip": 1,
+   "damage": 13,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,2,3C",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1110,
+   "total": 28
+  },
+  "54": {
+   "keys": "2,3,6B",
+   "rule": true,
+   "state": 1500,
+   "total": 28
+  },
+  "55": {
+   "keys": "2,3,6D",
+   "rule": true,
+   "state": 1510,
+   "total": 28
+  },
+  "58": {
+   "action": 187,
+   "damage": 13,
+   "guard_rule": true,
+   "hit_hits": 3,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11,
+    11,
+    11
+   ],
+   "hit_total": null,
+   "keys": "6,2,3B",
+   "knockdown": true,
+   "sids": [
+    58,
+    59
+   ],
+   "state": 1400,
+   "total": 28
+  },
+  "59": {
+   "action": 187,
+   "damage": 13,
+   "guard_rule": true,
+   "hit_hits": 3,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11,
+    11,
+    11
+   ],
+   "hit_total": null,
+   "keys": "6,2,3B",
+   "knockdown": true,
+   "sids": [
+    58,
+    59
+   ],
+   "state": 1400,
+   "total": 28
+  },
+  "60": {
+   "action": 139,
+   "damage": 12,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "keys": "2,1,4B",
+   "knockdown": true,
+   "state": 1200,
+   "total": 28
+  },
+  "61": {
+   "action": 142,
+   "damage": 6,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 7,
+   "hit_stops": [
+    7
+   ],
+   "hit_total": null,
+   "keys": "2,1,4D",
+   "knockdown": true,
+   "state": 1210,
+   "total": 28
+  },
+  "62": {
+   "action": 151,
+   "chip": 1,
+   "damage": 15,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "4,1,2,3,6B",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1300,
+   "total": 28
+  },
+  "63": {
+   "action": 152,
+   "chip": 2,
+   "damage": 18,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "4,1,2,3,6D",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1310,
+   "total": 28
+  },
+  "78": {
+   "action": 184,
+   "damage": 6,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "keys": "2,1,4,1,2,3,6,2,1,4AC",
+   "knockdown": true,
+   "state": 3150,
+   "total": 28
+  },
+  "79": {
+   "action": 168,
+   "chip": 5,
+   "damage": 43,
+   "hit_hits": 1,
+   "hit_hitstop": 27,
+   "hit_stops": [
+    27
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 15,
+   "keys": "5ABC*3,5*50,2,3,6,2,3,6AC",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "sids": [
+    79,
+    87
+   ],
+   "state": 3050,
+   "total": 34
+  },
+  "85": {
+   "action": 163,
+   "chip": 3,
+   "damage": 28,
+   "hit_hits": 1,
+   "hit_hitstop": 27,
+   "hit_stops": [
+    27
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 15,
+   "keys": "2,3,6,2,3,6A",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 3000,
+   "total": 34
+  },
+  "86": {
+   "action": 164,
+   "chip": 3,
+   "damage": 28,
+   "hit_hits": 1,
+   "hit_hitstop": 27,
+   "hit_stops": [
+    27
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 15,
+   "keys": "2,3,6,2,3,6C",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 3010,
+   "total": 34
+  },
+  "87": {
+   "action": 168,
+   "chip": 5,
+   "damage": 43,
+   "hit_hits": 1,
+   "hit_hitstop": 27,
+   "hit_stops": [
+    27
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 15,
+   "keys": "5ABC*3,5*50,2,3,6,2,3,6AC",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "sids": [
+    79,
+    87
+   ],
+   "state": 3050,
+   "total": 34
+  },
+  "88": {
+   "action": 172,
+   "damage": 29,
+   "guard_rule": true,
+   "hit_hits": 4,
+   "hit_hitstop": 27,
+   "hit_stops": [
+    7,
+    7,
+    27,
+    45
+   ],
+   "hit_total": null,
+   "keys": "2,1,4,1,2,3,6A",
+   "knockdown": true,
+   "state": 3100,
+   "total": 28
+  },
+  "89": {
+   "action": 173,
+   "damage": 30,
+   "guard_rule": true,
+   "hit_hits": 4,
+   "hit_hitstop": 45,
+   "hit_stops": [
+    33,
+    33,
+    45,
+    45
+   ],
+   "hit_total": null,
+   "keys": "2,1,4,1,2,3,6C",
+   "knockdown": true,
+   "state": 3110,
+   "total": 28
+  }
+ },
+ "takuma": {
+  "48": {
+   "action": 128,
+   "chip": 1,
+   "damage": 10,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": 42,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,3,6A",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "action": 129,
+   "chip": 1,
+   "damage": 12,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": 42,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,3,6C",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1010,
+   "total": 28
+  },
+  "50": {
+   "keys": "2,3,6B",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "keys": "2,3,6D",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "52": {
+   "action": 154,
+   "damage": 18,
+   "guard_rule": true,
+   "hit_hits": 12,
+   "hit_hitstop": 27,
+   "hit_stops": [
+    27
+   ],
+   "hit_total": null,
+   "keys": "6,4,6A",
+   "knockdown": true,
+   "state": 1200,
+   "total": 28
+  },
+  "53": {
+   "action": 154,
+   "damage": 17,
+   "guard_rule": true,
+   "hit_hits": 12,
+   "hit_hitstop": 27,
+   "hit_stops": [
+    27
+   ],
+   "hit_total": null,
+   "keys": "6,4,6C",
+   "knockdown": true,
+   "state": 1210,
+   "total": 28
+  },
+  "54": {
+   "action": 162,
+   "damage": 21,
+   "guard_rule": true,
+   "hit_hits": 7,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "hit_total": null,
+   "keys": "6,3,2,1,4B",
+   "knockdown": true,
+   "state": 1300,
+   "total": 28
+  },
+  "55": {
+   "action": 162,
+   "damage": 21,
+   "guard_rule": true,
+   "hit_hits": 7,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "hit_total": null,
+   "keys": "6,3,2,1,4D",
+   "knockdown": true,
+   "state": 1310,
+   "total": 28
+  },
+  "56": {
+   "action": 167,
+   "chip": 1,
+   "damage": 10,
+   "hit_hits": 1,
+   "hit_hitstop": 27,
+   "hit_stops": [
+    27
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 15,
+   "keys": "6,3,2,1,4A",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 1700,
+   "total": 34
+  },
+  "85": {
+   "action": 182,
+   "damage": 32,
+   "guard_rule": true,
+   "hit_hits": 9,
+   "hit_hitstop": 2,
+   "hit_stops": [
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    11
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,3,2,1,4A",
+   "knockdown": true,
+   "state": 3000,
+   "total": 28
+  },
+  "86": {
+   "action": 182,
+   "damage": 33,
+   "guard_rule": true,
+   "hit_hits": 9,
+   "hit_hitstop": 2,
+   "hit_stops": [
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    11
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,3,2,1,4C",
+   "knockdown": true,
+   "state": 3010,
+   "total": 28
+  }
+ },
+ "terry": {
+  "48": {
+   "action": 140,
+   "damage": 6,
+   "guard_rule": true,
+   "hit_hits": 2,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "keys": "6,2,3A",
+   "knockdown": true,
+   "state": 1200,
+   "total": 28
+  },
+  "49": {
+   "action": 141,
+   "damage": 11,
+   "guard_rule": true,
+   "hit_hits": 2,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "keys": "6,2,3C",
+   "knockdown": true,
+   "state": 1210,
+   "total": 28
+  },
+  "50": {
+   "action": 130,
+   "chip": 1,
+   "damage": 14,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,1,4A",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "action": 131,
+   "chip": 2,
+   "damage": 18,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,1,4C",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1110,
+   "total": 28
+  },
+  "52": {
+   "action": 136,
+   "damage": 10,
+   "guard_rule": true,
+   "hit_hits": 2,
+   "hit_hitstop": 7,
+   "hit_stops": [
+    7,
+    7
+   ],
+   "hit_total": 26,
+   "keys": "2,1,4B",
+   "knockdown": false,
+   "state": 1300,
+   "total": 28
+  },
+  "53": {
+   "action": 137,
+   "damage": 11,
+   "guard_rule": true,
+   "hit_hits": 2,
+   "hit_hitstop": 7,
+   "hit_stops": [
+    7,
+    7
+   ],
+   "hit_total": 26,
+   "keys": "2,1,4D",
+   "knockdown": false,
+   "state": 1310,
+   "total": 28
+  },
+  "54": {
+   "action": 149,
+   "damage": 6,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "keys": "6,2,3B",
+   "knockdown": true,
+   "state": 1400,
+   "total": 28
+  },
+  "55": {
+   "action": 150,
+   "chip": 1,
+   "damage": 7,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "6,2,3D",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1460,
+   "total": 28
+  },
+  "56": {
+   "action": 155,
+   "damage": 7,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "keys": "4,1,2,3,6B",
+   "knockdown": true,
+   "state": 1500,
+   "total": 28
+  },
+  "57": {
+   "action": 156,
+   "damage": 7,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "keys": "4,1,2,3,6D",
+   "knockdown": true,
+   "state": 1510,
+   "total": 28
+  },
+  "58": {
+   "action": 161,
+   "chip": 1,
+   "damage": 9,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,3,6A",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1000,
+   "total": 28
+  },
+  "59": {
+   "action": 162,
+   "chip": 1,
+   "damage": 12,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,3,6C",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1010,
+   "total": 28
+  },
+  "85": {
+   "action": 165,
+   "chip": 3,
+   "damage": 28,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,1,4,1,6A",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 3000,
+   "total": 28
+  },
+  "86": {
+   "action": 166,
+   "chip": 3,
+   "damage": 31,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,1,4,1,6C",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 3010,
+   "total": 28
+  }
+ },
+ "vega": {
+  "48": {
+   "keys": "4*44,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "keys": "4*44,6C",
+   "rule": true,
+   "state": 1010,
+   "total": 28
+  },
+  "50": {
+   "keys": "4*44,6B",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "51": {
+   "keys": "4*44,6D",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "52": {
+   "keys": "2*44,8A",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "53": {
+   "keys": "2*44,8A",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "54": {
+   "keys": "2*44,8B",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "55": {
+   "keys": "2*44,8B",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "56": {
+   "keys": "2,3,6AC",
+   "rule": true,
+   "state": 1400,
+   "total": 28
+  },
+  "57": {
+   "keys": "2,3,6BD",
+   "rule": true,
+   "state": 1410,
+   "total": 28
+  },
+  "58": {
+   "keys": "2,1,4AC",
+   "rule": true,
+   "state": 1420,
+   "total": 28
+  },
+  "59": {
+   "keys": "2,1,4BD",
+   "rule": true,
+   "state": 1430,
+   "total": 28
+  },
+  "85": {
+   "keys": "4*44,6,4,6A",
+   "rule": true,
+   "state": 3000,
+   "total": 28
+  },
+  "86": {
+   "keys": "4*44,6,4,6B",
+   "rule": true,
+   "state": 3100,
+   "total": 28
+  },
+  "87": {
+   "keys": "4*44,6,4,6AC",
+   "rule": true,
+   "state": 3050,
+   "total": 28
+  },
+  "88": {
+   "keys": "4*44,6,4,6BD",
+   "rule": true,
+   "state": 3150,
+   "total": 28
+  }
+ },
+ "vice": {
+  "48": {
+   "action": 129,
+   "chip": 1,
+   "damage": 11,
+   "hit_hits": 2,
+   "hit_hitstop": null,
+   "hit_stops": [],
+   "hit_total": 23,
+   "hits": 1,
+   "hitstop": 22,
+   "keys": "6,3,2,1,4B",
+   "knockdown": false,
+   "modes": [
+    "block"
+   ],
+   "state": 1200,
+   "total": 19
+  },
+  "49": {
+   "action": 134,
+   "chip": 2,
+   "damage": 15,
+   "hit_hits": 6,
+   "hit_hitstop": null,
+   "hit_stops": [],
+   "hit_total": 25,
+   "hits": 2,
+   "hitstop": 16,
+   "keys": "6,3,2,1,4D",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1250,
+   "total": 19
+  },
+  "50": {
+   "action": 150,
+   "chip": 1,
+   "damage": 7,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,1,4A",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1300,
+   "total": 28
+  },
+  "51": {
+   "action": 151,
+   "chip": 1,
+   "damage": 8,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,1,4C",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1350,
+   "total": 28
+  },
+  "52": {
+   "keys": "6,2,3A",
+   "rule": true,
+   "state": 1400,
+   "total": 28
+  },
+  "54": {
+   "action": 155,
+   "damage": 24,
+   "guard_rule": true,
+   "hit_hits": 5,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "hit_total": null,
+   "keys": "6,3,2,1,4,6A",
+   "knockdown": true,
+   "state": 1500,
+   "total": 28
+  },
+  "58": {
+   "action": 191,
+   "damage": 8,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "keys": "5ABC*3,5*50,2,3,6,2,3,6AC",
+   "knockdown": true,
+   "state": 3200,
+   "total": 28
+  },
+  "85": {
+   "keys": "2,3,6,2,3,6A",
+   "rule": true,
+   "state": 3000,
+   "total": 28
+  },
+  "87": {
+   "action": 183,
+   "damage": 12,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,2,3,6C",
+   "knockdown": true,
+   "state": 3100,
+   "total": 28
+  },
+  "88": {
+   "action": 129,
+   "chip": 1,
+   "damage": 13,
+   "hit_hits": 4,
+   "hit_hitstop": null,
+   "hit_stops": [],
+   "hit_total": 25,
+   "hits": 1,
+   "hitstop": 22,
+   "keys": "6,3,2,1,4,6,3,2,1,4B",
+   "knockdown": false,
+   "modes": [
+    "block"
+   ],
+   "state": 3300,
+   "total": 19
+  },
+  "89": {
+   "action": 134,
+   "chip": 2,
+   "damage": 20,
+   "hit_hits": 6,
+   "hit_hitstop": null,
+   "hit_stops": [],
+   "hit_total": 26,
+   "hits": 2,
+   "hitstop": 16,
+   "keys": "5ABC*3,5*50,6,3,2,1,4,6,3,2,1,4D",
+   "knockdown": false,
+   "modes": [
+    "block"
+   ],
+   "state": 3400,
+   "total": 19
+  }
+ },
+ "yamazaki": {
+  "48": {
+   "keys": "4,1,2,3,6B",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "49": {
+   "keys": "4,1,2,3,6D",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "50": {
+   "action": 156,
+   "damage": 13,
+   "guard_rule": true,
+   "hit_hits": 2,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11,
+    11
+   ],
+   "hit_total": null,
+   "keys": "6,2,3B",
+   "knockdown": true,
+   "state": 1500,
+   "total": 28
+  },
+  "52": {
+   "action": 131,
+   "damage": 10,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11
+   ],
+   "hit_total": 30,
+   "keys": "2,1,4A",
+   "knockdown": false,
+   "state": 1000,
+   "total": 28
+  },
+  "54": {
+   "action": 132,
+   "chip": 2,
+   "damage": 11,
+   "hit_hits": 2,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11,
+    11
+   ],
+   "hit_total": 34,
+   "hits": 2,
+   "hitstop": 11,
+   "keys": "2,1,4B",
+   "knockdown": false,
+   "modes": [
+    "blockhigh"
+   ],
+   "state": 1010,
+   "total": 28
+  },
+  "57": {
+   "action": 133,
+   "chip": 2,
+   "damage": 11,
+   "hit_hits": 2,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    11,
+    11
+   ],
+   "hit_total": 30,
+   "hits": 2,
+   "hitstop": 11,
+   "keys": "2,1,4C",
+   "knockdown": false,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 1020,
+   "total": 28
+  }
+ },
+ "yashiro": {
+  "48": {
+   "keys": "2,3,6A",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "49": {
+   "keys": "2,3,6C",
+   "rule": true,
+   "state": 1110,
+   "total": 28
+  },
+  "50": {
+   "keys": "2,1,4A",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "51": {
+   "keys": "2,1,4C",
+   "rule": true,
+   "state": 1210,
+   "total": 28
+  },
+  "52": {
+   "keys": "6,2,3B",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "54": {
+   "action": 147,
+   "chip": 2,
+   "damage": 16,
+   "hit_hits": 2,
+   "hit_hitstop": 11,
+   "hit_stops": [
+    7,
+    11
+   ],
+   "hit_total": null,
+   "hits": 2,
+   "hitstop": 11,
+   "keys": "6,3,2,1,4A",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 2000,
+   "total": 28
+  },
+  "55": {
+   "action": 147,
+   "chip": 4,
+   "damage": 16,
+   "hit_hits": 4,
+   "hit_hitstop": 7,
+   "hit_stops": [
+    7,
+    7,
+    7,
+    11
+   ],
+   "hit_total": null,
+   "hits": 4,
+   "hitstop": 11,
+   "keys": "6,3,2,1,4C",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 2100,
+   "total": 28
+  },
+  "85": {
+   "action": 172,
+   "chip": 5,
+   "damage": 23,
+   "hit_hits": 5,
+   "hit_hitstop": 7,
+   "hit_stops": [
+    7,
+    7,
+    7,
+    7,
+    44
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 32,
+   "keys": "2,1,4,1,2,3,6A",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 3000,
+   "total": 49
+  },
+  "86": {
+   "action": 173,
+   "chip": 5,
+   "damage": 23,
+   "hit_hits": 5,
+   "hit_hitstop": 7,
+   "hit_stops": [
+    7,
+    7,
+    7,
+    7,
+    44
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 32,
+   "keys": "2,1,4,1,2,3,6C",
+   "knockdown": true,
+   "modes": [
+    "block"
+   ],
+   "state": 3010,
+   "total": 49
+  }
+ },
+ "yuki": {
+  "48": {
+   "keys": "2,6A",
+   "rule": true,
+   "state": 1000,
+   "total": 28
+  },
+  "49": {
+   "keys": "2,6B",
+   "rule": true,
+   "state": 1100,
+   "total": 28
+  },
+  "50": {
+   "keys": "6,2,3A",
+   "rule": true,
+   "state": 1200,
+   "total": 28
+  },
+  "51": {
+   "keys": "6,2,4B",
+   "rule": true,
+   "state": 1300,
+   "total": 28
+  },
+  "52": {
+   "keys": "2,4A",
+   "rule": true,
+   "state": 1400,
+   "total": 28
+  },
+  "54": {
+   "keys": "6,3,2,1,4A",
+   "rule": true,
+   "state": 1600,
+   "total": 28
+  },
+  "85": {
+   "keys": "6,4,2,6B",
+   "rule": true,
+   "state": 3000,
+   "total": 28
+  },
+  "86": {
+   "keys": "2,6,2,6A",
+   "rule": true,
+   "state": 3100,
+   "total": 28
+  },
+  "87": {
+   "keys": "6,4,2,6BD",
+   "rule": true,
+   "state": 3050,
+   "total": 28
+  },
+  "88": {
+   "keys": "2,6,2,6AC",
+   "rule": true,
+   "state": 3150,
+   "total": 28
+  },
+  "89": {
+   "keys": "2,4,2,6AC",
+   "rule": true,
+   "state": 3350,
+   "total": 28
+  }
+ },
+ "yuri": {
+  "48": {
+   "action": 128,
+   "chip": 1,
+   "damage": 11,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,3,6A",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 400,
+   "total": 28
+  },
+  "49": {
+   "action": 129,
+   "chip": 1,
+   "damage": 12,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 1,
+   "keys": "2,3,6C",
+   "knockdown": true,
+   "modes": [
+    "block",
+    "blockhigh"
+   ],
+   "state": 401,
+   "total": 28
+  },
+  "50": {
+   "action": 150,
+   "chip": 1,
+   "damage": 12,
+   "hit_hits": 1,
+   "hit_hitstop": null,
+   "hit_stops": [],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,1,4A",
+   "knockdown": true,
+   "modes": [
+    "blockhigh"
+   ],
+   "state": 410,
+   "total": 28
+  },
+  "51": {
+   "action": 150,
+   "chip": 1,
+   "damage": 13,
+   "hit_hits": 1,
+   "hit_hitstop": null,
+   "hit_stops": [],
+   "hit_total": null,
+   "hits": 1,
+   "hitstop": 11,
+   "keys": "2,1,4C",
+   "knockdown": true,
+   "modes": [
+    "blockhigh"
+   ],
+   "state": 411,
+   "total": 28
+  },
+  "52": {
+   "keys": "6,3,4B",
+   "rule": true,
+   "state": 420,
+   "total": 28
+  },
+  "53": {
+   "keys": "6,3,4D",
+   "rule": true,
+   "state": 421,
+   "total": 28
+  },
+  "54": {
+   "keys": "6,2,3B",
+   "rule": true,
+   "state": 430,
+   "total": 28
+  },
+  "55": {
+   "keys": "6,2,3D",
+   "rule": true,
+   "state": 431,
+   "total": 28
+  },
+  "56": {
+   "keys": "4,1,6B",
+   "rule": true,
+   "state": 440,
+   "total": 28
+  },
+  "57": {
+   "keys": "4,1,6B",
+   "rule": true,
+   "state": 440,
+   "total": 28
+  },
+  "66": {
+   "action": 217,
+   "damage": 36,
+   "guard_rule": true,
+   "hit_hits": 15,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    11
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,3,2,1,4D",
+   "knockdown": true,
+   "state": 511,
+   "total": 28
+  },
+  "85": {
+   "action": 229,
+   "damage": 28,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "keys": "6,4,1,2,3,6A",
+   "knockdown": true,
+   "state": 500,
+   "total": 28
+  },
+  "86": {
+   "action": 217,
+   "damage": 36,
+   "guard_rule": true,
+   "hit_hits": 15,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    11
+   ],
+   "hit_total": null,
+   "keys": "2,3,6,3,2,1,4B",
+   "knockdown": true,
+   "state": 510,
+   "total": 28
+  },
+  "87": {
+   "action": 230,
+   "damage": 28,
+   "guard_rule": true,
+   "hit_hits": 1,
+   "hit_hitstop": 1,
+   "hit_stops": [
+    1
+   ],
+   "hit_total": null,
+   "keys": "6,4,1,2,3,6C",
+   "knockdown": true,
+   "state": 501,
+   "total": 28
+  }
+ }
+}

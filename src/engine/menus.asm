@@ -78,6 +78,10 @@ OptScale:      .db 13,6,9,7,8,20,5,18,0,19,3,1,12,5  ; FIGHTER SCALE
 OptArcade:     .db 6,1,18,3,1,4,5                    ; ARCADE
 OptSnes:       .db 4,19,14,5,19                      ; SNES
 OptScalePtrTab: .dw OptArcade, OptSnes
+OptHitbox:     .db 6,8,9,20,2,15,24                ; HITBOX
+OptOn:         .db 2,15,14                         ; ON
+OptOff:        .db 3,15,6,6                        ; OFF
+OptHitboxPtrTab: .dw OptOff, OptOn
 OptSound:      .db 10,19,15,21,14,4,0,20,5,19,20     ; SOUND TEST
 OptExit:       .db 4,5,24,9,20                       ; EXIT
 OptEnglish:    .db 7,5,14,7,12,9,19,8                ; ENGLISH

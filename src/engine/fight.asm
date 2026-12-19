@@ -180,6 +180,10 @@
 .DEFINE S_RUNF      45                  ; run forward  (FF, anim 100)
 .DEFINE S_BACKD     46                  ; backdash     (BB, anim 105)
 .DEFINE S_TAUNT     47                  ; taunt        (start, anim 195)
+.DEFINE PROJ_GUARD_STUN 28              ; guarded shot: victim stuck ticks (UMFE)
+.DEFINE PROJ_HIT_STUN 41                ; shot on hit: the arcade's contact-to-
+                                        ;   actionable total, 42 (no hitstop on
+                                        ;   shots; set after StHit's own tick)
 .DEFINE S_SPECIAL   48                  ; special moves 48-55 (states 1000+)
 .DEFINE S_LASTSP    55
 .DEFINE S_FASTSP    56                  ; fast variants 56-59 (-330 power)
@@ -975,6 +979,14 @@
 .DEFINE CN_PROFILE $5260               ; close-normal profile pointer per side
 .DEFINE CN_LEFT    $5264               ; extra contacts left (words, side 0/2)
 .DEFINE CN_WAIT    $5268               ; unpaused ticks before next contact
+.DEFINE FINPAUSE   $5284               ; split PauseTab: the final (knockdown)
+                                       ;   contact's hitstop, 0 = none (byte)
+.DEFINE TECHPR     $5286               ; throw-tech presses latched during the
+                                       ;   grab's hitstop (words, side 0/2)
+.DEFINE TECHDMG    $528A               ; life a techable grab took in its window,
+                                       ;   refunded on a tech (words, side 0/2)
+                                       ; ($5270-$5282 is GIRL_*, the Mr. Big
+                                       ;   intro overlay: keep clear of it)
 ; HUD dirty bands (huddirty is a bitmask during live play).  FlushHud sends
 ; at most one band per presentation: life first, then power/combo/timer.
 .DEFINE HUD_TOP1    $01                 ; row 1: names / team pips
@@ -1133,6 +1145,7 @@ FightMain:
     lda #$00FF.w
     sta.w SP_MSUOWN                       ; no staged MSU seek at boot
     stz.w RT_PRESENT_READY
+    jsl HbInitFar                         ; cold WRAM must not mark dirty rows
     stz.w MS_SEEK_STATE
     stz.w MS_SEEK_NEXT
     stz.w MS_PORT_VALID
@@ -1364,6 +1377,8 @@ ML_audio_ready:
     plb
     ; voice queue tick is scheduled after audio reloads below
     jsr VoiceQueueTick
+    jsl HbBuildFar                        ; once per logic frame, not per
+                                         ; presentation retry / sprite prep
     sep #$20
     .ACCU 8
     jsr DemoClock                          ; attract-demo 30 s deadline (tail)
@@ -2160,6 +2175,7 @@ FlushHudFull:
 FlushHudRange:
     rep #$20
     .ACCU 16
+    jsl HbNoteFar
     lda.w TEL_HUD_BYTES
     clc
     adc scr2
@@ -5835,6 +5851,9 @@ ES_vdone:
     asl a
     tay
     lda [lptr],y
+.IFDEF PVSNESLIB
+    jsl CloseNormalAnimFar                ; close normal: its own timeline
+.ENDIF
     ldx fofs
     sta FP+F_ANIM,x
     sta lptr
@@ -6564,6 +6583,9 @@ AO_tlife:                               ; TargetLifeAdd: clamp 0..200
     pla
 AO_tlife_apply:
     ldx scr5
+.IFDEF PVSNESLIB
+    jsl TechDmgNoteFar                    ; a tech gives this back
+.ENDIF
     clc
     adc FP+F_HP,x
     bpl +
@@ -7766,7 +7788,10 @@ FightTick:
     lda.b pausecnt                      ; byte access: $74 is shaketmr, not a
     beq +                               ;   pausecnt high byte -- a word read
     jsr PauseInputBuffer                ; keep command motions entered during
-    sep #$20                            ;   hitstop for the cancel scan
+.IFDEF PVSNESLIB
+    jsl TechLatchFar                    ;   hitstop for the cancel scan, and
+.ENDIF                                  ;   a held victim's throw-tech press
+    sep #$20
     .ACCU 8
     lda.b pausecnt
     dec a                               ;   here aliased EnvShake ticks into a
@@ -8846,7 +8871,10 @@ RollRecover:                            ; tail call: fofs = victim, acc16
 .DEFINE THROWPUSHV  $0480               ; 4.5 px/tick away from the thrower
 .DEFINE THROWCORNER 16                  ; keep the lying body off the screen edge
 .DEFINE MINTHROWSEP 24                  ; wrong-side re-seat distance (px)
-.DEFINE ESCWIN      12                  ; throw-tech window: ticks since grab
+.DEFINE ESCWIN      2                   ; throw-tech window: unpaused ticks
+                                        ;   after the grab's hitstop (8): 10
+                                        ;   ticks, the arcade's (2,8) for most
+                                        ;   normal throws (k-c-e.jp)
 .DEFINE ESPUSH      $0300               ; escape pushback: 3 px/tick
 .DEFINE ESSTUN      16                  ; escape flinch length
 
@@ -9021,23 +9049,29 @@ VH_notknee:
 +
 VH_ownerok:                             ; command and super grabs hold to
     ldx fofs                            ;   the end: no throw tech (K13)
+    jsl TechPressFar                    ; drop presses latched in the hitstop
+    ldx fofs
     bra VH_no_tech
 VH_techable:
     ldx fofs
-    ; KOF98 throw tech: a fresh strong-button press (Y or B -- the throw
-    ;   inputs) inside the opening ticks of the bind breaks the hold.
+    ; KOF '98 UMFE throw tech (投げ外し): at the instant of the grab, the
+    ;   stick held back or forward (4/6) plus a fresh press of any attack
+    ;   button.  A button alone does not tech -- the CPU's and a player's
+    ;   plain A/B normals used to break every throw.  Presses made in the
+    ;   grab's hitstop are latched in TECHPR (TechLatchFar).
     ; Counter-grab victim slots are guaranteed: skip the tech window.
     lda FP+F_STATE,x
     cmp #S_CGRAB_HIV.w
     beq VH_no_tech
     cmp #S_CGRAB_LOV.w
     beq VH_no_tech
+    jsl TechPressFar                      ; A = 4/6 + button, latched or
+    ldx fofs                              ;   fresh (0 = none)
+    tay
+    beq VH_no_tech
     lda FP+F_STIME,x
     cmp #ESCWIN.w
-    bcs VH_no_tech
-    lda FP+F_JOYPR,x
-    and #(JOY_Y|JOY_B).w
-    bne VH_escape
+    bcc VH_escape
 VH_no_tech:
     lda FP+F_GRAB,x                     ; TargetToss flight: rise/fall under
     bit #$0004.w                        ;   gravity until the catch
@@ -9048,6 +9082,8 @@ VH_anim:
     jmp AnimTick                        ; victim's own anim 820; position
                                         ;   is owned by the attacker's bind
 VH_escape:                              ; tech: both fighters back to neutral
+    ldx fofs
+    jsl TechRefundFar                     ; arcade: a teched throw deals 0
     ldx fofs
     stz FP+F_GRAB,x                     ; victim released (clears F_OWNER too)
     txa
@@ -11581,9 +11617,14 @@ HO_apply:
     tay
     sep #$20
     .ACCU 8
+    stz.w FINPAUSE
     lda [boxp],y
     beq +
-    sta pausecnt
+    bpl ++
+.IFDEF PVSNESLIB
+    jsl PauseSplitFar                   ; bit7: per-hit stop, final in FINPAUSE
+.ENDIF
+++  sta pausecnt
 +   rep #$20
     .ACCU 16
     ldy #CH_DAMAGE
@@ -11647,6 +11688,9 @@ HM_dmg_done:
     ldx aofs
     lda FP+F_STATE,x
     and #$00FF.w
+.IFDEF PVSNESLIB
+    jsl TechGrabDmgFar                     ; a throw grab's floor point is
+.ENDIF                                     ;   given back on a tech
     jsr SurvTrackHit                       ; survivor bonus tracks the last hit
     ldx vofs
     jsr PracBlock
@@ -11932,7 +11976,8 @@ HO_aset:
     ldx #boxp
     jsr CharPtr
     ldy scr4
-    lda [boxp],y
+    lda [boxp],y                          ; low byte: hitstun (high byte is
+    and #$00FF.w                          ;   the blockstun, see HO_guard)
     sta scr0
     ldx vofs
     lda scr0
@@ -11991,6 +12036,14 @@ HO_slide_plain:
     jsr MeleeShoryuBurst
     jmp HO_done
 HO_kdown:
+    sep #$20                              ; a super's launching contact: the
+    .ACCU 8                               ;   arcade's long final hitstop
+    lda.w FINPAUSE                        ;   (split PauseTab byte)
+    beq +
+    sta pausecnt
+    stz.w FINPAUSE
++   rep #$20
+    .ACCU 16
     lda #S_DOWN
     jsr EnterState                        ; fofs is already the victim
     lda scr5
@@ -12051,7 +12104,12 @@ HO_guard:                               ; blocked hit: chip, pushback, stun
     .ACCU 8
     lda [boxp],y
     beq +
-    sta pausecnt
+    bpl ++
+.IFDEF PVSNESLIB
+    jsl PauseSplitFar                   ; guard: the per-hit stop only
+    stz.w FINPAUSE
+.ENDIF
+++  sta pausecnt
 +   rep #$20
     .ACCU 16
     ; guard spark (SparkAnimTab[1]; A held the ANIM_GHIT_* slot = wild index)
@@ -12189,12 +12247,25 @@ HO_gcp_done:
     ldx #boxp
     jsr CharPtr
     ldy scr4
+    ; HitTimeTab packs hitstun | blockstun<<8 (KOF '98 UMFE: blockstun is
+    ; hitstun - 2, 21 for the CD).  A zero high byte keeps the hitstun.
     lda [boxp],y
-    sta scr0
+    xba
+    and #$00FF.w
+    bne +
+    lda [boxp],y
+    and #$00FF.w
++   sta scr0
     ldx vofs
     lda scr0
     sta FP+F_HTIMER,x
-    jmp HO_done
+    ; the guard slide never outlasts the blockstun: StGHit zeroes the
+    ; push velocity when the slide window ends, the stance change doesn't
+    beq +
+    cmp FP+F_SLIDE,x
+    bcs +
+    sta FP+F_SLIDE,x
++   jmp HO_done
 HO_rev:                                 ; parry / counter-grab: spark + block
     ldx aofs
     sep #$20
@@ -14422,6 +14493,11 @@ PH_hit:
     pla
     tay                                 ; restore the hit victim offset
     plx                                 ; restore projectile slot base
+    phx                                 ; arcade hitstun of a shot (UMFE)
+    tyx
+    lda #PROJ_HIT_STUN.w
+    sta FP+F_HTIMER,x
+    plx
     sep #$20
     .ACCU 8
     lda.w SPARKS+SPK_ATTR,x
@@ -14601,7 +14677,11 @@ PH_gdmg_done:
     sep #$20
     .ACCU 8
     ldx fofs
-    lda #10.b
+    ; KOF '98 UMFE: a guarded shot leaves the victim stuck 28 ticks after
+    ; the contact (tools/neogeo/umfe_specials.py; Yami Barai, Power Wave,
+    ; Kouken, Venom Strike...).  A shot has no global pause, so the whole
+    ; total is blockstun here.
+    lda #PROJ_GUARD_STUN.b
     sta FP+F_HTIMER,x
     lda #4.b
     sta FP+F_SLIDE,x
@@ -15771,6 +15851,7 @@ FP_hud_room:
 FP_present_top:
     jsr FlushHudTop
 FP_present_vis_done:
+    jsl HbPresentFar
     ; Every CGRAM/VRAM upload of this present is done.  Only a cine
     ; transition still needs forced blank (it rewrites CGRAM below); the
     ; stage-anim commit, the scroll math and the super colour math only touch
@@ -21151,6 +21232,9 @@ PR_full:
     ply
     rtl
 
+ProjRadiusFar:
+    jmp ProjRadius
+
 BallBounceVY:
     .dw $FB00, $FC00, $FE00            ; -5, -4, -2 px/tick
 .ENDS
@@ -25361,9 +25445,12 @@ MKDP_normal:
     cmp #(JOY_L|JOY_R).w
     sep #$20
     .ACCU 8
-    bne MKDP_out
+    bne MKDP_vega
     lda #DRDOOM_ID.b
-.ENDIF
+    bra MKDP_out
+MKDP_vega:
+    lda #VEGA_ID.b                         ; not the secret: keep Vega, not
+.ENDIF                                    ;   the masked pad value
 MKDP_out:
     rtl
 .ENDS

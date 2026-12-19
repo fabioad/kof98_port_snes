@@ -73,12 +73,16 @@ def main():
             core.buttons[0] = {LEFT, *combo}
             steps(core, 3)
             core.buttons[0] = {LEFT}
-            seen = []
+            seen, power = [], None
             for _ in range(20):
                 core.step()
                 seen.append(core.ram[F_STATE])
+                if power is None and seen[-1] == expected:
+                    # read on entry: the blowback can connect inside the
+                    # window and add the attacker's hit gauge on top
+                    power = core.word(F_POWER)
             assert expected in seen, (combo, seen)
-            assert core.word(F_POWER) == 2000, core.word(F_POWER)
+            assert power == 2000, power
             wait_frames(core, 30)
 
         print("PASS guard cancel: Y+B back-roll and X+A blowback, "

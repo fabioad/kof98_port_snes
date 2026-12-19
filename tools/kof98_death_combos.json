@@ -412,35 +412,67 @@
     "attacker": "terry",
     "victim": "chizuru",
     "finder": {
-     "gap": 96,
+     "gap": 40,
      "power": 3000,
-     "max": true,
+     "max": false,
      "hp1": 40,
-     "counter": null,
+     "counter": "C",
      "lead": 4,
      "x1": 110
     },
     "frames": [
      [
-      [
-       4,
-       7
-      ],
+      [],
       6
      ],
      [
-      [],
-      28
+      [
+       5
+      ],
+      3
      ],
      [
       [
-       8
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       7
+      ],
+      3
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       7
+      ],
+      3
+     ],
+     [
+      [
+       7
+      ],
+      1
+     ],
+     [
+      [
+       0,
+       7
       ],
       3
      ],
      [
       [],
-      1
+      104
      ],
      [
       [
@@ -490,39 +522,89 @@
      ],
      [
       [],
-      59
+      54
      ],
      [
       [
        5
       ],
-      2
+      3
      ],
      [
       [
        5,
        6
       ],
-      2
+      3
      ],
      [
       [
        6
       ],
-      2
+      3
      ],
      [
       [
        5
       ],
-      2
+      3
      ],
      [
       [
        5,
        6
       ],
-      2
+      3
+     ],
+     [
+      [
+       6
+      ],
+      1
+     ],
+     [
+      [
+       1,
+       6,
+       9
+      ],
+      3
+     ],
+     [
+      [],
+      44
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      3
+     ],
+     [
+      [
+       6
+      ],
+      3
+     ],
+     [
+      [
+       5
+      ],
+      3
+     ],
+     [
+      [
+       5,
+       6
+      ],
+      3
      ],
      [
       [
@@ -540,15 +622,16 @@
      ]
     ],
     "ko": true,
-    "relaxed": 2,
+    "relaxed": 0,
     "steps": [
-     "j9D",
+     "236236B:S",
+     "214214AC:S",
      "214214AC:S",
      "214214AC:S"
     ],
-    "hits": 10
+    "hits": 14
    },
-   "status": "scripted_relaxed"
+   "status": "scripted"
   },
   {
    "id": "D06",
@@ -561,7 +644,7 @@
     "attacker": "joe",
     "victim": "yamazaki",
     "finder": {
-     "gap": 40,
+     "gap": 60,
      "power": 3000,
      "max": true,
      "hp1": 40,
@@ -585,7 +668,7 @@
      ],
      [
       [],
-      3
+      2
      ],
      [
       [
@@ -634,7 +717,7 @@
      ],
      [
       [],
-      6
+      10
      ]
     ],
     "ko": true,
@@ -3032,12 +3115,15 @@
    "inputs": {
     "attacker": "saisyu",
     "victim": "billy",
-    "steps": [
-     "j9D",
-     "D",
-     "6321463214AC:S",
-     "236236A:S"
-    ],
+    "finder": {
+     "gap": 96,
+     "power": 3000,
+     "max": true,
+     "hp1": 40,
+     "counter": null,
+     "lead": 4,
+     "x1": 110
+    },
     "frames": [
      [
       [
@@ -3062,13 +3148,13 @@
      ],
      [
       [
-       8
+       9
       ],
       3
      ],
      [
       [],
-      6
+      8
      ],
      [
       [
@@ -3144,7 +3230,7 @@
      ],
      [
       [],
-      58
+      57
      ],
      [
       [
@@ -3196,19 +3282,18 @@
       40
      ]
     ],
-    "finder": {
-     "gap": 96,
-     "power": 3000,
-     "hp1": 40,
-     "counter": null,
-     "lead": 4,
-     "x1": 110,
-     "max": true
-    },
+    "ko": true,
     "relaxed": 1,
-    "note": "busca na ROM de 05:13; abertura j9D, gap 96"
+    "steps": [
+     "j9D",
+     "C",
+     "6321463214AC:S",
+     "236236A:S"
+    ],
+    "hits": 4,
+    "note": "busca na ROM de 05:13; abertura j9D, gap 96; rebuscado em 2026-12-19 (perto/hurtboxes UMFE): o D virou C"
    },
-   "status": "scripted",
+   "status": "scripted_relaxed",
    "port_best": {
     "damage": 200,
     "hits": 4,

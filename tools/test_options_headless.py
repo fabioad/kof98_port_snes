@@ -11,6 +11,7 @@ CORE = "/usr/lib/x86_64-linux-gnu/libretro/snes9x_libretro.so"
 GS, ITEM, OPT, SONG = 0x1020, 0xF070, 0xF079, 0xF07A
 LEVEL, AI, LANG, MODE = 0x10ED, 0x10EB, 0xF07F, 0x10C0
 SCALE = 0x58C8                          # chosen, in effect
+HITBOX = 0x58FE                         # option default OFF
 START, UP, DOWN, LEFT, RIGHT, A, B = 3, 4, 5, 6, 7, 8, 0
 
 
@@ -51,6 +52,12 @@ def run(library, rom):
         wait_for(core, lambda: core.word(GS) == 0, "title")
         core.step(4)
         tap(core, START)
+        for _ in range(10):
+            if core.word(GS) == 6:
+                break
+            core.step(20)
+            if core.ram[0xF1CD] == 1:  # SNESFEST/full-roster chooser
+                tap(core, START)
         wait_for(core, lambda: core.word(GS) == 6, "mode menu")
         menu = core.save()
         # Wrap through EXIT to OPTIONS without writing the menu selection.
@@ -64,12 +71,12 @@ def run(library, rom):
         assert core.ram[MODE] == mode, "OPTIONS changed the play mode"
         assert core.ram[OPT] == 0, "OPTIONS did not select LEVEL"
         for text, y in (("LEVEL", 56), ("LANGUAGE", 80),
-                        ("FIGHTER SCALE", 104), ("SOUND TEST", 128),
-                        ("EXIT", 152)):
+                        ("FIGHTER SCALE", 104), ("HITBOX", 128),
+                        ("SOUND TEST", 152), ("EXIT", 176)):
             label(core, text, y)
         assert cursor(core) == ((16, 56), (224, 56)), (
             f"cursor not on LEVEL: {cursor(core)}")
-        print("PASS OPTIONS opens its five correctly drawn rows", flush=True)
+        print("PASS OPTIONS opens its six correctly drawn rows", flush=True)
 
         initial = core.ram[LEVEL]
         for _ in range(8):
@@ -109,9 +116,18 @@ def run(library, rom):
         print("PASS FIGHTER SCALE toggles ARCADE / SNES", flush=True)
 
         tap(core, DOWN)
-        wait_for(core, lambda: core.ram[OPT] == 3, "sound-test module loaded")
-        assert core.ram[OPT] == 3, f"SOUND TEST selected row {core.ram[OPT]}"
-        assert cursor(core) == ((16, 128), (224, 128)), (
+        assert core.ram[OPT] == 3 and core.ram[HITBOX] == 0
+        assert cursor(core) == ((16, 128), (224, 128))
+        tap(core, RIGHT)
+        assert core.ram[HITBOX] == 1, "HITBOX did not turn ON"
+        tap(core, LEFT)
+        assert core.ram[HITBOX] == 0, "HITBOX did not turn OFF"
+        print("PASS HITBOX defaults OFF and toggles independently", flush=True)
+
+        tap(core, DOWN)
+        wait_for(core, lambda: core.ram[OPT] == 4, "sound-test module loaded")
+        assert core.ram[OPT] == 4, f"SOUND TEST selected row {core.ram[OPT]}"
+        assert cursor(core) == ((16, 152), (224, 152)), (
             f"cursor not on SOUND TEST: {cursor(core)}")
         assert core.ram[SONG] == 0
         core.capture_audio = True
@@ -128,8 +144,8 @@ def run(library, rom):
         print("PASS SOUND TEST plays audio, changes tracks and wraps", flush=True)
 
         tap(core, DOWN)
-        assert core.ram[OPT] == 4, f"EXIT selected row {core.ram[OPT]}"
-        assert cursor(core) == ((16, 152), (224, 152)), (
+        assert core.ram[OPT] == 5, f"EXIT selected row {core.ram[OPT]}"
+        assert cursor(core) == ((16, 176), (224, 176)), (
             f"cursor not on EXIT: {cursor(core)}")
         tap(core, START)
         assert core.word(GS) == 6 and core.ram[ITEM] == 6
@@ -149,7 +165,7 @@ def run(library, rom):
         core.ram[ITEM] = 6
         tap(core, START, port=1)
         assert core.word(GS) == 11, "P2 START did not open OPTIONS"
-        for row in (1, 2, 3, 4, 0):
+        for row in (1, 2, 3, 4, 5, 0):
             tap(core, DOWN, port=1)
             assert core.ram[OPT] == row, (
                 f"P2 DOWN left OPTIONS on row {core.ram[OPT]}, want {row}")

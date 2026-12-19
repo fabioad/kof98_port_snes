@@ -188,6 +188,16 @@ MsuVideoPal dsb $0080
 .RAMSECTION ".msu_video_stage" BANK $7E SLOT 2 ORGA $8800 FORCE
 MsuVideoStage dsb $1900
 .ENDS
+; HITBOX overlay: composed BG3 tilemap, per-frame state and transparent layer.
+.RAMSECTION ".hitbox_composed" BANK $7E SLOT 2 ORGA $C800 FORCE
+HitboxComposed dsb $0800
+.ENDS
+.RAMSECTION ".hitbox_state" BANK $7E SLOT 2 ORGA $D300 FORCE
+HitboxState dsb $0100
+.ENDS
+.RAMSECTION ".hitbox_log" BANK $7E SLOT 2 ORGA $D400 FORCE
+HitboxLog dsb $1C00
+.ENDS
 .DEFINE MRD_SRC $7E7F30                 ; 32-bit .msu file offset
 .DEFINE MRD_DST $7E7F34                 ; 24-bit destination
 .DEFINE MRD_LEN $7E7F37                 ; bytes still to read
@@ -212,6 +222,7 @@ MsuVideoStage dsb $1900
 .ENDIF
 .INCLUDE "engine/msu_seek.asm"
 .INCLUDE "engine/close_normals.asm"
+.INCLUDE "engine/hitbox_overlay.asm"  ; OPTIONS HITBOX overlay and stun counters
 .INCLUDE "engine/hit_box_far.asm"       ; bank-119 hit-box helpers (JSL)
 .IFDEF MSU_DIAG
 .IFDEF MSU_DIAG2

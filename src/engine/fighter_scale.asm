@@ -50,10 +50,10 @@
 ; Battery RAM.  ExHiROM maps it at $A0-$BF:6000 (and $20-$3F); two copies,
 ; so a power cut in the middle of a write cannot lose the settings.
 ;   +0 "K98S"  +4 version  +5 LEVEL  +6 LANGUAGE  +7 FIGHTER SCALE
-;   +8 checksum  +9 checksum ^ $FF
+;   +8 checksum  +9 checksum ^ $FF  +10 HITBOX  +11 HITBOX ^ $5A
 .DEFINE SV_BASE     $B06000
 .DEFINE SV_COPY2    $20
-.DEFINE SV_VERSION  1
+.DEFINE SV_VERSION  2                  ; v1 has no validated HITBOX field
 
 .INCLUDE "gen_fight/snes_defs.inc"      ; FSC_HAVE, FSC_NROWS
 
@@ -76,6 +76,7 @@ SettingsBootFar:
     .INDEX 16
     lda #0
     sta.w FSC_OPT
+    sta.w HB_ON
     ldx #0
     jsr SvValid
     bcs SVB_load
@@ -89,6 +90,8 @@ SVB_load:
     sta.w Q_LANG
     lda.l SV_BASE+7,x
     sta.w FSC_OPT
+    lda.l SV_BASE+10,x
+    sta.w HB_ON
     jsl ApplyDifficulty
 SVB_done:
     ; Per-side SNES box gain (FscRow fills it once the char is resolved).
@@ -139,6 +142,12 @@ SvValid:
     lda.l SV_BASE+7,x                   ; FIGHTER SCALE 0..1
     cmp #2.b
     bcs SVV_bad
+    lda.l SV_BASE+10,x                  ; HITBOX 0..1
+    cmp #2.b
+    bcs SVV_bad
+    eor #$5A.b
+    cmp.l SV_BASE+11,x
+    bne SVV_bad
     jsr SvSum
     cmp.l SV_BASE+8,x
     bne SVV_bad
@@ -161,6 +170,8 @@ SvSum:
     adc.l SV_BASE+6,x
     asl a
     adc.l SV_BASE+7,x
+    asl a
+    adc.l SV_BASE+10,x
     eor #$A5.b
     rts
 
@@ -215,6 +226,11 @@ SvWrite:
     sta.l SV_BASE+6,x
     lda.w FSC_OPT
     sta.l SV_BASE+7,x
+    lda.w HB_ON
+    and #$01.b
+    sta.l SV_BASE+10,x
+    eor #$5A.b
+    sta.l SV_BASE+11,x
     jsr SvSum
     sta.l SV_BASE+8,x
     eor #$FF.b

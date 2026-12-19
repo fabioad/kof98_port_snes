@@ -5,6 +5,11 @@
 .ORGA $5000
 .SECTION "CloseNormalCode" FORCE
 CloseNormalInitFar:
+    stz.w FINPAUSE
+    stz.w TECHPR
+    stz.w TECHPR+2
+    stz.w TECHDMG
+    stz.w TECHDMG+2
     stz.w CN_PROFILE
     stz.w CN_PROFILE+2
     stz.w CN_LEFT
@@ -183,6 +188,85 @@ CNT_done:
     plp
     rtl
 
+; PauseTab byte with bit7 set (supers whose arcade hits stop briefly and
+; whose final, launching contact freezes long): bits 5-6 = per-hit class
+; (1/2/7/11 ticks), bits 0-4 = final hitstop / 2.  In: A(8) = byte.
+; Out: A(8) = per-hit ticks, FINPAUSE = final ticks.  Keeps X/Y.
+PauseSplitFar:
+    php
+    rep #$10
+    .INDEX 16
+    phx
+    sep #$30
+    .ACCU 8
+    .INDEX 8
+    pha
+    and #$1F.b
+    asl a
+    sta.w FINPAUSE
+    pla
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    and #$03.b
+    tax
+    lda.l PauseClass,x
+    rep #$10
+    .INDEX 16
+    plx
+    plp
+    rtl
+PauseClass: .db 1,2,7,11
+
+; EnterState (ES_vdone): A(16) = the AnimTab pointer of the state being
+; entered.  With a proximity profile on, swap in its own animation body
+; (profile word 15: the far sprites on the arcade close timing and boxes;
+; 0 = keep the far clip).  The body lives in the fighter's F_TBANK, like
+; every AnimTab entry.  Keeps X/Y; clobbers cptr.
+CloseNormalAnimFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    phx
+    phy
+    pha
+    ldx fofs
+    lda FP+F_STATE,x
+    and #$00FF.w
+    sec
+    sbc #5.w
+    cmp #4.w
+    bcs CNA_done
+    txa
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    tax
+    lda.w CN_PROFILE,x
+    beq CNA_done
+    sta cptr
+    sep #$20
+    .ACCU 8
+    lda #:CloseNormalData
+    sta cptr+2
+    rep #$20
+    .ACCU 16
+    ldy #30.w
+    lda [cptr],y
+    beq CNA_done
+    sta 1,s                             ; replace the caller's A
+CNA_done:
+    pla
+    ply
+    plx
+    plp
+    rtl
+
 ; CharPtr's X is the output DP pointer; Y is the descriptor field.
 ; Adjust its base for the caller's original sid * record-size indexing.
 ; All other descriptor fields (especially animation/CHR/events) stay shared.
@@ -341,3 +425,177 @@ CNFields:
 .SECTION "CloseNormalProfiles" FORCE
 .INCLUDE "gen_fight/close_normals.inc"
 .ENDS
+
+; Throw-tech helpers: bank 64 is full, so they live in a FREE window of
+; bank 31 (like RosterModeFar).  Called with DBR = $7E (FP is .w).
+.BASE $C0
+.BANK 31 SLOT 0
+.ORG 0
+.SECTION "ThrowTechFar" FREE
+; Throw tech (StVictimHeld): the states do not run in the grab's hitstop,
+; so a held victim's presses there are latched here and read (and cleared)
+; by TechPressFar on its first unpaused ticks.
+TechLatchFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    phx
+    lda.w FP+F_STATE
+    and #$00FF.w
+    cmp #S_VHELD.w
+    beq +
+    stz.w TECHPR                          ; not held: nothing to keep
+    stz.w TECHDMG
+    bra ++
++   ldx #0
+    jsr TechInput
+    tsb.w TECHPR
+++  lda.w FP+F_STATE+FP2OFS
+    and #$00FF.w
+    cmp #S_VHELD.w
+    beq +
+    stz.w TECHPR+2
+    stz.w TECHDMG+2
+    bra ++
++   ldx #FP2OFS
+    jsr TechInput
+    tsb.w TECHPR+2
+++  plx
+    plp
+    rtl
+
+; X = fofs.  A(16) = the fresh attack-button presses when the stick is held
+; back or forward (4/6, the 投げ外し input), else 0.  R is the CD macro.
+TechInput:
+    lda.w FP+F_JOY,x
+    and #(JOY_LF|JOY_RT).w
+    beq +
+    lda.w FP+F_JOYPR,x
+    and #(JOY_Y|JOY_B|JOY_X|JOY_A|JOY_L|JOY_R).w
++   rts
+
+; In: X = fofs (victim).  Out: A(16) = the 4/6+button presses, fresh or
+; latched in the hitstop (0 = none); the latch is cleared.  Clobbers Y.
+TechPressFar:
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    txa
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    tay                                   ; side 0/2
+    lda.w FP+F_STIME,x                    ; past the window: nothing left
+    cmp #ESCWIN.w                         ;   to refund
+    bcc +
+    lda #0
+    sta.w TECHDMG,y
++   jsr TechInput
+    ora.w TECHPR,y
+    pha
+    lda #0
+    sta.w TECHPR,y
+    pla
+    rtl
+
+; AO_tlife: A(16) = signed life change, X = victim fofs.  A loss dealt by
+; a normal throw (owner in S_TSEQ) while its victim can still tech is
+; remembered in TECHDMG.  Preserves A, X, Y and P.
+TechDmgNoteFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    pha
+    phy
+    phx
+    tay
+    bpl TD_out
+    lda.w FP+F_STIME,x
+    cmp #ESCWIN.w
+    bcs TD_out
+    lda.w FP+F_STATE,x
+    and #$00FF.w
+    cmp #S_VHELD.w
+    bne TD_out
+    lda.w FP+F_OWNER,x
+    and #$00FF.w
+    tax
+    lda.w FP+F_STATE,x
+    and #$00FF.w
+    cmp #S_TSEQ.w
+    bne TD_out
+    lda 1,s                               ; victim fofs -> side 0/2
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    tax
+    tya
+    eor #$FFFF.w
+    inc a
+    clc
+    adc.w TECHDMG,x
+    sta.w TECHDMG,x
+TD_out:
+    plx
+    ply
+    pla
+    plp
+    rtl
+
+; HitOne: A(16) = attacker state, scr0 = damage, vofs = victim.  A normal
+; throw's grab (S_THROW) hits for the 1-point floor although the arcade
+; grab deals nothing: remember it for TechRefundFar.  Preserves A, X, P.
+TechGrabDmgFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    pha
+    phx
+    cmp #S_THROW.w
+    bne +
+    lda.b vofs
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    tax
+    lda.b scr0
+    sta.w TECHDMG,x
++   plx
+    pla
+    plp
+    rtl
+
+; VH_escape: X = victim fofs.  Give back what the grab took (TECHDMG).
+TechRefundFar:
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    txa
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    tay
+    lda.w TECHDMG,y
+    beq +
+    clc
+    adc.w FP+F_HP,x
+    cmp #201.w
+    bcc ++
+    lda #200.w
+++  sta.w FP+F_HP,x
+    lda #0
+    sta.w TECHDMG,y
++   rtl
+.ENDS
+.BASE $00
