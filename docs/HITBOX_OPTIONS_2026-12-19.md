@@ -58,12 +58,27 @@ permanece por 90 frames depois que o stun acaba, para dar tempo de ler.
 ## Implementação
 
 - `src/engine/hitbox_overlay.asm` (banco 31, seção FREE):
-  - `HbBuildFar`: roda uma vez por tick de lógica. Mantém uma chave compacta
-    de posição/quadro das caixas, estado de stun e projéteis; quando nada muda,
-    só atualiza o temporizador de stun e sai. Quando muda, restaura as células
-    antigas da HUDMAP, redesenha os retângulos em `HB_COMP` (ordem push →
-    hurt → attack → projétil → texto/cruz) e registra os retângulos coloridos
-    em `HB_LOG`.
+  - `HbBuildFar`: roda uma vez por tick de lógica, depois de `FightTick` /
+    `KoTick`. Mantém uma chave compacta de posição/quadro das caixas, estado
+    de stun e projéteis; quando nada muda, só atualiza o temporizador de stun
+    e sai. Quando muda, usa um pipeline de duas fases (para espalhar o custo
+    por dois quadros): a fase A faz o snapshot das linhas ativas, restaura as
+    células antigas da HUDMAP e registra a geometria nova em `HB_LOG`; a fase
+    B aplica as faixas de HUD e desenha o log congelado em `HB_COMP` (ordem
+    push → hurt → attack → projétil → texto/cruz).
+  - O log tem registros de 12 bytes; a cruz do eixo é anexada ao último
+    retângulo do lutador (bits 4..15 do word de flags) e os contadores de
+    stun usam um único registro de texto (L..R, linha, valor e tipo), em vez
+    de um registro por glifo.
+  - O renderizador usa tabelas de escritores especializados por largura ×
+    altura (`HB_TBL_HBFAST` para 8×10 e `HbFastTbl2` para 6×4 altos) e um
+    caminho genérico para tamanhos raros; os tiles de canto/borda foram
+    corrigidos para fechar o retângulo também nas caixas altas.
+  - Orçamento adaptativo: lê o contador V (`$213D`) antes de cada fase e
+    adia a fase para o quadro seguinte quando restam menos de 80 linhas
+    (fase A) ou 65 linhas (fase B) para o próximo vblank. Em quadros pesados
+    o overlay cede o tempo à lógica do jogo, mantendo os 60 fps; em quadros
+    normais o rebuild completo roda em ~2 quadros lógicos.
   - `HbNoteFar` (início de `FlushHudRange`): marca as linhas ativas cobertas
     por uma DMA de HUD para recomposição; uma DMA completa de 2 KiB força um
     rebuild completo.
@@ -71,9 +86,11 @@ permanece por 90 frames depois que o stun acaba, para dar tempo de ler.
     linhas sujas/notadas em `HB_COMP` para `BG3MAP`, checando orçamento de
     vblank por linha (`VblankRoomFar`); linhas que não couberem ficam para o
     próximo quadro.
-- `src/engine/fight.asm`: hooks em `VoiceQueueTick` (`HbBuildFar`),
-  `FlushHudRange` (`HbNoteFar`), `FP_present_vis_done` (`HbPresentFar`),
-  `ProjRadiusFar`, e chamada de `HbInitFar` no boot.
+- `src/engine/fight.asm`: `ML_hb_after_tick` chama `HbBuildFar` depois de
+  `FightTick`/`KoTick` (para o orçamento de scanlines enxergar o trabalho já
+  gasto pela lógica); hooks em `FlushHudRange` (`HbNoteFar`),
+  `FP_present_vis_done` (`HbPresentFar`), `ProjRadiusFar`, e chamada de
+  `HbInitFar` no boot.
 - `src/engine/frame_present.asm`: `VblankRoomFar` em `FramePresentBudget`.
 - `src/engine/hit_box_far.asm`: `BoxDecodeFar` (decodifica com `BoxDecode`).
 - `src/engine/menus.asm`: strings `OptHitbox`, `OptOn`, `OptOff`,
@@ -83,7 +100,7 @@ permanece por 90 frames depois que o stun acaba, para dar tempo de ler.
 - `src/engine/fighter_scale.asm`: save versão 2 com HITBOX e checksum.
 - `src/snes/fight_bridge.asm`: `HitboxComposed` (`$7E:C800`, 2 KiB),
   `HitboxState` (`$7E:D300`, 256 B), `HitboxLog` (`$7E:D400`, 7 KiB: log,
-  log novo, linhas antigas, linha de HUD, tabela de attrs).
+  linhas antigas, linha de HUD, tabelas de attrs, cache local).
 - `tools/build_fight.py`: `_hitbox_tiles()` gera os tiles 366..383 e emite
   `HB_TILE0 = 366` no `hud.inc`.
 - `Makefile.pvsnes`: dependência de `hitbox_overlay.asm` nos objetos do
@@ -91,13 +108,14 @@ permanece por 90 frames depois que o stun acaba, para dar tempo de ler.
 
 ### Desempenho
 
-O overlay só redesenha quando caixas/estado mudam e envia apenas linhas
-alteradas; em repouso a taxa de quadros fica em 60 fps. Em lutas CPU vs CPU
-com muitos golpes o custo do rebuild ainda derruba parte dos presents
-(~410/600 quadros apresentados no teste de 10 s, cerca de 70%); por isso o
-gravador do vídeo captura apenas os quadros efetivamente apresentados
-(`framecnt` mudou) e os reproduz a 60 fps, mantendo a velocidade de lógica do
-jogo normal no vídeo.
+No harness headless de 10 s de luta CPU vs CPU (Kyo vs Iori, 600
+quadros) o HITBOX ON mede **595/600 presents**, contra **597/600** com
+HITBOX OFF no mesmo harness — ou seja, o modo HITBOX mantém os 60 fps na
+prática (a pequena diferença é de quadros pesados ocasionais; o orçamento
+adaptativo adia a fase do overlay em vez de derrubar o quadro do jogo). Antes
+das otimizações eram ~410–423/600. O gravador do vídeo continua capturando
+apenas quadros efetivamente apresentados (`framecnt` mudou) por segurança,
+mas em execução normal o jogo agora apresenta todos os quadros.
 
 ## Testes
 

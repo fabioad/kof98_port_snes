@@ -1377,8 +1377,13 @@ ML_audio_ready:
     plb
     ; voice queue tick is scheduled after audio reloads below
     jsr VoiceQueueTick
-    jsl HbBuildFar                        ; once per logic frame, not per
-                                         ; presentation retry / sprite prep
+    lda gamestate
+    cmp #1
+    beq +
+    cmp #2
+    beq +
+    jsl HbBuildFar                        ; non-fight states: clear/off path
++
     sep #$20
     .ACCU 8
     jsr DemoClock                          ; attract-demo 30 s deadline (tail)
@@ -1455,8 +1460,10 @@ ML_sp_next:
 +++++++ jsr TitleTickNew
     jmp MainLoop
 +    jsr FightTick
+    jsr ML_hb_after_tick
     jmp MainLoop
 ++    jsr KoTick
+    jsr ML_hb_after_tick
     jmp MainLoop
 +++    jsr IntroTick
     jmp MainLoop
@@ -1500,6 +1507,20 @@ ML_intromsu:
     jml MsuIntroTickFar                   ; gs 14: MSU opening video
 .ENDIF
 .ENDIF
+
+ML_hb_after_tick:
+    rep #$20
+    .ACCU 16
+    lda #ENGINE_DP.w
+    tcd
+    sep #$20
+    .ACCU 8
+    lda #ENGINE_DB.b
+    pha
+    plb
+    rep #$20
+    jsl HbBuildFar
+    rts
 
 ; ---------------------------------------------------------------------------
 PpuInit:
