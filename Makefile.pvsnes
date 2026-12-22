@@ -369,14 +369,7 @@ ifneq ($(TINY),1)
 # spaces, since make cannot express those paths as a prerequisite.
 CHAR_SFFS := $(filter-out $(wildcard assets/characters/*/*\ *.sff),$(wildcard assets/characters/*/*.sff))
 
-# FIGHTER SCALE = SNES stage art: 450x197 at 0.878, re-quantised from the v2
-# PNGs.  Generated once per source change; build_stages.py emits StageTabSnes.
-SNES450_PNGS := $(patsubst assets/stages/stages_v2/%.png,assets/stages/stages_snes450/%.png,$(wildcard assets/stages/stages_v2/*.png))
-
-$(SNES450_PNGS) &: tools/build_stage_snes450.py tools/stage_requant.py $(wildcard assets/stages/stages_v2/*.png)
-	python3 tools/build_stage_snes450.py
-
-$(FIGHT_GEN) &: $(SNES450_PNGS) $(wildcard tools/*.json tools/arcade_combat.py tools/calibration/*.py tools/calibration/*.json assets/calibration/*.json assets/characters/*/*_SNES.cns assets/characters/*/*_SNES.cmd assets/characters/*/*.air assets/data/quotes/*.json) \
+$(FIGHT_GEN) &: $(wildcard tools/*.json tools/arcade_combat.py tools/calibration/*.py tools/calibration/*.json assets/calibration/*.json assets/characters/*/*_SNES.cns assets/characters/*/*_SNES.cmd assets/characters/*/*.air assets/data/quotes/*.json) \
 	$(CHAR_SFFS) \
 	tools/build_fight.py tools/fighter_scale.py tools/build_select.py tools/walk_speed.py tools/build_mrkarate_scene.py tools/normal_throws.py tools/close_normals.py tools/remaining_specials.py tools/runtime_abi.py assets/runtime_abi.json tools/newroster.py tools/build_spc_neogeo.py \
 	$(wildcard assets/characters/cj/cj.cns assets/characters/cj/cj.def assets/characters/cj/pals/pl[123].act) src/engine/menucore.asm \
@@ -386,10 +379,7 @@ $(FIGHT_GEN) &: $(SNES450_PNGS) $(wildcard tools/*.json tools/arcade_combat.py t
 	tools/kana_charset.py tools/build_kana_font.py assets/fonts/kana8.chr \
 	$(wildcard assets/survival_ending/*.png) \
 	$(wildcard assets/characters/*/*.snd) \
-	$(wildcard assets/stages/stages_v2/*.png) \
-	$(wildcard assets/stages/stages_v2/anim/*.json) \
-	$(wildcard assets/stages/stages_v2/anim/*.pool.chr) \
-	$(wildcard assets/stages/stages_v2/movers/*.png) \
+	$(wildcard assets/stages/stages_n64/arcade/* assets/stages/stages_n64/snes/*) \
 	assets/characters/Iori-KOF98/Iori.sff assets/characters/Iori-KOF98/Iori.air \
 	assets/characters/Iori-KOF98/Iori_SNES.cns assets/characters/Iori-KOF98/Iori_SNES.cmd \
 	assets/characters/Kyo-KOF98/Kyo.sff assets/characters/Kyo-KOF98/Kyo.air \

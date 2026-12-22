@@ -1,0 +1,52 @@
+{
+  "KOF98-JpnStreetStage": {
+    "n64": "jpn_street",
+    "display": "JPN STREET",
+    "period": 9
+  },
+  "KOF98-ChinaStage": {
+    "n64": "china",
+    "display": "CHINA",
+    "period": 9
+  },
+  "KOF98-JpnTempleStage": {
+    "n64": "jpn_temple",
+    "display": "JPN TEMPLE",
+    "period": 6
+  },
+  "KOF98-KoreaStage": {
+    "n64": "korea",
+    "display": "KOREA",
+    "period": 9
+  },
+  "KOF98-Mid.EastStage": {
+    "n64": "mid_east",
+    "display": "MID EAST",
+    "period": 10
+  },
+  "KOF98-RugalStage": {
+    "n64": "rugal",
+    "display": "RUGAL",
+    "period": 8
+  },
+  "KOF98-SpainStage": {
+    "n64": "spain",
+    "display": "SPAIN",
+    "period": 4
+  },
+  "KOF98-USAWharfStage-B": {
+    "n64": "usa_wharf_b",
+    "display": "USA WHARF B",
+    "period": 9
+  },
+  "KOF98-USAWharfStage": {
+    "n64": "usa_wharf",
+    "display": "USA WHARF",
+    "period": 9
+  },
+  "KOF98-USAYardStage": {
+    "n64": "usa_yard",
+    "display": "USA YARD",
+    "period": 9
+  }
+}

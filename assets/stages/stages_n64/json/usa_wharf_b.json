@@ -1,0 +1,15 @@
+{
+  "name": "usa_wharf_b",
+  "display": "USA WHARF B",
+  "variant_of": "usa_wharf",
+  "palette_overrides": {
+    "176": {"palette_table_id": 4848, "channel_add": [3, -5, -7]},
+    "177": {"palette_table_id": 4849, "channel_add": [3, -5, -7]},
+    "178": {"palette_table_id": 4850, "channel_add": [3, -5, -7]},
+    "179": {"palette_table_id": 4851, "channel_add": [3, -5, -7]},
+    "180": {"palette_table_id": 4852, "channel_add": [3, -5, -7]},
+    "181": {"palette_table_id": 4853, "channel_add": [3, -5, -7]},
+    "182": {"palette_table_id": 4854, "channel_add": [3, -5, -7]},
+    "183": {"palette_table_id": 4855, "channel_add": [3, -5, -7]}
+  }
+}

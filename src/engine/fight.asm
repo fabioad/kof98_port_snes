@@ -26185,13 +26185,13 @@ GCHoldsBack:
 .ENDS
 .ENDIF
 
-; Camera: fighting-game scroll on the 512px stage.  Fighters live in
-; screen coordinates (x in [STAGE_L,STAGE_R]) -- the screen edge is the
-; wall, so nobody leaves the view.  The BG pans under them: camx maps the
-; fighters' midpoint range [24..232] onto the full 256px scroll span of the
-; 512px art: camx = clamp((mid-24)*79/64, 0, 256).  A fighter's stage
-; position is effectively camx + screen_x, so the whole stage is
-; reachable.  EnvShake adds +/- shakeamp on top.  acc8 in/out.
+; Camera: fighting-game scroll on the 320px stage (tools/stage_n64_quant.py).
+; Fighters live in screen coordinates (x in [STAGE_L,STAGE_R]) -- the screen
+; edge is the wall, so nobody leaves the view.  The BG pans under them: camx
+; maps the fighters' midpoint range [24..232] onto the scroll span of the art,
+; 320-256 = 64 px (FIGHTER SCALE = SNES: 281-256 = 25 px).  A fighter's stage
+; position is effectively camx + screen_x, so the whole stage is reachable.
+; EnvShake adds +/- shakeamp on top.  acc8 in/out.
 ;
 ; Kept in the free bank-50 window at $7024 (same 64K ROM bank) so the Fight
 ; section has room for the team jump-in state.  While a team member is
@@ -26203,7 +26203,7 @@ GCHoldsBack:
 
 .ENDS
 
-; Pick StageTab or the static 450x197 StageTabSnes for FIGHTER SCALE = SNES.
+; Pick StageTab or the 0.878-scale StageTabSnes for FIGHTER SCALE = SNES.
 ; Returns A = stageidx (the caller needs it after the table setup).
 .BANK 46 SLOT 0
 .ORGA $DC00
@@ -26283,83 +26283,34 @@ SS_calc:
     sbc #STAGE_L.w
     bpl +
     lda #0
++   cmp #208.w                          ; the title/demo can leave stale
+    bcc +                               ;   fighter coordinates
+    lda #208.w
 +   sta scr3                            ; v = mid-24 (0..208)
+    ; camx = v*k/256, k = 79 (0..64) or 31 for SNES (0..25).  Shifts only:
+    ; this also runs from the NMI, where the multiply ports may be holding a
+    ; product of the main loop.
+    asl
+    asl
+    asl
+    asl
+    sta scr5                            ; v*16
     lda.w FSC_ON
     and #$00FF.w
-    beq SS_arcade_cam
-    ; SNES: camx = v*194/208 (450 px art, 194 px camera span), using the
-    ; 8-bit multiply/divide ports.  Clamp v first: the title/demo can leave
-    ; stale fighter coordinates and v*194 would not fit the 208 range.
-    lda scr3
-    cmp #208.w
-    bcc +
-    lda #208.w
-+   sta scr3
-    sep #$20
-    .ACCU 8
-    lda scr3
-    sta.l $004202                       ; WRMPYA = v
-    lda #194
-    sta.l $004203                       ; product in $4216/$4217
-    nop
-    nop
-    nop
-    nop
-    nop
-    nop
-    nop
-    nop
-    nop
-    nop
-    lda.l $004216
-    sta scr5
-    lda.l $004217
-    sta scr5+1
+    beq +
     lda scr5
-    sta.l $004204                       ; dividend low
-    lda scr5+1
-    sta.l $004205                       ; dividend high
-    lda #208
-    sta.l $004206                       ; start divide
-    nop
-    nop
-    nop
-    nop
-    nop
-    nop
-    nop
-    nop
-    nop
-    nop
-    nop
-    nop
-    rep #$20
-    .ACCU 16
-    lda.l $004214                       ; quotient = v*194/208
+    asl                                 ; v*32
+    bra ++
++   lda scr5
+    asl
+    asl
+    clc
+    adc scr5                            ; v*64 + v*16
+++  sec
+    sbc scr3                            ; - v
+    xba
+    and #$00FF.w                        ; /256
     sta camx
-    sta scr5
-    jmp SS_shake
-SS_arcade_cam:
-    lda scr3
-    lsr
-    lsr
-    adc scr3                            ; v + v/4
-    sta scr5
-    lda scr3
-    lsr
-    lsr
-    lsr
-    lsr
-    lsr
-    lsr                                 ; v/64
-    sta scr3
-    lda scr5
-    sec
-    sbc scr3                            ; v*79/64 ~= v*256/208
-    cmp #256.w
-    bcc +
-    lda #256.w
-+   sta camx
     sta scr5                            ; bg scroll = camx + shake
 SS_shake:
     ; Fight states only: the title/select/menus keep the ARCADE camera.
@@ -26390,13 +26341,13 @@ SS_nolayout:
     and #$00FF.w
     beq +
     lda camx
-    cmp #195.w
+    cmp #26.w
     bcc SS_shake_ok
-    lda #194.w
+    lda #25.w
     sta camx
     jmp SS_shake_ok
 +   lda camx
-    cmp #257.w
+    cmp #65.w
     bcc SS_shake_ok
     jmp SS_calc
 SS_shake_ok:
@@ -26432,7 +26383,7 @@ SS_wr:
     clc
     adc scr5                            ; hofs = scaled camx + shake
     sta scr3
-    lda.w SNES_LAYOUT                   ; SNES: the 450x197 art starts at
+    lda.w SNES_LAYOUT                   ; SNES: the 281x197 art starts at
     and #$00FF.w                        ;   screen line 15 (T=15), so scroll
     beq +                               ;   BG1 up by 15 px
     lda scr4
@@ -26887,14 +26838,19 @@ SARM_no:
 
 ; boxp = clip long ptr, X = slot*2.  Advances the clip clock; on a pose
 ; boundary starts a commit.  A commit may span frames: the pose is only
-; marked as shown (animP) after every cell has been visited, and the timer
-; stays frozen while animQ is pending.
+; marked as shown (animP) after every cell has been visited.  The clock keeps
+; running while animQ is pending: freezing it made the clips that needed an
+; extra frame fall behind the others, so the parts of one crowd drifted apart.
 StageAnimOne:
     sep #$20
     .ACCU 8
     lda.l animQ,x
-    bne SAO_commit
+    beq +
     rep #$20
+    .ACCU 16
+    inc animT,x
+    bra SAO_commit
++   rep #$20
     .ACCU 16
     lda animT,x
     clc
@@ -26918,7 +26874,7 @@ StageAnimOne:
     lda [boxp],y                        ; clip+1 = nposes (clip+0 = ncells)
     and #$00FF.w
     sta scr5
-    lda.l animP,x                       ; pose as word (nposes <= 6)
+    lda.l animP,x                       ; pose as word (nposes <= 8)
     and #$00FF.w
     inc a
     cmp scr5

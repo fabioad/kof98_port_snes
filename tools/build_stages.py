@@ -1,36 +1,30 @@
 #!/usr/bin/env python3
-"""Convert every stage PNG in assets/stages/stages_v2/ into SNES BG1 assets
-and emit the per-stage v2 animation pools/descriptors from anim/*.json.
+"""Emit the SNES BG1 data of every stage.
 
-The v2 directory is produced by tools/stage_v2/ from the arcade MUGEN source.
-Static art keeps the 512x224 / 3x15-colour format consumed by emit_stage;
-each stage also carries its own <=160-tile animation pool, uploaded by
-StagePick (StgAnimPoolTab) instead of the old shared stage_anim.chr.
+The stages come ready from assets/stages/stages_n64 (tools/stage_n64_quant.py,
+see the README there): tiles, 64x32 map, three palettes, animation pool and
+clips, in one set per FIGHTER SCALE (arcade/ and snes/).  Nothing is
+quantised here; the build only checks the budgets, places the blobs and
+writes the tables:
 
-The PNGs are authored to the SNES format (512x224, three palette groups of
-15 colours, <=512 unique 8x8 tiles -- see tools/stage_requant.py), so the
-conversion is lossless:
+  stages/stgNN.*      chr / map / pal / _anim.chr of the ARCADE set
+  stages_snes/stgNN.* chr / map / pal of the SNES set
+  stages_tab.inc      StageTab descriptor rows (chr/len/map/pal + 3 banks)
+  stages.inc          FORCE .BANK/.SECTION blobs holding the stage data
+  stage_anim.inc      StgAnimTab -> per-stage clip lists + clip descriptors
+  stgmods.inc         ModTab: soundbank module index per stage
 
-  stages/stgNN.chr   4bpp tiles (deduped, <= 512 -> fits BG1CHR $0000-$1FFF)
-  stages/stgNN.map   64x32-word tilemap (two 32x32 planes, 512px wide)
-  stages/stgNN.pal   3x16 BGR555 entries (BG palettes 2-4 hold the art)
-
-Pixel value in the PNG is `palette group * 15 + colour`; the group picks
-BG palette 2+group.  Tiles are folded across H/V flips and across palette
-groups (same pattern with other palette bits).
-
-It also generates:
-
-  stages_tab.inc  StageTab descriptor rows (chr/len/map/pal + 3 banks)
-  stages.inc      FORCE .BANK/.SECTION blobs holding the stage data
-  stage_anim.chr  every clip's pose tiles (shared dynamic tile pool 704+)
-  stage_anim.inc  StgAnimTab -> per-stage clip lists + clip descriptors
-  stgmods.inc     ModTab: soundbank module index per stage
+The SNES clips are placed by tools/build_stage_anim_snes.py.
 
 Stage blobs sit in the banks listed in FREE_BANKS; each bank contributes
 the CPU window $8000-$FFFF (32 KiB) so a stage takes one bank.
+
+KOF_STATIC_STAGES=1 (test profile) still converts the 256x224 PNGs of
+stages_bitmap_256 with emit_stage_256.  emit_stage, the lossless converter of
+512x224 indexed PNGs, is kept for the v2 art tools (tools/stage_v2, ...).
 """
 import glob
+import json
 import os
 import struct
 import sys
@@ -39,20 +33,18 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sff import snes_pal, tiles4bpp
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-# v2: stages rebuilt from the arcade.  The static PNGs keep the exact
-# 512x224 / 3x15-colour format consumed by emit_stage; the per-stage clips
-# and dynamic tile pool live under anim/.
-if os.environ.get("KOF_STATIC_STAGES") == "1":
-    PNG_DIR = os.path.join(ROOT, "assets/stages/stages_bitmap_256")
-else:
-    PNG_DIR = os.path.join(ROOT, "assets/stages/stages_v2")
-ANIM_DIR = os.path.join(PNG_DIR, "anim")
+N64_DIR = os.path.join(ROOT, "assets/stages/stages_n64")
+STATIC = os.environ.get("KOF_STATIC_STAGES") == "1"
+# The PNG names define the stage order (sorted_stage_paths).
+PNG_DIR = (os.path.join(ROOT, "assets/stages/stages_bitmap_256") if STATIC
+           else os.path.join(N64_DIR, "arcade"))
 OUT = os.path.join(ROOT, "build/gen_fight")
 
 MAX_TILES = 512                     # BG1CHR $0000-$1FFF = 16 KiB
 STAGE_BG_PALETTE = 2                # BG3 HUD uses CGRAM colours 12-31
 STAGE_NPAL = 3                      # StagePick uploads BG palettes 2-4
 STAGE_NCOL = 15                     # 15 art colours + transparent per group
+# v2 art only (emit_stage/emit_stage_256); the N64 packs need no offset.
 # Per-stage vertical placement inside the 64x32 BG1 map, in 8 px rows.  A
 # positive value moves the stage art down (the fighters themselves are not
 # moved).  The map is 32 rows tall and the art uses 28, so up to 4 rows fit;
@@ -67,16 +59,6 @@ STAGE_NCOL = 15                     # 15 art colours + transparent per group
 STAGE_YOFS = {
     "KOF98-ChinaStage": 2,          # 16 px: front deck lip under the feet
 }
-# SNES layout set: 450x197 at the same 0.878 scale.  The same lip lands on art
-# row 161 (183 * 197/224) while the SNES fighters' feet are on row 167
-# (GROUND_Y 190 -> 182, lifted 8 px in ShowFighter), so with no offset the lip
-# crossed 6 px ABOVE their shins and they looked like they stood off the bow.
-# Two rows (16 px) put it 10 px below the feet, the arcade relationship (9 px).
-STAGE_YOFS_SNES = {
-    "KOF98-ChinaStage": 2,          # 16 px: deck lip under the SNES feet line
-}
-SNES450_DIR = os.path.join(ROOT, "assets/stages/stages_snes450")
-SNES450_ART_TILES = (57, 25)     # 456x200 working canvas of build_stage_snes450
 # file banks >= 64 map into the CPU $00-$3D:$8000 windows under ExHiROM;
 # 45-49 stay free for the SNESMOD soundbank (it wants banks < 64).
 FREE_BANKS = [65, 66, 67, 68, 69, 90, 91, 92, 93, 94]
@@ -115,33 +97,9 @@ def stage_song(name):
 
 DYN_BASE = 704                      # first dynamic BG1 tile ($2C00 word)
 DYN_MAX = 704 + 160                 # $2C00..$3FFF words -> 160 tiles
-# Every v2 stage animates.  JpnStreet, JpnTemple and Rugal used to stay
-# static: they tripped the ticker into a black screen.  That was the animP
-# DP overflow (5+ bands wrote into sacnt/saofs/qtab), fixed in 9d74dbe; the
-# arcade-anim512 profile then passed all 10 stages, and since it differs
-# from this build only by this set, the main build now enables them too.
-V2_ANIM_DISABLE = set()
-if os.environ.get("KOF_ANIM512") == "1":
-    # Build 512x224 completo: arte nativa do tilemap com TODAS as animacoes
-    # v2 ligadas -- hoje igual ao build principal, mantido como perfil de
-    # teste (test_anim512_stages.py).
-    V2_ANIM_DISABLE = set()
-elif os.environ.get("KOF_STATIC_STAGES") == "1":
-    # Test-only static build: every arcade-resized v2 stage keeps its art but
-    # emits an empty clip list.  The dynamic pool is still uploaded because
-    # resident intro/effect tiles share that VRAM window.
-    V2_ANIM_DISABLE = {
-        "KOF98-ChinaStage",
-        "KOF98-JpnStreetStage",
-        "KOF98-JpnTempleStage",
-        "KOF98-KoreaStage",
-        "KOF98-Mid.EastStage",
-        "KOF98-RugalStage",
-        "KOF98-SpainStage",
-        "KOF98-USAWharfStage-B",
-        "KOF98-USAWharfStage",
-        "KOF98-USAYardStage",
-    }
+SNES_TILES = 321                    # reserved blank tile + 320 art tiles
+MAX_POSES = 8                       # LSPC auto-animation counter
+MAX_CLIPS = 8                       # timer slots of StageAnimTickFar
 
 
 def _flip(tile, h, v):
@@ -354,111 +312,66 @@ def emit_stage_256(path):
     chr_data = b"".join(t4 for t4, _ in order)
     return chr_data, bytes(wide), pal, pix
 
-def build_anims(stage_names):
-    """Emit v2 per-stage BG1 clip descriptors.
+def load_pack(name, kind):
+    """One stage of stages_n64/<kind> -> (chr, map, pal, pool, clips)."""
+    base = os.path.join(N64_DIR, kind, name)
+    chr_b, map_b, pal_b, pool = (open(base + ext, "rb").read() for ext in
+                                 (".chr", ".map", ".pal", ".pool.chr"))
+    clips = json.load(open(base + ".json"))["clips"]
+    nchr = SNES_TILES if kind == "snes" else MAX_TILES
+    assert len(chr_b) <= nchr * 32, f"{name}/{kind}: chr {len(chr_b)} B"
+    assert len(map_b) == 4096 and len(pal_b) == STAGE_NPAL * 32, name
+    assert 0 < len(pool) <= (DYN_MAX - DYN_BASE) * 32, name
+    # A word outside the resident tiles would show the HUD font as stage art.
+    tiles = (set(range(len(chr_b) // 32))
+             | set(range(DYN_BASE, DYN_BASE + len(pool) // 32)))
+    words = list(struct.unpack("<2048H", map_b))
+    assert len(clips) <= MAX_CLIPS, f"{name}/{kind}: {len(clips)} clips"
+    for c in clips:
+        n = len(c["ticks"])
+        assert 1 < n <= MAX_POSES and 0 < len(c["cells"]) <= 255, name
+        for row in c["cells"]:
+            assert len(row) == n + 1 and 0 <= row[0] < 2048, name
+            # the map upload already shows pose 0: the tick relies on it
+            assert words[row[0]] == row[1], f"{name}/{kind}: cell {row[0]}"
+            words += row[1:]
+    assert all(w & 0x3FF in tiles for w in words), f"{name}/{kind}: tile"
+    return chr_b, map_b, pal_b, pool, clips
 
-    Each stage owns a <=160-tile pool (``anim/<stage>.pool.chr``) loaded on
-    stage pick.  The tilemap words in the JSON are relative to that pool, so
-    add DYN_BASE (704) to their low tile number.  Clips with more than 255
-    cells are split; the engine has eight timer slots.
-    """
-    import json
-    out = ["; generated by build_stages.py -- v2 per-stage BG1 animations",
-           "STGACHR = $2C00                 ; VRAM word of dynamic tile 704"]
-    stage_lists = []
-    clip_id = 0
-    for si, sname in enumerate(stage_names):
-        path = os.path.join(ANIM_DIR, sname + ".json")
-        if sname in V2_ANIM_DISABLE or not os.path.exists(path):
-            stage_lists.append(0)
-            continue
-        spec = json.load(open(path))
-        clips = spec.get("clips", [])
+
+def clip_asm(label, clip):
+    """One clip descriptor in the format read by StageAnimOne -> (asm, size)."""
+    ticks, cells = clip["ticks"], clip["cells"]
+    flat = [w for row in cells for w in row]
+    asm = (f"{label}:\n    .DB {len(cells)}, {len(ticks)}, 0\n"
+           "    .DW " + ", ".join(str(t) for t in ticks) + "\n"
+           "    .DW " + ", ".join(f"${w:04X}" for w in flat) + "\n")
+    return asm, 3 + 2 * len(ticks) + 2 * len(flat)
+
+
+def build_anims(stage_clips):
+    """Emit StgAnimTab and the ARCADE clips (all in ROM bank 31)."""
+    out = ["; generated by build_stages.py -- per-stage BG1 animations\n",
+           "STGACHR = $2C00                 ; VRAM word of dynamic tile 704\n"]
+    clip_id, size = 0, 2 * len(stage_clips)
+    for si, clips in enumerate(stage_clips):
         if not clips:
-            stage_lists.append(0)
             continue
-        yofs = STAGE_YOFS.get(sname, 0)
-        ptrs = []
-        body = []
-        for c in clips:
-            cells = c["cells_ty_tx"]
-            seq = c["sequence_state_ticks"]
-            state_words = c["state_tilemap_words"]
-            # The v2 sequence can list many 60 Hz steps while cycling through
-            # only six real poses.  Collapse it to those poses and use the
-            # average tick count per pose; this keeps the animation while
-            # shrinking the descriptor from hundreds of KB to a few KB.
-            order = []
-            acc = {}
-            for state, ticks in seq:
-                if state not in acc:
-                    order.append(state)
-                    acc[state] = [0, 0]
-                acc[state][0] += int(ticks)
-                acc[state][1] += 1
-            nposes = len(order)
-            assert 0 < nposes <= 6, f"{sname}: {nposes} unique poses"
-            ticks = [max(1, round(acc[state][0] / acc[state][1]))
-                     for state in order]
-            assert max(ticks, default=0) < 65536
-            # The engine stores ncells as a byte.  Split wide clips; every
-            # split runs in parallel from its own timer slot.
-            #
-            # Wide clips are partitioned into column bands.  A big pose
-            # commit cannot fit one vblank, so it used to tear mid-art for
-            # 1-2 frames.  Sorted left-to-right, each band commits in the
-            # order the slots are ticked, turning the tear into an
-            # intentional-looking cascade wipe that reads as part of the
-            # animation.  Bands share the same pose timings, so after the
-            # first commit frame they advance in lockstep.
-            #
-            # The engine has 8 timer slots per stage, so the band count is
-            # capped by the slots left after the other clips.  The 64-cell
-            # target (about one vblank of commit work) grows as needed:
-            # USAWharf-B's 535-cell water becomes 4x134 instead of 9x60.
-            SLOT_CAP = 8
-            used = len(ptrs)
-            remaining_clips = len(clips) - clips.index(c) - 1
-            max_bands = max(1, SLOT_CAP - used - remaining_clips)
-            if len(cells) > 64:
-                col_order = sorted(range(len(cells)),
-                                   key=lambda i: (cells[i][1], cells[i][0]))
-                band = max(64, -(-len(cells) // max_bands))
-                chunks = [col_order[b:b + band]
-                          for b in range(0, len(col_order), band)]
-            else:
-                chunks = [list(range(len(cells)))]
-            for chunk in chunks:
-                flat = []
-                for ci in chunk:
-                    ty, tx = cells[ci]
-                    flat.append((tx // 32) * 1024 + (ty + yofs) * 32 + tx % 32)
-                    for state in order:
-                        w = int(state_words[state][ci])
-                        tile = (w & 0x03FF) + DYN_BASE
-                        assert tile < DYN_MAX, f"{sname}: pool tile {tile}"
-                        flat.append((w & 0xFC00) | tile)
-                label = f"StgAnimC{clip_id}"
-                body += [
-                    f"{label}:                       ; {c.get('id', 'clip')} "
-                    f"band of {len(chunk)} cells",
-                    f"    .DB {len(chunk)}, {nposes}, 0",
-                    "    .DW " + ", ".join(str(v) for v in ticks),
-                    "    .DW " + ", ".join(f"${w:04X}" for w in flat),
-                ]
-                ptrs.append(label)
-                clip_id += 1
-        if len(ptrs) > 8:
-            raise SystemExit(
-                f"{sname}: {len(ptrs)} clips exceed the engine's 8 slots")
-        out.append(f"StgAnimS{si}: .DB {len(ptrs)}\n"
-                   f"    .DW " + ", ".join(ptrs))
-        body and out.extend(body)
-        stage_lists.append(1)
+        labels = [f"StgAnimC{clip_id + i}" for i in range(len(clips))]
+        clip_id += len(clips)
+        out.append(f"StgAnimS{si}: .DB {len(clips)}\n"
+                   f"    .DW " + ", ".join(labels) + "\n")
+        size += 1 + 2 * len(clips)
+        for label, clip in zip(labels, clips):
+            asm, n = clip_asm(label, clip)
+            out.append(asm)
+            size += n
+    assert size <= 0x8000, f"arcade clips: {size} B > 32 KiB bank"
     out.append("StgAnimTab: .DW " + ", ".join(
-        f"StgAnimS{i}" if stage_lists[i] else "0"
-        for i in range(len(stage_names))))
-    open(os.path.join(OUT, "stage_anim.inc"), "w").write("\n".join(out) + "\n")
+        f"StgAnimS{i}" if c else "0" for i, c in enumerate(stage_clips))
+        + "\n")
+    open(os.path.join(OUT, "stage_anim.inc"), "w").write("".join(out))
+    print(f"arcade clips: {clip_id} clips, {size} B")
     return clip_id
 
 
@@ -479,50 +392,39 @@ def build():
     os.makedirs(out_dir, exist_ok=True)
     os.makedirs(snes_out, exist_ok=True)
     paths = sorted_stage_paths()
-    stages = []
-    snes_sizes = []
+    if not paths:
+        raise SystemExit(f"{PNG_DIR}: no stages")
+    stages, stage_clips = [], []
     for path in paths:
         name = os.path.splitext(os.path.basename(path))[0]
-        try:
-            if os.environ.get("KOF_STATIC_STAGES") == "1":
+        if STATIC:
+            try:
                 chr_b, map_b, pal_b, _pix = emit_stage_256(path)
-            else:
-                chr_b, map_b, pal_b, _pix = emit_stage(path)
-        except AssertionError as exc:
-            print(f"{name}: skipped ({exc})")
-            continue
-        pool_path = os.path.join(ANIM_DIR, name + ".pool.chr")
-        if not os.path.exists(pool_path):
-            print(f"{name}: skipped (missing {pool_path})")
-            continue
-        pool = open(pool_path, "rb").read()
+            except AssertionError as exc:
+                print(f"{name}: skipped ({exc})")
+                continue
+            # The pool is uploaded even without clips: resident intro/effect
+            # tiles share that VRAM window.
+            pool = open(os.path.join(PNG_DIR, "anim", name + ".pool.chr"),
+                        "rb").read()
+            clips = []
+        else:
+            chr_b, map_b, pal_b, pool, clips = load_pack(name, "arcade")
         idx = len(stages)
-        open(os.path.join(out_dir, f"stg{idx}.chr"), "wb").write(chr_b)
-        open(os.path.join(out_dir, f"stg{idx}.map"), "wb").write(map_b)
-        open(os.path.join(out_dir, f"stg{idx}.pal"), "wb").write(pal_b)
-        open(os.path.join(out_dir, f"stg{idx}_anim.chr"), "wb").write(pool)
+        sc, sm, sp, _pool, _clips = load_pack(name, "snes")
+        for folder, ext, data in (
+                (out_dir, ".chr", chr_b), (out_dir, ".map", map_b),
+                (out_dir, ".pal", pal_b), (out_dir, "_anim.chr", pool),
+                (snes_out, ".chr", sc), (snes_out, ".map", sm),
+                (snes_out, ".pal", sp)):
+            open(os.path.join(folder, f"stg{idx}{ext}"), "wb").write(data)
         Image.open(path).save(os.path.join(out_dir, f"stg{idx}_preview.png"))
         stages.append((name, len(chr_b) + len(map_b) + len(pal_b) + len(pool)))
-        print(f"stg{idx} {name}: {len(chr_b)//32} tiles, "
-              f"{len(pool)//32} anim tiles")
+        stage_clips.append(clips)
+        print(f"stg{idx} {name}: {len(chr_b)//32}+{len(pool)//32} tiles, "
+              f"{len(clips)} clips; snes {len(sc)//32} tiles")
 
-        # Second, static 450x197 set for FIGHTER SCALE = SNES.
-        snes_path = os.path.join(SNES450_DIR, name + ".png")
-        if not os.path.exists(snes_path):
-            print(f"{name}: no 450x197 SNES stage; skipping StageTabSnes entry")
-            snes_sizes.append(None)
-            continue
-        sc, sm, sp, _ = emit_stage(
-            snes_path, seed_blank=True,
-            yofs_override=STAGE_YOFS_SNES.get(name, 0),
-            art_tiles=SNES450_ART_TILES)
-        open(os.path.join(snes_out, f"stg{idx}.chr"), "wb").write(sc)
-        open(os.path.join(snes_out, f"stg{idx}.map"), "wb").write(sm)
-        open(os.path.join(snes_out, f"stg{idx}.pal"), "wb").write(sp)
-        snes_sizes.append(len(sc) + len(sm) + len(sp))
-        print(f"  snes {name}: {len(sc)//32} tiles, static")
-
-    nclips = build_anims([n for n, _ in stages])
+    nclips = build_anims(stage_clips)
 
     tab = ["; generated by build_stages.py -- do not edit\n",
            f".DEFINE NSTAGES {len(stages)}\n", "StageTab:\n"]
@@ -567,36 +469,29 @@ def build():
         inc.append(".ENDS\n\n")
     open(os.path.join(OUT, "stages.inc"), "w").write("".join(inc))
 
-    # SNES 450x197 set.  Sections are SEMISUPERFREE so wlalink packs the
+    # FIGHTER SCALE = SNES set.  Sections are SEMISUPERFREE so wlalink packs the
     # 14.5 KiB blobs into any free bank 64-125.  China (index 1) must be the
     # FIRST SNES section: its map/palette reads fail when the blob lands in a
     # lower-half $0000-$7FFF slot, but work from the upper-half $8000+ slot
     # that the first section gets (the other stages work in either half).
-    if stages and all(s is not None for s in snes_sizes):
-        st = ["; generated by build_stages.py -- do not edit\n",
-              f".DEFINE NSTAGES_SNES {len(stages)}\n", "StageTabSnes:\n"]
-        sn = ["; generated by build_stages.py -- do not edit\n"]
-        for i in range(len(stages)):
-            st.append(f"    .dw Stg{i}SnesChr, Stg{i}SnesChr_End-Stg{i}SnesChr, "
-                      f"Stg{i}SnesMap, Stg{i}SnesPal\n"
-                      f"    .db :Stg{i}SnesChr, :Stg{i}SnesMap, :Stg{i}SnesPal, 0\n")
-        order = [1] + [i for i in range(len(stages)) if i != 1]
-        for i in order:
-            sn.append(f".SECTION \"StageDataSnes{i}\" SEMISUPERFREE BANKS 64-125\n"
-                      f"Stg{i}SnesChr: .INCBIN \"gen_fight/stages_snes/stg{i}.chr\"\n"
-                      f"Stg{i}SnesChr_End:\n"
-                      f"Stg{i}SnesMap: .INCBIN \"gen_fight/stages_snes/stg{i}.map\"\n"
-                      f"Stg{i}SnesPal: .INCBIN \"gen_fight/stages_snes/stg{i}.pal\"\n"
-                      f".ENDS\n\n")
-        open(os.path.join(OUT, "stages_snes_tab.inc"), "w").write("".join(st))
-        open(os.path.join(OUT, "stages_snes.inc"), "w").write("".join(sn))
-        print(f"SNES stage set: {len(stages)} static sections (China first)")
-    else:
-        for f in ("stages_snes_tab.inc", "stages_snes.inc"):
-            path = os.path.join(OUT, f)
-            if os.path.exists(path):
-                os.remove(path)
-        print("SNES stage set incomplete; StageTabSnes not emitted")
+    st = ["; generated by build_stages.py -- do not edit\n",
+          f".DEFINE NSTAGES_SNES {len(stages)}\n", "StageTabSnes:\n"]
+    sn = ["; generated by build_stages.py -- do not edit\n"]
+    for i in range(len(stages)):
+        st.append(f"    .dw Stg{i}SnesChr, Stg{i}SnesChr_End-Stg{i}SnesChr, "
+                  f"Stg{i}SnesMap, Stg{i}SnesPal\n"
+                  f"    .db :Stg{i}SnesChr, :Stg{i}SnesMap, :Stg{i}SnesPal, 0\n")
+    order = [1] + [i for i in range(len(stages)) if i != 1]
+    for i in order:
+        sn.append(f".SECTION \"StageDataSnes{i}\" SEMISUPERFREE BANKS 64-125\n"
+                  f"Stg{i}SnesChr: .INCBIN \"gen_fight/stages_snes/stg{i}.chr\"\n"
+                  f"Stg{i}SnesChr_End:\n"
+                  f"Stg{i}SnesMap: .INCBIN \"gen_fight/stages_snes/stg{i}.map\"\n"
+                  f"Stg{i}SnesPal: .INCBIN \"gen_fight/stages_snes/stg{i}.pal\"\n"
+                  f".ENDS\n\n")
+    open(os.path.join(OUT, "stages_snes_tab.inc"), "w").write("".join(st))
+    open(os.path.join(OUT, "stages_snes.inc"), "w").write("".join(sn))
+    print(f"SNES stage set: {len(stages)} sections (China first)")
 
     print(f"{len(stages)} stages, {nclips} anim clips, "
           f"{len(banks)} bank(s): {[b for b, _ in banks]}")

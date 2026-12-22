@@ -1,10 +1,9 @@
 # Stages KOF98 — reconstrução a partir do arcade (v2)
 
-Estes são agora os **stages ativos do build**. O pipeline
-(`tools/build_stages.py`) lê esta pasta: os PNGs estáticos entram no
-`StageTab`, e o par `anim/*.json` + `anim/*.pool.chr` gera os descritores e o
-pool de animação de cada cenário, carregado por `StagePick`
-(`StgAnimPoolTab`). A pasta é gerada por `tools/stage_v2/` (reprodução no fim
+> **Fora do build desde 22/12/2026**: os cenários ativos estão em
+> `../stages_n64/`. O texto abaixo descreve esta versão, mantida como histórico.
+
+A pasta é gerada por `tools/stage_v2/` (reprodução no fim
 deste arquivo).
 
 ## O que há aqui
