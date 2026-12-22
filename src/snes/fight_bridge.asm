@@ -172,21 +172,19 @@ MsuReadVars dsb $10
 RoundVoiceVars dsb $10                  ; RV_* (fast_paths.asm)
 .ENDS
 
-; Opening-video frame table: 665 entries x 8 bytes.  Loading it once keeps the
-; per-frame path to a single payload seek instead of a table seek plus a
-; payload seek.  $7E8000-$7ECFFF is free in the hybrid RAM map; park the
-; table at $B000, above the enlarged staging buffer.
-.RAMSECTION ".msu_video_table" BANK $7E SLOT 2 ORGA $B000 FORCE
-MsuVideoTable dsb 5320
-.ENDS
 .RAMSECTION ".msu_video_state" BANK $7E SLOT 2 ORGA $8600 FORCE
 MsuVideoState dsb $0100
 .ENDS
 .RAMSECTION ".msu_video_pal" BANK $7E SLOT 2 ORGA $8700 FORCE
 MsuVideoPal dsb $0080
 .ENDS
+; $7E8000-$7ECFFF is free in the hybrid RAM map.  The opening uses this whole
+; 16 KiB block as its packet ring (OP_RING); the logo player splits it into a
+; staging buffer and the frame table, loaded once so each frame costs a single
+; seek.
 .RAMSECTION ".msu_video_stage" BANK $7E SLOT 2 ORGA $8800 FORCE
-MsuVideoStage dsb $1900
+MsuVideoStage dsb $2800
+MsuVideoTable dsb $1800
 .ENDS
 ; HITBOX overlay: composed BG3 tilemap, per-frame state and transparent layer.
 .RAMSECTION ".hitbox_composed" BANK $7E SLOT 2 ORGA $C800 FORCE
@@ -207,7 +205,8 @@ HitboxLog dsb $1C00
 .INCLUDE "engine/cmd_match.asm"          ; arcade command-motion matcher (bank 44)
 .INCLUDE "engine/cmd_simple.asm"         ; long-motion matcher (FREE section)
 .IF MSU_VIDEO_FRAMES > 0
-.INCLUDE "engine/msu_intro.asm"         ; bank-126 opening-video player
+.INCLUDE "engine/msu_intro.asm"         ; bank-126 video state + logo player
+.INCLUDE "engine/msu_opening.asm"       ; bank-64 opening packet player
 .ENDIF
 .INCLUDE "engine/select_far.asm"        ; bank-126 P2 takeover helpers
 .INCLUDE "engine/voice_queue.asm"       ; incremental MSU voice loader

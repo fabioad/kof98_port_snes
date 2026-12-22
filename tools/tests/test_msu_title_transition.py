@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MSU = (ROOT / "src/engine/msu_intro.asm").read_text()
+OPENING = (ROOT / "src/engine/msu_opening.asm").read_text()
 MENU = (ROOT / "src/engine/menucore.asm").read_text()
 
 
@@ -33,6 +34,10 @@ class MsuTitleTransitionTests(unittest.TestCase):
         block = between(MSU, "MsuVideoVblank:", "sta.l $2105")
         self.assertIn("lda.w MV_FINISH", block)
         self.assertIn("bne MVV_out", block)
+
+    def test_opening_vblank_ignores_the_finished_video(self):
+        block = between(OPENING, "OpnVblankFar:", "phd")
+        self.assertIn("lda.w MV_FINISH\n    beq +\n    rtl", block)
 
     def test_title_enters_gs0_before_loading_art(self):
         block = between(MENU, "TitleEnter:", "jsr MnLoadArt")

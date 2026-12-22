@@ -1,7 +1,11 @@
 ; ============================================================================
-; msu_intro.asm — MSU-1 full-screen opening video (gamestate 14).
+; msu_intro.asm — MSU-1 full-screen video states (gamestate 14).
 ;
-; The M1VID1 container embedded in kof98-snes.msu holds 665 frames in the
+; Two players share the state, the tick and the NMI hook, and MV_DEST tells
+; them apart: 0 = the opening (packets, msu_opening.asm), 1 = the
+; character-select logo, played here.
+;
+; The logo's M1VID1 container in kof98-snes.msu holds 14 frames in the
 ; endings' format: 256x224, 4 bpp tiles, a 32x32 map and four 15-colour
 ; palette bands.  Frames are packed as
 ;
@@ -10,15 +14,14 @@
 ; and the 8-byte table entry is { u32 offset, u16 chr_len, u16 ticks }.
 ;
 ; The player lives in ROM bank 126's free high-half tail at CPU $3E:D300.
-; MsuIntroEnterFar loads the table and frame 0 once.  From then on the video
+; MI_BeginVideo loads the table and frame 0 once.  From then on the video
 ; is double-buffered: while frame N is on screen, the visible tick stages
 ; frame N+1 into the hidden tile/map buffer in 4864-byte chunks; the NMI hook
 ; (IntroNmiHandler) then performs the WRAM->VRAM DMA at the top of vblank.
 ; A chunk may straddle the CHR->map boundary; the consume splits it into a
 ; tile DMA and a map DMA instead of wasting a tick on the boundary.  When the
 ; frame's ticks expire, the swap (DMA palette + BG2 base) happens inside
-; vblank, so the screen never goes blank between frames.  The table uses a ~15 fps
-; cadence (665 frames), totalling 2658 ticks = 44.3 s at 60 Hz.
+; vblank, so the screen never goes blank between frames.
 ; MsuIntroTickFar only counts ticks and handles START/finish.
 ;
 ; MSU traffic is sector-aligned and double-DMA'd: $2001 -> MsuStageBuf, then
@@ -53,8 +56,7 @@
 .DEFINE MV_CHRPART  $862C                 ; .w CHR bytes inside the staged chunk
 .DEFINE MV_LOCK     $862E                 ; .w 1 = visible tick is staging
 .DEFINE NMI_SAVE    $7E8630               ; 6-byte NMI scratch stash
-; Video descriptor, set once at entry so the same player serves the opening
-; (665 frames) and the character-select logo (14 frames).
+; Video descriptor, set once at entry.
 .DEFINE MV_TBL0     $8636                 ; .w frame table low word
 .DEFINE MV_TBL1     $8638                 ; .w frame table high word
 .DEFINE MV_BASE0    $863A                 ; .w payload base low word
@@ -85,51 +87,11 @@ MsuIntroEnterFar:
     sta.l $4200                            ; NMI off during the setup
     rep #$20
     .ACCU 16
-    stz.w MV_DEST                          ; finish -> title screen
-    lda #MSU_VIDEO_TABLE_LO
-    sta.w MV_TBL0
-    lda #MSU_VIDEO_TABLE_HI
-    sta.w MV_TBL1
-    lda #MSU_VIDEO_BASE_LO
-    sta.w MV_BASE0
-    lda #MSU_VIDEO_BASE_HI
-    sta.w MV_BASE1
-    lda #MSU_VIDEO_FRAMES.w
-    jsr MI_BeginVideo
-    ; Arcade voice layer: MSU-1 audio track 1 (kof98-snes-1.pcm) plays over
-    ; the Cipher SPC theme.  We only get here when msuok was set, and a
-    ; missing .pcm just leaves the track silent ($2000 bit 3), so the intro
-    ; is unchanged without the file.
-    sep #$20
-    .ACCU 8
-    lda #$FF.b
-    sta.l $002006                          ; volume
-    lda #1.b
-    sta.l $002004                          ; track 1 (low)
-    lda #0
-    sta.l $002005                          ; track 1 (high)
-    ; Real hardware (FXPAK/SD2SNES) keeps $2000 bit 6 (audio busy) set while
-    ; it opens the track file; a play written meanwhile is ignored.  Emulators
-    ; finish instantly, which hid this.  Wait (bounded) for busy to clear,
-    ; then skip the play if the file is missing (bit 3 = audio error).
-    rep #$10
-    .INDEX 16
-    ldx #$0000
-MIV_waitaud:
-    lda.l $002000
-    and #$40.b
-    beq MIV_audready
-    dex
-    bne MIV_waitaud                        ; 65536 polls (~0.15 s) max
-MIV_audready:
-    lda.l $002000
-    and #$48.b                             ; busy still set or track missing
-    bne MIV_noplay
-    lda #1.b
-    sta.l $002007                          ; play, no repeat
-MIV_noplay:
-    rep #$20
-    .ACCU 16
+    stz.w MV_DEST                          ; packets; finish -> title screen
+    stz.w MV_FINISH
+    stz.w MV_LOCK
+    stz.w MV_STARTED                       ; pre-roll: wait for the SPC queue
+    jsl OpnStartFar                        ; fill the ring, reset the PPU, open the voices
     jml OpnMsuReady
 
 ; ---------------------------------------------------------------------------
@@ -306,6 +268,8 @@ MsuIntroTickFar:
     ; queue drains, queue the callout, and start frame 0 once it is playing.
     lda.l $7E46F8
     bne MIK_hold
+    lda.w MV_DEST
+    beq MIK_opening
     lda.w MV_VOICE
     bne MIK_waitvoice
     sep #$20
@@ -315,6 +279,9 @@ MsuIntroTickFar:
     sta.w MV_VOICE
     rep #$20
     .ACCU 16
+    bra MIK_hold
+MIK_opening:                              ; the theme's effects are loaded:
+    jsl OpnPlayFar                        ;   voice and picture start together
     bra MIK_hold
 MIK_waitvoice:
     sep #$20
@@ -339,7 +306,11 @@ MIK_waitvoice:
     rep #$20
     .ACCU 16
 MIK_running:
-    inc.w IN_MTICK
+    lda.w MV_DEST
+    bne +
+    jsl OpnFillFar                          ; opening: keep the ring full
+    bra MIK_hold
++   inc.w IN_MTICK
 MIK_done:
     jsr MV_StageChunk                       ; stage the next chunk while visible
     sep #$20
@@ -380,6 +351,7 @@ MI_Handoff:
     stz.w MV_TOTAL
     lda.w MV_DEST
     bne +
+    jsl OpnStopFar                         ; the title expects BG scroll 0
     stz.w MV_FINISH                        ; opening: NMI stays off until
     jml MsuTitleEnterBridge                ;   TitleEnter re-enables it
 +   ; Logo path: keep MV_FINISH set.  ShowSelect turns NMI back on before the
@@ -1312,7 +1284,12 @@ IntroNmi_video:
     bne IntroNmi_restore
     rep #$20
     .ACCU 16
-    jsl MsuVideoVblank
+    lda.w MV_DEST
+    bne +
+    jsl OpnVblankFar
+    bra IntroNmi_shown
++   jsl MsuVideoVblank
+IntroNmi_shown:
     sep #$20
     .ACCU 8
     lda #$0F.b

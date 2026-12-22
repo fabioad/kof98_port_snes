@@ -23517,42 +23517,32 @@ if __name__ == "__main__":
     video_blob = b""
     logo_blob = b""
     video_path = os.path.join(
-        ROOT, "assets/video/Wmva3m93t34/snes_video/Wmva3m93t34.m1vid")
+        ROOT, "assets/video/opening_n64/opening.opn")
     logo_path = os.path.join(
         ROOT, "assets/video/select_title/kof98_title.m1vid")
     if os.path.exists(video_path):
         with open(video_path, "rb") as vf:
             video_blob = vf.read()
-        if video_blob[:8] != b"M1VID1\0\0":
-            raise SystemExit(f"{video_path}: not an M1VID1 container")
+        if video_blob[:8] != b"KOFOPN1\0":
+            raise SystemExit(f"{video_path}: not a KOFOPN1 container")
         pad = (-len(msu)) % 32768
         msu += b"\0" * pad
         video_off = len(msu)
         msu += video_blob
-        vfps = int.from_bytes(video_blob[12:14], "little")
-        vcount = int.from_bytes(video_blob[16:20], "little")
+        vcount, vchunks, vdata = struct.unpack_from("<III", video_blob, 8)
         struct.pack_into("<I", msu, 10, video_off)
         struct.pack_into("<I", msu, 14, len(video_blob))
-        defs.append(f"MSU_VIDEO_SLICE = {video_off // 32768}\n")
+        vbase = video_off + vdata
         defs.append(f"MSU_VIDEO_OFFSET = ${video_off:06X}\n")
-        defs.append(f"MSU_VIDEO_OFF0 = ${video_off & 0xFF:02X}\n")
-        defs.append(f"MSU_VIDEO_OFF1 = ${(video_off >> 8) & 0xFF:02X}\n")
-        defs.append(f"MSU_VIDEO_OFF2 = ${(video_off >> 16) & 0xFF:02X}\n")
-        defs.append(f"MSU_VIDEO_OFF3 = ${(video_off >> 24) & 0xFF:02X}\n")
         defs.append(f"MSU_VIDEO_SIZE = {len(video_blob)}\n")
         defs.append(f"MSU_VIDEO_FRAMES = {vcount}\n")
-        defs.append(f"MSU_VIDEO_FPS = {vfps}\n")
-        defs.append(f"MSU_VIDEO_DATA = {24 + vcount * 8}\n")
-        vbase = video_off + 24 + vcount * 8
+        defs.append(f"MSU_VIDEO_CHUNKS = {vchunks}\n")
         defs.append(f"MSU_VIDEO_BASE_LO = ${vbase & 0xFFFF:04X}\n")
         defs.append(f"MSU_VIDEO_BASE_HI = ${(vbase >> 16) & 0xFFFF:04X}\n")
-        vtable = video_off + 24
-        defs.append(f"MSU_VIDEO_TABLE_LO = ${vtable & 0xFFFF:04X}\n")
-        defs.append(f"MSU_VIDEO_TABLE_HI = ${(vtable >> 16) & 0xFFFF:04X}\n")
         print(f"msu1video: {len(video_blob)} bytes at ${video_off:06X} "
-              f"({vcount} frames, {vfps} fps)")
+              f"({vcount} vblank packets)")
         manifest_path = os.path.join(
-            ROOT, "assets/video/Wmva3m93t34/manifest.json")
+            ROOT, "assets/video/opening_n64/manifest.json")
         if os.path.exists(manifest_path):
             with open(manifest_path) as mf:
                 manifest = json.load(mf)
@@ -23568,7 +23558,6 @@ if __name__ == "__main__":
                 "note": "same .msu file as the game data; "
                         "no second runtime file",
             }
-            manifest.setdefault("m1vid", {})["sha256"] = digest
             # The HI build is disposable and must not rewrite the manifest
             # that documents the stable 0.81 data file.  Keep its own copy
             # next to the generated HI tree instead.

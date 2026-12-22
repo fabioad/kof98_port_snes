@@ -12,7 +12,8 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
-from it_pattern_limit import decode_pattern, encode_pattern, fit_snesmod, layout
+from it_pattern_limit import (decode_pattern, encode_pattern, fit_snesmod, layout,
+                              play_once)
 import approved_music
 import validate_snesmod
 
@@ -53,7 +54,21 @@ class PatternLimitTests(unittest.TestCase):
                 with tempfile.TemporaryDirectory() as directory:
                     target = Path(directory) / 'module.it'
                     approved_music.install(row, target)
-                    self.assertEqual(target.read_bytes(), source)
+                    once = row['file'] in approved_music.PLAY_ONCE
+                    self.assertEqual(target.read_bytes(),
+                                     play_once(source) if once else source)
+
+    def test_opening_theme_keeps_its_notes_and_ends_in_silence(self):
+        source = (approved_music.PACK / 'menu_cipher.it').read_bytes()
+        fixed = play_once(source)
+        old = [decode_pattern(source, p) for p in layout(source)[3]]
+        new = [decode_pattern(fixed, p) for p in layout(fixed)[3]]
+        self.assertEqual(sum(new[:-1], []), sum(old, []))
+        last = len(new) - 1
+        events = sum(new[-1], [])
+        self.assertEqual(events, [(0, (None, None, None, (2, last)))])  # B: jump
+        orders = layout(source)[0]
+        self.assertEqual(fixed[192:192+orders], source[192:192+orders])
 
     def test_repacking_is_idempotent(self):
         self.assertEqual(fit_snesmod(self.fixed), self.fixed)

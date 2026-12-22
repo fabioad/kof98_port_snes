@@ -6,17 +6,19 @@ pack, unused unless PACK is pointed back at it). Previews and reference ROMs
 are not build inputs. Fail on stale MIDI or a modified approved payload so
 changes cannot silently ship with an old arrangement or a different
 instrument bank. Long linear songs are losslessly repacked for SNESMOD's
-64-pattern table; the reviewed source bytes, musical events, instruments and
-samples stay intact.
+64-pattern table, and PLAY_ONCE songs end in silence instead of looping; the
+reviewed source bytes, musical events, instruments and samples stay intact.
 """
 import argparse
 import hashlib
 import json
 from pathlib import Path
-from it_pattern_limit import fit_snesmod
+from it_pattern_limit import fit_snesmod, play_once
 
 ROOT = Path(__file__).resolve().parents[1]
 PACK = ROOT / 'assets/audio/dx'
+# The opening outlasts its 43.8 s theme by about 2 s.
+PLAY_ONCE = {'menu_cipher.it'}
 
 
 class ApprovedMusicError(RuntimeError):
@@ -40,6 +42,8 @@ def install(row, destination):
     destination = Path(destination)
     destination.parent.mkdir(parents=True, exist_ok=True)
     payload = fit_snesmod(source.read_bytes())
+    if row['file'] in PLAY_ONCE:
+        payload = play_once(payload)
     if not destination.exists() or destination.read_bytes() != payload:
         destination.write_bytes(payload)
 

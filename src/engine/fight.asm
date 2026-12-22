@@ -488,19 +488,16 @@
 ; Generated MSU-1 slice constants are used by tables below, so define them
 ; before those tables are assembled.
 .INCLUDE "gen_fight/msu1_bases.inc"
-; A build without an embedded M1VID1 leaves the video constants out of the
+; A build without an embedded opening leaves the video constants out of the
 ; generated include; keep every reference defined so the MSU-intro branch
 ; simply compiles away.
 .IFNDEF MSU_VIDEO_FRAMES
 .DEFINE MSU_VIDEO_FRAMES 0
-.DEFINE MSU_VIDEO_FPS 0
 .DEFINE MSU_VIDEO_SIZE 0
-.DEFINE MSU_VIDEO_DATA 0
+.DEFINE MSU_VIDEO_CHUNKS 0
 .DEFINE MSU_VIDEO_OFFSET $000000
 .DEFINE MSU_VIDEO_BASE_LO $0000
 .DEFINE MSU_VIDEO_BASE_HI $0000
-.DEFINE MSU_VIDEO_TABLE_LO $0000
-.DEFINE MSU_VIDEO_TABLE_HI $0000
 .ENDIF
 .DEFINE pbase       $36                 ; displayed OBJ tile base for cells
 .DEFINE rev_vsid    $37                 ; RevCheck: counter-grab victim sid

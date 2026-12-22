@@ -60,7 +60,7 @@ The dedicated 1.0 test profile is `HI10=1` / `make -f Makefile.hi`.
 
 The MID, HI10 and OLD builds never overwrite the PRO default ROM/MSU or
 `build/gen_fight`.  The video manifest
-(`assets/video/Wmva3m93t34/manifest.json`) is updated by the default PRO
+(`assets/video/opening_n64/manifest.json`) is updated by the default PRO
 build.  The other profiles write their own copy under their generated tree.
 
 ## Calibration

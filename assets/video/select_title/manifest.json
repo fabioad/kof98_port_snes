@@ -31,8 +31,8 @@
   "msu": {
     "file": "kof98-snes.msu",
     "embedded": true,
-    "offset": 114786304,
-    "offset_hex": "0x6D78000",
+    "offset": 106987520,
+    "offset_hex": "0x6608000",
     "size": 257800,
     "sha256": "ae7dfe0c2e4516b02d45e423db38f0aecab1c6226bd94210051a5c2b03360707",
     "layout_crc": "0x5E3C"

@@ -111,3 +111,26 @@ def fit_snesmod(data):
         result.extend(encode_pattern(rows))
         struct.pack_into('<I', result, table+4*index, pointer)
     return bytes(result)
+
+
+def play_once(data):
+    """Park a song on silence after its last row; the driver always loops.
+
+    The last two patterns are joined, with the same rows, and the slot that
+    frees becomes an empty pattern that jumps to itself.  The tables keep their
+    size, so instruments and samples stay in place.
+    """
+    orders, instruments, samples, pointers = layout(data)
+    last = len(pointers) - 1
+    if last < 1 or list(data[192:192+orders]) != list(range(last+1)) + [255]:
+        raise ValueError('a play-once song needs a linear order list')
+    rows = decode_pattern(data, pointers[-2]) + decode_pattern(data, pointers[-1])
+    if len(rows) > 128:
+        raise ValueError('joined pattern exceeds SNESMOD row limit')
+    silence = [[] for _ in range(63)] + [[(0, (None, None, None, (2, last)))]]
+    result = bytearray(data)
+    table = 192 + orders + 4*(instruments+samples)
+    for index, content in ((last-1, rows), (last, silence)):
+        struct.pack_into('<I', result, table+4*index, len(result))
+        result.extend(encode_pattern(content))
+    return bytes(result)
