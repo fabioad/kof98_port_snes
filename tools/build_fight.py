@@ -7953,6 +7953,12 @@ if "vice" in CHARS:
     # resolves to S_VTHROW; keep it held while 1410 runs its bind sequence.
     _vice_tw["hitdef_override"][52] = {
         "p2state": 76, "throw": 1, "damage": 0, "gdamage": 0}
+    # 76/77 are the held/thrown *victim* slots.  The CHARS entry points them
+    # at 810, her own throw, so a thrown Vice ran that state's PosFreeze: the
+    # velocity was cleared every tick and she sank at 0.5 px/tick (164 frames
+    # from Ralf's throw, 13-15 for the others).  Use her plain hit/fall slots
+    # like most of the roster; done here to keep the calibration hash valid.
+    _vice_tw.setdefault("moves", {}).update({76: 5000, 77: 5050})
     _vice = CHARS["vice"]
     # Source life adds are on the 1000-life scale; port HP is 200.
     _vice.setdefault("target_life_fix", {}).update({

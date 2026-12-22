@@ -65,6 +65,16 @@ def throw(core):
     raise AssertionError("the throw never released the victim")
 
 
+def fall_frames(core):
+    """Frames the victim of a normal throw spends in the air."""
+    throw(core)
+    for frames in range(300):
+        if core.ram[P2 + STATE] != S_VTHROW:
+            return frames
+        core.step()
+    return 300
+
+
 def hit_in_flight(core):
     """Strong punch at a thrown victim held in reach; True if it lands."""
     throw(core)
@@ -175,6 +185,13 @@ def main():
             enter_fight(core, select, "ralf", victim)
             core.ram[0x1091] = 0                 # P2 stays a human pad
             check(not hit_in_flight(core), f"{victim}: untouchable in a throw")
+        falls = {}
+        for victim in ("terry", "vice"):
+            enter_fight(core, select, "ralf", victim)
+            core.ram[0x1091] = 0
+            falls[victim] = fall_frames(core)
+        check(abs(falls["vice"] - falls["terry"]) <= 5,
+              f"vice falls from a throw like the others {falls}")
         enter_fight(core, select, "terry", "athena")
         core.ram[0x1091] = 0
         early, guarded = shot_on_wakeup(core)
