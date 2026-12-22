@@ -12209,37 +12209,7 @@ HO_gdmg_done:
     sta FP+F_VX,x
     lda scr1
     sta FP+F_VY,x
-    ; cornerpush on block too: a guarding victim pinned to the stage bound
-    ; cannot slide, so the denied pushback recoils onto the attacker --
-    ; otherwise blocked strings are still infinite pressure in the corner.
-    lda FP+F_Y,x
-    bne HO_gcp_done                         ; airborne victims still slide
-    lda FP+F_VX,x
-    sta scr2                                ; signed push velocity
-    bmi +
-    lda FP+F_X,x                            ; pushed right: at right bound?
-    cmp #(STAGE_R-1)<<8.w
-    bcc HO_gcp_done
-    bra HO_gcp_recoil
-+   lda FP+F_X,x                            ; pushed left: at left bound?
-    cmp #(STAGE_L+1)<<8.w
-    bcs HO_gcp_done
-HO_gcp_recoil:
-    lda scr2
-    eor #$FFFF.w
-    inc a                                   ; recoil points back at attacker
-    sta scr3
-    asl a
-    clc
-    adc scr3
-    asl a                                   ; *6 of the denied slide
-    sta scr3
-    ldx aofs
-    lda scr3
-    jsr AddXClamped
-    ldx vofs
-HO_gcp_done:
-    stx fofs
+    stx fofs                              ; (corner recoil: HO_gcp, below)
     lda scr4                              ; EnterState/SetAnimSlot clobber the
     pha                                 ;   DP scratch regs -- keep sid index
     lda scr6                            ;   and anim slot alive across them
@@ -12282,11 +12252,38 @@ HO_gcp_done:
     sta FP+F_HTIMER,x
     ; the guard slide never outlasts the blockstun: StGHit zeroes the
     ; push velocity when the slide window ends, the stance change doesn't
-    beq +
+    beq HO_gcp
     cmp FP+F_SLIDE,x
-    bcs +
+    bcs HO_gcp
     sta FP+F_SLIDE,x
-+   jmp HO_done
+HO_gcp:
+    ; cornerpush on block too: a guarding victim pinned to the stage bound
+    ; cannot slide, so the denied pushback recoils onto the attacker --
+    ; otherwise blocked strings are still infinite pressure in the corner.
+    ; Checked once F_SLIDE is final: GuardCornerRecoilFar recoils a ground
+    ; normal or the CD by the whole slide the victim was denied (MAME: the
+    ; same 28 / 63 px as on hit).
+    ldx vofs
+    lda FP+F_Y,x
+    bne HO_gcp_done                         ; airborne victims still slide
+    lda FP+F_VX,x
+    sta scr2                                ; signed push velocity
+    bmi +
+    lda FP+F_X,x                            ; pushed right: at right bound?
+    cmp #(STAGE_R-1)<<8.w
+    bcc HO_gcp_done
+    bra HO_gcp_recoil
++   lda FP+F_X,x                            ; pushed left: at left bound?
+    cmp #(STAGE_L+1)<<8.w
+    bcs HO_gcp_done
+HO_gcp_recoil:
+    jsl GuardCornerRecoilFar                ; scr3 = signed recoil
+    ldx aofs
+    lda scr3
+    jsr AddXClamped
+    ldx vofs
+HO_gcp_done:
+    jmp HO_done
 HO_rev:                                 ; parry / counter-grab: spark + block
     ldx aofs
     sep #$20

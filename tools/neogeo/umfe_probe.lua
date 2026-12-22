@@ -24,6 +24,7 @@
 --                frame 'from' (throw-escape tests); several joined by '+'
 --                (6@0:40+C@8:2 holds forward and taps C on frame 8)
 --      UMFE_OUT  output log
+--      UMFE_X1   optional P1 start X (default 0x140, mid-stage)
 -- Each experiment logs one line per frame:
 --   t p1x p1h p1st p2x p2h p2st p2life p1tmr p2tmr p2stop | p1 boxes | p2 boxes
 -- and two markers: ACT1 t (P1 left the ground holding up = actionable)
@@ -153,7 +154,9 @@ local function tick()
     end
   end
   if t == -1 then
-    local x1 = 0x140
+    -- UMFE_X1: P1's start X (default 0x140, mid-stage); the corner tests
+    -- put P2 past the right bound (~736), where the game pins it
+    local x1 = tonumber(os.getenv('UMFE_X1') or '') or 0x140
     ram:write_u16(P1 + 0x18, x1); ram:write_u16(P2 + 0x18, x1 + e.dist)
     ram:write_u16(0x108238, 103); ram:write_u16(0x108438, 103)
     if not os.getenv('UMFE_NOPOWER') then

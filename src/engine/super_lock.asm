@@ -594,18 +594,30 @@ LKC_out:
 ; Input: scr2 = the denied push velocity (signed, 8.8).  Output: scr3 = the
 ; signed recoil.  Kept here because the Fight bank is already full; the old
 ; "x6 of the velocity" gave 70.5 / 34.5 px, 12% and 23% too far.
+; The class test runs on |velocity| (two's complement): the old "and #$7FFF"
+; turned every leftward push into a heavy one, so a light normal recoiled
+; 63 px in the left corner.  The SNES fighter scale stores the push at 27/32
+; (FscVelXFar), so the threshold and the recoil get the same 27/32: a heavy
+; normal (3050 -> 2573) is still heavy there, and the recoil keeps matching
+; the slide the victim would have had.
 CornerRecoilFar:
     php
     rep #$20
     .ACCU 16
+    lda #3000.w
+    jsl FscVelXFar                          ; light/heavy threshold
+    sta scr3
     lda scr2
-    and #$7FFF.w                            ; |push velocity|
-    cmp #3000.w
+    bpl +
+    eor #$FFFF.w
+    inc a                                   ; |push velocity|
++   cmp scr3
     bcc +
     lda #(63*256).w
     bra ++
 +   lda #(28*256).w
-++  sta scr3                                ; recoil distance
+++  jsl FscVelXFar
+    sta scr3                                ; recoil distance
     lda scr2
     bmi +                                   ; pushed left -> recoil right;
                                             ; pushed right -> recoil left
@@ -614,6 +626,72 @@ CornerRecoilFar:
     inc a
     sta scr3
 +   plp
+    rtl
+
+; Guard corner recoil (HO_gcp).  MAME (22/12/2026, umfe_probe.lua with
+; UMFE_X1 in the corner): a guarded normal recoils the attacker exactly as
+; on hit, 28 px light / 63 px heavy, and the CD 72 px (its 85 px push minus
+; its own advance).  The port used 6 ticks of the guard velocity (19 / 22 /
+; 43 px).  Ground normals and the CD slide at a constant speed for
+; F_SLIDE - 1 ticks (StGHit zeroes F_VX before Physics on the last tick),
+; sized by the generator to 29 / 63 / 85 px, so their recoil is
+; |F_VX| x (F_SLIDE - 1); the SNES layout's 27/32 is already in F_VX.
+; Specials, supers and the rest keep the old 6 ticks.
+; In: scr2 = signed denied push velocity (8.8), aofs = attacker, vofs =
+; victim with its final F_SLIDE.  Out: scr3 = signed recoil, away from the
+; push.  Keeps X/Y.
+GuardCornerRecoilFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    phx
+    phy
+    ldy #6.w                                ; other moves: 6 ticks
+    ldx aofs
+    lda FP+F_STATE,x
+    and #$00FF.w
+    cmp #5.w                                ; S_PUNCH..S_SKICK: 5-8
+    bcc GCR_ticks
+    cmp #9.w
+    bcc GCR_slide
+    cmp #19.w                               ; S_CPUNCH..S_CSKICK: 19-22
+    bcc GCR_ticks
+    cmp #23.w
+    bcc GCR_slide
+    cmp #67.w                               ; CD blowback
+    bne GCR_ticks
+GCR_slide:
+    ldx vofs
+    lda FP+F_SLIDE,x
+    dec a                                   ; ticks Physics really moved
+    bpl +
+    lda #0.w
++   tay
+GCR_ticks:
+    lda scr2
+    bpl +
+    eor #$FFFF.w
+    inc a
++   sta scr3                                ; |v|
+    lda #0.w
+    cpy #0.w
+    beq GCR_sign
+-   clc
+    adc scr3
+    dey
+    bne -
+GCR_sign:
+    sta scr3                                ; recoil distance
+    lda scr2
+    bmi +                                   ; pushed left -> recoil right
+    lda scr3
+    eor #$FFFF.w
+    inc a
+    sta scr3
++   ply
+    plx
+    plp
     rtl
 
 ; D8: per-shot victim reaction class.  The generator packs it into bits 6-7

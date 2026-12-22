@@ -13115,6 +13115,9 @@ STAGE_L = 24
 STAGE_R = 232
 NORMAL_LIGHT_PUSH = 29
 NORMAL_HEAVY_PUSH = 63
+# MAME (tools/neogeo/pushback_arcade.py, 38 fighters): a guarded CD pushes
+# the victim 85 px, with the same braking profile as a hit.
+NORMAL_CD_GUARD_PUSH = 85
 NORMAL_LIGHT_SIDS = frozenset((5, 7, 19, 21, 23, 25))
 NORMAL_HEAVY_SIDS = frozenset((6, 8, 20, 22, 24, 26))
 # Per-character combo levers for the normals: (light hittime, heavy hittime,
@@ -13260,6 +13263,21 @@ def limit_normal_pushback(rows, name=None):
     if CD_SID < len(rows) and rows[CD_SID].get("damage") and not ease:
         row = dict(rows[CD_SID])
         row["guardtime"] = UMFE_CD_GUARDSTUN
+        # The source CD guard velocity (Kyo: 10.5 px/tick for 20 ticks)
+        # slid the victim to the stage edge; others stopped at 12-60 px.
+        # The arcade stops at 85 px, braking over the whole blockstun.  A
+        # knockdown CD reads SlideTab only on guard (HO_kdown skips it), so
+        # its window becomes the blockstun; a CD that leaves the victim
+        # standing keeps its hit window.
+        if row.get("fall"):
+            row["slidetime"] = row["guardtime"]
+        window = min(row["guardtime"], row.get("slidetime") or
+                     row["guardtime"])
+        if row.get("grvx", 0) > 0:
+            vel = guard_slide_velocity(NORMAL_CD_GUARD_PUSH, window)
+            # A standing CD (Chizuru) keeps its short source window: 85 px
+            # in 3 ticks would teleport, so only cap its speed there.
+            row["grvx"] = vel if row.get("fall") else min(row["grvx"], vel)
         rows[CD_SID] = row
     for sid in DAMAGE_NORMAL_SIDS:
         if sid >= len(rows):
@@ -13289,12 +13307,26 @@ def limit_normal_pushback(rows, name=None):
         # Guard and air hit/guard don't use StHit's ground friction.  Bound
         # their fixed-speed push by the measured total travel instead.
         guard = row.get("guardtime") or row["hittime"]
-        for key, window in (("grvx", min(guard, row["slidetime"])),
-                            ("avx", row["slidetime"]),
+        if row.get("grvx", 0) > 0:
+            # The arcade guard push equals the hit push (29 / 63 px for
+            # every fighter), so the ground guard speed is set, not capped.
+            vel = guard_slide_velocity(target, min(guard, row["slidetime"]))
+            row["grvx"] = min(row["grvx"], vel) if ease else vel
+        for key, window in (("avx", row["slidetime"]),
                             ("agvx", row["slidetime"])):
             if row.get(key, 0) > 0 and window:
                 row[key] = min(row[key], target * 256 // window)
         rows[sid] = row
+
+
+def guard_slide_velocity(target, window):
+    """8.8 ground guard speed that slides the victim `target` px.
+
+    StGHit counts F_SLIDE down before Physics runs and zeroes F_VX when it
+    reaches 0, so a window of N ticks moves the victim only N - 1 times
+    (the old target / N left the guard push at 25.8 / 59.2 px instead of
+    the arcade's 29 / 63)."""
+    return target * 256 // max(1, window - 1)
 
 
 def damage_profile(rows):
