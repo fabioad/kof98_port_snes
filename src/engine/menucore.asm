@@ -2953,8 +2953,10 @@ AX_high:
     bra AX_done
 AX_high_wrap:                              ; carry out of bit 15
     lda xdelta
-    bmi AX_done                            ; negative delta: no borrow, in range
-    bra AX_high                            ; positive delta wrapped past 65535
+    bpl AX_high                            ; positive delta wrapped past 65535
+    lda FP+F_X,x                           ; normal negative step: low clamp
+    cmp #STAGE_L<<8.w                      ;   (without it a walk into the left
+    bcs AX_done                            ;   wall went on to 0, then snapped)
 AX_low:
     lda #STAGE_L<<8.w
     sta FP+F_X,x
