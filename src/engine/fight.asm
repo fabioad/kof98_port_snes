@@ -25965,11 +25965,11 @@ OrderPortraits_End:
 ; It used to sit in the sound bank's tail (bank 55), but the full 8-voice
 ; FFG HQ soundbank (2026-11-12) now fills bank 55 up to ~$E900.  Take
 ; the tail of bank 59 instead: HeidernData and the ES quote strings grow
-; up from $0000 and may reach $C000 (tools/build_fight.py asserts both
+; up from $0000 and may reach $B000 (tools/build_fight.py asserts both
 ; sides).  .BASE $C0 makes the full 64 KiB file bank reachable at CPU $FB.
 .BASE $C0
 .BANK 59 SLOT 0
-.ORGA $C000                          ; = build_fight.MATURE_ORG
+.ORGA $B000                          ; = build_fight.MATURE_ORG
 .SECTION "MatureData" FORCE
 .INCLUDE "gen_fight/mature_spr.inc"
 .ENDS

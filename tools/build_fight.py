@@ -13166,8 +13166,8 @@ UMFE_POSE_HURT = (json.load(open(_UMFE_POSE_FILE))
 _UMFE_CLOSE_FILE = os.path.join(ROOT, "tools", "umfe_close_anims.json")
 UMFE_CLOSE_ANIMS = (json.load(open(_UMFE_CLOSE_FILE))
                     if os.path.isfile(_UMFE_CLOSE_FILE) else {})
-# Close bodies left out for bank space: Mature's tables fill the tail of
-# bank 59 (MATURE_ORG) to the byte; her close C is an approximate fit
+# Close bodies left out for bank space: Mature's tables used to fill
+# the tail of bank 59 (MATURE_ORG) to the byte; her close C is an approximate fit
 # (more wind-up elements than the arcade's startup ticks) anyway.
 UMFE_CLOSE_SKIP = {"mature": {6}}
 # Specials and supers: ticks the victim stays stuck after the last guarded
@@ -13502,6 +13502,14 @@ def wire_throw_chain(name, cfg, anims, air, cns_moves, cns_headers,
               if row.get("throw")]
     if not throws:
         return
+    # Authored cels of every clip that is wired below with stand-in art:
+    # action -> frames, element for element.  build_char draws them for as
+    # long as they fit the metasprite window (see throw_frames.py).
+    clip_art = cfg.setdefault("_clip_art", {})
+
+    def authored(action):
+        return clip_art.get(action, air[action][0])
+
     attempt = cfg.get("moves", {}).get(74)
     row = cns_moves.get(attempt)
     if row is None or not row.get("throw"):
@@ -13550,6 +13558,7 @@ def wire_throw_chain(name, cfg, anims, air, cns_moves, cns_headers,
         air[65002] = ([(af[0], af[1], af[2], af[3], f[4], af[5],
                         list(_grab[6]), list(af[7]))
                        for f in frames], loop)
+        clip_art[65002] = authored(_aa)
         cfg.setdefault("anims", {})[74] = 65002
         anims[74] = 65002
         attempt_anim = 65002
@@ -13591,13 +13600,28 @@ def wire_throw_chain(name, cfg, anims, air, cns_moves, cns_headers,
         cfg.setdefault("moves", {})[75] = p1
         cur = cfg.setdefault("anims", {}).get(75)
         # Keep authored custom bind cels (Kyo 826, Iori 1305, Yuri 311).
-        if force_bind or cur in (None, attempt_anim, 47, 250, 300,
-                                 5000, 5050) or cur not in air:
+        borrowed = None
+        if name == "iori" and cur == 1305 and bind_anim != cur:
+            # 1305 (Kototsuki's grab) stood in for 810 to save CHR in the ROM
+            # days, but it has another element count and half the length: the
+            # 810 damage/bind rows ran on the wrong poses.  Keep its cels only
+            # as the stand-in art of 810's own timeline.
+            borrowed = air[cur][0]
+        if force_bind or borrowed or cur in (
+                None, attempt_anim, 47, 250, 300,
+                5000, 5050) or cur not in air:
             # Keep the source timeline (Bind/Act rows use frame numbers) but
             # render it with three key poses; a 12-25 frame bind does not fit
             # the per-character metasprite bank on top of the victim pose.
             frames, loop = air[bind_anim]
-            if not char_is_msu(name, cfg) and attempt_anim in air:
+            _art = authored(bind_anim)
+            if borrowed:
+                air[65001] = ([
+                    (*borrowed[i * len(borrowed) // len(frames)][:4], f[4],
+                     borrowed[i * len(borrowed) // len(frames)][5], *f[6:])
+                    for i, f in enumerate(frames)], loop)
+                bind_anim = 65001
+            elif not char_is_msu(name, cfg) and attempt_anim in air:
                 # Fixed ROM CHR banks (Daimon/Kyo/Terry...) have no room for
                 # new bind cels.  Reuse the grab-stance sprite for every bind
                 # frame so the controller/damage timeline still runs.
@@ -13615,6 +13639,8 @@ def wire_throw_chain(name, cfg, anims, air, cns_moves, cns_headers,
                                     src[5], *f[6:]))
                 air[65001] = (compact, loop)
                 bind_anim = 65001
+            if bind_anim == 65001:
+                clip_art[65001] = _art
             cfg["anims"][75] = bind_anim
             anims[75] = bind_anim
         else:
@@ -13633,6 +13659,8 @@ def wire_throw_chain(name, cfg, anims, air, cns_moves, cns_headers,
                 trimmed = list(tframes[:-1]) + [
                     (*last[:4], cap, *last[5:])]
                 air[65006] = (trimmed, tloop)
+                if a75 in clip_art:
+                    clip_art[65006] = clip_art[a75]
                 cfg["anims"][75] = 65006
                 anims[75] = 65006
     def first(*actions):
@@ -13852,6 +13880,20 @@ def wire_throw_chain(name, cfg, anims, air, cns_moves, cns_headers,
         # as a thrown body instead of the old static fall cel (5050).
         cfg["anims"][77] = (5030 if 5030 in air and air[5030][0]
                             else 5050 if 5050 in air else 47)
+        # The recoil cel alone kept the thrown body rigid until it landed.
+        # Let it tip over into the character's own fall cels on the way; the
+        # last one is held, so the clip never restarts in the air.
+        fall = cfg.get("_fall_frames")
+        if fall and cfg["anims"][77] == 5030:
+            first = air[5030][0][0]
+            real = [first] + [f for f in fall if f[:4] != first[:4]
+                              and f[0] >= 0][:3]
+            if len(real) > 1:
+                hold = [5] + [max(5, min(8, f[4])) for f in real[1:]]
+                hold[-1] = 255
+                air[65007] = ([(*first[:4], t, *first[5:]) for t in hold], 0)
+                clip_art[65007] = real
+                cfg["anims"][77] = 65007
         anims[77] = cfg["anims"][77]
 
 
@@ -14598,8 +14640,10 @@ def build_char(name, cfg, global_pal=None):
     # freezing on it made her whole knockdown look like a slow float.  Start
     # from her second frame (5030,20), the horizontal falling pose, so its
     # CHR upload happens on state entry and never changes mid-air.
+    _fall_frames = []
     if 5050 in air and len(air[5050][0]) > 1:
         _frames, _loop = air[5050]
+        _fall_frames = list(_frames)
         _fall = _frames[-1] if name == "vice" else _frames[0]
         air[5050] = ([_fall], 0)
     # Per-frame Clsn1 patches for ports that need the last contact of a
@@ -14736,6 +14780,12 @@ def build_char(name, cfg, global_pal=None):
         char_scale=char_scale, char_scale_x=char_scale_x,
         char_scale_y=char_scale_y)
 
+    # The source's own TargetState timeline, before the flattening passes
+    # and port overrides rewrite it: it clocks the victim's throw poses.
+    source_acts = {_state: list(_rows) for _state, _rows in cns_acts.items()}
+    _orig_path = asset_path(cfg["air"]) + ".orig"
+    orig_air = parse_air(_orig_path) if os.path.exists(_orig_path) else {}
+
     # A HitDef whose p1stateno is an expression (Dr. Doom's throw:
     # `ifelse(command="holdback", 805, 810)`) parses as -1, so the throw
     # attempt has no bind state and never grabs.  ``p1state_fix`` pins the
@@ -14824,25 +14874,26 @@ def build_char(name, cfg, global_pal=None):
     # move.  The aerial throw state stays untouched in the source.
     if name == "mai":
         cfg.setdefault("moves", {})[74] = 800
+    import throw_frames
+    from normal_throws import PLANS as _throw_plans
+    # Not before apply_profile: the calibration hash covers cfg.
+    cfg["_clip_art"] = {}
+    cfg["_fall_frames"] = _fall_frames      # the thrown flight (sid 77)
+    _p1_state = cns_moves.get(cfg["moves"].get(74), {}).get("p1mugen", -1)
+    _p1_anim = cns_headers.get(_p1_state, {}).get("anim", "")
+    _planned = {_p.action for _p in _throw_plans.get(name, ())}
+    _restored = throw_frames.restore_clips(
+        air, orig_air, cfg["_clip_art"],
+        _planned | ({int(_p1_anim)} if _p1_anim.isdigit() else set()),
+        whole=_planned)
     wire_throw_chain(name, cfg, anims, air, cns_moves, cns_headers,
                      cns_statedefs, cns_acts, cns_binds)
-    # King's normal throw binds the victim at the arcade's torso height, but
-    # with the port's generic held pose (axis at the feet) the opponent hangs
-    # above her head as if she were holding the feet.  Lower only King's
-    # normal-throw bind rows; special/super grabs and every other fighter are
-    # untouched.  Keep a small final lift so the slam still reads.
-    if name == "king" and 810 in cns_binds:
-        cns_binds[810] = [(lo, hi, dx,
-                           min(-1, dy + 35) if dy < 0 else dy)
-                          for lo, hi, dx, dy in cns_binds[810]]
-    # Yuri's normal throw (THROW_Y -> state 301) uses the same generic held
-    # pose and leaves the opponent hanging above her head.  King's 35 px drop
-    # put Yuri's victim too low, so use about two thirds of it (24 px); her
-    # command grabs and supers are untouched.
+    # Yuri's throw writes its hold as `animelem=3,<0` (before the third
+    # element), which the window parser reads as the element itself: the hold
+    # was lost behind the push of that same element.  The heights are the
+    # source's: her victim clip draws 5012, whose axis is the head.
     if name == "yuri" and 301 in cns_binds:
-        cns_binds[301] = [(lo, hi, dx,
-                           min(-1, dy + 24) if dy < 0 else dy)
-                          for lo, hi, dx, dy in cns_binds[301]]
+        cns_binds[301] = [(0, 1, 25, -90), (2, 2, 40, -60)]
     if name in COUNTER_GRAB_POST_CAL:
         _rows = COUNTER_GRAB_POST_CAL[name]
         wire_counter_grabs(cfg, _rows)
@@ -15345,6 +15396,22 @@ def build_char(name, cfg, global_pal=None):
         cns_acts[state] = [row for row in cns_acts[state] if row[1] != 9]
     for state in cns_acts:
         cns_acts[state].sort()
+    # Recovery cels that trim_air cut from the end of the grab specials and
+    # supers.  Only clips still wired as the source wrote them: the flattened
+    # timelines cap every element, so more of them would lengthen the move.
+    _held_ops = ("targetbind", "targetstate")
+    _bound = {_sid for _sid, _state in cfg["moves"].items() if _sid >= 48
+              and any(_c.get("type", "").strip().lower() in _held_ops
+                      for _c in cns_statedefs.get(_state, ()))}
+    _bound -= {_sid for _key in ("slices", "frame_cap", "tick_cap",
+                                 "air_spin") for _sid in cfg.get(_key) or ()}
+    _restored += throw_frames.restore_clips(
+        air, orig_air, cfg["_clip_art"],
+        {anims[_sid] for _sid in _bound if _sid in anims}
+        - {anims[_sid] for _sid in anims if _sid not in _bound})
+    if _restored:
+        print(f"{name}: restored throw recovery elements "
+              + ", ".join(f"{_a} {_b}->{_c}" for _a, _b, _c in _restored))
     # Normal throws have their own held slot. Restore missing phase/damage
     # timelines without changing shared special/super states or CHR pages.
     # Run after calibration/late overrides and voice extraction so the
@@ -15449,6 +15516,7 @@ def build_char(name, cfg, global_pal=None):
 
     wanted = set()
     anim_tables = {}
+    throw_art = {}          # sid -> authored cels, admitted after `wanted`
     for sid, anum in anims.items():
         frames, loopstart = air[anum]
         _patch = cfg.get("air_box_patch", {}).get(anum)
@@ -15539,6 +15607,12 @@ def build_char(name, cfg, global_pal=None):
         anim_tables[sid] = (frames, loopstart)
         for g, n, *_ in frames:
             wanted.add((g, n))
+        _art = cfg["_clip_art"].get(anum)
+        if _art and len(_art) == len(frames) \
+                and sid not in cfg.get("slices", ()):
+            throw_art[sid] = scale_air_frames_xy(
+                scale_air_frames(_art, coord_scale),
+                char_scale_x, char_scale_y)
 
     # Held-victim poses for the thrower's ChangeAnim2 phases (Clark's grabs).
     # Emitted as a per-character table the engine's TargetPose ActTab op
@@ -15547,12 +15621,10 @@ def build_char(name, cfg, global_pal=None):
     # metasprite set is known and they are checked against the bank window.
     victim_poses = {}
     pose_sprites = {}
-    for _action, _pose in VICTIM_POSE_ACTIONS:
-        _src = victim_pose_actions().get(_action)
-        if not _src:
-            continue
+
+    def held_pose(source, max_frames=VICTIM_POSE_MAX_FRAMES):
         _frames = []
-        for _g, _n, _x, _y, _t, _flip, _a, _h in _src:
+        for _g, _n, _x, _y, _t, _flip, _a, _h in source:
             _src_spr = sff.get(_g, _n)
             if _src_spr is None:
                 continue
@@ -15576,21 +15648,13 @@ def build_char(name, cfg, global_pal=None):
             _frames.append((_bg, _base_spr.number, _x + _dx, _y + _dy,
                             _t, _flip, [], []))
         if not _frames:
-            continue
+            return _frames
         _frames = scale_air_frames(_frames, coord_scale)
         _frames = scale_air_frames_xy(_frames, char_scale_x, char_scale_y)
-        _frames = compact_pose(
-            _frames, int(cfg.get("victim_pose_frames",
-                                 VICTIM_POSE_MAX_FRAMES)))
+        _frames = compact_pose(_frames, max_frames)
         # Same pixels, different sprite number (5030,30 == 5030,40 in most
         # packs): reuse whatever the character already streams so the pose
         # set does not add a metasprite per cel.
-        _resident = {}
-        for _k in list(wanted):
-            _sp = sff.get(*_k)
-            if _sp is not None and _sp.pix is not None:
-                _resident.setdefault((_k[0], hash(bytes(_sp.pix))),
-                                     _k)
         _remapped = []
         for _g, _n, _x, _y, _t, _flip, _a, _h in _frames:
             _sp = sff.get(_g, _n)
@@ -15606,9 +15670,31 @@ def build_char(name, cfg, global_pal=None):
                     _dy = -_dy
                 _g, _n, _x, _y = _alt[0], _alt[1], _x + _dx, _y + _dy
             _remapped.append((_g, _n, _x, _y, _t, _flip, _a, _h))
-        _frames = _remapped
+        return _remapped
+
+    _resident = {}
+    for _k in list(wanted):
+        _sp = sff.get(*_k)
+        if _sp is not None and _sp.pix is not None:
+            _resident.setdefault((_k[0], hash(bytes(_sp.pix))), _k)
+    for _action, _pose in VICTIM_POSE_ACTIONS:
+        _src = victim_pose_actions().get(_action)
+        _frames = held_pose(_src, int(cfg.get(
+            "victim_pose_frames", VICTIM_POSE_MAX_FRAMES))) if _src else []
+        if not _frames:
+            continue
         victim_poses[_pose] = _frames
         pose_sprites[_pose] = {(g, n) for g, n, *_rest in _frames}
+    # One single-cel slot per victim cel of the roster's throw clips.
+    victim_cels = {}
+    for _slot, (_g, _n, _flip) in enumerate(throw_frames.VICTIM_CELS,
+                                            throw_frames.FIRST_SLOT):
+        _cel = throw_frames.resolve_cel(sff, _g, _n)
+        if _cel is not None:
+            _drop = throw_frames.axis_drop(_g, _cel[0], sff.get(*_cel).h)
+            victim_cels[_slot] = held_pose(
+                [(*_cel, 0, -_drop if "V" in _flip else _drop, 255, _flip,
+                  [], [])])
 
     # Imported projectile specials keep the source's long follow-through.
     # Rescale only the tail after the release frame (PROJECTILE_RELEASE for
@@ -15895,7 +15981,11 @@ def build_char(name, cfg, global_pal=None):
                     s.palidx = donor_pal_index(s.palidx)
                 return s
             return sprite_or_blank(key)
-        snes_sprites = {key: full_scale_sprite(key) for key in wanted}
+        # The staged throw cels too, so that both sets draw one height.
+        snes_sprites = {
+            key: full_scale_sprite(key) for key in wanted
+            | {(f[0], f[1]) for _fr in (*throw_art.values(),
+                                        *victim_cels.values()) for f in _fr}}
 
     # The reduced SNES set of a full-scale fighter is resampled from the
     # full-size cels, so the pose normalization has to run on it too.
@@ -16408,6 +16498,7 @@ def build_char(name, cfg, global_pal=None):
     # Used for Dr. Doom's 280x183 win pose, which needs 60 16x16 cells to
     # keep the fighter and backdrop at normal size without dropping tiles.
     _big_page_keys = {tuple(s) for s in (cfg.get("big_page_sprites") or ())}
+    late_cels = set()       # authored throw/victim cels outside `wanted`
     def _emit_sprite(key):
         nonlocal tiles, max_cells, max_dma
         _big_page = tuple(key) in _big_page_keys
@@ -16437,7 +16528,15 @@ def build_char(name, cfg, global_pal=None):
         remap[0] = 0
         smap = sprite_index_map(key)
         for i, c in enumerate(srcpal[1:], start=1):
-            remap[i] = palidx.get(mapped_color(i, c, smap), 0)
+            color = mapped_color(i, c, smap)
+            remap[i] = palidx.get(color, 0)
+            if color not in palidx and key in late_cels:
+                # Admitted after the palette was settled: its extra colours
+                # take the nearest entry instead of turning transparent.
+                remap[i] = min(range(1, len(global_pal)),
+                               key=lambda j: sum(
+                                   (global_pal[j][ch] - color[ch]) ** 2
+                                   for ch in range(3)))
         final_remap[key] = remap
         # 16x16 cells; emit 4 tiles per non-empty cell
         cols = (s.w + CELL - 1) // CELL
@@ -16620,6 +16719,37 @@ def build_char(name, cfg, global_pal=None):
                                      'sprite': list(key),
                                      'kind': 'cell',
                                      'opaque_pixels': lost})
+            # Phase 3: a cell whose four quadrants are all drawn and shared
+            # with nothing costs four tiles either way.  As one 16x16 entry
+            # it takes 4 metasprite bytes and one OAM slot instead of 16 and
+            # four.  This is what leaves room for the throw cels in the
+            # fighters that fill the 64 KiB window.  Never lets the upload
+            # grow: big cells need aligned 2x2 slots.
+            cost, nb, _nc = footprint()
+            if not cfg.get("max_dma") or cost * 32 <= cfg["max_dma"]:
+                uses = collections.Counter(qt for i, b in enumerate(big) if not b
+                                           for _, qt in quad_parts(i))
+
+                def page_top(n_big):
+                    quads = {(j % 8) * 2 + (j // 8) * 32 + d
+                             for j in range(n_big) for d in (0, 1, 16, 17)}
+                    singles = [x for x in range(96) if x not in quads]
+                    n_small = cost - 4 * n_big
+                    return max(max(quads, default=-1),
+                               singles[n_small - 1] if n_small else -1)
+
+                top = page_top(nb)
+                for i, b in enumerate(big):
+                    if nb == 24:
+                        break
+                    if b:
+                        continue
+                    parts = [qt for _, qt in quad_parts(i)]
+                    if len(set(parts)) == 4 and all(
+                            uses[qt] == 1 for qt in parts) \
+                            and page_top(nb + 1) <= top:
+                        big[i] = True
+                        nb += 1
         # quad slots in first-appearance order; 8x8 tiles fill the singles
         # left over inside the 96-tile page.  Characters with a per-frame DMA
         # cap get their highest-coverage art in the low slots, so the cap
@@ -16786,6 +16916,18 @@ def build_char(name, cfg, global_pal=None):
                 sprites[_k] = sprite_or_blank(_k)
             _emit_sprite(_k)
 
+    def _unemit(mark, keys):
+        """Undo the last emissions (staged cels past the bank window)."""
+        nonlocal max_cells, max_dma
+        del spr_meta[mark[0]:]
+        del tiles[mark[1]:]
+        del headers[mark[2]:]
+        max_cells, max_dma = mark[3:]
+        for _k in keys:
+            spr_ids.pop(_k, None)
+            spr_upload_bytes.pop(_k, None)
+            spr_shift.pop(_k, None)
+
     # --- effects baked into a pose -------------------------------------
     # The source keeps a small Explod alive over the idle (Orochi Chris's
     # hand flames, pos -1,0 bound to the player).  The port's explods are
@@ -16933,20 +17075,14 @@ def build_char(name, cfg, global_pal=None):
             print(f"{name}: held pose {_pose} dropped, the blob already "
                   f"reaches the {_budget}-byte window")
             break
-        _mark = (len(spr_meta), len(tiles), len(headers))
+        _mark = (len(spr_meta), len(tiles), len(headers), max_cells, max_dma)
         _new = sorted(k for k in pose_sprites[_pose] if k not in spr_ids)
         _emit_keys(_new)
         if sum(len(m) for m in spr_meta) <= _budget:
             _kept[_pose] = victim_poses[_pose]
             wanted.update(_new)
             continue
-        del spr_meta[_mark[0]:]
-        del tiles[_mark[1]:]
-        del headers[_mark[2]:]
-        for _k in _new:
-            spr_ids.pop(_k, None)
-            spr_upload_bytes.pop(_k, None)
-            spr_shift.pop(_k, None)
+        _unemit(_mark, _new)
         print(f"{name}: held pose {_pose} dropped, it would push the "
               f"metasprite blob past the {_budget}-byte window")
         break
@@ -16954,6 +17090,55 @@ def build_char(name, cfg, global_pal=None):
     if victim_poses or pose_sprites:
         print(f"{name}: held poses {len(victim_poses)}/{len(pose_sprites)} "
               f"kept, blob {sum(len(m) for m in spr_meta)}/{_budget}")
+
+    def admit_cel(key):
+        """Emit one more cel unless the metasprite window is full."""
+        if key in spr_ids:
+            return True
+        late_cels.add(key)
+        mark = (len(spr_meta), len(tiles), len(headers), max_cells, max_dma)
+        _emit_keys([key])
+        if sum(len(m) for m in spr_meta) <= _budget:
+            wanted.add(key)
+            return True
+        _unemit(mark, [key])
+        late_cels.discard(key)
+        return False
+
+    # Authored throw cels, then the victim's own.  Whatever does not fit is
+    # drawn with the nearest cel that did, so no clip loses its timeline.
+    _want_art = [k for _sid in (75, 77, 74) + tuple(sorted(
+                     set(throw_art) - {74, 75, 77}))
+                 for k in throw_frames.admit_order(throw_art.get(_sid, ()))]
+    _want_vic = sorted({(f[0], f[1]) for _fr in victim_cels.values()
+                        for f in _fr})
+    _lost = [k for k in dict.fromkeys(_want_art) if not admit_cel(k)]
+    _lost_vic = [k for k in _want_vic if not admit_cel(k)]
+    for _sid, _art in throw_art.items():
+        _frames, _loop = anim_tables[_sid]
+        _frames, _shown = throw_frames.apply_art(_frames, _art, spr_ids)
+        anim_tables[_sid] = (_frames, _loop)
+        if _sid in (75, 77):
+            print(f"{name}: sid {_sid} draws {_shown}/"
+                  f"{len({f[:2] for f in _art})} authored cels")
+    _drawn = {_slot: _fr for _slot, _fr in victim_cels.items()
+              if _fr and (_fr[0][0], _fr[0][1]) in spr_ids}
+    for _slot in victim_cels:
+        _g, _n, _flip = throw_frames.VICTIM_CELS[
+            _slot - throw_frames.FIRST_SLOT]
+        _near = [k for k in _drawn if throw_frames.VICTIM_CELS[
+            k - throw_frames.FIRST_SLOT][2] == _flip] or list(_drawn)
+        if _slot in _drawn:
+            victim_poses[_slot] = _drawn[_slot]
+        elif _near:
+            victim_poses[_slot] = _drawn[min(_near, key=lambda k: (
+                abs(throw_frames.VICTIM_CELS[
+                    k - throw_frames.FIRST_SLOT][0] - _g),
+                abs(throw_frames.VICTIM_CELS[
+                    k - throw_frames.FIRST_SLOT][1] - _n), k))]
+    print(f"{name}: throw cels without room {len(_lost)} own, "
+          f"{len(_lost_vic)} victim; blob "
+          f"{sum(len(m) for m in spr_meta)}/{_budget}")
 
     # FIGHTER SCALE = SNES: the same sprites, in the same id order, reduced.
     if build_snes_set() and name not in SNES_EXCLUDE:
@@ -17006,6 +17191,41 @@ def build_char(name, cfg, global_pal=None):
             ticks = max(frame[4], need)
             adjusted.append((*frame[:4], min(255, ticks), *frame[5:]))
         anim_tables[sid] = (adjusted, loopstart)
+
+    # Victim poses of every state that holds one, on the final ticks.
+    held_poses = {}                 # sid -> [(tick, element, offset, cel)]
+    for sid, (frames, _loop) in anim_tables.items():
+        _state = cfg.get("moves", {}).get(sid)
+        if _state is None or sid < 48 or sid in (74, 76, 77):
+            continue
+        if any(op == 21 for _f, op, _a, _c in cns_acts.get(_state, ())) \
+                and name == "clark":
+            continue                # his grabs own the multi-frame slots
+        _elements = cfg.get("_throw_elements", {}).get(_state)
+        if _elements is None:
+            _action, _lo = anims[sid], 0
+            if sid in cfg.get("slices", ()):
+                _action, _lo = cfg["slices"][sid][0], cfg["slices"][sid][1]
+            _src = cns_headers.get(_state, {}).get("anim", "")
+            if _action in cfg["_clip_art"] and _src.isdigit() \
+                    and int(_src) in air \
+                    and len(air[int(_src)][0]) == len(frames):
+                _action = int(_src)
+            _elements = [(0, _state, _action, _lo + i)
+                         for i in range(len(frames))]
+        if len(_elements) != len(frames):
+            continue                # spun/tweened clips have no 1:1 clock
+        _attempt = (cns_statedefs.get(
+            800 if name == "mai" else cfg["moves"].get(74), ())
+            if sid == 75 else ())
+        _events = throw_frames.choreography(
+            _elements, [f[4] for f in frames], air, cns_statedefs,
+            source_acts, orig_air, _attempt)
+        if not _events and cns_binds.get(_state):
+            _events = throw_frames.reactions(
+                cns_acts.get(_state, ()), [f[4] for f in frames])
+        if _events:
+            held_poses[sid] = _events
 
     # AIR Clsn1/Clsn2 boxes.  MUGEN registers a hit when ANY Clsn1 rectangle
     # overlaps ANY Clsn2 rectangle (Elecbyte's AIR/HitDef docs), so each
@@ -18254,6 +18474,16 @@ def build_char(name, cfg, global_pal=None):
         return sum(int(fr[4]) for fr in frames[:max(0, int(frame))])
 
     def bind_floor_info(sid):
+        if sid in held_poses:
+            events = held_poses[sid]
+            out = []
+            for i, (tick, _el, _off, cel) in enumerate(events):
+                clip = victim_poses.get(throw_frames.slot_of(cel))
+                if not clip:
+                    return None
+                end = events[i + 1][0] if i + 1 < len(events) else tick + 255
+                out.append((*clip[0][:4], end - tick, *clip[0][5:]))
+            return out, events[0][0]
         entry = cns_poses.get(move_ids.get(sid, -1))
         if entry is None:
             return None
@@ -18264,6 +18494,24 @@ def build_char(name, cfg, global_pal=None):
         return frames, state_tick_of(sid, start)
 
     _bind_dy_cap = cfg.get("bind_dy_cap") or {}
+
+    def hold_gaps(frames):
+        """Keep the last seat until the source lifts the victim.
+
+        For an element without a window the engine jumps to the *next* one,
+        so a throw that lifts later (Kim, King, Daimon) had its victim
+        hanging over the screen top before the lift.  MUGEN leaves him where
+        the last TargetBind put him.
+        """
+        last = None
+        for f, seat in enumerate(frames):
+            if seat is None:
+                continue
+            if last is not None and f - last > 1:
+                dy0, dy1 = ((v[1] ^ 0x80) - 0x80 for v in (frames[last], seat))
+                if dy1 < dy0 - 8:
+                    frames[last + 1:f] = [frames[last]] * (f - last - 1)
+            last = f
 
     def canon_bind(rows, floor_info=None, sid=0, dy_cap=None):
         frames = [None] * 255
@@ -18285,6 +18533,8 @@ def build_char(name, cfg, global_pal=None):
                 if dy_cap is not None and d < dy_cap:
                     d = dy_cap
                 frames[f] = (dx & 0xFF, d & 0xFF)
+        if sid in held_poses:
+            hold_gaps(frames)
         out = []
         f = 0
         while f < 255:
@@ -18465,6 +18715,14 @@ def build_char(name, cfg, global_pal=None):
                 at = sum(1 for r in rows
                          if r[0] < 0x80 and r[0] <= _free_elem)
                 rows.insert(at, (_free_elem, ACT_THROW_FREE, 0, 0))
+        if sid == 75 and cns_binds.get(cfg.get("moves", {}).get(75)):
+            # Shermie's victim leaves on a timed VelSet of his own state,
+            # Yuri's and Ralf's through a launch state of the package:
+            # without this he kept the last pose (on his head, for Shermie)
+            # until the thrower had finished recovering.
+            rows = throw_frames.velocity_release(
+                rows or (), _p1_state, cns_statedefs,
+                [f[4] for f in anim_tables[75][0]], ACT_THROW_FREE, air)
         if sid == 75 and cfg.get("moves", {}).get(75) is not None:
             # Generic grab-connect sound.  Kyo's 810 plays s1,1 (medium
             # impact) on the first bind elements; give every normal throw
@@ -18510,6 +18768,10 @@ def build_char(name, cfg, global_pal=None):
                 if (arg & 0x7F) not in victim_poses:
                     continue
             out.append((frame, op, arg, cond))
+        if sid in held_poses:
+            _starts = [state_tick_of(sid, i)
+                       for i in range(len(anim_tables[sid][0]))]
+            out = throw_frames.pose_rows(out, held_poses[sid], _starts)
         if sid == _free_sid:
             _at = [i for i, r in enumerate(out) if r[1] == ACT_THROW_FREE]
             if any(i >= (64 if out[i][0] & 0x80 else 16) for i in _at):
@@ -21693,9 +21955,9 @@ def build_hud():
                          f"{KANA_SLOT_FREE_BASE}")
 
 
-# Bank 59: HeidernData + ES quote strings from $0000, MatureData from here
+# Bank 59: HeidernData + ES/FR quote strings from $0000, MatureData from here
 # to the end of the bank (src/engine/fight.asm .ORGA must match).
-MATURE_ORG = 0xC000
+MATURE_ORG = 0xB000
 
 
 def _inc_size(fname):
@@ -22466,7 +22728,7 @@ def emit_newchars_inc(new_keys, msu_slices):
         snes_meta, snes_gfx = snes_effect_gfx(proj_order)
     snes_rom = snes_plan(proj_size,
                          [(label, len(data)) for label, data in snes_gfx.items()],
-                         PVS_SLOTS, proj_org=0)
+                         PVS_SLOTS, proj_org=0, unused=free)
 
     def _cut(bank, lo, hi):
         """Remove [lo, hi) of ``bank`` from the free list."""
@@ -22497,6 +22759,10 @@ def emit_newchars_inc(new_keys, msu_slices):
             _cur = max(_cur, _a1)
         if _cur < _hi:
             free.append([_b, _cur, _hi - _cur])
+    for _k, _l, _n, _b, _o in snes_rom:
+        if not any(_b == _wb and _lo <= _o < _hi
+                   for _wb, _lo, _hi in snes_windows()):
+            _cut(_b, _o, _o + _n)
     # The cancel table is small but the Fight bank is already tight; give
     # it the low half of the Fight bank's own ROM window (the map's
     # PVS_SLOTS already proves it free).  A near JSR reaches CancelGate.
@@ -22882,7 +23148,7 @@ def snes_effect_gfx(proj_order):
     return meta, gfx
 
 
-def snes_plan(proj_size, gfx_sizes, pool=(), proj_org=0):
+def snes_plan(proj_size, gfx_sizes, pool=(), proj_org=0, unused=()):
     """Where every FIGHTER SCALE = SNES section goes.
 
     Returns [(kind, label, bytes, bank, org)].  The same plan reserves ROM in
@@ -22897,6 +23163,14 @@ def snes_plan(proj_size, gfx_sizes, pool=(), proj_org=0):
         return []
     free = [list(w) for w in snes_windows()]
     plan = []
+    # When every window above is full, borrow from what the arcade pool
+    # still has (``unused``: its live free list, fixed sections out): only
+    # tails outside those windows, never a window that can hold one of the
+    # arcade metas over 32,752 bytes, and never bank 50 (CancelGate).
+    spare = [[b, lo, lo + size] for b, lo, size in unused
+             if size <= 32752 and b != 50
+             and not any(b == wb and lo < whi and wlo < lo + size
+                         for wb, wlo, whi in free)]
 
     def pool_cost(w):
         return sum(max(0, min(w[2], hi) - max(w[1], lo))
@@ -22921,7 +23195,8 @@ def snes_plan(proj_size, gfx_sizes, pool=(), proj_org=0):
     # large metas then claim the big windows.
     for kind, label, size in sorted(
             items, key=lambda i: (i[0] != "gfx", -i[2], i[1])):
-        fit = [w for w in free if w[2] - w[1] >= size]
+        fit = ([w for w in free if w[2] - w[1] >= size]
+               or [w for w in spare if w[2] - w[1] >= size])
         if not fit:
             raise SystemExit(f"FIGHTER SCALE: no ROM window for {label} "
                              f"({size} bytes); extend snes_windows()")

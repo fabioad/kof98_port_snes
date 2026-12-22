@@ -192,9 +192,13 @@ class ClarkThrowPoseTests(unittest.TestCase):
                 for lo, hi, _dx, dy in src:
                     for g in range(lo, min(hi, 254) + 1):
                         want[g] = s8(dy)
+                # Between two windows the source leaves the victim at the
+                # last one (810: `AnimElem = 5,>=0 && AnimElem = 10,<0`, of
+                # which the parser keeps only the first element).
                 authored = 0
-                if f in want and f - 1 in want:
-                    authored = abs(want[f] - want[f - 1])
+                prev = max((g for g in want if g < f), default=None)
+                if f in want and prev is not None:
+                    authored = abs(want[f] - want[prev])
                 if step <= authored + 8:
                     continue
                 # A step that exists because the HUD ceiling truncated the

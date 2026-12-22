@@ -3,7 +3,8 @@
 The native engine holds a victim while its owner occupies slot 75. Flatten
 missing source phases into that slot rather than borrowing a special grab or
 adding states outside the held-victim window. Source timings/binds are kept;
-art uses only cels already selected by wire_throw_chain.
+the stand-in art uses only cels already selected by wire_throw_chain, and the
+authored cels travel next to it for build_char to admit.
 """
 from dataclasses import dataclass
 
@@ -117,8 +118,10 @@ def repair(name, cfg, anims, air, moves, headers, statedefs, binds, acts, posadd
         raise ValueError(f"{name}: normal throw has no resident art")
 
     timeline, damage, windows, actions, positions = [], [], [], [], []
+    authored, elements = [], []
+    clip_art = cfg.setdefault("_clip_art", {})
     release = None
-    for phase in phases:
+    for number, phase in enumerate(phases):
         source, last = _frames(phase, air)
         offset = len(timeline)
         if release is None and release_elem is not None:
@@ -146,6 +149,10 @@ def repair(name, cfg, anims, air, moves, headers, statedefs, binds, acts, posadd
             # Loop/negative-duration holds are not exits in native StThrow.
             g, n, x, y, ticks, flip, atk, hurt = frame
             timeline.append((g, n, x, y, min(ticks, 32), flip, atk, hurt))
+        art = list(clip_art.get(phase.action, air[phase.action][0]))
+        for local in range(phase.first, last + 1):
+            authored.append(art[min(local, len(art) - 1)])
+            elements.append((number, phase.state, phase.action, local))
         for element, hp in phase.hits:
             if not phase.first <= element <= last or not 0 < hp <= 128:
                 raise ValueError(f"{name}: unreachable or unencodable throw damage")
@@ -171,8 +178,10 @@ def repair(name, cfg, anims, air, moves, headers, statedefs, binds, acts, posadd
             if phase.first <= element <= last:
                 positions.append((offset + element - phase.first, dx))
 
-    # No new sprites/metasprites/CHR pages: map the restored source timeline
-    # onto the existing throw art. Keep element count so events stay reachable.
+    # Stand-in art: the restored source timeline on the cels that are already
+    # resident. The authored cel of every element goes to `_clip_art`, and
+    # build_char draws it while it fits the metasprite window
+    # (throw_frames.py). Keep element count so events stay reachable.
     frames = []
     for index, frame in enumerate(timeline):
         art = resident[min(index * len(resident) // len(timeline), len(resident) - 1)]
@@ -201,6 +210,8 @@ def repair(name, cfg, anims, air, moves, headers, statedefs, binds, acts, posadd
         if release < len(frames):
             actions.append((release, release_op, 0, 0))
     air[ACTION] = (frames, -1)
+    clip_art[ACTION] = authored
+    cfg.setdefault("_throw_elements", {})[STATE] = elements
     anims[75] = cfg.setdefault("anims", {})[75] = ACTION
     cfg.setdefault("moves", {})[75] = STATE
     cfg.get("slices", {}).pop(75, None)

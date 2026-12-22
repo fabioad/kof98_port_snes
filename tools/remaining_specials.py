@@ -326,8 +326,8 @@ def repair(name,cfg,anims,air,moves,headers,states,binds,acts,posadds):
         return anum if anum in air and air[anum][0] else fallback
 
     def timeline(phases,resident,held=False,keep_invisible=False):
-        frames=[]; windows=[]; sound=[]; offensive=None
-        for st in phases:
+        frames=[]; windows=[]; sound=[]; offensive=None; origin=[]
+        for number,st in enumerate(phases):
             anum=action(st,resident)
             source=list(air[anum][0])
             # Indefinite MUGEN holds require a source ChangeState. The
@@ -349,19 +349,20 @@ def repair(name,cfg,anims,air,moves,headers,states,binds,acts,posadds):
                 frame=(g,n,x,y,t,flip,atk,hurt)
                 if atk and offensive is None:offensive=len(frames)
                 frames.append(frame)
+                origin.append((number,st,anum,local))
                 if held:
                     ws=[(dx,dy) for lo,hi,dx,dy in binds.get(st,()) if lo<=local<=hi]
                     windows.append(ws[-1] if ws else (windows[-1] if windows else (24,0)))
             if len(frames)>120:
                 raise ValueError(f'{name} {phases}: special timeline exceeds native element budget')
         if not frames:raise ValueError(f'{name}: empty special {phases}')
-        return frames,windows,offensive
+        return frames,windows,offensive,origin
 
     def install(sid,root,phases,damage,held=False,hold_run=None):
         nonlocal counter
         resident=anims[sid]
-        frames,windows,hit=timeline(phases,resident,held,
-                                    not held and (name,root) in KEEP_INVISIBLE)
+        frames,windows,hit,origin=timeline(
+            phases,resident,held,not held and (name,root) in KEEP_INVISIBLE)
         anum=65100+counter;counter+=1
         if anum in air:raise ValueError('special synthetic action collision')
         BALL_ELEMS.pop((name,root),None)
@@ -404,6 +405,9 @@ def repair(name,cfg,anims,air,moves,headers,states,binds,acts,posadds):
                     acts[root]+=[(stop,5,0,0),(stop,15,0,0)]
             posadds[root]=list(advance)
         if held:
+            # Source element of every runtime one: throw_frames.py clocks the
+            # victim's poses with it.
+            cfg.setdefault('_throw_elements',{})[root]=origin
             # Single impact replaces source life expressions on a 1000/1500
             # life bar. It can only execute with a successfully held victim.
             impact=max(0,len(frames)-2)
