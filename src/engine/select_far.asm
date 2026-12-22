@@ -183,76 +183,57 @@ MPS_done:
 .SECTION "MaxTagsFar" FORCE
 ; Flashing MAX tag beside each POWER counter.  Lives here so the Fight bank
 ; only pays the JSL.  Font tile ids: M=13, A=1, X=24; $34 = gold palette.
+; Rows 21-24 are queued only when a tag really appears or goes away.  Queuing
+; them every tick re-sent the band each vblank, over the HITBOX rows at the
+; fighters' feet, and left no room to put those rows back: every standing box
+; ended at the shins.
 DrawMaxTagsFar:
     php
-    rep #$20
+    rep #$30
     .ACCU 16
+    .INDEX 16
+    ldx #((22*32+4)*2).w
+    lda.w FP+F_MAX
+    jsr DMT_side
+    ldx #((22*32+26)*2).w
+    lda.w FP+F_MAX+FP2OFS
+    jsr DMT_side
+    plp
+    rtl
+; A = MAX timer (low byte), X = HUDMAP offset of the three cells.
+DMT_side:
+    and #$00FF.w
+    beq DMT_off
+    lda.b framecnt
+    and #$0010.w
+    beq DMT_off
+    lda #$3418.w
+    cmp.w HUDMAP+4,x
+    beq DMT_same
+    sta.w HUDMAP+4,x
+    lda #$3401.w
+    sta.w HUDMAP+2,x
+    lda #$340D.w
+    sta.w HUDMAP,x
+    bra DMT_dirty
+DMT_off:
+    lda.w HUDMAP,x
+    ora.w HUDMAP+2,x
+    ora.w HUDMAP+4,x
+    beq DMT_same
+    stz.w HUDMAP,x
+    stz.w HUDMAP+2,x
+    stz.w HUDMAP+4,x
+DMT_dirty:
     sep #$20
     .ACCU 8
-    lda.b framecnt
-    and #$10.b
-    sta.b scr6
-    ; P1
-    lda FP+F_MAX
-    beq DMT_p1off
-    lda.b scr6
-    beq DMT_p1off
-    ldx #((22*32+4)*2).w
-    lda #13
-    sta.w HUDMAP,x
-    lda #$34.b
-    sta.w HUDMAP+1,x
-    lda #1
-    sta.w HUDMAP+2,x
-    lda #$34.b
-    sta.w HUDMAP+3,x
-    lda #24
-    sta.w HUDMAP+4,x
-    lda #$34.b
-    sta.w HUDMAP+5,x
-    bra DMT_p2
-DMT_p1off:
-    ldx #((22*32+4)*2).w
-    stz.w HUDMAP,x
-    stz.w HUDMAP+1,x
-    stz.w HUDMAP+2,x
-    stz.w HUDMAP+3,x
-    stz.w HUDMAP+4,x
-    stz.w HUDMAP+5,x
-DMT_p2:
-    lda FP+F_MAX+FP2OFS
-    beq DMT_p2off
-    lda.b scr6
-    beq DMT_p2off
-    ldx #((22*32+26)*2).w
-    lda #13
-    sta.w HUDMAP,x
-    lda #$34.b
-    sta.w HUDMAP+1,x
-    lda #1
-    sta.w HUDMAP+2,x
-    lda #$34.b
-    sta.w HUDMAP+3,x
-    lda #24
-    sta.w HUDMAP+4,x
-    lda #$34.b
-    sta.w HUDMAP+5,x
-    bra DMT_dirty
-DMT_p2off:
-    ldx #((22*32+26)*2).w
-    stz.w HUDMAP,x
-    stz.w HUDMAP+1,x
-    stz.w HUDMAP+2,x
-    stz.w HUDMAP+3,x
-    stz.w HUDMAP+4,x
-    stz.w HUDMAP+5,x
-DMT_dirty:
     lda.b huddirty
     ora #HUD_POWCNT.b
     sta.b huddirty
-    plp
-    rtl
-
+    rep #$20
+    .ACCU 16
+DMT_same:
+    rts
 .ENDS
 
 
