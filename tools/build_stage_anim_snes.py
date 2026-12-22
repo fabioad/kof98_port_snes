@@ -8,7 +8,7 @@ fixed ROM window for every stage.
 
 Output (build/gen_fight):
   stage_anim_snes.inc   tables + pool table + .INCLUDE of the stages
-  stgN_anim_snes.inc    clip list + descriptors + .INCBIN of the pool
+  stgN_anim_snes.inc    animation descriptor + .INCBIN of the pool
   stgN_anim_snes.chr    one <=128-tile pool per stage
 
 Usage: python3 tools/build_stage_anim_snes.py
@@ -18,7 +18,7 @@ import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-from build_stages import clip_asm, load_pack                  # noqa: E402
+from build_stages import anim_asm, load_pack                  # noqa: E402
 
 OUT = os.path.join(ROOT, "build/gen_fight")
 
@@ -59,23 +59,12 @@ def place(sizes):
 
 
 def emit():
-    # Pool + clip list + descriptors of a stage must share a ROM bank, because
-    # the engine reads the list and the descriptors with one bank byte
-    # (StgAnimBankSnes).
-    stages, sizes, clip_id = [], [], 0
+    stages, sizes, count = [], [], 0
     for i, name in enumerate(STAGE_NAMES):
         pool, clips = load_pack(name, "snes")[3:]
         assert len(pool) <= POOL_MAX * 32, f"{name}: {len(pool)} B of pool"
-        labels = [f"StgAnimSnesC{clip_id + k}" for k in range(len(clips))]
-        clip_id += len(clips)
-        asm, size = [], 1 + 2 * len(clips)
-        if clips:
-            asm.append(f"StgAnimSnesS{i}: .DB {len(clips)}\n"
-                       "    .DW " + ", ".join(labels) + "\n")
-        for label, clip in zip(labels, clips):
-            text, n = clip_asm(label, clip)
-            asm.append(text)
-            size += n
+        asm, size = anim_asm(f"StgAnimSnesS{i}", clips) if clips else ("", 0)
+        count += len(clips)
         with open(os.path.join(OUT, f"stg{i}_anim_snes.chr"), "wb") as fh:
             fh.write(pool)
         stages.append((asm, len(pool), bool(clips)))
@@ -87,7 +76,7 @@ def emit():
         with open(os.path.join(OUT, f"stg{i}_anim_snes.inc"), "w") as fh:
             fh.write(f".BANK {bank} SLOT 0\n.ORGA ${addr:04X}\n"
                      f".SECTION \"StgAnimSnesI{i}\" FORCE\n"
-                     + "".join(stages[i][0])
+                     + stages[i][0]
                      + f"Stg{i}SnesAnimChr: .INCBIN \"gen_fight/"
                      f"stg{i}_anim_snes.chr\"\n.ENDS\n\n")
 
@@ -108,7 +97,7 @@ def emit():
         inc.append(f'.INCLUDE "gen_fight/stg{i}_anim_snes.inc"\n')
     with open(os.path.join(OUT, "stage_anim_snes.inc"), "w") as fh:
         fh.write("".join(inc))
-    print(f"SNES animations: {clip_id} clips, {sum(sizes)} B")
+    print(f"SNES animations: {count} clips, {sum(sizes)} B")
 
 
 if __name__ == "__main__":

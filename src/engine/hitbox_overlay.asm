@@ -4970,6 +4970,17 @@ HbPresentFar:
     beq HBP_start
     jmp HBP_end
 HBP_start:
+    ; Nothing to send (always so with HITBOX off): leave in under two lines.
+    ; The full walk took five, which starved the stage animation behind it.
+    ldy #30
+-   lda.w HB_DIRTY,y
+    ora.w HB_NOTED,y
+    bne HBP_work
+    dey
+    dey
+    bpl -
+    jmp HBP_end
+HBP_work:
     ldy #0
 HBP_row:
     lda.w HB_DIRTY,y

@@ -857,27 +857,13 @@
                                         ;   STOP on a never-started driver gets
                                         ;   no port1 echo back and spcLoad's
                                         ;   handshake then hangs forever
-.DEFINE animT       $94                 ; stage-anim timers: 8 words $94-$A3
-                                        ;   (DP slots 0..7 all fit here)
-; Poses must NOT live in DP next to animT: slots are indexed X=slot*2, so
-; pose bytes for slots 4..7 would land on $AC-$B3 -- overwriting sacnt/saofs
-; (the very loop counter of StageAnimTickFar) and qtab.  That corruption only
-; shows on stages with 5+ animation bands (anim512 JpnStreet/JpnTemple), and
-; was the black-screen class of failure.  WRAM beside animQ/C/R instead.
-.DEFINE sacnt       $AC                 ; StageAnimTick clip counter (word)
-.DEFINE saofs       $AE                 ; StageAnimTick clip-ptr offset (word)
-; animS start-slot rotation is kept in WRAM (slot order is round-robin per
-; frame so late clips are not starved by the shared vblank budget).
-.DEFINE animS       $7E52D0             ; word, next first clip slot
-.DEFINE animN       $7E52D2             ; word, nclips*2 for the current frame
-; Stage-anim pose commits are spread across frames: a 255-cell clip costs far
-; more than one vblank (two descriptor reads + two VRAM port writes per cell).
-; animQ = pending pose+1 (0 = nothing pending), animC = running cell offset,
-; animR = cells left.  Word arrays so one X (slot*2) serves all three.
-.DEFINE animQ       $7E5290             ; 8 words, pending target pose+1
-.DEFINE animC       $7E52A0             ; 8 words, byte offset of next cell
-.DEFINE animR       $7E52B0             ; 8 words, cells left in this commit
-.DEFINE animP       $7E52C0             ; 8 words, current pose (low byte used)
+; Stage animation state (StageAnimTickFar): one clock and one pose per stage.
+.DEFINE animT       $7E5290             ; word, ticks since the last pose change
+.DEFINE animC       $7E52A0             ; word, next change to write (ROM addr)
+.DEFINE animR       $7E52B0             ; word, end of the current change list
+.DEFINE animP       $7E52C0             ; word, current pose (0..7)
+.DEFINE animF       $7E52D2             ; byte, framecnt at the last tick
+.DEFINE animL       $7E52D0             ; word, stage descriptor (0 = no anims)
 .DEFINE stageidx    $87                 ; last random stage loaded
 .DEFINE rng         $88                 ; free-running entropy for stage pick
 .DEFINE camx        $89                 ; stage camera x, pixels (word)
@@ -15840,6 +15826,7 @@ FightPresent:
     ; time. Check the remaining scanlines; keep declined bands dirty.
     jsl HudRoomFar
     bcs +
+    jsl FightLateFar                     ; no HUD room: camera + stage anims
     jmp FP_present_on                    ; (long: the tick prologue grew)
 +   lda gamestate
     cmp #GS_CJEND.b                       ; no HUD/palette upload over the CJ still
@@ -15890,50 +15877,15 @@ FP_present_vis_done:
     ; CPU-vs-CPU demo).
     sep #$20
     .ACCU 8
-    ; The title screen (gs0, nextflag=0) does not own the stage map/CHR, but
-    ; the last fight's crowd animation is still alive and would write its
-    ; dynamic tiles into the title's BG1 CHR.  Skip it for the title only;
-    ; the ROUND intermission (gs0 + nextflag=1) keeps the animation.
-    lda gamestate
-    beq FP_stageanim_gs0
-    cmp #GS_CJEND.b                       ; ending stills own BG1 CHR
-    beq FP_no_stageanim
-    bra FP_stageanim
-FP_stageanim_gs0:
-    lda nextflag
-    beq FP_no_stageanim
-FP_stageanim:
-    ; Stage-anim pose commits.  StageAnimLines only sees a usable V counter
-    ; on this path (inside the NMI it reads 0), so the crowd must tick here.
-    ; Save the DP scratch window the tick walks over: the fighter sprite CHR
-    ; and palette work below still uses it.
-    rep #$20
-    .ACCU 16
-    ldx #$62.w                          ; DP $10..$73 (scr*, lptr, boxp)
--   lda $10.b,x
-    pha
-    dex
-    dex
-    bpl -
-    sep #$20
-    .ACCU 8
-    jsl StageAnimPresentFar
-    rep #$20
-    .ACCU 16
-    ldx #0
--   pla
-    sta $10.b,x
-    inx
-    inx
-    cpx #$64.w
-    bne -
-FP_no_stageanim:
-    sep #$20                              ; StageAnimTickFar returns A16 (see
-    .ACCU 8                               ;   FP_present_vis_done)
     lda gamestate
     cmp #GS_CJEND.b                       ; ending stills must not inherit the
-    beq FP_no_shake                       ;   fight camera pan
+    beq FP_no_shake                       ;   fight camera pan and own BG1 CHR
     jsl ShakeScrollFar                    ; EnvShake on BG1 (stage)
+    ; Last on purpose: it spends whatever vblank is left and stops by itself.
+    ; It skips the title, menus and endings, which reuse BG1 VRAM.
+    jsl StageAnimPresentFar
+    sep #$20
+    .ACCU 8
 FP_no_shake:
     lda gamestate                         ; intro/ending screens take over
     cmp #7.b                              ;   mode/M7 regs + palette fades;
@@ -16111,9 +16063,8 @@ FightVblank_skip:
 .ENDIF
 
 
-; Reset the anim clocks for the stage just picked: every clip starts at
-; pose 0 with its timer preloaded by the clip's phase byte.  The routine
-; lives with the tick outside bank 50, which is full.
+; Restart the animation of the stage just picked.  The routine lives with the
+; tick, outside bank 50, which is full.
 StageAnimInit:
     jsl StageAnimInitFar
     rts
@@ -26645,367 +26596,202 @@ HHT_nl_end:
 .ORGA $E620                          ; free gap after MsuChrPageClamp ($E618)
 .SECTION "StageAnimFar" FORCE
 ; ---------------------------------------------------------------------------
-; Per-stage BG1 anims (tools/build_stages.py:build_anims).  StgAnimTab maps
-; stageidx -> clip list (.DB nclips / .DW clip ptrs).  Clip format:
-;   .DB ncells, nposes, phase / .DW ticks[nposes] /
-;   cells {mapidx, tileP0..tilePn} x ncells
-; Every pose of every clip is resident in dynamic tiles 704+, so a pose
-; commit is a tilemap write only.  The v2 descriptors select up to 255 cells
-; per clip and a big stage (Porto B) changes several hundred: writing them in
-; one vblank overruns the forced-blank window and the display stays blank far
-; into the visible picture.  Commits are therefore budgeted by remaining
-; scanlines and resumed on the next frame (animQ/animC/animR).  Cells whose
-; word is identical to the pose already on screen are skipped, which is most
-; of a clip between adjacent poses.  animT: 8 word timers in DP ($94..);
-; animP/animQ/animC/animR are WRAM word arrays at $52C0/$5290/$52A0/$52B0,
-; all indexed by slot*2 so one X serves them.  Slot order round-robins per
-; frame (animS) so the shared vblank budget cannot starve the late bands.
+; Per-stage BG1 anims (tools/build_stages.py:anim_asm).  Every tile of every
+; pose is resident in the dynamic tiles, so a pose change is a tilemap write
+; only.  Descriptor of a stage, in bank SA_CPBANK:
+;   .DW ticks / .DW list0..list8 / {VRAM word address, tile word} x n
+; list p..list p+1 holds the cells that differ between pose p-1 and pose p,
+; padded to groups of four for the unrolled copy.
+; The lists are ready to copy, so the vblank does no comparing: that is what
+; lets a 127-cell change fit in the little time the fighter CHR leaves.  A
+; change may take several frames; the clock keeps running meanwhile.
+; Entered with DBR=$7E.  Uses no direct page scratch.  Returns A16/XY16.
 StageAnimTickFar:
     sep #$20
     .ACCU 8
-    lda gamestate                         ; stage animations only while the
-    cmp #1.b                              ;   stage BG is actually visible:
-    beq SAI_ok                            ;   fights/KO/intro and the
-    cmp #2.b                              ;   intermission.  Select/menu/
-    beq SAI_ok                            ;   endings reuse BG1 VRAM for
-    cmp #4.b                              ;   their own art.
-    beq SAI_ok
+    rep #$10
+    .INDEX 16
+    lda gamestate                         ; only while the stage BG is up:
+    cmp #1.b                              ;   fights/KO/intro and the
+    beq SAT_ok                            ;   intermission.  Select/menu/
+    cmp #2.b                              ;   endings reuse BG1 VRAM for
+    beq SAT_ok                            ;   their own art.
+    cmp #4.b
+    beq SAT_ok
     cmp #0.b
-    beq +
-    jmp SAI_skip                          ; too far for an 8-bit branch now
-+   lda nextflag
-    bne SAI_ok
-    jmp SAI_skip
-SAI_ok:
-    rep #$10
-    .INDEX 16
-    jsr StageAnimBudget                   ; how many cells still fit
-    rep #$20
-    .ACCU 16
-    lda scr4
-    bne +
-    jmp SAI_skip
-+   lda stageidx
-    and #$00FF.w
-    asl
-    tax
-    sep #$20
-    .ACCU 8
-    lda.w FSC_ON
-    beq SAT_arc
-    lda #:StgAnimTabSnes.b
-    sta.w SA_BANK
-    rep #$20
-    .ACCU 16
-    lda.l StgAnimTabSnes,x              ; -> clip list (0 = no anims)
-    bra SAT_tab
-SAT_arc:
-    lda #:StgAnimTab.b
-    sta.w SA_BANK
-    rep #$20
-    .ACCU 16
-    lda.l StgAnimTab,x
-SAT_tab:
-    bne +
-    jmp SA_exit
-+   sta lptr
-    sep #$20
-    .ACCU 8
-    lda.w SA_CPBANK
-    sta lptr+2
-    ldy #0
-    rep #$20
-    .ACCU 16
-    lda [lptr],y                        ; nclips
-    and #$00FF.w
-    bne +
-    jmp SA_exit
-+   sta sacnt                           ; iteration count in clips
-    asl
-    sta.l animN                         ; byte length of all slots (nclips*2)
-    ; Round-robin start slot.  Without this the shared vblank budget is
-    ; consumed in slot order every frame, so wide 7-8 band stages (anim512
-    ; USAWharf-B/JpnTemple) starve the last bands forever.  animS counts in
-    ; bytes (slot*2), matching X.
-    lda.l animS
-    cmp.l animN
-    bcc +
-    lda #0.w
-+   sta saofs                           ; current byte slot
-SA_clip:
-    rep #$20
-    .ACCU 16
-    ; Descriptor offset derives from the slot itself: slot/2 is the clip
-    ; index, the ptr list starts at list+1, so the offset is slot+1.  It
-    ; wraps WITH the slot -- running it ahead without a wrap used to read
-    ; past the list once the rotation started mid-list.
-    lda saofs
-    inc a
-    tay
-    lda [lptr],y
-    sta boxp
-    sep #$20
-    .ACCU 8
-    lda.w SA_CPBANK
-    sta boxp+2
-    rep #$20
-    .ACCU 16
-    ldx saofs                           ; actual clip slot for this band
-    jsr StageAnimOne                    ; NOTE: clobbers scr0-scr6
-    rep #$20
-    .ACCU 16
-    lda saofs                           ; next slot, wrapping at nclips*2
-    clc
-    adc #2
-    cmp.l animN
-    bcc +
-    lda #0.w
-+   sta saofs
-    dec sacnt
-    bne SA_clip
-    lda saofs                           ; rotation resumes one slot later
-    clc
-    adc #2
-    cmp.l animN
-    bcc +
-    lda #0.w
-+   sta.l animS
-SA_exit:
-SAI_skip:
-    rep #$10
-    .INDEX 16
+    bne SAT_skip
+    lda nextflag
+    bne SAT_ok
+SAT_skip:
     rep #$20
     .ACCU 16
     rtl
-
-; A16 -> number of scanlines left before line 260 (0 outside vblank).
-; Uses scr1; X and scr0/scr4-scr6 are preserved.
-StageAnimLines:
+SAT_ok:
+    phb
+    lda.w SA_CPBANK
+    pha
+    plb                                   ; DBR = descriptor bank
     rep #$20
     .ACCU 16
+    lda.l animL
+    bne +
+    jmp SAT_out                           ; (too far for a branch)
++   tax
+    sep #$20
+    .ACCU 8
+    lda framecnt                          ; frames since the last call: a late
+    pha                                   ;   present does not get here, and
+    sec                                   ;   counting calls ran 1/3 slow
+    sbc.l animF
+    xba
+    pla
+    sta.l animF
+    lda #0.b
+    xba
+    rep #$20
+    .ACCU 16
+    clc
+    adc.l animT
+    sta.l animT
+    cmp.w $0000,x
+    bcc SAT_drain                         ; still inside this pose
+    lda.l animC
+    cmp.l animR
+    bne SAT_drain                         ; previous change still going out
+    lda.l animT
+    sec
+    sbc.w $0000,x                         ; keep the remainder (no drift)
+    cmp.w $0000,x
+    bcc +
+    lda #0.w                              ; a whole pose late: resynchronise
++   sta.l animT
+    lda.l animP
+    inc a
+    and #7.w
+    sta.l animP
+    asl
+    clc
+    adc.l animL
+    tax
+    lda.w $0002,x
+    sta.l animC
+    lda.w $0004,x
+    sta.l animR
+SAT_drain:
+    lda.l animC
+    cmp.l animR
+    beq SAT_out
+    jsr StageAnimLines
+    beq SAT_out
+    pha
+    asl
+    adc 1,s
+    lsr                                   ; 1.5 groups of four cells per line
+    beq SAT_none                          ;   (~800 master cycles a group)
+    sta 1,s
+    lda.l animR
+    sec
+    sbc.l animC
+    lsr
+    lsr
+    lsr
+    lsr                                   ; groups left in the list
+    cmp 1,s
+    bcc +
+    lda 1,s
++   tax
+    pla
+    lda.l animC
+    tay
+    sep #$20
+    .ACCU 8
+    lda #$80.b                            ; increment after the high byte
+    sta.l VMAIN
+    rep #$20
+    .ACCU 16
+SAT_cell:
+    lda.w $0000,y
+    sta.l VMADDL
+    lda.w $0002,y
+    sta.l VMDATAL
+    lda.w $0004,y
+    sta.l VMADDL
+    lda.w $0006,y
+    sta.l VMDATAL
+    lda.w $0008,y
+    sta.l VMADDL
+    lda.w $000A,y
+    sta.l VMDATAL
+    lda.w $000C,y
+    sta.l VMADDL
+    lda.w $000E,y
+    sta.l VMDATAL
+    tya
+    clc
+    adc #16.w
+    tay
+    dex
+    bne SAT_cell
+    tya
+    sta.l animC
+SAT_out:
+    plb
+    rtl
+SAT_none:
+    pla
+    plb
+    rtl
+
+; A16 (and Z) = scanlines left before line 252, 0 outside that window.  The
+; rest of the present (super colour math, HUD gradient) needs the tail.
+StageAnimLines:
     sep #$20
     .ACCU 8
     lda.l $00213F                        ; reset the OPVCT read flip-flop
     lda.l $002137                        ; latch H/V (SNESMOD reads it too)
     lda.l $00213D                        ; V bits 0-7
-    sta scr1
-    stz scr1+1
+    xba
     lda.l $00213D                        ; V bit 8
     and #1.b
-    bne SAL_none                         ; 256-261: too late anyway
-    lda scr1
+    bne SAL_none                         ; 256-261: too late
+    xba
     cmp #225.b
-    bcc SAL_none                         ; not in vblank yet
+    bcc SAL_none                         ; not in vblank
+    cmp #252.b
+    bcs SAL_none
     rep #$20
     .ACCU 16
-    lda #260.w
-    sec
-    sbc scr1
+    and #$00FF.w
+    eor #$FFFF.w
+    clc
+    adc #253.w                           ; 252 - V
     rts
 SAL_none:
     rep #$20
     .ACCU 16
-    lda #0
-    rts
-
-; A16 -> scr4: upper bound on cells whose pose commit can fit before the
-; visible picture.  The cell loop also calls StageAnimRoom every few cells,
-; so a slower-than-expected commit stops at line 244 and resumes next frame.
-StageAnimBudget:
-    jsr StageAnimLines
-    stz scr4
-    cmp #16.w                           ; the fighter CHR chunk (SprDmaFar)
-    bcc SAB_out                         ;   and the HUD bands need the tail
-    beq SAB_out
-    sec
-    sbc #16.w
-    asl                                  ; two cells per line (upper bound)
-    sta scr4
-SAB_out:
-    rts
-
-; Carry set while at least sixteen scanlines remain before line 260.  Called
-; from the cell loop with A8; scr2-scr6 (the commit state) are preserved.
-StageAnimRoom:
-    jsr StageAnimLines
-    cmp #16.w                           ; same reserve as StageAnimBudget
-    bcc SARM_no
-    sec
-    rts
-SARM_no:
-    clc
-    rts
-
-; boxp = clip long ptr, X = slot*2.  Advances the clip clock; on a pose
-; boundary starts a commit.  A commit may span frames: the pose is only
-; marked as shown (animP) after every cell has been visited.  The clock keeps
-; running while animQ is pending: freezing it made the clips that needed an
-; extra frame fall behind the others, so the parts of one crowd drifted apart.
-StageAnimOne:
-    sep #$20
-    .ACCU 8
-    lda.l animQ,x
-    beq +
-    rep #$20
-    .ACCU 16
-    inc animT,x
-    bra SAO_commit
-+   rep #$20
-    .ACCU 16
-    lda animT,x
-    clc
-    adc #1
-    sta animT,x
-    lda.l animP,x                       ; word array: low byte is the pose
-    and #$00FF.w
-    asl
-    sta scr6                            ; pose*2
-    clc
-    adc #3
-    tay                                 ; ticks[pose] at clip+3+pose*2
-    lda animT,x
-    cmp [boxp],y
-    bcs +
-    rts                                 ; still inside this pose's window
-+   sec
-    sbc [boxp],y                        ; keep the remainder (no drift)
-    sta animT,x
-    ldy #1
-    lda [boxp],y                        ; clip+1 = nposes (clip+0 = ncells)
-    and #$00FF.w
-    sta scr5
-    lda.l animP,x                       ; pose as word (nposes <= 8)
-    and #$00FF.w
-    inc a
-    cmp scr5
-    bcc +
     lda #0.w
-+   inc a                               ; pending pose + 1
-    sta.l animQ,x
-    rep #$20
-    .ACCU 16
-    lda #0
-    sta.l animC,x                       ; start at the first cell
-    sta.l animR,x
-SAO_commit:
-    rep #$20
-    .ACCU 16
-    lda.l animQ,x                       ; word array: dec the pending target
-    dec a
-    and #$00FF.w
-    sta scr0                            ; target pose
-    lda.l animP,x                       ; word array, pose in the low byte
-    and #$00FF.w
-    sta scr1                            ; pose currently on screen
-    lda scr0
-    asl
-    sta scr6                            ; target pose*2
-    lda scr1
-    asl
-    sec
-    sbc scr6
-    sta scr3                            ; (shown-target)*2
-    ldy #1
-    lda [boxp],y                        ; nposes
-    and #$00FF.w
-    asl
-    clc
-    adc #2
-    sta scr2                            ; cell stride = 2 + nposes*2
-    sep #$20
-    .ACCU 8
-    lda #$80.b                          ; VRAM: increment after the low word
-    sta.l VMAIN
-    lda #2.b                            ; first V re-check after 2 cells
-    sta scr0+1
-    rep #$20
-    .ACCU 16
-    lda.l animC,x
-    bne SAO_resume
-    lda [boxp]                          ; ncells (clip+0)
-    and #$00FF.w
-    beq SAO_finish
-    sta.l animR,x
-    lda scr2
-    inc a                               ; first cell at 3+nposes*2 = stride+1
-    sta scr5                            ; running cell offset
-    sep #$20
-    .ACCU 8
-    lda.l DBGREG_L+112,x                ; debug: commits per clip slot
-    inc a
-    sta.l DBGREG_L+112,x
-    rep #$20
-    .ACCU 16
-    bra SAO_cells
-SAO_resume:
-    sta scr5                            ; cell offset left from last frame
-SAO_cells:
-    lda.l animR,x
-    beq SAO_finish
-SAO_cell:
-    lda scr4                            ; out of vblank time: resume next frame
-    beq SAO_pause
-    dec scr4
-    lda scr5
-    clc
-    adc #2
-    adc scr6                            ; tile word at cell+2+pose*2
-    tay
-    lda [boxp],y                        ; new word
-    sta scr1
-    tya
-    clc
-    adc scr3                            ; same cell, pose already on screen
-    tay
-    lda [boxp],y
-    cmp scr1
-    beq SAO_skip                        ; unchanged: no VRAM write
-    ldy scr5
-    lda [boxp],y                        ; mapidx
-    clc
-    adc #BG1MAP
-    sta.l VMADDL
-    lda scr1
-    sta.l VMDATAL
-SAO_skip:
-    lda scr5
-    clc
-    adc scr2
-    sta scr5
-    lda.l animR,x
-    dec a
-    sta.l animR,x
-    beq SAO_finish
-    sep #$20
-    .ACCU 8
-    dec scr0+1
-    bne +
-    lda #4.b                            ; then every 4 cells
-    sta scr0+1
-    jsr StageAnimRoom                   ; deadline: stop at line 244
-    bcc SAO_pause
-+   rep #$20
-    .ACCU 16
-    bra SAO_cell
-SAO_finish:
-    rep #$20
-    .ACCU 16
-    lda.l animQ,x                       ; now the map shows this pose
-    dec a
-    and #$00FF.w
-    sta.l animP,x
-    lda #0
-    sta.l animQ,x
-    sta.l animC,x
-    sta.l animR,x
-SAO_out:
     rts
-SAO_pause:
+
+; A present that had no room for the HUD used to drop the camera and the
+; stage animation as well, on up to two frames out of three.  HudRoomFar has
+; just latched the V counter: past the vblank leave the registers alone.
+FightLateFar:
+    sep #$20
+    .ACCU 8
+    lda gamestate
+    cmp #1.b
+    bne FLF_out
     rep #$20
     .ACCU 16
-    lda scr5
-    sta.l animC,x
-    rts
+    lda.w RT_PRESENT_SCAN
+    cmp #225.w
+    bcc FLF_out
+    jsl ShakeScrollFar
+    jsl StageAnimTickFar
+FLF_out:
+    sep #$20
+    .ACCU 8
+    rtl
 .ENDS
 
 ; Clip-clock reset, shares the tick's tables.  Pinned to bank 126's empty
@@ -27013,91 +26799,29 @@ SAO_pause:
 .BANK 126 SLOT 0
 .ORGA $FD19
 .SECTION "StageAnimInitFarSec" FORCE
-; Reset the anim clocks for the stage just picked: every clip starts at
-; pose 0 with its timer preloaded by the clip's phase byte.
+; Restart the animation of the stage just picked at pose 0, which is the map
+; StagePick uploads, and drop any change left from the previous stage.
 StageAnimInitFar:
-    jsl AnimClipBankFar                   ; SA_CPBANK = this stage's clip bank
-    rep #$20
+    jsl AnimClipBankFar                   ; SA_CPBANK = this stage's bank
+    rep #$30
     .ACCU 16
-    lda #0
-    ldx #0
--   sta animT,x                         ; word-clear animT timers (8 words)
-    inx
-    inx
-    cpx #16.w
-    bne -
-    ldx #0                              ; animQ/animC/animR/animP: drop any
--   sta.l animQ,x                       ;   pending commit or pose from the
-    inx                                 ;   previous stage
-    inx
-    cpx #64.w                           ;   4 word-arrays x 8 slots
-    bne -
-    sta.l animS                         ; round-robin restarts at clip 0
-    sep #$20
-    .ACCU 8
+    .INDEX 16
     lda stageidx
-    rep #$20
-    .ACCU 16
     and #$00FF.w
     asl
     tax
-    sep #$20
-    .ACCU 8
     lda.w FSC_ON
-    beq SAI2_arc
-    lda #:StgAnimTabSnes.b
-    sta.w SA_BANK
-    rep #$20
-    .ACCU 16
+    and #$00FF.w
+    beq +
     lda.l StgAnimTabSnes,x
-    bra SAI2_tab
-SAI2_arc:
-    lda #:StgAnimTab.b
-    sta.w SA_BANK
-    rep #$20
-    .ACCU 16
-    lda.l StgAnimTab,x
-SAI2_tab:
-    beq SAI_out
-    sta lptr
-    sep #$20
-    .ACCU 8
-    lda.w SA_CPBANK
-    sta lptr+2
-    ldy #0
-    rep #$20
-    .ACCU 16
-    lda [lptr],y                        ; nclips
-    and #$00FF.w
-    sta scr4
-    lda #1
-    sta scr5                            ; clip-ptr list offset
-    ldx #0
-SAI_clip:
-    rep #$20
-    .ACCU 16
-    ldy scr5
-    lda [lptr],y
-    sta boxp
-    sep #$20
-    .ACCU 8
-    lda.w SA_CPBANK
-    sta boxp+2
-    ldy #2
-    lda [boxp],y                        ; clip+2 = phase
-    sta scr6
-    rep #$20
-    .ACCU 16
-    lda scr6
-    and #$00FF.w
-    sta animT,x                         ; preload timer with the phase
-    inc scr5
-    inc scr5
-    inx
-    inx
-    dec scr4
-    bne SAI_clip
-SAI_out:
+    bra ++
++   lda.l StgAnimTab,x
+++  sta.l animL
+    lda #0.w
+    sta.l animT
+    sta.l animP
+    sta.l animC
+    sta.l animR
     sep #$20                            ; callers write 8-bit regs after us
     .ACCU 8
     rtl
