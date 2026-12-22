@@ -914,3 +914,153 @@ SCG_no:
 .INCLUDE "gen_fight/super_lock_tabs.inc"
 
 .ENDS
+
+; Same bank, own section: the linker places it in any free window.
+.DEFINE SAI_RISE    3                       ; AIR element 4: he takes off
+.SECTION "SlideBrake" FREE
+; HitOne, victim left in S_HIT with its final F_VX and F_SLIDE: choose
+; whether StHit brakes the push (NormalSlideFrictionFar).
+;   * ground normals: always (arcade 28 px light / 62 px heavy);
+;   * specials and supers: only the long, fast pushes, 5.5 px/tick or more for
+;     at least 9 ticks.  They ran 75-190 px at constant speed, because the CNS
+;     velocities are written for MUGEN's stand friction.  Braked they stop at
+;     28-57 px.  Slower or shorter pushes (multi-hit moves) stay as authored;
+;   * CJ keeps his own mechanics; air normals and projectiles are unchanged.
+; In: aofs/vofs.  Clobbers scr0.  Keeps P.
+SlideBrakeFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    ldx aofs
+    lda FP+F_STATE,x
+    and #$00FF.w
+    cmp #S_PUNCH.w
+    bcc SBF_out
+    cmp #(S_SKICK+1).w
+    bcc SBF_brake
+    cmp #S_CPUNCH.w
+    bcc SBF_out
+    cmp #(S_CSKICK+1).w
+    bcc SBF_brake
+    cmp #S_SPECIAL.w
+    bcc SBF_out
+    lda FP+F_CHAR,x
+    cmp #CharCj.w
+    beq SBF_out
+    ldx vofs
+    lda FP+F_SLIDE,x
+    cmp #9.w
+    bcc SBF_out
+    lda #$0580.w                            ; same scale as F_VX
+    jsl FscVelXFar
+    sta scr0
+    lda FP+F_VX,x
+    bpl +
+    eor #$FFFF.w
+    inc a
++   cmp scr0
+    bcc SBF_out
+SBF_brake:
+    ldx vofs
+    sep #$20
+    .ACCU 8
+    lda #1.b
+    sta FP+F_PUSHFRIC,x                     ; cleared by the next EnterState
+    rep #$20
+    .ACCU 16
+SBF_out:
+    plp
+    rtl
+
+; Saisyu's strong Oniyaki (sid 51, MUGEN 1110) has two HitDefs and the table
+; row holds one.  Arcade (MAME, 22/12/2026): the ground contact pushes the
+; victim 62 px and leaves it standing; a victim still in reach when he takes
+; off (30 px, not 60 px) is hit again for half the damage and launched; an
+; airborne one is launched by the first contact.  ActTab op18 already re-arms
+; the hit on the take-off element.
+; C = 1 when aofs is in that move.  A16/X16 in and out, clobbers A and X.
+SaisyuOniyaki:
+    ldx aofs
+    lda FP+F_CHAR,x
+    cmp #CharSaisyu.w
+    bne SON_no
+    lda FP+F_STATE,x
+    and #$00FF.w
+    cmp #51.w
+    bne SON_no
+    sec
+    rts
+SON_no:
+    clc
+    rts
+
+; HitOne, before the knockdown branch.  scr5 = HitDef flags, F_VX/F_VY = the
+; row's velocities, already signed.  Keeps X/Y, scr1-4, scr6 and P.
+SaisyuRiseHitFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    phx
+    jsr SaisyuOniyaki
+    bcc SRH_out
+    lda FP+F_FRAME,x
+    ldx vofs
+    cmp #SAI_RISE.w
+    bcs SRH_rise
+    lda FP+F_Y,x
+    beq SRH_out                             ; ground contact: stays standing
+    bra SRH_fall                            ; airborne: the row launches it
+SRH_rise:
+    lda FP+F_Y,x
+    bne SRH_fall
+    lda #$F400.w                            ; rising HitDef: -2,-12
+    sta FP+F_VY,x
+    lda #$0200.w
+    jsl FscVelXFar
+    sta scr0
+    lda FP+F_VX,x                           ; away from the attacker
+    bpl +
+    lda scr0
+    eor #$FFFF.w
+    inc a
+    bra ++
++   lda scr0
+++  sta FP+F_VX,x
+SRH_fall:
+    lda scr5
+    ora #$0001.w                            ; knockdown
+    sta scr5
+SRH_out:
+    plx
+    plp
+    rtl
+
+; HitOne, before the damage is applied: scr0 = damage.  The rising contact
+; on a victim still reeling from the first deals half (11 -> 5 in the
+; arcade).  Keeps X/Y and P.
+SaisyuRiseDmgFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    phx
+    jsr SaisyuOniyaki
+    bcc SRD_out
+    lda FP+F_FRAME,x
+    cmp #SAI_RISE.w
+    bcc SRD_out
+    ldx vofs
+    lda FP+F_Y,x
+    bne SRD_out
+    lda FP+F_STATE,x
+    and #$00FF.w
+    cmp #S_HIT.w
+    bne SRD_out
+    lsr scr0
+SRD_out:
+    plx
+    plp
+    rtl
+.ENDS

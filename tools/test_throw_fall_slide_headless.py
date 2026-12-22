@@ -5,8 +5,9 @@ Arcade reference (KOF '98 in MAME, tools/neogeo/umfe_probe.lua, 22/12/2026):
 
 * a normal throw (Kyo and Saisyu, C and D) leaves the victim without a single
   hurt box from the grab until it stands up again;
-* Saisyu's strong Oniyaki pushes a grounded victim 62 px and launches a
-  jumping one 118 px.  The port sent both to the wall.
+* Saisyu's strong Oniyaki pushes a grounded victim 62 px and leaves it
+  standing; from close range (30 px) the rising part hits again and launches
+  it; a jumping victim is launched 118 px.  The port sent all to the wall.
 
 Run after a PVSnesLib build:
 
@@ -129,8 +130,9 @@ def shot_on_wakeup(core):
     return early, guarded
 
 
-def oniyaki(core, strong, jump):
-    place(core, 60, 100)
+def oniyaki(core, strong, jump, dist=40):
+    """Returns (push in px, contacts, victim states seen)."""
+    place(core, 60, 60 + dist)
     if jump:
         core.buttons[1] = {UP}
         core.step(14)
@@ -141,12 +143,17 @@ def oniyaki(core, strong, jump):
     core.buttons[0] = {DOWN, RIGHT, BTN_X if strong else BTN_Y}
     core.step(4)
     core.buttons[0] = set()
-    x0, far = core.word(P2 + X) >> 8, 0
+    x0, far, hits, states = core.word(P2 + X) >> 8, 0, 0, set()
+    hp = core.word(P2 + HP)
     for _ in range(150):
         core.step()
         far = max(far, (core.word(P2 + X) >> 8) - x0)
-    assert core.word(P2 + HP) < 200, "the Oniyaki whiffed"
-    return far
+        states.add(core.ram[P2 + STATE])
+        if core.word(P2 + HP) < hp:
+            hits += 1
+            hp = core.word(P2 + HP)
+    assert hits, "the Oniyaki whiffed"
+    return far, hits, states
 
 
 def main():
@@ -175,14 +182,19 @@ def main():
         check(guarded, "a fireball on the wake-up tick can be guarded")
         enter_fight(core, select, "saisyu", "kyo")
         core.ram[0x1091] = 0
-        push = oniyaki(core, strong=True, jump=False)
+        push, hits, states = oniyaki(core, True, False, dist=60)
         check(40 <= push <= 75, f"strong Oniyaki, grounded: {push} px "
                                 "(arcade 62)")
-        push = oniyaki(core, strong=True, jump=True)
-        weak = oniyaki(core, strong=False, jump=True)
-        check(abs(push - weak) <= 12 and push <= 130,
-              f"strong Oniyaki, airborne: {push} px, weak {weak} px "
-              "(arcade 118 for both)")
+        check(hits == 1 and S_DOWN not in states,
+              f"strong Oniyaki at 60 px: {hits} hit, victim stays standing")
+        push, hits, states = oniyaki(core, True, False, dist=24)
+        check(hits == 2 and S_DOWN in states,
+              f"strong Oniyaki up close: {hits} hits, the second launches")
+        push, hits, _ = oniyaki(core, True, True)
+        weak = oniyaki(core, False, True)[0]
+        check(hits == 1 and abs(push - weak) <= 12 and push <= 130,
+              f"strong Oniyaki, airborne: {push} px, {hits} hit, weak "
+              f"{weak} px (arcade 118 for both)")
     finally:
         core.close()
     print("FAILED" if fails else "PASS")

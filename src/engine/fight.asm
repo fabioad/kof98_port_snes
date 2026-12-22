@@ -11680,6 +11680,7 @@ HM_dmg_scale:
     sbc scr1
     sta scr0
 HM_dmg_done:
+    jsl SaisyuRiseDmgFar                ; strong Oniyaki: second contact
     lda scr0
     bne +
     lda #1
@@ -11954,6 +11955,7 @@ HO_aset:
     jsl IoriOtgHitFar                     ; downed victim + Ya Otome rush or
                                           ;   pickup: launch him back up
                                           ;   (bank 122, mrkarate.asm)
+    jsl SaisyuRiseHitFar                ; strong Oniyaki: rising HitDef
     lda scr5
     and #$0001.w
     beq +
@@ -12011,28 +12013,9 @@ HO_slide_store:
     ldx vofs
     lda scr0
     sta FP+F_SLIDE,x
-    ; Only ground normals get the arcade sliding friction.  Projectiles and
-    ; specials retain their own velocities and hitstun windows.
-    ldx aofs
-    lda FP+F_STATE,x
-    and #$00FF.w
-    cmp #S_PUNCH.w
-    bcc HO_slide_plain
-    cmp #(S_SKICK+1).w
-    bcc HO_slide_brake
-    cmp #S_CPUNCH.w
-    bcc HO_slide_plain
-    cmp #(S_CSKICK+1).w
-    bcs HO_slide_plain
-HO_slide_brake:
-    ldx vofs
-    sep #$20
-    .ACCU 8
-    lda #1.b
-    sta FP+F_PUSHFRIC,x
-    rep #$20
-    .ACCU 16
-HO_slide_plain:
+    ; Ground normals and the long, fast pushes of the specials get the
+    ; arcade sliding friction (bank 64, super_lock.asm).
+    jsl SlideBrakeFar
     jsr MeleeShoryuBurst
     jmp HO_done
 HO_kdown:

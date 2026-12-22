@@ -8853,8 +8853,12 @@ if "saisyu" in CHARS:
 # airborne victim flew ~4.5 px/tick to the wall.  In the arcade (MAME,
 # 22/12/2026) the strong version launches a jump-in exactly like the weak one
 # does (118 px both): use the rising HitDef there.
+# A grounded victim stays standing and is pushed 62 px, the heavy impulse
+# (3008, braked by SlideBrakeFar).  The knockdown of the airborne and the
+# rising contacts comes from SaisyuRiseHitFar (super_lock.asm).
 if "saisyu" in CHARS:
     LATE_HITDEF_OVERRIDES.setdefault("saisyu", {})[51] = {
+        "fall": 0, "gvx": 3008, "gvy": 0,
         "avx": 2 << 8, "avy": -(12 << 8)}
 
 # --- Takuma: Haoh Shikou Ken is a single heavy super projectile -----------
