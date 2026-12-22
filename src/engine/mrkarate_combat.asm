@@ -1756,7 +1756,7 @@ CS_have:
     stz.w SPARKS+SPK_FIDX,x
     lda #20                             ; 8 frames x 2-3 ticks
     sta.w SPARKS+SPK_TTL,x
-    lda #$34.b                          ; shared FX palette, no hitbox
+    lda #PROJ_OBJATTR.b                 ; projectile palette, no hitbox
     sta.w SPARKS+SPK_ATTR,x
     lda #$FF.b
     sta.w SPARKS+SPK_GRD,x

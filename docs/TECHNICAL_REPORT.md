@@ -529,7 +529,7 @@ BG palette 4      HUD/fonte
 BG palette 5-7    efeitos e reserva
 OBJ palette 0     Player 1
 OBJ palette 1     Player 2
-OBJ palette 2-5   efeitos/projéteis/alternates
+OBJ palette 2-5   efeitos/projéteis (4, translúcidos)/alternates
 OBJ palette 6-7   reserva
 ```
 

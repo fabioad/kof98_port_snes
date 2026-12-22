@@ -17,9 +17,8 @@ UpCharPalsAltFar:
     ldx #0
     lda #144.w                          ; P2 OBJ palette 1
     jsr AltPalUpFar
-    ldx #3
-    lda #192.w                          ; P2 OBJ palette 4 (dim)
-    jsr AltPalUpFar
+    ; Row entry 3 (dim) is not uploaded: OBJ palette 4 (CGRAM 192) holds the
+    ; translucent projectile colours, set by ProjFxPalFar.
     ldx #6
     lda #224.w                          ; P2 OBJ palette 6 (flash)
     jsr AltPalUpFar

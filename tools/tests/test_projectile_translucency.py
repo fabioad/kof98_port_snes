@@ -1,0 +1,72 @@
+"""Static guards for the translucent (additive) projectiles.
+
+They read the sources only, so they do not need a built ROM.
+"""
+import re
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import build_fight  # noqa: E402
+
+ENGINE = ROOT / "src" / "engine"
+
+
+def block(text, start, end):
+    match = re.search(rf"^{start}:\n(.*?)^{end}:", text, re.S | re.M)
+    assert match, f"{start}..{end} not found"
+    return match.group(1)
+
+
+def rgb(raw, index):
+    word = raw[index * 2] | (raw[index * 2 + 1] << 8)
+    return word & 31, (word >> 5) & 31, (word >> 10) & 31
+
+
+class ProjectileTranslucencyTests(unittest.TestCase):
+    def setUp(self):
+        self.fight = (ENGINE / "fight.asm").read_text()
+
+    def test_projectile_cells_use_a_colour_math_palette(self):
+        attr = int(re.search(r"\.DEFINE PROJ_OBJATTR \$([0-9A-F]{2})",
+                             self.fight).group(1), 16)
+        self.assertEqual((attr >> 1) & 7, 4)    # the PPU skips palettes 0-3
+        self.assertEqual((attr >> 4) & 3, 3)    # priority unchanged
+        self.assertIn("lda #PROJ_OBJATTR.b\nDS_palette_set:", self.fight)
+
+    def test_nothing_overwrites_the_projectile_palette(self):
+        chars = block(self.fight, "UpCharPals", "PalUpX")
+        self.assertIn("jsl ProjFxPalFar", chars)
+        self.assertNotIn("CH_PALDIM", chars)
+        self.assertNotIn("#192", (ENGINE / "alt_pals.asm").read_text())
+        upload = self.fight.split("\nProjFxPalFar:\n")[1]
+        self.assertIn("lda #192.b\n    sta.l CGADD",
+                      upload.split("\nProjPal:")[0])
+
+    def test_blend_adds_the_stage_to_sprites_only(self):
+        body = block(self.fight, "SFA_proj", "SuperFxPresent")
+        writes = dict(re.findall(
+            r"lda #\$([0-9A-F]{2})\.b[^\n]*\n\s+sta\.l (\w+)", body))
+        writes = {reg: int(value, 16) for value, reg in writes.items()}
+        self.assertEqual(writes["CGADSUB"], 0x10)   # add, no half, OBJ only
+        self.assertEqual(writes["CGWSEL"], 0x02)    # subscreen, not COLDATA
+        self.assertEqual(writes["TS"] & 0x10, 0)    # OBJ never adds to itself
+        self.assertEqual(writes["COLDATA"], 0xE0)   # empty subscreen adds 0
+
+    def test_grading_keeps_the_core_and_lowers_the_aura(self):
+        white, dark, clear = (31, 31, 31), (14, 5, 1), (0, 0, 0)
+        raw = b"".join((r | g << 5 | b << 10).to_bytes(2, "little")
+                       for r, g, b in (clear, white, dark))
+        out = build_fight.additive_pal(raw)
+        self.assertEqual(len(out), len(raw))
+        self.assertEqual(rgb(out, 0), clear)
+        self.assertEqual(rgb(out, 1), white)
+        self.assertLess(rgb(out, 2)[0], dark[0] * 0.7)
+        self.assertGreater(rgb(out, 2)[0], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

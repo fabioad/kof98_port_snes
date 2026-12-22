@@ -31,10 +31,10 @@ DOWN, RIGHT, R = 5, 7, 11
 
 
 def effect_cells(core):
-    """OAM cells using the effect palette (palette 2)."""
+    """OAM cells using the effect palettes (2 sparks, 4 shots)."""
     oam = bytes(core.ram[OAM:OAM + 512])
     return sum(1 for i in range(128)
-               if (oam[i * 4 + 3] & 0x0E) == 4
+               if (oam[i * 4 + 3] & 0x0E) in (4, 8)
                and oam[i * 4 + 1] < 0xF0)
 
 

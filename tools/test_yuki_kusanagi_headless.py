@@ -45,10 +45,10 @@ def word(core, address):
 
 
 def effect_cells(core):
-    """Palette-2 OAM cells written by DrawSparks (sparks/projectiles)."""
+    """DrawSparks OAM cells: palette 2 (sparks) and 4 (projectiles)."""
     oam = bytes(core.ram[OAM:OAM + 512])
     return sum(1 for i in range(128)
-               if (oam[i * 4 + 3] & 0x0E) == 4 and oam[i * 4 + 1] < 0xF0)
+               if (oam[i * 4 + 3] & 0x0E) in (4, 8) and oam[i * 4 + 1] < 0xF0)
 
 
 def trigger_super(core):

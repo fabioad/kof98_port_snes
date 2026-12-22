@@ -40,7 +40,7 @@ def effect_cells(core):
     rel, hflip = [], None
     for i in range(128):
         x, y, tile, a = oam[i * 4:i * 4 + 4]
-        if (a & 0x0E) == 4 and y < 0xF0 and abs(x - ox) < 64 \
+        if (a & 0x0E) == 8 and y < 0xF0 and abs(x - ox) < 64 \
                 and abs(y - oy) < 64:
             rel.append(x - ox)
             hflip = bool(a & 0x40)

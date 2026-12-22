@@ -20167,6 +20167,28 @@ PROJ_PAL_BOOST = {"kyo": 8, "kyonests": 8, "kyoash": 8, "iori": 12,
 PROJECTILE_PALETTE_PINS = ((74, 36, 120), (150, 92, 200), (214, 186, 245),
                            (98, 213, 254), (8, 114, 221))
 
+# Weight kept by a black-luma colour in the additive projectile palette;
+# white keeps 1.0.  Lower = more transparent aura.
+PROJECTILE_AURA_WEIGHT = 0.45
+
+
+def additive_pal(raw, aura=PROJECTILE_AURA_WEIGHT):
+    """Grade a 16-colour SNES palette for the additive projectile blend.
+
+    The PPU adds these colours to the stage (SFA_proj in fight.asm), so a
+    colour's brightness is also its opacity.  Scaling by luma keeps the white
+    core solid and lets the stage show through the darker aura, instead of
+    the whole shot clipping to white over a bright stage.
+    """
+    out = bytearray(raw[:2])
+    for i in range(2, len(raw), 2):
+        w = raw[i] | (raw[i + 1] << 8)
+        rgb = (w & 31, (w >> 5) & 31, (w >> 10) & 31)
+        luma = (0.30 * rgb[0] + 0.59 * rgb[1] + 0.11 * rgb[2]) / 31
+        r, g, b = (int(c * (aura + (1 - aura) * luma) + 0.5) for c in rgb)
+        out += (r | (g << 5) | (b << 10)).to_bytes(2, "little")
+    return bytes(out)
+
 
 def build_spark():
     """Emit spark.chr (tiles placed at fixed OBJ indices), spark.inc
@@ -20174,8 +20196,8 @@ def build_spark():
     guard sprites.  Explods ride the same pipeline with their own palette."""
     if os.environ.get("KOF_SKIP_SPARK") == "1" and all(
             os.path.exists(os.path.join(OUT, f)) for f in
-            ("spark.chr", "spark_b.chr", "spark_pal.bin", "wood_pal.bin",
-             "spark.inc")):
+            ("spark.chr", "spark_b.chr", "spark_pal.bin", "proj_pal.bin",
+             "wood_pal.bin", "spark.inc")):
         print("spark: reused existing outputs (KOF_SKIP_SPARK=1)")
         return
     sff_cache = {}
@@ -20498,6 +20520,8 @@ def build_spark():
     open(os.path.join(OUT, "spark.chr"), "wb").write(chrbufs[0][:2048])
     open(os.path.join(OUT, "spark_b.chr"), "wb").write(chrbufs[1][:2048])
     open(os.path.join(OUT, "spark_pal.bin"), "wb").write(snes_pal(pal, 16))
+    open(os.path.join(OUT, "proj_pal.bin"), "wb").write(
+        additive_pal(snes_pal(pal, 16)))
     open(os.path.join(OUT, "wood_pal.bin"), "wb").write(
         snes_pal(wood_pal, 16))
     open(os.path.join(OUT, "spark.inc"), "w").write("".join(inc))

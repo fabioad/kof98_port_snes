@@ -51,7 +51,7 @@ def shot(core, port, seq, limit):
             continue
         oam = bytes(core.ram[OAM:OAM + 512])
         cells = [(oam[i * 4], oam[i * 4 + 3]) for i in range(128)
-                 if (oam[i * 4 + 3] & 0x0E) == 4
+                 if (oam[i * 4 + 3] & 0x0E) == 8
                  and oam[i * 4 + 1] < 0xF0]
         if cells:
             return slot_x, cells

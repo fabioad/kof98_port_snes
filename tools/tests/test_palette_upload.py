@@ -23,8 +23,10 @@ class FightPaletteUploadTests(unittest.TestCase):
         self.assertIn("lda #128.w", self.block)
         self.assertNotIn("lda #68.w", self.block)
 
-    def test_ghost_and_flash_palettes_keep_their_obj_slots(self):
-        self.assertIn("lda #176.w", self.block)   # P1 dim / P2 192
+    def test_flash_palettes_keep_their_obj_slots(self):
+        # The dim ghost copies (176/192) would overwrite the projectile
+        # palette at CGRAM 192; see test_projectile_translucency.py.
+        self.assertNotIn("lda #176.w", self.block)
         self.assertIn("lda #208.w", self.block)   # P1 flash / P2 224
         self.assertIn("sta scr5", self.block)     # side*16 offset
 

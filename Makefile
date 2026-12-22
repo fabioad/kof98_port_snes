@@ -24,7 +24,7 @@ FIGHT_GEN := build/gen_fight/iori.chr build/gen_fight/iori_pal.bin \
 	build/gen_fight/stage.chr build/gen_fight/stage.map \
 	build/gen_fight/stage_pal.bin build/gen_fight/hud.chr build/gen_fight/hud2.chr \
 	build/gen_fight/hud_pal.bin build/gen_fight/spark.chr \
-	build/gen_fight/spark_pal.bin build/gen_fight/spark.inc \
+	build/gen_fight/spark_pal.bin build/gen_fight/proj_pal.bin build/gen_fight/spark.inc \
 	build/gen_fight/stages.inc build/gen_fight/stages_tab.inc \
 	build/gen_fight/survival_msu.inc build/gen_fight/survival_msu_defs.inc \
 	build/gen_fight/quote_strings_en.inc build/gen_fight/quote_strings_pt.inc \
