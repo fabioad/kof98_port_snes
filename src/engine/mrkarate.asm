@@ -1269,9 +1269,67 @@ IoriLieDownFar:
     lda #130.w                            ; covers the 88's wind-up
     bra ++
 +   lda #60.w                             ; LIEDOWN
-++  ply
+++  jsl GroundSlideMarkFar
+    ply
     plx
     plp
+    rtl
+
+; A knockdown of a grounded victim with no launch (F_Y = F_VY = 0) slides on
+; its back.  The CNS speed (10.5 px/tick for most heavy specials) is written
+; for MUGEN's stand friction; the light floor friction below (DOWNFRI) let it
+; run ~440 px, i.e. to the wall, where the arcade stops at 28/62 px (MAME,
+; saisyu_sp.log: Oniyaki C 380 -> 442).  Mark it so DownSlideFar brakes it
+; like a normal's push.  In: fofs = victim, already in S_DOWN with its final
+; velocity.  Keeps A/X/Y and P.
+GroundSlideMarkFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    pha
+    phx
+    ldx fofs
+    lda FP+F_Y,x
+    ora FP+F_VY,x
+    bne +                                 ; launched: ballistic + DOWNFRI
+    sep #$20
+    .ACCU 8
+    lda #1.b
+    sta FP+F_PUSHFRIC,x                   ; cleared by the next EnterState
+    rep #$20
+    .ACCU 16
++   plx
+    pla
+    plp
+    rtl
+
+; StDown on the floor: bleed the slide off instead of stopping dead.  A
+; marked grounded knockdown uses the normals' braking, a landed launch the
+; linear DOWNFRI.  X = fofs, 16-bit A/X/Y in and out.
+DownSlideFar:
+    lda FP+F_PUSHFRIC,x
+    and #$00FF.w
+    beq +
+    jsl NormalSlideFrictionFar
+    ldx fofs
+    rtl
++   lda FP+F_VX,x
+    beq DSF_out
+    bmi DSF_left
+    sec
+    sbc #DOWNFRI.w
+    bpl DSF_store
+    bra DSF_stop                          ; crossed zero
+DSF_left:
+    clc
+    adc #DOWNFRI.w
+    bmi DSF_store
+DSF_stop:
+    lda #0.w
+DSF_store:
+    sta FP+F_VX,x
+DSF_out:
     rtl
 
 ; OBJ palette 7 is shared with the intro wood explods (WoodPal, uploaded at

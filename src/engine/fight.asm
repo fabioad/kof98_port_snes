@@ -287,6 +287,8 @@
                                         ;   EnterState like F_VMUL
 .DEFINE F_POWER     48                  ; word: 0..3000 power meter
 .DEFINE F_GRAB      52                  ; bit0 custom victim; bit1 attacker anim source
+                                        ;   bit2 tossed; bit3 held by a normal
+                                        ;   throw (owner in S_TSEQ)
 .DEFINE F_OWNER     53                  ; attacker fighter offset (0/$40)
 .DEFINE F_TFLAGS    51                  ; bit0: throw entered via holdfwd
                                         ; bit1: state entered this tick
@@ -9058,6 +9060,9 @@ VH_ownerok:                             ; command and super grabs hold to
     bra VH_no_tech
 VH_techable:
     ldx fofs
+    lda FP+F_GRAB,x                     ; ThrowRelease: normal throw, not a
+    ora #$0008.w                        ;   command grab
+    sta FP+F_GRAB,x
     ; KOF '98 UMFE throw tech (投げ外し): at the instant of the grab, the
     ;   stick held back or forward (4/6) plus a fresh press of any attack
     ;   button.  A button alone does not tech -- the CPU's and a player's
@@ -10331,19 +10336,7 @@ StDown:
     sta FUS_JUGGLE,x
     ; on the floor: bleed the slide off with friction instead of
     ; stopping dead (the "recuo" carries across the ground)
-    lda FP+F_VX,x
-    beq SD_vx0
-    bpl +
-    clc
-    adc #DOWNFRI.w
-    bmi ++
-    bra SD_vx0
-+   sec
-    sbc #DOWNFRI.w
-    bmi SD_vx0                            ; crossed zero: stop sliding
-    bra ++
-SD_vx0:
-    ++  sta FP+F_VX,x
+    jsl DownSlideFar
     stz FP+F_VY,x
     ldy #CH_ANIMTAB
     ldx #lptr
@@ -14275,10 +14268,13 @@ PH_proceed:
     ldy scr6
     lda FP+F_STATE,y                  ; a grounded downed foe is a pass-through
     and #$00FF.w
-    cmp #S_DOWN.w
+    cmp #S_GETUP.w                    ; rising: no hurt box until it stands
+    beq PH_floor                      ;   (MAME, 22/12/2026), and it could
+    cmp #S_DOWN.w                     ;   not guard the shot either
     bne PH_notdown
     lda FP+F_Y,y                      ; still falling: allow the juggle
     bne PH_notdown
+PH_floor:
     jmp PH_miss                       ; flat on the floor: no hit
 PH_notdown:
     ; Airborne victims can be juggled by a projectile, but only one

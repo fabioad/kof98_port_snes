@@ -8847,6 +8847,16 @@ if "saisyu" in CHARS:
     })
     _sai.setdefault("slice_damage", {}).update({66: 4, 109: 4})
 
+# --- Saisyu: strong Oniyaki against a jumping opponent ---------------------
+# State 1110 has two HitDefs: the ground contact (-10.5, or -4.5,-6.5 in the
+# air) and the rising one (-2,-12).  The port keeps only the first, so an
+# airborne victim flew ~4.5 px/tick to the wall.  In the arcade (MAME,
+# 22/12/2026) the strong version launches a jump-in exactly like the weak one
+# does (118 px both): use the rising HitDef there.
+if "saisyu" in CHARS:
+    LATE_HITDEF_OVERRIDES.setdefault("saisyu", {})[51] = {
+        "avx": 2 << 8, "avy": -(12 << 8)}
+
 # --- Takuma: Haoh Shikou Ken is a single heavy super projectile -----------
 # 1502's helper shot is one big palm blast in the arcade.  Keep the
 # 56-point row from the Haoh block above (the floor factor turns it into

@@ -3091,10 +3091,28 @@ ThrowRelease:
     lda FP+F_HTIMER,x                   ; hit while holding -> plain release
     bne TR_no
     ldx fofs
+    lda FP+F_GRAB,x
+    pha
     stz FP+F_GRAB,x                     ; clears F_GRAB + F_OWNER
     lda #S_VTHROW.w
     jsr EnterState
     ldx fofs
+    ; Nobody can hit a victim of a normal throw: the arcade clears its hurt
+    ; boxes from the grab until it stands up (MAME, 22/12/2026).  Only half
+    ; the cast carries the NotHitBy of its own CNS state 816, so the rest
+    ; could be juggled out of the throw.  $FF lasts the whole state; the
+    ; landing is covered by the S_DOWN/S_GETUP gates.  Command grabs share
+    ; this release and keep their follow-ups (Shermie, Omega Rugal).
+    pla
+    and #$0008.w
+    beq +
+    sep #$20
+    .ACCU 8
+    lda #$FF.b
+    sta FP+F_INVUL,x
+    rep #$20
+    .ACCU 16
++
     ; F_TFLAGS bit7 marks a slam pose (Ultra Argentine 3026): the victim is
     ; already on the floor, so the generic 5.5 px/tick launch made it pop
     ; ~35 px up after the slam.  The Super Argentine Backbreaker ends the
