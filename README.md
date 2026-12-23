@@ -126,6 +126,9 @@ Formas ocultas:
   pacote de origem.
 - **IA:** perfis de zoner, rush, grappler e equilibrado; a agressividade,
   defesa, anti-aéreo, agarre e uso de super sobem com o nível.
+- **Dash da CPU:** de longe ela corre e ataca ao chegar, ou corre, pula e
+  acerta a voadora na altura do adversário; se encostar, emenda um golpe no
+  chão, que pode virar especial ou super. A frequência cresce com o nível.
 
 ### Com MSU-1
 

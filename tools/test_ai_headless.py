@@ -45,6 +45,8 @@ AI_DBG_AA = 0x468A
 AI_DBG_AAF = 0x468B
 AI_DBG_JUMP = 0x468C
 AI_DBG_COMBO = 0x468E
+AI_DBG_DASH = 0x4690
+AI_DBG_FOLLOW = 0x4691
 
 
 def tap(core, button, port=0):
@@ -140,6 +142,8 @@ def run_level(level, p2=1, frames=3600, close=False):
             "aaf": core.ram[AI_DBG_AAF],
             "jump": core.ram[AI_DBG_JUMP],
             "combo": core.ram[AI_DBG_COMBO],
+            "dash": core.ram[AI_DBG_DASH],
+            "follow": core.ram[AI_DBG_FOLLOW],
             "hp1": core.word(HP1),
             "hp2": core.word(HP2),
             "min_hp": min_hp,
@@ -187,6 +191,8 @@ def main():
     assert high["jump"] > 0, "CPU never launched a jump-in"
     assert high["air"] > 0, "CPU never pressed a jump-in air attack"
     assert high["blow"] > 0, "CPU never used the CD blowback"
+    assert high["dash"] > 0, "CPU never dashed in"
+    assert high["follow"] > 0, "CPU never attacked out of a dash"
     aa, aaf = run_falling_anti_air()
     assert aa > 0, "CPU never answered a controlled jump-in"
     assert aaf > 0, "CPU never answered a controlled falling jump-in"

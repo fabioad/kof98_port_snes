@@ -817,6 +817,11 @@
 .ENDIF
 .DEFINE AI_J_FWD    $01                 ; AI_JUMP bit0: forward jump-in
 .DEFINE AI_J_ATK    $02                 ; AI_JUMP bit1: attack while airborne
+.DEFINE AI_J_HOP    $04                 ; bit2: dash jump, UP already released
+.DEFINE AI_J_DASH   $08                 ; bit3: running in to strike
+.DEFINE AI_J_DJMP   $10                 ; bit4: running in for a dash jump
+.DEFINE AI_J_LAND   $20                 ; bit5: dash-jump attack thrown
+.DEFINE AI_J_FOLLOW $40                 ; bit6: press a normal once neutral
 .DEFINE AI_F_PROJ   $01                 ; generated AiTab move flags
 .DEFINE AI_F_AA     $02
 .DEFINE AI_F_RUSH   $04
@@ -848,6 +853,8 @@
 .DEFINE AI_DBG_PBLOCK DBGREG+141        ; projectile blocked instead of dodged
 .DEFINE AI_DBG_COMBO  DBGREG+142        ; connected normal canceled into special/super
 .DEFINE AI_DBG_COUNTER DBGREG+143      ; boss counter-read turned into offense
+.DEFINE AI_DBG_DASH   DBGREG+144        ; CPU run started
+.DEFINE AI_DBG_FOLLOW DBGREG+145        ; normal out of a dash or dash jump
 .DEFINE sintro      $8C                 ; 1 = skip intro (later round / solo)
 .DEFINE fadelevel   $8D                 ; 15..0 final-boss fade-out brightness
 .DEFINE msuok       $7A                 ; 1 = MSU-1 data port is present
@@ -12399,6 +12406,9 @@ AI_air_land:
 +   cmp #S_WALKB
     bne +
     jmp AI_ok
++   cmp #S_RUNF
+    bne +
+    jsr AI_DashRun
 +   jmp AI_done
 ; The guard and crouch poses only stay alive while back (and down, for the low
 ; guard) is held, and AI_smart clears the synthetic pad at the start of every
@@ -12439,9 +12449,7 @@ AGK_pad:
 AGK_low:
     jmp AI_holdcrouch
 AI_air_reset:
-    jsr AI_SideX
-    stz AI_JUMP,x
-    stz AI_AIRT,x
+    jsr AI_DashLand
     jmp AI_done
 AI_air_hold:                            ; takeoff squat: keep the full jump
     jsr AI_SideX                         ;   alive and preserve the launch
@@ -12449,7 +12457,11 @@ AI_air_hold:                            ; takeoff squat: keep the full jump
     bne AI_air_hold_go
     jmp AI_air_ret
 AI_air_hold_go:
+    and #AI_J_HOP                       ; dash jump: UP was a tap, so the
+    beq +                               ;   takeoff is a hyper hop
     jsr AI_DirFwd
+    jmp AI_done
++   jsr AI_DirFwd
     rep #$20
     .ACCU 16
     ldx fofs
@@ -12473,6 +12485,12 @@ AI_air_hold_tick:
     jmp AI_done
 AI_air_fight:                           ; airborne: press the jump-in attack
     jsr AI_SideX
+    lda AI_JUMP,x
+    and #AI_J_HOP
+    beq +
+    jsr AI_DashAir                      ; dash jump: attack at the foe's height
+    jmp AI_done
++
     ; The boss also fires projectiles from the air.  The jump-in cooldown
     ; doubles as an air-cast throttle so he cannot spam it every frame.
     lda AI_FLAGS
@@ -12522,6 +12540,10 @@ AI_air_ret:
     jmp AI_done
 AI_ok:
     jsr AI_Perceive
+    jsr AI_FollowUp                     ; strike out of a dash / dash jump
+    bcc +
+    jmp AI_done
++
     ; --- arcade: never attack a downed foe --------------------------------
     ; Close in and keep the space, but do not commit until the victim is on
     ; its feet again (AI_OPPDOWN covers S_DOWN and S_GETUP).  Jump-ins and
@@ -12811,8 +12833,10 @@ AI_no_threat:
     jsr AI_DoNormal
     jmp AI_done
 AI_punish_move:
+    jsr AI_TryDash
+    bcs +
     jsr AI_HoldFwd
-    jmp AI_done
++   jmp AI_done
 
 AI_check_guard:
     ; --- a guarding foe gets thrown (grapplers do this much more) --------
@@ -13073,8 +13097,10 @@ AI_move:
     jsr AI_DoNormal
     jmp AI_done
 AI_move_space:
+    jsr AI_TryDash                      ; far away: often run in
+    bcs +
     jsr AI_Move
-    jmp AI_done
++   jmp AI_done
 
 ; X=fofs.  Distance/facing/state snapshot used by the decision tree.
 AI_Perceive:
@@ -19813,6 +19839,8 @@ VoiceQueueReset:
     rts
 .ENDS
 .ENDIF
+
+.INCLUDE "engine/ai_dash.asm"           ; CPU dash offence (bank 50 low half)
 
 ; Kind-4 distance gate for TransAir (running grabs such as Takuma's Shouran
 ; Kyaku).  Keeping it in the same low-bank gap as the wrappers above frees

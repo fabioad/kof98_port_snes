@@ -22528,7 +22528,8 @@ def emit_newchars_inc(new_keys, msu_slices):
     # The allocator carves out that first 4 KiB when it claims this slot.
     # FightMenuTail/TeamOrderNear/ShakeScrollLow own $7024-$8000 and the
     # fixed Fight section owns the whole $8000-$FFFF high half.
-    PVS_SLOTS += [(50, 0x0000, 0x7024)]
+    # $6C00-$7023 holds AiDashLow (src/engine/ai_dash.asm).
+    PVS_SLOTS += [(50, 0x0000, 0x6C00)]
     # Bank 48 ($F0) carries EndDataMP2 at $0000-$6600.  The rest of the
     # 64 KiB window is free and is the only remaining slot large enough for
     # a 33-34 KiB generated table/meta blob (Heavyd/Billy/Mrbig).
@@ -22629,7 +22630,8 @@ def emit_newchars_inc(new_keys, msu_slices):
         # ShakeScrollLow starts at $7024 in the Fight bank; the old $7100
         # limit let a packed meta run into it at 0.95.
         PVS_SLOTS[:] = [s for s in PVS_SLOTS if s[0] != 50]
-        PVS_SLOTS += [(50, 0, 0x7000)]
+        # $6C00-$7023 holds AiDashLow (src/engine/ai_dash.asm).
+        PVS_SLOTS += [(50, 0, 0x6C00)]
 
     def pvs_bank(bank):
         if bank in (126, 127):
