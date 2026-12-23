@@ -943,8 +943,8 @@
 .DEFINE RT_PRESENT_LINES $5228        ; remaining-vblank budget scratch
 .DEFINE RT_PRESENT_SCAN  $522A
 .DEFINE RT_SPR_SCAN     $526C           ; scanline at the fighter CHR check
-.DEFINE RT_SPR_REFUSED      $52D4           ; .w per side: chunk refused last vblank
-.DEFINE RT_SPR_LINES    $526E           ; lines that chunk needs
+.DEFINE BAR_COUNT   $52EA               ; bytes BarStageFar read this frame, 0 = none
+.DEFINE RT_SPR_ROOM     $526E           ; bytes that still fit then
 ; Team member entrance: the incoming fighter starts above/at the screen edge
 ; and jumps to the intro gap.  T_ENTERX keeps the target (8.8 fixed point);
 ; T_ENTERFLAG freezes the camera while a side is still in the air.
@@ -1308,6 +1308,7 @@ ML_top_ok:
     beq ML_prep_done
 ML_prep_fight:
     jsr SprPrepBoth
+    jsl BarStageFar                     ; SNES scale: .msu -> WRAM in the bar
 ML_prep_done:
     sep #$20
     .ACCU 8
@@ -16791,19 +16792,8 @@ ST_tiny_src_ready:
     bcc +
     lda scr3
 +   sta scr3                            ; count = min(dmalen-pos, page left)
-    ; An effect page upload (up to 2 KiB) runs in the same vblank and eats
-    ; most of it, so a full chunk would always be refused and the pose would
-    ; freeze for the whole effect.  Use a smaller slice on those frames.
-    lda #DMACHUNK.w
-    ldy.w RT_FXUPLOAD
-    beq +
-    lda #DMACHUNK_FX.w
-+   cmp scr3
-    bcc +
-    lda scr3
-+   sta scr3                            ; count
-    lda scr3                            ; STA does not set flags; a zero
-    beq SP_commit_only                  ;   count would mean a 64 KiB DMA
+    jsl SprChunkFar                     ; per-vblank cap; a zero count would
+    beq SP_commit_only                  ;   mean a 64 KiB DMA
     lda msuf
     and #$0001.w
     bne SP_msu                          ; chr stream lives in the .msu file

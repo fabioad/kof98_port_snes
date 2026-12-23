@@ -95,8 +95,8 @@ FightStreamingCache dsb $3000
 .RAMSECTION ".msu_stage" BANK $7F SLOT 3 ORGA $5000 FORCE
 MsuStageBuf dsb $0800
 .ENDS
-; Second staging buffer: both fighters can have their next CHR chunk
-; prefetched during the logic phase, so the vblank only copies WRAM -> VRAM.
+; Upper half of the same buffer.  Only one fighter owns the .msu stream in a
+; frame, so its chunk (sector prefix + up to 3 KiB) may use all 4 KiB.
 .RAMSECTION ".msu_stage2" BANK $7F SLOT 3 ORGA $5800 FORCE
 MsuStageBuf2 dsb $0800
 .ENDS
@@ -216,6 +216,7 @@ HitboxLog dsb $1C00
 .INCLUDE "engine/frame_present.asm"
 .INCLUDE "engine/fast_paths.asm"
 .INCLUDE "engine/fighter_scale.asm"     ; OPTIONS: FIGHTER SCALE + battery save
+.INCLUDE "engine/bar_stage.asm"         ; SNES scale: a whole pose per frame
 .IFNDEF KOF_TINY
 .INCLUDE "engine/sel_nomsu.asm"        ; select screen without the .msu
 .ENDIF
@@ -358,8 +359,8 @@ SDF_kind_ok:
     jmp SDF_commit                      ; 0 count = 64 KiB: never DMA it
 +   ; Vblank budget.  The fighter CHR upload is the first DMA in the present,
     ; but an effect page (up to 2 KiB) may already have run, so check the
-    ; live scanline with a single setup line of slack (the HUD/stage uploads
-    ; that follow re-check their own budget).  A refused chunk stays staged.
+    ; live scanline (the HUD/stage uploads
+    ; that follow re-check their own budget).
     jsl SprRoomFar
     bcs +
     rep #$20                            ; debug: chunk refused (no vblank room)
@@ -372,7 +373,9 @@ SDF_kind_ok:
     plx
     sep #$20
     .ACCU 8
-    rtl
+    lda #0.b                            ; SprPrepBoth stages it again.  A late
+    sta.w SP_KIND,y                     ;   frame skips that, and the fighter
+    rtl                                 ;   may have a new pose by then
 +   rep #$30
     .ACCU 16
     .INDEX 16
@@ -382,11 +385,8 @@ SDF_kind_ok:
     and #$00FF.w
     cmp #2.w
     bne +
-    lda #(MsuStageBuf & $FFFF).w
-    cpy #0.w
-    beq ++
-    lda #(MsuStageBuf2 & $FFFF).w
-++  sta scr1
+    lda #(MsuStageBuf & $FFFF).w        ; one stream a frame: both halves
+    sta scr1
     lda.w SP_COUNT,y
     sta scr3
     lda.w SP_PREFIX,y
@@ -438,10 +438,7 @@ SDF_kind_ok:
     bra SDF_count
 SDF_msu:
     lda #(MsuStageBuf & $FFFF).w
-    cpy #0.w
-    beq +
-    lda #(MsuStageBuf2 & $FFFF).w
-+   clc
+    clc
     adc.w SP_PREFIX,y
     sta.l $4362
     sep #$20
@@ -478,11 +475,11 @@ SDF_count:
     lda scr0
     cmp.w SP_LEN,y
     bcs SDF_commit
-    sep #$20
+    jsl SprTailFar                      ; C=1: the rest is staged, send it now
     .ACCU 8
-    lda #0.b
-    sta.w SP_KIND,y                     ; ask the next logic phase for chunk 2
-    bra SDF_ret
+    bcc +                               ; C=0: ask the next logic phase
+    jmp SDF_req
++   jmp SDF_ret
 SDF_commit:
     sep #$20
     .ACCU 8
@@ -672,113 +669,6 @@ MRA_done:
     .INDEX 16
     sec
     rtl
-.ENDS
-
-; Fighter CHR vblank budget.  A16 = bytes to transfer; C=1 when they fit
-; the current vblank with one line of setup slack.  X/Y and DP scratch are
-; untouched.  Bank 126 is full, so this one lives in the FastROM bank's free
-; section pool with the other late additions.
-.BANK 126 SLOT 0
-.ORGA $C640
-.SECTION "SprRoomFar" FORCE
-SprRoomFar:                             ; Y = side (0/2)
-    rep #$20
-    .ACCU 16
-    lda.w SP_COUNT,y
-    sta scr0
-    lda.w SP_KIND,y
-    and #$00FF.w
-    cmp #2.w
-    bne +
-    lda scr0                            ; MSU: prefix + payload read plus the
-    asl a                               ;   WRAM->VRAM write
-    clc
-    adc.w SP_PREFIX,y
-    bra ++
-+   lda scr0
-++  pha
-    stz.w RT_SPR_SCAN
-    sep #$20
-    .ACCU 8
-    lda.l $213F
-    lda.l $2137
-    lda.l $213D
-    sta.w RT_SPR_SCAN
-    rep #$20
-    .ACCU 16
-    pla
-    stz.w RT_SPR_LINES
-SDR_lines:
-    inc.w RT_SPR_LINES
-    sec
-    sbc #160.w
-    bcs SDR_lines
-    lda.w RT_SPR_SCAN
-    cmp #225.w
-    bcc SDR_no
-    lda.w RT_SPR_LINES
-    inc a                               ; one line for DMA setup
-    clc
-    adc.w RT_SPR_SCAN
-    cmp #260.w
-    bcs SDR_no
-SDR_ok:
-    lda #0.w
-    sta.w RT_SPR_REFUSED,y
-    sec
-    rtl
-    ; The same chunk is staged again next frame, and the present reaches this
-    ; point on the same scanline: a chunk that is a line too long would be
-    ; refused forever, and a staged MSU chunk also holds the voice queue (Dr.
-    ; Doom's intro never ended).  From the second refusal on send what fits.
-SDR_no:
-    lda.w RT_SPR_REFUSED,y
-    bne SDR_split
-    lda #1.w
-    sta.w RT_SPR_REFUSED,y
-SDR_refuse:
-    clc
-    rtl
-SDR_split:
-    lda.w RT_SPR_SCAN
-    cmp #225.w
-    bcc SDR_refuse
-    lda #257.w                          ; whole lines left, less the setup
-    sec
-    sbc.w RT_SPR_SCAN
-    bcc SDR_refuse
-    asl a                               ; * 160
-    asl a
-    asl a
-    asl a
-    asl a
-    sta scr0
-    asl a
-    asl a
-    clc
-    adc scr0
-    sta scr0
-    lda.w SP_KIND,y
-    and #$00FF.w
-    cmp #2.w
-    bne +
-    lda scr0                            ; MSU: prefix + 2 * payload
-    sec
-    sbc.w SP_PREFIX,y
-    bcc SDR_refuse
-    lsr a
-    and #$FFE0.w
-    cmp #256.w
-    bcc SDR_refuse
-    sta.w MS_SEEK_COUNT                 ; the port stops here (PORT_NEXT)
-    sta.w SP_COUNT,y
-    bra SDR_ok
-+   lda scr0
-    and #$FFE0.w
-    cmp #256.w
-    bcc SDR_refuse
-    sta.w SP_COUNT,y
-    bra SDR_ok
 .ENDS
 
 ; Clamp a staged MSU read so prefix + payload stays inside one 8 KiB

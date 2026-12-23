@@ -29,7 +29,7 @@
 .DEFINE SW_POSES    $52A8               ; .w per clip (20): pose in VRAM
 .DEFINE SW_RR       $52D0               ; next clip record to check
 .DEFINE SW_F        $52D2               ; .b framecnt at the last present
-                                    ; $52D4-52D7: RT_SPR_REFUSED (fight.asm)
+                                    ; $52D4-52D7: free
 .DEFINE SW_COL      $52D8
 .DEFINE SW_END      $52DA
 .DEFINE SW_T0       $52DC

@@ -279,11 +279,15 @@ def expand(rec):
     return bytes(out)
 
 
+SECTOR, PAGE = 512, 8192                # .msu read granularity
+
+
 class Reducer:
     """Collects one fighter's reduced CHR stream and compact records."""
 
     def __init__(self):
         self.tiles = bytearray()
+        self.free = []                  # bytes left at the end of each page
         self.records = []              # unique records only
         self.index = []                # sprite id -> unique record index
         self.by_key = {}               # (tiles, head, tail) -> record index
@@ -323,16 +327,31 @@ class Reducer:
             self.index.append(hit)
             return
         self.fitted += f < 1
-        # A pose's tiles must not straddle a 32 KiB .msu slice.
-        used = len(self.tiles) % 32768
-        if used + len(data) > 32768:
-            self.tiles += bytes(32768 - used)
+        first = self._place(data)
         self.by_key[key] = len(self.records)
-        self.records.append(
-            head + struct.pack("<H", len(self.tiles) // 32) + tail)
+        self.records.append(head + struct.pack("<H", first // 32) + tail)
         self.index.append(len(self.records) - 1)
-        self.tiles += data
         self.lost += lost
+
+    def _place(self, data):
+        """Store one pose's tiles; returns their offset in the set.
+
+        Every pose starts on a 512-byte sector and stays inside one 8 KiB
+        page of the SD2SNES data cache.  The engine seeks by sector and never
+        reads across a page: an unaligned pose wasted up to 511 bytes of the
+        frame's budget, and one that crossed a page took an extra seek.
+        """
+        size = len(data)
+        page = min((p for p, free in enumerate(self.free) if free >= size),
+                   key=lambda p: self.free[p], default=None)
+        if page is None:
+            page = len(self.free)
+            self.free.append(PAGE)
+            self.tiles += bytes(PAGE)
+        first = page * PAGE + PAGE - self.free[page]
+        self.tiles[first:first + size] = data
+        self.free[page] = (self.free[page] - size) // SECTOR * SECTOR
+        return first
 
     def blob_size(self):
         # One 2-byte pointer per sprite id, then the unique records.
