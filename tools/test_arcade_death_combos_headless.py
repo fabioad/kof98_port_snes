@@ -15,14 +15,21 @@ requires.  ``inputs`` is written by ``tools/run_death_combos.py``:
 The replay writes no memory after the setup.  Every HP drop must raise the
 combo counter, and the victim must end at 0 HP.
 
+The scripts were recorded when the arena was one screen wide, with a wall
+always in reach.  The stages are 768 px now and the camera carries the walls
+away, so the replay runs on a copy of the ROM whose camera stands still: it
+checks the combo mechanics, not the distance to the corner.
+
     python3 tools/test_arcade_death_combos_headless.py
     python3 tools/test_arcade_death_combos_headless.py --require-scripted
 """
 import argparse
 import json
 import os
+import re
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -48,6 +55,22 @@ def load_catalogue():
     return data
 
 
+def still_camera_rom(folder):
+    """Copy of the ROM with a camera step of zero (CAMT_step: adc -> lda)."""
+    rom = ROOT / "kof98-snes.sfc"
+    sym = re.search(r"^([0-9a-f]+) CAMT_step$",
+                    rom.with_suffix(".symfull").read_text(), re.M | re.I)
+    assert sym, "CAMT_step missing from kof98-snes.symfull"
+    at = int(sym[1], 16) - 0xC00000
+    data = bytearray(rom.read_bytes())
+    assert data[at:at + 3] == b"\x18\x65\x89", "CAMT_step: clc; adc camx"
+    data[at + 1] = 0xA5
+    out = Path(folder) / rom.name
+    out.write_bytes(data)
+    out.with_suffix(".msu").symlink_to(rom.with_suffix(".msu"))
+    return out
+
+
 def run_combo(rig, combo):
     """Replay one scripted combo -> combo_solver verify() result."""
     import death_combo_finder as dcf
@@ -69,7 +92,8 @@ def main(require_scripted):
     scripted = [c for c in data["combos"] if c.get("inputs")]
     missing = [c["id"] for c in data["combos"] if not c.get("inputs")]
     failures = []
-    rig = cs.Rig() if scripted else None
+    with TemporaryDirectory(prefix="death-combos-") as td:
+        rig = cs.Rig(still_camera_rom(td)) if scripted else None
     for combo in scripted:
         r = run_combo(rig, combo)
         if not r["pass"]:

@@ -27,6 +27,7 @@ CORE = "/usr/lib/x86_64-linux-gnu/libretro/snes9x_libretro.so"
 P1, P2 = 0x4000, 0x4040
 X, Y, VX, VY, STATE, HP, INVUL = 0, 2, 4, 6, 8, 16, 62
 S_HIT, S_DOWN, S_VTHROW = 9, 10, 77
+CAMX = 0x1089
 BTN_Y, BTN_X, UP, DOWN, LEFT, RIGHT = 1, 9, 4, 5, 6, 7
 
 # Fighters whose own CNS never protected them during the throw's flight,
@@ -153,11 +154,16 @@ def oniyaki(core, strong, jump, dist=40):
     core.buttons[0] = {DOWN, RIGHT, BTN_X if strong else BTN_Y}
     core.step(4)
     core.buttons[0] = set()
-    x0, far, hits, states = core.word(P2 + X) >> 8, 0, 0, set()
+
+    def at():
+        """x da vitima no cenario: a camera acompanha os lutadores."""
+        return (core.word(P2 + X) >> 8) + core.word(CAMX)
+
+    x0, far, hits, states = at(), 0, 0, set()
     hp = core.word(P2 + HP)
     for _ in range(150):
         core.step()
-        far = max(far, (core.word(P2 + X) >> 8) - x0)
+        far = max(far, at() - x0)
         states.add(core.ram[P2 + STATE])
         if core.word(P2 + HP) < hp:
             hits += 1

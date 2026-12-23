@@ -109,8 +109,10 @@ def whiff_case(core, select_state):
             seen = frame
             first_ttl = core.ram[base + 14]
             x, vx = core.word(base), core.word(base + 8)
-            if not 170 <= x <= 190:
-                raise AssertionError(f"p1-whiff: burst at x={x}, expected ~180")
+            x -= core.word(F_X) >> 8             # a camera anda: mede do Andy
+            if not 70 <= x <= 90:
+                raise AssertionError(f"p1-whiff: burst {x} px ahead, "
+                                     "expected ~80")
             if vx != 0:
                 raise AssertionError(f"p1-whiff: burst moves vx={vx}")
             if first_ttl > 12:

@@ -24,6 +24,7 @@ from test_counter_grab_headless import boot_select, enter_fight  # noqa: E402
 CORE = "/usr/lib/x86_64-linux-gnu/libretro/snes9x_libretro.so"
 F_STATE, F_X = 0x4008, 0x4000
 FP2 = 0x40
+CAMX = 0x1089
 DOWN, A = 5, 8                           # libretro down + SNES A (strong kick)
 SWEEP = 22                               # MUGEN 440
 HALF_SCREEN = 128
@@ -35,7 +36,7 @@ def sweep(core, select_state, p1x, p2x):
     core.put(F_X, p1x << 8)
     core.put(F_X + FP2, p2x << 8)
     core.step(20)
-    x0 = core.word(F_X)
+    x0, cam0 = core.word(F_X), core.word(CAMX)
     core.buttons[0] = {DOWN}
     core.step(6)
     core.buttons[0] = {DOWN, A}
@@ -45,7 +46,8 @@ def sweep(core, select_state, p1x, p2x):
     for _ in range(90):
         entered = entered or core.ram[F_STATE] == SWEEP
         core.step()
-    return x0, core.word(F_X), entered
+    # posicao no cenario: a camera acompanha o golpe
+    return x0, core.word(F_X) + (core.word(CAMX) - cam0 << 8), entered
 
 
 def main(core_path, rom):

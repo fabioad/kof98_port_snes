@@ -136,7 +136,7 @@ def smoke_side(c):
 
 def fighter_feet(c):
     side = smoke_side(c)
-    return c.word(0x4000 + side) >> 8, 190 - (c.word(0x4002 + side) >> 8)
+    return c.word(0x4000 + side) >> 8, 184 - (c.word(0x4002 + side) >> 8)
 
 
 def smoke_cells(c):

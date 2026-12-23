@@ -122,10 +122,6 @@ HR_room:
     .ACCU 8
     rtl
 
-; StageAnimTickFar reads the V counter itself and only writes the cells that
-; fit before the picture resumes; there is no separate byte budget to check.
-StageAnimPresentFar:
-    jml StageAnimTickFar
 VblankRoomFar:
     jsr VblankRoom
     rtl

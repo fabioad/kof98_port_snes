@@ -7,7 +7,8 @@ VRAM wrapped into $0000 and zeroed most of BG1/BG3, leaving the stage full of
 garbage.  This test forces JpnStreet (the animated-crowd stage), performs
 Kyo's super and watches BG1 CHR/map directly through libretro VRAM.
 
-Only the BG1 CHR is expected to stay byte-identical; its crowd animation
+The stage is streamed around the camera, so BG1 is compared with the model of
+tools/stage_n64_quant.py instead of a snapshot; its crowd animation
 also patches a handful of map cells, hence the small map allowance.
 """
 from pathlib import Path
@@ -22,6 +23,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from calibration.headless import Core
 from capture_pair_headless import tap, wait
+from test_stages_n64_headless import NAMES, check_vram, q
 
 CORE = Path("/usr/lib/x86_64-linux-gnu/libretro/snes9x_libretro.so")
 ROM = ROOT / "kof98-snes.sfc"
@@ -42,8 +44,6 @@ P2STATE = 0x4048
 DOWN, RIGHT, LEFT, X = 5, 7, 6, 9
 SYM_BIAS = 0xC00000
 VRAM_ID = 3
-BG1CHR = (0x0000, 0x2000)             # words
-BG1MAP = (0x4000, 0x4800)
 
 
 def stage0_rom(tmpdir: Path, stage=0) -> Path:
@@ -80,10 +80,6 @@ def qcf(core):
         core.step(3)
         core.buttons[0] = set()
         core.step(1)
-
-
-def diff_words(a, b, lo, hi):
-    return sum(1 for i in range(lo * 2, hi * 2, 2) if a[i:i + 2] != b[i:i + 2])
 
 
 def main():
@@ -131,7 +127,8 @@ def main():
             core.put(P1POW, 1000)
             core.step(20)
 
-            base = bytes(vram)
+            ref = q.Vram(NAMES[0])
+            check_vram(core, ref, bytes(vram), 0)
             qcf(core)
             core.buttons[0] = {X}
             core.step(2)
@@ -143,14 +140,12 @@ def main():
                 state = core.ram[P1STATE]
                 if not states or states[-1] != state:
                     states.append(state)
-                cur = bytes(vram)
-                chr_diff = diff_words(cur, base, *BG1CHR)
-                map_diff = diff_words(cur, base, *BG1MAP)
-                if chr_diff > 100 or map_diff > 400:
+                try:
+                    check_vram(core, ref, bytes(vram), tick)
+                except AssertionError as exc:
                     raise AssertionError(
-                        f"stage VRAM wiped at tick {tick}: chr_diff={chr_diff} "
-                        f"map_diff={map_diff} state={state} "
-                        f"p2={core.ram[P2STATE]} states={states}")
+                        f"stage VRAM wiped: {exc} state={state} "
+                        f"p2={core.ram[P2STATE]} states={states}") from exc
             print("PASS super move kept the stage VRAM intact",
                   "states", states, "ticks", 220)
         finally:

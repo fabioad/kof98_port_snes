@@ -23,6 +23,7 @@ from test_counter_grab_headless import boot_select, enter_fight  # noqa: E402
 
 CORE = "/usr/lib/x86_64-linux-gnu/libretro/snes9x_libretro.so"
 FP1, FP2 = 0x4000, 0x4040
+CAMX = 0x1089
 F_STATE, F_X, F_Y, F_VX, F_FACING, F_HP = 8, 0, 2, 4, 14, 0x10
 F_TFLAGS = 51
 F_GRAB = 52
@@ -67,6 +68,12 @@ def run_throw(core_path, rom, char, back, p1x=100, p2x=125):
         core.step(3)
         core.buttons[0] = set()
 
+        cam0 = core.word(CAMX)
+
+        def pan():
+            """Quanto a camera ja andou: soma da posicao no cenario."""
+            return core.word(CAMX) - cam0
+
         grabbed = False
         released = None
         facing = None
@@ -75,6 +82,7 @@ def run_throw(core_path, rom, char, back, p1x=100, p2x=125):
         x_at_release = None
         vx_at_release = None
         x_after = None
+        x_screen = None
         a_release = None
         a_after = None
         y_peak = 0
@@ -89,19 +97,20 @@ def run_throw(core_path, rom, char, back, p1x=100, p2x=125):
                 if facing & 0x8000:
                     facing -= 0x10000
                 flag_at_grab = core.ram[FP1 + F_TFLAGS]
-                x_at_grab = core.word(FP1) / 256.0
+                x_at_grab = core.word(FP1) / 256.0 + pan()
             if grabbed and s2 != 76 and released is None:
                 released = tick
-                x_at_release = core.word(FP2) / 256.0
+                x_at_release = core.word(FP2) / 256.0 + pan()
                 vx = core.word(FP2 + F_VX)
                 if vx & 0x8000:
                     vx -= 0x10000
                 vx_at_release = vx / 256.0
             if released is not None and tick == released + 20:
-                x_after = core.word(FP2) / 256.0
-                a_after = core.word(FP1) / 256.0
+                x_screen = core.word(FP2) / 256.0
+                x_after = core.word(FP2) / 256.0 + pan()
+                a_after = core.word(FP1) / 256.0 + pan()
             if released is not None and released == tick:
-                a_release = core.word(FP1) / 256.0
+                a_release = core.word(FP1) / 256.0 + pan()
             if released is not None:
                 y_peak = max(y_peak, core.word(FP2 + F_Y) / 256.0)
             dmg_peak = max(dmg_peak, 200 - core.word(FP2 + F_HP))
@@ -115,6 +124,7 @@ def run_throw(core_path, rom, char, back, p1x=100, p2x=125):
             "x_release": x_at_release,
             "vx_release": vx_at_release,
             "x_after": x_after,
+            "x_screen": x_screen,
             "a_release": a_release,
             "a_after": a_after,
             "y_peak": y_peak,
@@ -157,7 +167,7 @@ def check_char(core_path, rom, char):
     # require visible horizontal travel and a legal on-screen landing.
     assert abs(back["x_after"] - back["x_release"]) > 1.0, \
         f"{char} back victim did not slide horizontally ({back})"
-    assert 24.0 <= back["x_after"] <= 232.0, \
+    assert 24.0 <= back["x_screen"] <= 232.0, \
         f"{char} back victim left the stage ({back})"
     assert back["y_peak"] > 4.0, \
         f"{char} back victim never went airborne ({back})"
@@ -174,7 +184,7 @@ def check_char(core_path, rom, char):
         f"{char} mirror victim did not move away ({mirror})"
     assert abs(mirror["x_after"] - mirror["x_release"]) > 1.0, \
         f"{char} mirror victim did not slide horizontally ({mirror})"
-    assert 24.0 <= mirror["x_after"] <= 232.0, \
+    assert 24.0 <= mirror["x_screen"] <= 232.0, \
         f"{char} mirror victim left the stage ({mirror})"
 
     # Same animation and damage in both directions.

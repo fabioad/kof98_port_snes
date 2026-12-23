@@ -96,8 +96,8 @@ PROFILE_DEFINE := -D KOF_TINY
 CUSTOM_OBJECT := 1
 FIGHT_ENV := KOF_TINY=1
 else ifeq ($(STATIC_STAGES),1)
-# Test-only sweep of the PRO layout with every arcade-derived v2 stage clip
-# disabled.  It has its own generated tree/object because build_stages.py is
+# Test-only sweep of the PRO layout with every stage animation held on its
+# first pose.  It has its own generated tree/object because build_stages.py is
 # shared with the normal build; the final artifacts are moved aside by the
 # convenience target so they never overwrite the main kof98-snes pair.
 export ROMNAME := kof98-snes
@@ -169,9 +169,7 @@ FIGHT_GEN := $(GEN_DIR)/iori.chr $(GEN_DIR)/iori_pal.bin \
 	$(GEN_DIR)/portrait_pal.bin \
 	$(GEN_DIR)/spark.chr $(GEN_DIR)/spark_b.chr $(GEN_DIR)/spark_pal.bin $(GEN_DIR)/proj_pal.bin \
 	$(GEN_DIR)/spark.inc \
-	$(GEN_DIR)/stage_anim.inc $(GEN_DIR)/stage_anim_snes.inc \
 	$(GEN_DIR)/stages.inc $(GEN_DIR)/stages_tab.inc \
-	$(GEN_DIR)/stages_snes.inc $(GEN_DIR)/stages_snes_tab.inc \
 	$(GEN_DIR)/stgmods.inc \
 	$(GEN_DIR)/snes_defs.inc $(GEN_DIR)/snes_scale.inc $(GEN_DIR)/snes_banks.inc \
 	$(GEN_DIR)/voices.inc \
@@ -354,7 +352,7 @@ $(DD_END_GEN) &: tools/build_doom_ending.py tools/build_endings.py \
 # without this the object is not rebuilt when only those files change.
 # fight_bridge.asm also .INCLUDEs these, so they must be dependencies too:
 # editing one alone used to leave the old code in the ROM.
-src/snes/fight_bridge.obj: src/engine/fight.asm src/engine/team_order.asm src/engine/frame_present.asm src/engine/cmd_match.asm src/engine/cmd_simple.asm src/engine/msu_seek.asm src/engine/close_normals.asm src/engine/hitbox_overlay.asm src/engine/mrkarate.asm src/engine/cjending.asm src/engine/jlending.asm src/engine/ddending.asm src/engine/mrkarate_combat.asm src/engine/super_lock.asm src/engine/thunder.asm src/engine/msu_intro.asm src/engine/msu_opening.asm src/engine/voice_queue.asm src/engine/menucore.asm src/engine/menus.asm src/engine/options.asm src/engine/select_far.asm src/engine/fast_paths.asm src/engine/fighter_scale.asm src/engine/sel_nomsu.asm $(FIGHT_GEN) \
+src/snes/fight_bridge.obj: src/engine/fight.asm src/engine/stage_stream.asm src/engine/team_order.asm src/engine/frame_present.asm src/engine/cmd_match.asm src/engine/cmd_simple.asm src/engine/msu_seek.asm src/engine/close_normals.asm src/engine/hitbox_overlay.asm src/engine/mrkarate.asm src/engine/cjending.asm src/engine/jlending.asm src/engine/ddending.asm src/engine/mrkarate_combat.asm src/engine/super_lock.asm src/engine/thunder.asm src/engine/msu_intro.asm src/engine/msu_opening.asm src/engine/voice_queue.asm src/engine/menucore.asm src/engine/menus.asm src/engine/options.asm src/engine/select_far.asm src/engine/fast_paths.asm src/engine/fighter_scale.asm src/engine/sel_nomsu.asm $(FIGHT_GEN) \
 	$(MK_SMOKE_GEN) $(CJ_END_GEN) $(JL_END_GEN) $(DD_END_GEN) $(wildcard src/gen_menu/*) $(wildcard src/gen_menu/intro/*)
 
 
@@ -375,11 +373,11 @@ $(FIGHT_GEN) &: $(wildcard tools/*.json tools/arcade_combat.py tools/calibration
 	$(wildcard assets/characters/cj/cj.cns assets/characters/cj/cj.def assets/characters/cj/pals/pl[123].act) src/engine/menucore.asm \
 	tools/extract_yamibarai_art.py $(wildcard assets/projectiles/*.png) \
 	Makefile.pvsnes $(wildcard Makefile.hi Makefile.old Makefile.mid) \
-	tools/build_stages.py tools/build_stage_anim_snes.py tools/build_hud_arcade.py tools/sff.py tools/build_endings.py \
+	tools/build_stages.py tools/stage_n64_quant.py tools/stage_requant.py tools/build_hud_arcade.py tools/sff.py tools/build_endings.py \
 	tools/kana_charset.py tools/build_kana_font.py assets/fonts/kana8.chr \
 	$(wildcard assets/survival_ending/*.png) \
 	$(wildcard assets/characters/*/*.snd) \
-	$(wildcard assets/stages/stages_n64/arcade/* assets/stages/stages_n64/snes/*) \
+	$(wildcard assets/stages/stages_n64/wide/*) \
 	assets/video/opening_n64/opening.opn assets/video/select_title/kof98_title.m1vid \
 	assets/characters/Iori-KOF98/Iori.sff assets/characters/Iori-KOF98/Iori.air \
 	assets/characters/Iori-KOF98/Iori_SNES.cns assets/characters/Iori-KOF98/Iori_SNES.cmd \
@@ -533,19 +531,6 @@ mid-clean:
 # build/kof98-arcade-static while leaving the root untouched for the main build.
 STATIC_OUT := build/kof98-arcade-static
 STATIC_TMP := /tmp/kof98-stages-static.tmp
-STATIC_PNG_DIR := assets/stages/stages_v2_static_256
-
-# When STATIC_STAGES=1, crop arcade PNGs to 256-wide (SNES viewport)
-# before running build_stages.py.  This keeps the 3-palette/15-colour quantizer
-# working on the correct viewport width while still disabling animation clips.
-ifeq ($(STATIC_STAGES),1)
-  $(STATIC_PNG_DIR): assets/stages/stages_v2/*.png
-	@mkdir -p $(STATIC_PNG_DIR)
-	@python3 -c \"\nimport glob, os\nfrom PIL import Image\nfor f in sorted(glob.glob('assets/stages/stages_v2/KOF98-*.png')):\n    img = Image.open(f)\n    cropped = img.crop((0, 0, 256, 224))\n    cropped.save(os.path.join('$(STATIC_PNG_DIR)', os.path.basename(f)))\nprint('Cropped PNGs ready')\n\"\n
-
-# Override PNG_DIR for build_stages.py when STATIC_STAGES=1
- export PNG_DIR_OVERRIDE := $(STATIC_PNG_DIR)
-endif
 
 arcade-static:
 	@# One shell for the whole dance: a per-line $$$$ (PID) would name a
@@ -594,7 +579,6 @@ arcade-anim512-clean:
 arcade-static-clean:
 	rm -rf $(STATIC_OUT)
 	rm -rf $(STATIC_TMP) 2>/dev/null || true
-	rm -rf $(STATIC_PNG_DIR)
 
 old:
 	@$(MAKE) -f Makefile.pvsnes OLD=1

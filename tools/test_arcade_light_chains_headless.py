@@ -57,6 +57,9 @@ def run(core, baseline, name, first, second, crouch_first, crouch_second,
     print(f"PASS {name}: hits={hits} transitions={transitions[:5]}", flush=True)
 
 
+CAMX = 0x1089
+
+
 def main():
     core = Core(CORE, str(ROOT / "kof98-snes.sfc"))
     try:
@@ -83,7 +86,7 @@ def main():
             core.put(F_X + 0x40, 100 << 8)
             core.step(20)
             life = core.word(F_HP + 0x40)
-            start_x = core.word(F_X + 0x40)
+            start_x = core.word(F_X + 0x40) + (core.word(CAMX) << 8)
             core.buttons[0] = {button}
             core.step(2)
             core.buttons[0] = set()
@@ -94,7 +97,9 @@ def main():
                 if new_life < life:
                     hits += 1
                 life = new_life
-            push = (core.word(F_X + 0x40) - start_x) / 256
+            # posicao no cenario: a camera acompanha os lutadores
+            push = (core.word(F_X + 0x40) + (core.word(CAMX) << 8)
+                    - start_x) / 256
             assert hits == 1 and abs(push - expected) <= tolerance, (
                 name, hits, push, target)
             print(f"PASS {name}: one hit, {push:.1f}px pushback", flush=True)

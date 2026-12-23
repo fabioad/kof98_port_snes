@@ -150,7 +150,11 @@ def main():
         core.buttons[0] = set()
         wait(core, lambda: core.word(GS) in (1, 4), 'survivor fight')
         count = core.ram[0x4F3C]
-        assert cj in core.ram[0x4F00:0x4F00 + count]
+        # Orochi e um do trio entram no lugar de dois sorteados
+        # (SurvOrochiInjectFar): so esses dois podem faltar, CJ ou nao.
+        listed = set(core.ram[0x4F00:0x4F00 + count])
+        pool = {i for i, h in enumerate(hidden[1].split(',')) if h == '0'}
+        assert cj in pool and len(pool - listed) <= 2, pool - listed
     finally:
         core.close()
     print('PASS CJ: selection, CPU pools, Survivor, dodges, dashes, specials and supers')

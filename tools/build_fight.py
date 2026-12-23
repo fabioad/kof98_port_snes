@@ -22544,8 +22544,8 @@ def emit_newchars_inc(new_keys, msu_slices):
                  [(85, 0x8000, 0x10000), (86, 0x8000, 0x10000),
                   (87, 0x8000, 0x10000), (117, 0, 0x10000),
                   (125, 0x6F00, 0x8000),
-                  # 16 KiB holes in 64-125 for build_stages.py's five
-                  # remaining stage sections; each bank keeps 48 KiB.
+                  # 16 KiB holes in 64-125 for build_stages.py's
+                  # stage sections; each bank keeps 48 KiB.
                   (70, 0, 0x4000), (71, 0, 0x4000), (72, 0, 0x4000),
                   (73, 0, 0x4000), (74, 0, 0x4000)]
     # The FIGHTER SCALE = SNES sections are reserved later, once their exact
@@ -23082,10 +23082,7 @@ def emit_newchars_inc(new_keys, msu_slices):
 # records).
 SNES_WINDOWS = [
     (18, 0x3600, 0x10000), (19, 0x3300, 0x10000),
-    # Bank 20's top belongs to build_stage_anim_snes.py: StgAnimSnesI3 opens
-    # at $A300 and runs to the end of the bank, so the reduced clips stop
-    # there.  Without the cap the packer lands them on top of the stage art.
-    (20, 0x3300, 0xA300),
+    (20, 0x3300, 0x10000),
     (21, 0x6800, 0x10000), (24, 0x8D00, 0x10000), (26, 0x3800, 0x10000),
     (88, 0x3600, 0x10000),
     (108, 0, 0x8000), (109, 0, 0x8000), (110, 0, 0x8000), (111, 0, 0x8000),
@@ -23720,11 +23717,6 @@ if __name__ == "__main__":
     # HI build never writes stage tables over the 0.81 data.
     build_stages.OUT = OUT
     build_stages.build()
-    # FIGHTER SCALE = SNES clip pools/descriptors, rebuilt on the SNES grid
-    # from the arcade anim JSON (writes gen_fight/stage_anim_snes.inc).
-    import build_stage_anim_snes
-    build_stage_anim_snes.OUT = OUT
-    build_stage_anim_snes.emit()
     build_hud()
     build_portraits()
     from build_mrkarate_scene import build as build_karate_scene

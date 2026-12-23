@@ -22,6 +22,7 @@ from test_counter_grab_headless import boot_select, enter_fight  # noqa: E402
 CORE = "/usr/lib/x86_64-linux-gnu/libretro/snes9x_libretro.so"
 FP1, FP2 = 0x4000, 0x4040
 F_X, F_Y, F_VY, F_STATE, F_HP = 0, 2, 6, 8, 0x10
+CAMX = 0x1089
 COMBO = 0x4FC0
 DOWN, RIGHT = 5, 7
 X_BTN, Y_BTN = 9, 1
@@ -58,7 +59,8 @@ def run(core, select_state, char, button, distance, air_height=None):
         core.step(2)
 
     hp0 = core.word(FP2 + F_HP)
-    x0 = core.word(FP2 + F_X)
+    # posicao no cenario: a camera acompanha os lutadores
+    x0 = core.word(FP2 + F_X) + (core.word(CAMX) << 8)
     qcf(core, button)
 
     peak = 0
@@ -74,7 +76,7 @@ def run(core, select_state, char, button, distance, air_height=None):
         peak = max(peak, core.ram[COMBO])
         p1_states.add(core.ram[FP1 + F_STATE])
         max_y = max(max_y, core.word(FP2 + F_Y) >> 8)
-        max_x = max(max_x, core.word(FP2 + F_X))
+        max_x = max(max_x, core.word(FP2 + F_X) + (core.word(CAMX) << 8))
         state = core.ram[FP2 + F_STATE]
         if not states or states[-1] != state:
             states.append(state)

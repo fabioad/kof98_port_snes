@@ -1,36 +1,38 @@
 #!/usr/bin/env python3
-"""Quantiza os cenarios de assets/stages/stages_n64/frames para o SNES.
+"""Prepara os cenarios de 768 px (stages_n64/frames) para o SNES.
 
 Entrada: os 8 quadros RGB555 de cada cenario (tools/import_n64_stages.py).
-Saida, versionada e lida direto pelo build (tools/build_stages.py e
-tools/build_stage_anim_snes.py), em stages_n64/arcade e stages_n64/snes:
+Saida, versionada e lida direto pelo build (tools/build_stages.py), em
+stages_n64/wide:
 
-  <nome>.chr       tiles 4bpp de BG1 $0000 (arcade <=512, SNES 321)
-  <nome>.map       64x32 palavras, dois planos de 32x32
-  <nome>.pal       3 paletas BGR555 (BG 2-4)
-  <nome>.pool.chr  tiles 704+ (arcade <=160, SNES <=128)
-  <nome>.json      clipes: ticks + celulas [indice do mapa, palavra por pose]
-  <nome>.png       pose 0 ja quantizada, so para conferencia/ordem
+  <nome>.chr       tiles 4bpp fixos, na ordem em que as colunas os pedem
+  <nome>.anim.chr  tiles 4bpp das animacoes, uma pose atras da outra
+  <nome>.pal       4 paletas BGR555 (BG 2, 3, 4 e 7)
+  <nome>.json      mapa, cargas por coluna e clipes (ver build())
+  <nome>.png       pose 0 ja quantizada, so para conferencia e ordem
 
-As poses animadas reservam ate KINDS[...].poses tiles e o fundo fica com todo o
-resto de chr + pool: as celulas so guardam palavras de tilemap, que podem
-apontar para qualquer tile residente, e um tile fixo pode morar no pool.  (Num
-orcamento unico o redutor fundia primeiro as poses quase iguais, e brilhos de
-agua e luzes paravam de piscar.)  A reducao e o k-medoids em OKLab de tools/stage_requant.py (uma 4a paleta foi medida e nao reduz o
-erro: o gargalo sao os tiles).
+A VRAM do BG1 tem 672 tiles e o cenario usa ate 2112 (96 x 22), entao ela e um
+anel: ficam carregadas WIN colunas em volta da camera, e a coluna que entra
+traz os tiles que faltam.  Tudo e resolvido aqui: um tile vive do ponto em que
+a sua primeira coluna entra na janela ate a saida da ultima, e recebe um lugar
+fixo na VRAM durante esse intervalo.  O motor so copia as listas prontas.
+Quando uma janela pede tiles demais, os mais parecidos dela sao fundidos.
 
-Geometria.  O chao do port N64 e a linha 200 e o daqui (GROUND_Y) e 190: a
-arte sobe 8 px (uma linha inteira de tiles, para nao desalinhar a pixel art)
-e a ultima linha de tiles e repetida embaixo (a China desce; ver RAISES).  A arte tem 320 px e a camera
-anda 64 (ShakeScrollFar), entao as colunas 40-63 do mapa so aparecem no
-tremor de tela; sao preenchidas espelhando as bordas, sem gastar tiles.
-O conjunto SNES e a mesma arte a 0,878 (281x197).
+As animacoes trocam o CHR no lugar (o mapa nao muda), em blocos contiguos de
+ate CLIP tiles.  O teto de tiles animados por janela segue o que o vblank
+consegue enviar em um periodo do original.
+
+Geometria: a imagem ocupa as linhas 32 a 207 da tela (barra preta de 32 em
+cima e de 16 embaixo).  O chao do port N64 e a linha 200 da arte e o daqui e a
+184 da tela (GROUND_Y): a arte sobe 16 px.  A China sobe so 2 (UP): no arcade
+a borda da frente do barco cobre os pes, mas aqui o BG1 fica atras dos
+lutadores e, com a borda na altura dos pes, eles pareciam flutuar fora do
+barco.  Assim os pes caem no meio do conves e a borda fica abaixo deles.
 
 Uso: python3 tools/stage_n64_quant.py [--jobs N] [--gif DIR] [NOME ...]
 """
 import json
 import os
-import struct
 import sys
 import time
 
@@ -42,205 +44,178 @@ import stage_requant as rq                                   # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 BASE = os.path.join(ROOT, "assets/stages/stages_n64")
-SRC_W, SRC_H, NF = 320, 224, 8
-RAISE = 8                       # linhas que a arte sobe (chao 200 -> 192)
-# China: a borda da frente do barco cobre os pes no arcade, mas aqui BG1 fica
-# sempre atras dos lutadores.  Descendo a arte, a borda cai 8 px abaixo dos
-# pes e eles ficam no conves, nao do lado de fora do casco.
-RAISES = {"KOF98-ChinaStage": -8}
-SNES_W, SNES_H = 281, 197       # 320x224 * 0,878
-DYN_BASE = 704
-BG_PAL = 2
-SLOTS = 8                       # relogios de clipe do motor
+OUT = os.path.join(BASE, "wide")
+SRC_W, SRC_H, NF = 768, 224, 8
+TOP, ROWS, COLS = 32, 22, 96    # linhas da tela, linhas e colunas de tiles
+UP = {"KOF98-ChinaStage": 2}    # linha da arte = linha da tela + UP
+UP_DEFAULT = 16
+WIN = 35                        # colunas carregadas (33 visiveis + 2)
+SLOTS = list(range(0, 512)) + list(range(704, 864))
+BG_PALS = (2, 3, 4, 7)
+NCOL = 15
+CLIP = 16                       # tiles por bloco de animacao (512 B)
+CLIP_SPAN = 8                   # colunas que um bloco pode cobrir
 CHROMA = 2.2                    # peso da croma ao escolher as paletas
+VIVID = 4.0                     # peso extra de um tile de cor viva (o carro
+                                # amarelo da rua some na media do asfalto)
 NOISE = 0.012                   # RMS OKLab abaixo disto nao e movimento
-STICKY = 1.15                   # reusar a palavra de outra pose da celula
+CHUNK = 512                     # tiles por secao da ROM (16 KiB)
+# Mesma arte com outra iluminacao: os tiles sao os mesmos, so mudam as cores.
+# As duas sao quantizadas juntas.
+TWIN = {"KOF98-USAWharfStage": "KOF98-USAWharfStage-B"}
 
-KINDS = {
-    #          chr  pool celulas poses tile vazio
-    "arcade": (512, 160, 160, 160, False),
-    "snes":   (320, 128, 144, 112, True),
-}
+
+def anim_room(period):
+    """Tiles animados que cabem numa janela: ~10 por quadro do periodo."""
+    return min(96, 10 * period)
 
 
 # -------------------------------------------------------------- entrada --
-def load_frames(name, kind):
-    """-> (8, H, W, 3) uint8 com H e W multiplos de 8."""
+def load_frames(name):
     a = np.asarray(Image.open(os.path.join(BASE, "frames", name + ".png"))
                    .convert("RGB")).reshape(NF, SRC_H, SRC_W, 3)
-    up = RAISES.get(name, RAISE)
-    a = np.concatenate([a[:, up:], a[:, -up:]] if up > 0
-                       else [a[:, :-up], a[:, :up]], 1)
-    if kind == "arcade":
-        return a
-    out = np.stack([np.asarray(Image.fromarray(f).resize(
-        (SNES_W, SNES_H), Image.BOX)) for f in a])
-    ph, pw = -SNES_H % 8, -SNES_W % 8
-    return np.pad(out, ((0, 0), (0, ph), (0, pw), (0, 0)), mode="edge")
+    y = TOP + UP.get(name, UP_DEFAULT)
+    return a[:, y:y + ROWS * 8]
 
 
-# ---------------------------------------------------- escolha das celulas --
-def components(mask):
-    """Componentes 8-conexos -> lista de listas de (ty, tx)."""
-    left = set(zip(*(v.tolist() for v in np.nonzero(mask))))
-    out = []
-    while left:
-        todo = [left.pop()]
-        comp = []
-        while todo:
-            y, x = todo.pop()
-            comp.append((y, x))
-            for dy in (-1, 0, 1):
-                for dx in (-1, 0, 1):
-                    n = (y + dy, x + dx)
-                    if n in left:
-                        left.remove(n)
-                        todo.append(n)
-        out.append(sorted(comp))
-    return sorted(out)
+def to_tiles(frames):
+    """(8,H,W,3) -> (ROWS, COLS, 8, 64, 3) em OKLab."""
+    lab = rq.srgb_to_oklab(frames)
+    t = lab.reshape(NF, ROWS, 8, COLS, 8, 3).transpose(1, 3, 0, 2, 4, 5)
+    return t.reshape(ROWS, COLS, NF, 64, 3).astype(np.float32)
 
 
-def pick_cells(motion, limit):
-    """Celulas que animam, no maximo `limit`.
-
-    Corta primeiro as de menor movimento; assim um elenco grande perde os
-    pixels que quase nao mudam, e nao um personagem inteiro."""
-    mask = motion > NOISE
-    if mask.sum() > limit:
-        cut = np.sort(motion[mask])[::-1][limit - 1]
-        mask = motion >= cut
-    return mask
-
-
-def pack_groups(comps, bins):
-    """Distribui os componentes em ate `bins` clipes de tamanho parecido.
-
-    Um personagem fica inteiro no mesmo clipe, para a troca de pose dele
-    terminar junta; so um componente maior que a media e fatiado."""
-    total = sum(len(c) for c in comps)
-    size = max(24, -(-total // bins))
-    parts = []
-    for c in comps:
-        c = sorted(c, key=lambda p: (p[1], p[0]))
-        n = -(-len(c) // size)
-        parts += [c[i * len(c) // n:(i + 1) * len(c) // n] for i in range(n)]
-    out = [[] for _ in range(bins)]
-    for p in sorted(parts, key=len, reverse=True):
-        min(out, key=len).extend(p)
-    out = [sorted(b) for b in out if b]
-    assert max((len(b) for b in out), default=0) <= 255
-    return out
+# ------------------------------------------------------------- paletas --
+def kmeans(pts, k, rng, iters=25):
+    pick = [int(rng.integers(len(pts)))]
+    d = ((pts - pts[pick[0]]) ** 2).sum(1)
+    for _ in range(1, k):
+        s = d.sum()
+        pick.append(int(rng.choice(len(pts), p=d / s) if s > 0
+                        else rng.integers(len(pts))))
+        d = np.minimum(d, ((pts - pts[pick[-1]]) ** 2).sum(1))
+    c = pts[pick].copy()
+    for _ in range(iters):
+        a = dist(pts, c).argmin(1)
+        n = np.bincount(a, minlength=k)
+        new = np.stack([np.bincount(a, pts[:, i], k)
+                        for i in range(pts.shape[1])], 1)
+        ok = n > 0
+        new[ok] /= n[ok, None]
+        new[~ok] = c[~ok]
+        if np.allclose(new, c, atol=1e-5):
+            break
+        c = new.astype(np.float32)
+    return c
 
 
-# ---------------------------------------------------------- quantizacao --
-def design_palettes(lab_t, npal=3, ncol=15, starts=6, rounds=8):
-    """Tiles (N,64,3) em OKLab -> paletas (lab, rgb) de npal x ncol cores.
+def dist(a, b):
+    return np.maximum((a * a).sum(1)[:, None] - 2 * a @ b.T
+                      + (b * b).sum(1)[None], 0)
 
-    Como rq.design_palettes, mas com a croma pesando CHROMA vezes: em OKLab
-    puro uma cor viva de area pequena (o Fusca amarelo do Japao) era trocada
-    por mais um tom neutro.  Tenta `starts` inicios e fica com o de menor
-    erro, porque o agrupamento cai facil em minimos locais."""
-    scale = np.array([1, CHROMA, CHROMA], np.float32)
-    x = lab_t * scale
+
+def snap(lab):
+    """Cores (N, 3v) -> (rgb, lab) RGB555 exatas, por versao."""
+    rgb, out = [], []
+    for v in range(lab.shape[1] // 3):
+        c, cl = rq.snap555(lab[:, v * 3:v * 3 + 3])
+        rgb.append(c)
+        out.append(cl)
+    return np.stack(rgb), np.concatenate(out, 1).astype(np.float32)
+
+
+def design_palettes(tiles, weight, starts=5, rounds=8):
+    """Tiles (N,64,3v) -> (npal, 15, 3v) lab e (npal, v, 15, 3) rgb."""
+    nd = tiles.shape[2]
+    scale = np.tile([1, CHROMA, CHROMA], nd // 3).astype(np.float32)
+    x = tiles * scale
+    flat = x.reshape(-1, nd)
+    vivid = np.hypot(tiles[:, :, 1::3], tiles[:, :, 2::3]).mean((1, 2))
+    weight = weight * (1 + VIVID * np.clip((vivid - .08) / .06, 0, 1))
     best = None
     for start in range(starts):
         rng = np.random.default_rng(start)
-        means = x.mean(1)
-        cent = rq.kmeans(means, npal, seed=start)
-        grp = ((means[:, None] - cent[None]) ** 2).sum(-1).argmin(1)
+        # media e desvio: separa tiles pela cor e pelo contraste
+        feat = np.concatenate([x.mean(1), x.std(1)], 1)
+        grp = dist(feat, kmeans(feat, len(BG_PALS), rng)).argmin(1)
         err = np.zeros(len(x))
         for _ in range(rounds):
             lab, rgb = [], []
-            for p in range(npal):
-                pts = x[grp == p].reshape(-1, 3)
-                if not len(pts):                # grupo vazio: piores tiles
-                    pts = x[np.argsort(-err)[:64]].reshape(-1, 3)
-                if len(pts) > 12000:
-                    pts = pts[rng.choice(len(pts), 12000, replace=False)]
-                c, cl = rq.snap555(rq.kmeans(pts, ncol, seed=start + p)
-                                   / scale)
+            for p in range(len(BG_PALS)):
+                own = np.flatnonzero(grp == p)
+                if not len(own):
+                    own = np.argsort(-err)[:64]
+                w = np.repeat(weight[own], 64).astype(float)
+                pts = x[own].reshape(-1, nd)
+                pts = pts[rng.choice(len(pts), 16000, p=w / w.sum())]
+                c, cl = snap(kmeans(pts, NCOL, rng) / scale)
                 rgb.append(c)
                 lab.append(cl)
-            e = np.stack([rq.quant_err(x, cl * scale) for cl in lab], 1)
+            e = np.stack([dist(flat, cl * scale).min(1).reshape(-1, 64)
+                          .sum(1) for cl in lab], 1)
             grp, err = e.argmin(1), e.min(1)
-            if best is None or err.sum() < best[0]:
-                best = (err.sum(), np.stack(lab), np.stack(rgb))
+            tot = float((err * weight).sum())
+            if best is None or tot < best[0]:
+                best = (tot, np.stack(lab), np.stack(rgb))
     return best[1], best[2]
 
 
-def quantize(frames, k, limit, kpose):
-    """-> (med, pal_rgb, words[th][tw][8] = (medoid, flip, paleta), mask)."""
-    th, tw = frames.shape[1] // 8, frames.shape[2] // 8
-    lab = rq.srgb_to_oklab(frames)
-    t = lab.reshape(NF, th, 8, tw, 8, 3).transpose(1, 3, 0, 2, 4, 5)
-    t = t.reshape(th, tw, NF, 64, 3)
-    motion = np.sqrt(((t - t[:, :, :1]) ** 2).sum(-1).mean(-1)).max(2)
-    mask = pick_cells(motion, limit)
+# ------------------------------------------------------------ animacao --
+def pick_cells(motion, room):
+    """Celulas que animam, sem passar de `room` em nenhuma janela.
 
-    # Tiles distintos do fundo (pose 0 das celulas fixas) e das poses.
-    items, where, index = [], {}, {}
-    for moving in (False, True):
-        for ty, tx in zip(*(v.tolist() for v in np.nonzero(mask == moving))):
-            for f in range(NF if moving else 1):
-                key = (moving, t[ty, tx, f].tobytes())
-                if key not in index:
-                    index[key] = len(items)
-                    items.append(t[ty, tx, f])
-                where[ty, tx, f] = index[key]
-        if not moving:
-            nfix = len(items)
-    lab_t = np.stack(items)
-    n = len(lab_t)
-    weight = np.zeros(n, np.float32)        # em quantas celulas aparece
-    for ty in range(th):
-        for tx in range(tw):
-            for i in {where[ty, tx, f] for f in range(NF if mask[ty, tx]
-                                                      else 1)}:
-                weight[i] += 1
+    Corta primeiro as de menor movimento; assim um elenco grande perde os
+    pixels que quase nao mudam, e nao um personagem inteiro."""
+    mask = np.zeros_like(motion, bool)
+    use = np.zeros(COLS, int)           # animadas por coluna
+    for i in np.argsort(-motion, axis=None, kind="stable"):
+        ty, tx = divmod(int(i), COLS)
+        if motion[ty, tx] <= NOISE:
+            break
+        use[tx] += 1
+        lo = max(0, tx - WIN + 1)
+        if max(use[a:a + WIN].sum() for a in range(lo, tx + 1)) > room:
+            use[tx] -= 1
+        else:
+            mask[ty, tx] = True
+    return mask
 
-    # Paletas: todas as fixas e, das animadas, a pose 0 e a mais distante.
-    sel = set()
-    for ty in range(th):
-        for tx in range(tw):
-            sel.add(where[ty, tx, 0])
-            if mask[ty, tx]:
-                d = ((t[ty, tx] - t[ty, tx, 0]) ** 2).sum((1, 2))
-                sel.add(where[ty, tx, int(d.argmax())])
-    pal_lab, pal_rgb = design_palettes(lab_t[sorted(sel)], rq.NPAL)
-    kpose = min(kpose, n - nfix)
-    med, arg = [], []
-    for lo, hi, room in ((0, nfix, k - kpose), (nfix, n, kpose)):
-        if hi > lo:
-            rq.NT = hi - lo                 # global de stage_requant
-            m, a, _ = rq.reduce_tiles(lab_t[lo:hi], pal_lab, k=room, iters=40,
-                                      weights=weight[lo:hi])
-            a[:, 0] += sum(map(len, med))
-            med.append(m)
-            arg.append(a)
-    med, arg = np.concatenate(med), np.concatenate(arg)
 
-    # Palavra por celula/pose, com histerese: se uma pose anterior da mesma
-    # celula ja serve quase tao bem, fica a palavra dela.  Evita que pixels
-    # parados cintilem entre dois medoides e poupa escritas de VRAM.
-    def err(src, a):
-        m, f, p = a
-        return float(((src - pal_lab[p][med[m][rq.PERM[f]]]) ** 2).sum())
-    words = {}
-    for ty in range(th):
-        for tx in range(tw):
-            if not mask[ty, tx]:
-                words[ty, tx] = [tuple(arg[where[ty, tx, 0]].tolist())] * NF
-                continue
-            seq = []
-            for f in range(NF):
-                src = t[ty, tx, f]
-                own = tuple(arg[where[ty, tx, f]].tolist())
-                e0 = err(src, own)
-                old = min(set(seq), key=lambda a: err(src, a), default=own)
-                seq.append(old if err(src, old) <= e0 * STICKY + 1e-3
-                           else own)
-            words[ty, tx] = seq
-    return med, pal_rgb, words, mask, t, pal_lab
+# ---------------------------------------------------------- intervalos --
+def spans(cols):
+    """Colunas em que um tile aparece -> intervalos [a, b] que o mantem na
+    VRAM (um buraco menor que a janela nao o derruba)."""
+    out = []
+    for c in sorted(cols):
+        if out and c - out[-1][1] < WIN:
+            out[-1][1] = c
+        else:
+            out.append([c, c])
+    return out
+
+
+def live(a, b):
+    """Primeira e ultima posicao da janela em que [a, b] esta carregado."""
+    return max(0, a - WIN + 1), min(COLS - WIN, b)
+
+
+def usage(objs):
+    """objs [(a, b, n)] -> tiles usados em cada posicao da janela."""
+    use = np.zeros(COLS - WIN + 1, int)
+    for a, b, n in objs:
+        lo, hi = live(a, b)
+        use[lo:hi + 1] += n
+    return use
+
+
+FLIP = rq.PERM                          # (4, 64): nada, H, V, HV
+
+
+def canon(px):
+    """Indices (64,) -> (chave igual para as 4 viradas, virada)."""
+    k = [px[FLIP[f]].tobytes() for f in range(4)]
+    f = min(range(4), key=lambda i: k[i])
+    return k[f], f                      # px[FLIP[f]] = chave; vale ida e volta
 
 
 def tile4bpp(px):
@@ -251,150 +226,372 @@ def tile4bpp(px):
             + np.stack([pl[2], pl[3]], 1).tobytes())
 
 
-def map_index(ty, tx):
-    return (tx // 32) * 1024 + ty * 32 + tx % 32
+def merge(tiles, cells, src, pal_lab, fixed, cap):
+    """Funde tiles ate nenhuma janela passar de cap[posicao].
+
+    tiles: chave -> indices; cells: (ty,tx) -> [chave, virada, paleta]."""
+    merged = 0
+    while True:
+        cols = {}
+        for (_ty, tx), (k, _f, _p) in cells.items():
+            cols.setdefault(k, set()).add(tx)
+        objs = [(a, b, 1) for c in cols.values() for a, b in spans(c)]
+        over = usage(objs) + fixed - cap
+        at = int(over.argmax())
+        if over[at] <= 0:
+            return merged
+        inside = [k for k, c in cols.items()
+                  if any(at <= x < at + WIN for x in c)
+                  or any(lo <= at <= hi for lo, hi in
+                         (live(a, b) for a, b in spans(c)))]
+        # candidatos: todo tile da janela, nas 4 viradas e 4 paletas
+        px = np.stack([tiles[k] for k in inside])
+        cand = np.concatenate([pal_lab[p][px[:, FLIP[f]]].reshape(len(px), -1)
+                               for f in range(4)
+                               for p in range(len(BG_PALS))])
+        owner = {k: i for i, k in enumerate(inside)}
+        own, users = [], {}
+        for c, (k, f, p) in cells.items():
+            if k in owner:
+                users.setdefault(k, []).append(c)
+        cost = np.zeros((len(inside), len(inside)), np.float32)
+        how = {}
+        for k, cs in users.items():
+            i = owner[k]
+            s = np.stack([src[c] for c in cs]).reshape(len(cs), -1)
+            d = dist(s, cand).reshape(len(cs), -1, len(inside))
+            how[i] = (cs, d.argmin(1))
+            m = d.min(1)
+            cost[i] = m.sum(0) - m[:, i].sum()
+        np.fill_diagonal(cost, np.inf)
+        busy, left = set(), int(over[at])
+        for i, j in zip(*np.unravel_index(np.argsort(cost, axis=None)[:20000],
+                                          cost.shape)):
+            if left <= 0:
+                break
+            if i in busy or j in busy:
+                continue
+            cs, best = how[i]
+            for n, c in enumerate(cs):
+                f, p = divmod(int(best[n, j]), len(BG_PALS))
+                cells[c] = [inside[j], f, p]
+            busy |= {i, j}
+            left -= 1
+            merged += 1
 
 
-def build(name, kind, period):
-    nchr, npool, limit, kpose, blank = KINDS[kind]
-    frames = load_frames(name, kind)
-    med, pal_rgb, cells, mask, t, pal_lab = quantize(frames, nchr + npool,
-                                                     limit, kpose)
-    th, tw = mask.shape
+# ------------------------------------------------------------- alocacao --
+def allocate(statics, clips):
+    """Um lugar fixo na VRAM por objeto, durante o seu intervalo.
 
-    # Numera os medoides usados; os que passam do chr vao para o pool.  Os
-    # das celulas animadas ficam por ultimo, so por organizacao.
-    rank = {}
-    for (ty, tx), seq in cells.items():
-        for m, _f, _p in seq:
-            rank[m] = max(rank.get(m, 0), int(mask[ty, tx]))
-    order = sorted(rank, key=lambda m: (rank[m], m))
-    first = 1 if blank else 0
-    number, chr_b, pool_b = {}, bytearray(32 * first), bytearray()
-    for i, m in enumerate(order):
-        raw = tile4bpp(med[m] + 1)          # cor 0 = transparente
-        if i < nchr:
-            number[m] = i + first
-            chr_b += raw
+    Os clipes (blocos contiguos) entram primeiro; os fixos completam da
+    esquerda para a direita, preferindo trechos seguidos para as cargas
+    virarem poucas transferencias.  -> (slots dos clipes, slots dos fixos)
+    ou None se nao couber."""
+    npos = COLS - WIN + 1
+    grid = np.zeros((len(SLOTS), npos), bool)       # ocupado
+    pos_c = []
+    for a, b, n in clips:
+        lo, hi = live(a, b)
+        free = ~grid[:, lo:hi + 1].any(1)
+        for s in range(len(SLOTS) - n + 1):
+            if free[s:s + n].all() and SLOTS[s + n - 1] - SLOTS[s] == n - 1:
+                break
         else:
-            number[m] = DYN_BASE + i - nchr
-            pool_b += raw
-    if blank:                               # tamanho fixo: ver build_stages
-        chr_b += bytes(32 * (nchr + 1) - len(chr_b))
-    assert len(chr_b) <= 32 * (nchr + first) and len(pool_b) <= 32 * npool
-
-    def word(a):
-        m, f, p = a
-        return (number[m] | (BG_PAL + p) << 10
-                | (0x4000 if f & 1 else 0) | (0x8000 if f & 2 else 0))
-
-    # Mapa: arte, bordas espelhadas e linhas fora da tela.
-    grid = np.zeros((32, 64), np.uint16)
-    for (ty, tx), seq in cells.items():
-        grid[ty, tx] = word(seq[0])
-    half = (64 - tw) // 2
-    for i in range(64 - tw):
-        src = tw - 1 - i if i < half else 63 - tw - i
-        grid[:th, tw + i] = grid[:th, src] ^ 0x4000
-    if kind == "arcade":
-        grid[28:30] = grid[27]              # so no tremor vertical
-    grid[30:32] = grid[0]                   # BG1VOFS negativo (SNES: -15)
-    map_b = np.concatenate([grid[:, :32].ravel(), grid[:, 32:].ravel()]) \
-        .astype("<u2").tobytes()
-
-    pal_b = b""
-    for p in range(rq.NPAL):
-        c = pal_rgb[p].astype(int) >> 3
-        pal_b += struct.pack("<16H", 0, *(int(r | g << 5 | b << 10)
-                                          for r, g, b in c))
-
-    # Clipes.
-    live = np.zeros_like(mask)
-    for (ty, tx), seq in cells.items():
-        live[ty, tx] = len(set(seq)) > 1
-    clips = []
-    for grp in pack_groups(components(live), SLOTS) if live.any() else []:
-        rows = [[map_index(ty, tx)] + [word(a) for a in cells[ty, tx]]
-                for ty, tx in grp]
-        n = NF
-        while n > 2 and all(r[1:1 + n // 2] == r[1 + n // 2:1 + n]
-                            for r in rows):
-            n //= 2
-        clips.append({"ticks": [period] * n, "cells": [r[:1 + n]
-                                                       for r in rows]})
-
-    out = os.path.join(BASE, kind)
-    os.makedirs(out, exist_ok=True)
-    for ext, data in ((".chr", chr_b), (".map", map_b), (".pal", pal_b),
-                      (".pool.chr", pool_b)):
-        with open(os.path.join(out, name + ext), "wb") as fh:
-            fh.write(data)
-    with open(os.path.join(out, name + ".json"), "w") as fh:
-        json.dump({"clips": clips}, fh, separators=(",", ":"))
-        fh.write("\n")
-
-    # Conferencia feita a partir dos binarios, nao das estruturas acima.
-    shown = [render(out, name, f) for f in range(NF)]
-    img = Image.fromarray(shown[0])
-    img.save(os.path.join(out, name + ".png"), optimize=True)
-    h, w = frames.shape[1:3]
-    got = np.stack(shown)[:, :h, :w]
-    e = np.sqrt(((rq.srgb_to_oklab(got) - rq.srgb_to_oklab(frames)) ** 2)
-                .sum(-1).mean((1, 2)))
-    ncell = sum(len(c["cells"]) for c in clips)
-    print(f"{kind:6s} {name}: {len(chr_b) // 32}+{len(pool_b) // 32} tiles, "
-          f"{ncell} celulas em {len(clips)} clipes, "
-          f"erro OKLab {e[0]:.4f} (max {e.max():.4f})", flush=True)
-    return got, frames
+            return None
+        grid[s:s + n, lo:hi + 1] = True
+        pos_c.append(s)
+    pos_s = [None] * len(statics)
+    byc = {}
+    for i, (a, _b) in enumerate(statics):
+        byc.setdefault(a, []).append(i)
+    # colunas da primeira janela disputam a mesma posicao 0: a ordem basta
+    for a in sorted(byc):
+        todo = sorted(byc[a], key=lambda i: (-statics[i][1], i))
+        while todo:
+            lo, hi = live(*statics[todo[0]])
+            free = np.flatnonzero(~grid[:, lo:hi + 1].any(1))
+            if not len(free):
+                return None
+            # trechos seguidos; o menor que comporte todos, senao o maior
+            cut = np.flatnonzero((np.diff(free) != 1)
+                                 | (free[:-1] == 511)) + 1
+            runs = np.split(free, cut)
+            fit = [r for r in runs if len(r) >= len(todo)]
+            run = min(fit, key=len) if fit else max(runs, key=len)
+            for s in run[:len(todo)].tolist():
+                i = todo.pop(0)
+                lo, hi = live(*statics[i])
+                grid[s, lo:hi + 1] = True
+                pos_s[i] = s
+    return pos_c, pos_s
 
 
-def render(folder, name, frame):
-    """Decodifica o pacote como a PPU faria, na pose `frame` -> 224x512x3."""
-    def rd(ext):
-        with open(os.path.join(folder, name + ext), "rb") as fh:
+# ---------------------------------------------------------------- stage --
+def build(name, period, gif=None):
+    names = [name] + ([TWIN[name]] if name in TWIN else [])
+    frames = [load_frames(n) for n in names]
+    t = np.concatenate([to_tiles(f) for f in frames], -1)   # (R,C,8,64,3v)
+    nv = len(names)
+    motion = np.sqrt(((t - t[:, :, :1]) ** 2).sum(-1).mean(-1) / nv).max(2)
+    moving = int((motion > NOISE).sum())
+    mask = pick_cells(motion, anim_room(period))
+
+    # Paletas: todos os tiles fixos e, dos animados, a pose 0 e a mais longe.
+    seen = {}
+    for ty in range(ROWS):
+        for tx in range(COLS):
+            use = {0}
+            if mask[ty, tx]:
+                d = ((t[ty, tx] - t[ty, tx, 0]) ** 2).sum((1, 2))
+                use.add(int(d.argmax()))
+            for f in use:
+                k = t[ty, tx, f].tobytes()
+                seen.setdefault(k, [t[ty, tx, f], 0])[1] += 1
+    pal_lab, pal_rgb = design_palettes(
+        np.stack([v[0] for v in seen.values()]),
+        np.array([v[1] for v in seen.values()], np.float32))
+
+    # Indices: cada tile na sua melhor paleta (a mesma nas 8 poses).
+    def index(tiles):
+        d = np.stack([dist(tiles.reshape(-1, 3 * nv), pal_lab[p])
+                      for p in range(len(BG_PALS))])
+        p = int(d.min(2).sum(1).argmin())
+        return p, d[p].argmin(1).astype(np.uint8).reshape(len(tiles), 64)
+    tiles, cells, src, acells = {}, {}, {}, {}
+    for ty in range(ROWS):
+        for tx in range(COLS):
+            if mask[ty, tx]:
+                p, px = index(t[ty, tx])
+                if (px != px[0]).any():
+                    acells[ty, tx] = (px.tobytes(), p)
+                    continue
+            p, px = index(t[ty, tx, :1])
+            k, f = canon(px[0])
+            tiles[k] = np.frombuffer(k, np.uint8)
+            cells[ty, tx] = [k, f, p]
+            src[ty, tx] = t[ty, tx, 0]
+
+    # Clipes: tiles animados distintos, em blocos de colunas vizinhas.
+    where = {}
+    for (ty, tx), (k, _p) in acells.items():
+        where.setdefault(k, set()).add(tx)
+    groups = []
+    for k in sorted(where, key=lambda k: (min(where[k]), max(where[k]), k)):
+        a, b = min(where[k]), max(where[k])
+        for g in groups:
+            lo, hi = min(g[0], a), max(g[1], b)
+            if len(g[2]) < CLIP and (hi - lo < CLIP_SPAN
+                                     or (lo, hi) == (g[0], g[1])):
+                g[0], g[1] = lo, hi
+                g[2].append(k)
+                break
+        else:
+            groups.append([a, b, [k]])
+    clip_objs = [(a, b, len(ks)) for a, b, ks in groups]
+    fixed = usage(clip_objs)
+
+    before = len(tiles)
+    slack, merged = 0, 0
+    while True:
+        cap = np.full(COLS - WIN + 1, len(SLOTS) - slack)
+        merged += merge(tiles, cells, src, pal_lab, fixed, cap)
+        cols = {}
+        for (_ty, tx), (k, _f, _p) in cells.items():
+            cols.setdefault(k, set()).add(tx)
+        objs = [(k, a, b) for k in cols for a, b in spans(cols[k])]
+        got = allocate([(a, b) for _k, a, b in objs], clip_objs)
+        if got:
+            break
+        slack += 4
+    pos_c, pos_s = got
+
+    # Ordem dos tiles na ROM: a das cargas da esquerda para a direita.
+    order = sorted(range(len(objs)), key=lambda i: (objs[i][1], pos_s[i]))
+    rom, chr_b, slot_at = {}, bytearray(), {}
+    for i in order:
+        k, a, b = objs[i]
+        if k not in rom:
+            rom[k] = len(chr_b) // 32
+            chr_b += tile4bpp(np.frombuffer(k, np.uint8) + 1)
+        for tx in cols[k]:
+            if a <= tx <= b:
+                slot_at[k, tx] = SLOTS[pos_s[i]]
+
+    def runs(which):
+        """Cargas [tile da VRAM, tile da ROM, quantos] por coluna."""
+        out = []
+        for c in range(COLS):
+            r = []
+            for i in sorted((i for i in order if objs[i][which] == c),
+                            key=lambda i: pos_s[i]):
+                v, m = SLOTS[pos_s[i]], rom[objs[i][0]]
+                if (r and r[-1][0] + r[-1][2] == v and r[-1][1] + r[-1][2] == m
+                        and m % CHUNK):
+                    r[-1][2] += 1
+                else:
+                    r.append([v, m, 1])
+            out.append(r)
+        return out
+
+    right, left = runs(1), runs(2)
+    anim_b, clips = bytearray(), []
+    a_slot = {}
+    for (a, b, ks), s in zip(groups, pos_c):
+        px = np.stack([np.frombuffer(k, np.uint8).reshape(NF, 64)
+                       for k in ks])            # (tile, pose, 64)
+        poses, first = [], {}
+        for f in range(NF):
+            raw = b"".join(tile4bpp(q + 1) for q in px[:, f])
+            if raw not in first:
+                first[raw] = len(anim_b) // 32
+                anim_b += raw
+            poses.append(first[raw])
+        clips.append({"slot": SLOTS[s], "tiles": len(ks), "cols": [a, b],
+                      "poses": poses})
+        for i, k in enumerate(ks):
+            a_slot[k] = SLOTS[s] + i
+
+    grid = np.zeros((ROWS, COLS), np.uint16)
+    for (ty, tx), (k, f, p) in cells.items():
+        grid[ty, tx] = (slot_at[k, tx] | BG_PALS[p] << 10
+                        | (0x4000 if f & 1 else 0) | (0x8000 if f & 2 else 0))
+    for (ty, tx), (k, p) in acells.items():
+        grid[ty, tx] = a_slot[k] | BG_PALS[p] << 10
+
+    os.makedirs(OUT, exist_ok=True)
+    data = {"period": period, "map": grid.T.tolist(), "right": right,
+            "left": left, "clips": clips}
+    for v, n in enumerate(names):
+        pal = b""
+        for p in range(len(BG_PALS)):
+            c = pal_rgb[p][v].astype(int) >> 3
+            pal += np.array([0] + [int(r | g << 5 | b << 10)
+                                   for r, g, b in c], "<u2").tobytes()
+        put(n + ".pal", pal)
+        meta = {"tiles": name} if v else data
+        put(n + ".json", (json.dumps(meta, separators=(",", ":"))
+                          + "\n").encode())
+    put(name + ".chr", bytes(chr_b))
+    put(name + ".anim.chr", bytes(anim_b))
+
+    # Conferencia feita a partir dos arquivos, passando por todas as janelas.
+    for v, n in enumerate(names):
+        shown = np.stack([render(n, f) for f in range(NF)])
+        Image.fromarray(shown[0]).save(os.path.join(OUT, n + ".png"),
+                                       optimize=True)
+        e = np.sqrt(((rq.srgb_to_oklab(shown) - rq.srgb_to_oklab(frames[v]))
+                     ** 2).sum(-1).mean((1, 2)))
+        if gif:
+            os.makedirs(gif, exist_ok=True)
+            both = [Image.fromarray(np.concatenate([a, b]))
+                    for a, b in zip(frames[v], shown)]
+            both[0].save(os.path.join(gif, n + ".png"))
+            both[0].save(os.path.join(gif, n + ".gif"), loop=0,
+                         save_all=True, append_images=both[1:],
+                         duration=round(period * 1000 / 60))
+        kb = [64 + 32 * sum(r[2] for r in c) for c in right + left]
+        nr = [len(c) for c in right + left]
+        print(f"{n}: {before} tiles, {merged} fundidos -> "
+              f"{len(chr_b) // 32}; janela {int((usage([(a, b, 1) for _k, a, b in objs]) + fixed).max())}"
+              f"/{len(SLOTS)}; anima {len(acells)} de {moving} celulas em "
+              f"{len(clips)} clipes ({len(anim_b) // 1024} KiB, ate "
+              f"{int(fixed.max())} por janela); coluna {np.mean(kb):.0f} B "
+              f"(max {max(kb)}) em {np.mean(nr):.1f} trechos (max {max(nr)});"
+              f" erro OKLab {e[0]:.4f} (max {e.max():.4f})", flush=True)
+
+
+def put(fname, data):
+    with open(os.path.join(OUT, fname), "wb") as fh:
+        fh.write(data)
+
+
+def stage_art(name):
+    """Nome do pacote que tem os tiles deste cenario."""
+    return next((a for a, b in TWIN.items() if b == name), name)
+
+
+def load(name):
+    """-> (json, chr, anim, pal) do pacote, resolvendo o par da mesma arte."""
+    def rd(n, ext):
+        with open(os.path.join(OUT, n + ext), "rb") as fh:
             return fh.read()
-    pal = np.frombuffer(rd(".pal"), "<u2").reshape(3, 16)
+    meta = json.loads(rd(name, ".json"))
+    base = meta.get("tiles", name)
+    if base != name:
+        meta = json.loads(rd(base, ".json"))
+    return meta, rd(base, ".chr"), rd(base, ".anim.chr"), rd(name, ".pal")
+
+
+class Vram:
+    """O anel de colunas, como o motor o mantem: serve de conferencia aqui e
+    de gabarito para tools/test_stages_n64_headless.py."""
+
+    def __init__(self, name, start=0):
+        self.meta, self.chr, self.anim, self.pal = load(name)
+        self.v = np.zeros((1024, 32), np.uint8)
+        self.first = -WIN
+        for _ in range(start + WIN):
+            self.step(1)
+
+    def clip(self, c, pose):
+        n, src = c["tiles"], c["poses"][pose] * 32
+        self.v[c["slot"]:c["slot"] + n] = np.frombuffer(
+            self.anim[src:src + n * 32], np.uint8).reshape(n, 32)
+
+    def step(self, d, pose=0):
+        """Anda uma coluna; carrega a que entrou (se existir)."""
+        self.first += d
+        c = self.first + WIN - 1 if d > 0 else self.first
+        if not 0 <= c < COLS:
+            return
+        for v, m, n in self.meta["right" if d > 0 else "left"][c]:
+            self.v[v:v + n] = np.frombuffer(
+                self.chr[m * 32:(m + n) * 32], np.uint8).reshape(n, 32)
+        for k in self.meta["clips"]:
+            if k["cols"][0 if d > 0 else 1] == c:
+                self.clip(k, pose)
+
+    def column(self, c, pose):
+        for k in self.meta["clips"]:
+            if k["cols"][0] <= c <= k["cols"][1]:
+                self.clip(k, pose)
+        w = np.array(self.meta["map"][c])
+        bits = np.unpackbits(self.v[w & 1023], axis=1).reshape(ROWS, 32, 8)
+        px = (bits[:, 0:16:2] | bits[:, 1:16:2] << 1
+              | bits[:, 16:32:2] << 2 | bits[:, 17:32:2] << 3)
+        px = np.where((w & 0x4000)[:, None, None] > 0, px[:, :, ::-1], px)
+        px = np.where((w & 0x8000)[:, None, None] > 0, px[:, ::-1], px)
+        pal = np.array([BG_PALS.index(int(p)) for p in w >> 10 & 7])
+        return px, pal
+
+
+def render(name, pose):
+    """Decodifica o pacote pelas janelas, indo e voltando -> 176x768x3."""
+    s = Vram(name)
+    pal = np.frombuffer(s.pal, "<u2").reshape(len(BG_PALS), 16)
     rgb = np.stack([pal & 31, pal >> 5 & 31, pal >> 10 & 31], -1)
     rgb = np.round(rgb * 255 / 31).astype(np.uint8)
-    rgb[:, 0] = 0
-    vram = np.zeros((1024, 32), np.uint8)
-    for base, ext in ((0, ".chr"), (DYN_BASE, ".pool.chr")):
-        d = np.frombuffer(rd(ext), np.uint8).reshape(-1, 32)
-        vram[base:base + len(d)] = d
-    bits = np.unpackbits(vram, axis=1).reshape(1024, 32, 8)
-    px = (bits[:, 0:16:2] | bits[:, 1:16:2] << 1
-          | bits[:, 16:32:2] << 2 | bits[:, 17:32:2] << 3)
-    tmap = np.frombuffer(rd(".map"), "<u2").copy()
-    for c in json.loads(rd(".json"))["clips"]:
-        for row in c["cells"]:
-            tmap[row[0]] = row[1 + frame % len(c["ticks"])]
-    img = np.zeros((224, 512, 3), np.uint8)
-    for ty in range(28):
-        for tx in range(64):
-            w = int(tmap[map_index(ty, tx)])
-            if not w:
-                continue
-            p = px[w & 1023]
-            if w & 0x4000:
-                p = p[:, ::-1]
-            if w & 0x8000:
-                p = p[::-1]
-            img[ty * 8:ty * 8 + 8, tx * 8:tx * 8 + 8] = \
-                rgb[(w >> 10 & 7) - BG_PAL][p]
-    return img
-
-
-def job(args):
-    name, kind, period, gif = args
-    got, src = build(name, kind, period)
-    if gif:                                 # original em cima, SNES embaixo
-        os.makedirs(gif, exist_ok=True)
-        both = [Image.fromarray(np.concatenate([a, b]))
-                for a, b in zip(src, got)]
-        both[0].save(os.path.join(gif, f"{name}.{kind}.png"))
-        both[0].save(os.path.join(gif, f"{name}.{kind}.gif"), loop=0,
-                     save_all=True, append_images=both[1:],
-                     duration=round(period * 1000 / 60))
+    out = []
+    for back in (False, True):
+        img = np.zeros((ROWS * 8, COLS * 8, 3), np.uint8)
+        while True:
+            for c in range(s.first, s.first + WIN):
+                px, p = s.column(c, pose)
+                img[:, c * 8:c * 8 + 8] = \
+                    rgb[p[:, None, None], px].reshape(-1, 8, 3)
+            if s.first == (0 if back else COLS - WIN):
+                break
+            s.step(-1 if back else 1, pose)
+            # a coluna que entrou nao pode estragar as que ja estavam
+            for c in range(s.first, s.first + WIN):
+                px, p = s.column(c, pose)
+                new = rgb[p[:, None, None], px].reshape(-1, 8, 3)
+                old = img[:, c * 8:c * 8 + 8]
+                assert not old.any() or (new == old).all(), (name, c)
+        out.append(img)
+    assert (out[0] == out[1]).all(), name
+    return out[0]
 
 
 def main():
@@ -411,12 +608,12 @@ def main():
         del args[i:i + 2]
     with open(os.path.join(BASE, "stages.json")) as fh:
         meta = json.load(fh)
-    todo = [(n, k, meta[n]["period"], gif) for n in (args or meta)
-            for k in KINDS]
+    todo = [n for n in (args or meta) if n not in TWIN.values()]
     t0 = time.time()
     with mp.get_context("spawn").Pool(min(jobs, len(todo))) as pool:
-        for _ in pool.imap_unordered(job, todo):
-            pass
+        for r in [pool.apply_async(build, (n, meta[n]["period"], gif))
+                  for n in todo]:
+            r.get()
     print(f"{len(todo)} pacotes em {time.time() - t0:.0f} s")
 
 

@@ -201,7 +201,7 @@ def run(ra):
         else:
             raise AssertionError("spawn harness did not finish")
         x, y = struct.unpack("<HH", ra.read_ram(0x4200, 4))
-        assert (x, y) == (94, 150 if name == "Yuri" else 190), (name, x, y)
+        assert (x, y) == (94, 144 if name == "Yuri" else 184), (name, x, y)
         print(f"OK {name} projectile spawn: x={x}, y={y}", flush=True)
     # Reproduce first-contact hits, misses, and stale renderer scratch flags.
     for side, distance, hit in ((0, 42, True), (1, 42, True),
@@ -221,7 +221,7 @@ def run(ra):
         effect = bytearray(36)
         addr = syms["terryProjFxAnim"]
         struct.pack_into("<hhHBBhhhBBBB", effect, side * 18,
-                         origin_x, 190, addr & 65535, 0, 20,
+                         origin_x, 184, addr & 65535, 0, 20,
                          0x0300 if side == 0 else -0x0300, 0, 0x050E,
                          90, 0x80 | side * 0x40, (addr >> 16) & 255, 0)
         write_ram(ra, 0x4200, effect)

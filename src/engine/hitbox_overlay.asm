@@ -1854,14 +1854,6 @@ HbFighter:
     sec
     sbc.w HB_FEET
     sta.w HB_FEET
-    lda.w FSC_ON
-    and #$00FF.w
-    beq +
-    lda.w HB_FEET
-    sec
-    sbc #8.w                     ; SNES sprites alone are lifted 8px
-    sta.w HB_FEET
-+
     lda.w HB_FEET
     sec
     sbc #64.w
@@ -2457,36 +2449,12 @@ HbRect:
     lda.w HB_Y1
     dec a
     sta.w HB_TMP4
-    lda.w FSC_ON
-    and #$00FF.w
-    beq +
     lda.w HB_TMP3
-    cmp #58.w
-    bcs HBRY_lo0
-    sec
-    sbc #10.w
-    bra HBRY_st0
-HBRY_lo0:
-    cmp #164.w
-    bcc HBRY_st0
-    clc
-    adc #12.w
-HBRY_st0:
+    jsr HbBgY
     sta.w HB_TMP3
     lda.w HB_TMP4
-    cmp #58.w
-    bcs HBRY_lo1
-    sec
-    sbc #10.w
-    bra HBRY_st1
-HBRY_lo1:
-    cmp #164.w
-    bcc HBRY_st1
-    clc
-    adc #12.w
-HBRY_st1:
+    jsr HbBgY
     sta.w HB_TMP4
-+
     lda.w HB_TMP3
     lsr a
     lsr a
@@ -2566,16 +2534,12 @@ HBR_y0ok:
     lda #224.w
 +   dec a
     sta.w HB_TMP4
-    lda.w FSC_ON
-    and #$00FF.w
-    beq HBR_yplain
     lda.w HB_TMP3
     jsr HbBgY
     sta.w HB_TMP3
     lda.w HB_TMP4
     jsr HbBgY
     sta.w HB_TMP4
-HBR_yplain:
     lda.w HB_TMP3
     lsr a
     lsr a
@@ -4527,27 +4491,22 @@ HBDTR_got:
     sta.w HB_COMP,y
     rts
 
-; Screen pixel -> BG3 bitmap pixel, including SNES-scale HUD HDMA splits.
+; Screen line -> BG3 line: undoes the HUD shift (Lbox3Hdma).
 HbBgY:
-    pha
-    lda.w FSC_ON
-    and #$00FF.w
-    beq HBY_plain
-    pla
-    cmp #58.w
+    cmp #HUD_SPLIT1.w
     bcs HBY_lower
     sec
-    sbc #10.w
-    rts
+    sbc #HUD_DOWN.w
+    bcs +
+    lda #0.w                         ; above the picture
++   rts
 HBY_lower:
-    cmp #164.w
-    bcc HBY_done
-    clc
-    adc #12.w
-HBY_done:
+    cmp #HUD_SPLIT2.w
+    bcs HBY_low
+    sbc #HUD_MID-1                   ; C = 0
     rts
-HBY_plain:
-    pla
+HBY_low:
+    adc #HUD_UP-1                    ; C = 1
     rts
 
 ; Ground axis cross, one priority cell.
