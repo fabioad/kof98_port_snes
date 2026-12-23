@@ -8,9 +8,7 @@ every left-facing shot look cut off.
 """
 from pathlib import Path
 import struct
-import shutil
 import sys
-import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -48,13 +46,11 @@ def effect_cells(core):
 
 
 def main():
-    tmp = Path(tempfile.mkdtemp(prefix="kofproj"))
-    rom = tmp / "kof98-snes.sfc"
-    shutil.copyfile(ROOT / "kof98-snes.sfc", rom)
+    rom = ROOT / "kof98-snes.sfc"        # every fighter streams from the .msu beside it
     core = Core(CORE, rom)
     try:
         sel = boot_select(core)
-        enter_fight(core, sel, "terry", "terry")   # Terry/Andy/Joe are ROM-resident
+        enter_fight(core, sel, "terry", "terry")
         core.put(F_X, 60 << 8)
         core.put(F_X + FP2, 210 << 8)
         core.step(20)
@@ -87,7 +83,6 @@ def main():
         print(f"PASS projectile mirror: {right} -> {left}")
     finally:
         core.close()
-        shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":

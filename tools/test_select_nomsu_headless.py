@@ -7,13 +7,16 @@ port cannot draw a match.  The select screen stays a viewer:
   * the cursor still walks the roster (no dead cell from the old ROM-only
     filter);
   * A is refused on every cell, including the Rugal cell's L+R path that
-    used to pick the ROM-resident Omega form.
+    used to pick the ROM-resident Omega form;
+  * the BG3 notice reads exactly as written.  v3.7.0 lost the length byte of
+    its last line, so the copy ran past the table and filled VRAM with noise.
 
 Run after a PVSnesLib build:
 
     python3 tools/test_select_nomsu_headless.py
 """
 import argparse
+import ctypes
 import shutil
 import sys
 import tempfile
@@ -36,6 +39,10 @@ A, L, R = 8, 10, 11
 LEFT, RIGHT = 6, 7
 SHINGO_CELL = 36
 RUGAL_CELL = 37
+NOTICE_MAPW = 0x1400                     # SNM_MAPW in sel_nomsu.asm
+NOTICE = {10: "NO MSU FILE MATCHING ROM CRC", 11: "OR NAME FOUND.",
+          13: "TIP: UNZIP OR PLACE BOTH FILES", 14: "IN THE SAME FOLDER.",
+          16: "THE GAME NEEDS THIS FILE TO RUN."}
 
 
 def tap(core, buttons, ticks=3, settle=4):
@@ -43,6 +50,31 @@ def tap(core, buttons, ticks=3, settle=4):
     core.step(ticks)
     core.buttons[0] = set()
     core.step(settle)
+
+
+def check_notice(core):
+    size = core.lib.retro_get_memory_size(3)
+    vram = bytes((ctypes.c_ubyte * size).from_address(
+        core.lib.retro_get_memory_data(3)))
+    clear = vram[NOTICE_MAPW * 2] | vram[NOTICE_MAPW * 2 + 1] << 8
+    chr_at = (0x1000 + (clear & 0x3FF) * 8) * 2
+    if any(vram[chr_at:chr_at + 16]):
+        raise AssertionError(f"notice background tile ${clear:04X} is not empty")
+    glyphs = " ABCDEFGHIJKLMNOPQRSTUVWXYZ" + "?" * 10 + ".:"
+    for row in range(32):
+        base = (NOTICE_MAPW + row * 32) * 2
+        text = ""
+        for col in range(32):
+            word = vram[base + col * 2] | vram[base + col * 2 + 1] << 8
+            tile = word - 0x2030
+            if word == clear:           # transparent cell
+                text += " "
+            elif 0 <= tile < len(glyphs):
+                text += glyphs[tile]
+            else:
+                raise AssertionError(f"notice row {row}: bad cell ${word:04X}")
+        if text.strip() != NOTICE.get(row, ""):
+            raise AssertionError(f"notice row {row} reads {text!r}")
 
 
 def select_state(core, state):
@@ -61,6 +93,9 @@ def main(core_path, rom):
                 raise AssertionError("expected msuok=0 without the .msu file")
             if core.word(GS) != 5:
                 raise AssertionError(f"select screen not live: gs={core.word(GS)}")
+
+            check_notice(core)
+            print("PASS notice text intact in VRAM", flush=True)
 
             # The cursor must still walk the roster: Shingo -> RIGHT -> Rugal.
             select_state(core, state)

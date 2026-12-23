@@ -37,6 +37,14 @@ class ProjectileTranslucencyTests(unittest.TestCase):
         self.assertEqual((attr >> 4) & 3, 3)    # priority unchanged
         self.assertIn("lda #PROJ_OBJATTR.b\nDS_palette_set:", self.fight)
 
+    def test_lucky_basketball_stays_opaque(self):
+        attr = int(re.search(r"\.DEFINE PROJ_SOLIDATTR \$([0-9A-F]{2})",
+                             self.fight).group(1), 16)
+        self.assertLess((attr >> 1) & 7, 4)     # never colour-mathed
+        self.assertEqual((attr >> 4) & 3, 3)
+        # one palette choice in DrawSparks, one blend gate per spark slot
+        self.assertEqual(self.fight.count("cmp #luckyProjFxAnim.w"), 3)
+
     def test_nothing_overwrites_the_projectile_palette(self):
         chars = block(self.fight, "UpCharPals", "PalUpX")
         self.assertIn("jsl ProjFxPalFar", chars)

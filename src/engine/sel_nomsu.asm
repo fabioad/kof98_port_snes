@@ -28,7 +28,9 @@
 .DEFINE SNM_CHRW    $1180               ; font words (BG3 chr base $1000)
 .DEFINE SNM_MAPW    $1400               ; BG3 32x32 map
 .DEFINE SNM_TILE0   $2030               ; tile 48 (glyph 0 = space), prio 1
-.DEFINE SNM_CLEAR   $2061               ; tile 97: transparent, prio 1
+; The transparent tile follows the font (32 bytes per 4bpp glyph), so its
+; number is computed from the font size (it was fixed at 97 until the 50th
+; glyph took that tile).
 .DEFINE SNM_RED     $001F
 .DEFINE SNM_SHADOW  $0000
 
@@ -78,7 +80,7 @@ SNM_row:
     .ACCU 8
     cpx #(MenuFont_End-MenuFont).w
     bcc SNM_tile
-    ; --- tile 97 (right after the font, $1308): fully transparent ---
+    ; --- the tile right after the font: fully transparent ---
     rep #$20
     .ACCU 16
     lda #0
@@ -89,7 +91,7 @@ SNM_row:
     ; --- map: transparent, a black band on rows 9-17, then the lines ---
     lda #SNM_MAPW.w
     sta.l $002116
-    lda #SNM_CLEAR.w
+    lda #(SNM_TILE0+((MenuFont_End-MenuFont)/32)).w
     ldx #(9*32).w
 -   sta.l $002118
     dex
@@ -99,7 +101,7 @@ SNM_row:
 -   sta.l $002118
     dex
     bne -
-    lda #SNM_CLEAR.w
+    lda #(SNM_TILE0+((MenuFont_End-MenuFont)/32)).w
     ldx #(14*32).w
 -   sta.l $002118
     dex
@@ -195,7 +197,7 @@ SelNoMsuText:
     .dw $15C6                       ; row 14: IN THE SAME FOLDER.
     .db 19,9,14,0,20,8,5,0,19,1,13,5,0,6,15,12,4,5,18,37
     .dw $1600                       ; row 16: THE GAME NEEDS THIS FILE TO RUN.
-    .db 20,8,5,0,7,1,13,5,0,14,5,5,4,19,0,20,8,9,19,0,6,9,12,5,0,20,15,0,18,21,14,37
+    .db 32,20,8,5,0,7,1,13,5,0,14,5,5,4,19,0,20,8,9,19,0,6,9,12,5,0,20,15,0,18,21,14,37
     .dw 0
 
 .ENDS

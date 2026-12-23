@@ -24,6 +24,11 @@ usavam a paleta 2, a mesma das faíscas.
 
 O tornado cosmético do Joe (`MkCosmeticShotFar`) também usa a paleta 4.
 
+**Exceção (3.7.1): a bola de basquete de Lucky é opaca.** É um objeto, não
+energia. `DrawSparks` a reconhece pelo clipe (`luckyProjFxAnim`) e a desenha
+com `PROJ_SOLIDATTR` (paleta OBJ 2); `SuperFxApply` não liga a soma por causa
+dela.
+
 ## Limites
 
 - O SNES tem uma única unidade de color math. No flash e no escurecimento dos
