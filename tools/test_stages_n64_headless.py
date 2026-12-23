@@ -49,7 +49,7 @@ def pixels(frame):
     return np.stack([a >> 19 & 31, a >> 11 & 31, a >> 3 & 31], -1)
 
 
-def enter(c, snes):
+def enter(c, snes, chars=(0, 1)):
     """Do boot ate a luta, ligando FIGHTER SCALE = SNES se pedido."""
     if snes:
         for _ in range(80):                  # abertura, titulo, menu
@@ -70,7 +70,7 @@ def enter(c, snes):
         to_row(c, 5)                                     # EXIT
         tap(c, A)
         wait(c, lambda: c.word(GS) == 6, "mode menu")
-    enter_fight(c)
+    enter_fight(c, chars)
 
 
 def check_vram(c, ref, vram, t):
@@ -102,9 +102,10 @@ def check_vram(c, ref, vram, t):
     return first, poses
 
 
-def run(rom, stage, snes, shots):
+def run(rom, stage, snes, shots, chars=(0, 1), npc=None):
+    """npc: variante do cenario que esses dois lutadores pedem."""
     name, kind = NAMES[stage], "snes" if snes else "arcade"
-    ref = q.Vram(name)
+    ref = q.Vram(name, npc=npc)
     clips, period = ref.meta["clips"], ref.meta["period"]
     pal = np.frombuffer(ref.pal, "<u2").reshape(-1, 16).astype(int)
     rgb = np.stack([pal & 31, pal >> 5 & 31, pal >> 10 & 31], -1)
@@ -113,7 +114,7 @@ def run(rom, stage, snes, shots):
         ptr = c.lib.retro_get_memory_data(VRAM_ID)
         assert ptr and c.lib.retro_get_memory_size(VRAM_ID) == 65536
         vram = (C.c_ubyte * 65536).from_address(ptr)
-        enter(c, snes)
+        enter(c, snes, chars)
         wait(c, lambda: c.word(0x4008) == c.word(0x4048) == 0, "idle",
              limit=1800)
         c.step(30)
@@ -160,13 +161,15 @@ def run(rom, stage, snes, shots):
         mean = ((switch[-1] - switch[0]) / (len(switch) - 1)
                 if len(switch) > 1 else 0)
         errors = []
-        if order or not period <= mean <= period * 1.15:
+        # as poses esperam os sprites: lutadores grandes as atrasam um pouco
+        slack = 1.15 if chars == (0, 1) else 1.25
+        if order or not period <= mean <= period * slack:
             errors.append(f"{len(switch)} trocas, {order} fora de ordem")
         if min(cams) != 0 or max(cams) != 512 or jump > 6:
             errors.append("camera")
         if min(match) < .4:
             errors.append(f"tela so bate {min(match):.0%} com o cenario")
-        print(f"{kind} {stage} {name}: "
+        print(f"{kind} {stage} {name}{f' sem {npc}' if npc else ''}: "
               f"{'FALHA ' + '; '.join(errors) if errors else 'PASS'} | camx "
               f"{min(cams)}..{max(cams)} passo {jump} | periodo {mean:.2f} de "
               f"{period}, {late}/1000 quadros em troca | tela "

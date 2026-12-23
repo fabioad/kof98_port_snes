@@ -88,6 +88,7 @@ StageLoadFar:
     .INDEX 16
     lda stageidx
     and #$00FF.w
+    jsr SwNpcRow
     asl a
     asl a
     asl a
@@ -172,6 +173,74 @@ SWL_done:
     pla
     plp
     rtl
+
+; Wharf: Mr. Big (with the two girls) and Duck King watch the fight from the
+; crowd.  Whoever is fighting must not be there too, so StageTab has rows
+; without them.  In team play the stage is loaded once per match and a member
+; swap keeps it, so every member of both teams counts.
+; A16 = stage -> StageTab row.  XY16, D = ENGINE_DP.  Changes X, Y.
+SwNpcRow:
+    .ACCU 16
+    .INDEX 16
+.IFNDEF KOF_TINY
+    cmp #STG_NPC0.w
+    bcc SNR_out
+    cmp #STG_NPC1.w
+    bcs SNR_out
+    pha
+    stz.w SW_T0                         ; bit 0 Mr. Big, bit 1 Duck King
+    lda.w G_MODE
+    and #$00FF.w
+    cmp #2.w                            ; 2, 3 = team play / team versus
+    bcc SNR_pair
+    cmp #4.w
+    bcs SNR_pair
+    ldy #5.w                            ; T_TEAM1 and T_TEAM2, 3 bytes each
+SNR_team:
+    lda.w T_TEAM1,y
+    jsr SwNpcFlag
+    dey
+    bpl SNR_team
+    bra SNR_row
+SNR_pair:
+    lda sel1
+    jsr SwNpcFlag
+    lda sel2
+    jsr SwNpcFlag
+SNR_row:
+    pla
+    ldx.w SW_T0
+    beq SNR_out
+    sec
+    sbc #STG_NPC0.w
+    sta.w SW_T1
+    asl a
+    adc.w SW_T1                         ; x3, C = 0
+    adc.w SW_T0
+    adc #(NSTAGES-1).w
+SNR_out:
+.ENDIF
+    rts
+
+.IFNDEF KOF_TINY
+; Low byte of A = character id: sets its bit in SW_T0.  Changes X.
+SwNpcFlag:
+    and #$00FF.w
+    asl a
+    tax
+    lda.l CharSelTab,x
+    cmp #CharMrbig.w
+    bne +
+    lda #1.w
+    bra SNF_set
++   cmp #CharDuckking.w
+    bne SNF_out
+    lda #2.w
+SNF_set:
+    tsb.w SW_T0
+SNF_out:
+    rts
+.ENDIF
 
 ; ShowTitle, main loop, A8: ROUND n and the winner banner cut back to the
 ; middle of the stage.  Leaves the screen dark; the next NMI arms the letterbox

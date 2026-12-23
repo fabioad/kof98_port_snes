@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """OPTIONS battery save and FIGHTER SCALE = SNES.
 
-* LEVEL, LANGUAGE and FIGHTER SCALE survive a power cycle (the battery RAM is
+* A cartridge that was never saved starts in SNES; LEVEL, LANGUAGE and FIGHTER
+  SCALE survive a power cycle (the battery RAM is
   carried to a second, freshly booted core), and damaged battery RAM falls
   back to the defaults.
 * Under SNES both fighters draw from the reduced set, stand at 87.8% of
@@ -22,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 import fighter_scale                                            # noqa: E402
-from calibration.headless import Core                           # noqa: E402
+from calibration.headless import ARCADE_SAVE, Core              # noqa: E402
 from test_counter_grab_headless import (boot_select, enter_fight,  # noqa: E402
                                         tap, wait)
 
@@ -44,12 +45,8 @@ def sram(core):
     return (C.c_ubyte * size).from_address(data)
 
 
-def open_core(saved=None):
-    core = Core(CORE, ROM)
-    if saved is not None:
-        s = sram(core)
-        s[:len(saved)] = saved
-    return core
+def open_core(saved=ARCADE_SAVE):
+    return Core(CORE, ROM, saved)
 
 
 def to_title(core):
@@ -63,6 +60,12 @@ def to_title(core):
 def to_options(core):
     to_title(core)
     tap(core, START)
+    for _ in range(10):                 # ARCADE/SNESFEST chooser
+        if core.word(GS) == 6:
+            break
+        core.step(20)
+        if core.ram[0xF1CD] == 1:
+            tap(core, START)
     wait(core, lambda: core.word(GS) == 6, "mode menu")
     core.ram[0xF070] = 6
     tap(core, START)
@@ -115,26 +118,27 @@ def shot(core, path):
 
 
 def test_save(shots):
-    core = open_core()
+    core = open_core(None)
     try:
         to_options(core)
         assert core.ram[DIFFICULTY] == 4 and core.ram[Q_LANG] == 0 \
-            and core.ram[FSC_OPT] == 0, "power-on defaults changed"
+            and core.ram[FSC_OPT] == core.ram[FSC_ON] == 1, \
+            "power-on defaults changed"
         for _ in range(3):
             tap(core, RIGHT)
         to_row(core, 1)
         tap(core, RIGHT)
         to_row(core, 2)
         if shots:
-            shot(core, shots / "options_arcade.png")
+            shot(core, shots / "options_snes.png")
         tap(core, RIGHT)
         if shots:
-            shot(core, shots / "options_snes.png")
-        want = (7, 1, 1)
+            shot(core, shots / "options_arcade.png")
+        want = (7, 1, 0)
         got = (core.ram[DIFFICULTY], core.ram[Q_LANG], core.ram[FSC_OPT])
         assert got == want, f"options {got}, want {want}"
         # every row is reachable and EXIT leaves
-        to_row(core, 4)
+        to_row(core, 5)
         tap(core, A)
         wait(core, lambda: core.word(GS) == 6, "mode menu after EXIT")
         battery = bytes(sram(core))
@@ -146,7 +150,7 @@ def test_save(shots):
         to_title(core)
         got = (core.ram[DIFFICULTY], core.ram[Q_LANG], core.ram[FSC_OPT])
         assert got == want, f"after power cycle {got}, want {want}"
-        assert core.ram[FSC_ON] == 1, "saved SNES scale not in effect"
+        assert core.ram[FSC_ON] == 0, "saved ARCADE scale not in effect"
     finally:
         core.close()
     print(f"PASS save: LEVEL/LANGUAGE/SCALE {want} survive a power cycle")
@@ -167,7 +171,7 @@ def test_save(shots):
         try:
             to_title(core)
             got = (core.ram[DIFFICULTY], core.ram[Q_LANG], core.ram[FSC_OPT])
-            assert got == (4, 0, 0), f"damaged battery RAM gave {got}"
+            assert got == (4, 0, 1), f"damaged battery RAM gave {got}"
         finally:
             core.close()
     print("PASS save: damaged battery RAM falls back safely")

@@ -16,8 +16,16 @@ class Game(C.Structure):
     _fields_ = [('path', C.c_char_p), ('data', C.c_void_p), ('size', C.c_size_t), ('meta', C.c_char_p)]
 
 
+# A cartridge saved with FIGHTER SCALE = ARCADE (SvValid in fighter_scale.asm).
+# The power-on default is SNES, but the tests measure the arcade geometry
+# unless they pick the scale themselves.
+ARCADE_SAVE = bytes((*b"K98S", 2, 4, 0, 0, 0x95, 0x6A, 0, 0x5A))
+
+
 class Core:
-    def __init__(self, library, rom):
+    """battery: contents of the save RAM at power-on; None = never saved."""
+
+    def __init__(self, library, rom, battery=ARCADE_SAVE):
         self.lib = C.CDLL(str(library))
         self.buttons = [set(), set()]
         self.video_frames = 0
@@ -87,6 +95,10 @@ class Core:
         size = self.lib.retro_get_memory_size(2)
         if size != 131072: raise ValueError(f'unexpected SNES WRAM size: {size}')
         self.ram = (C.c_ubyte * size).from_address(self.lib.retro_get_memory_data(2))
+        size = self.lib.retro_get_memory_size(0)
+        if size and self.lib.retro_get_memory_data(0):
+            sram = (C.c_ubyte * size).from_address(self.lib.retro_get_memory_data(0))
+            sram[:] = bytes(battery or b"").ljust(size, b"\0")
         self.lib.retro_serialize_size.restype=C.c_size_t
         for name in ('retro_serialize','retro_unserialize'):
             fn=getattr(self.lib,name); fn.argtypes=[C.c_void_p,C.c_size_t]; fn.restype=C.c_bool

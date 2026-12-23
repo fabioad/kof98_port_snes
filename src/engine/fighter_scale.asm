@@ -66,16 +66,17 @@
 ; Settings
 ; --------------------------------------------------------------------------
 
-; Boot: restore the saved OPTIONS (or keep the power-on defaults) and put
-; them into effect.  D = ENGINE_DP, DB = ENGINE_DB, after MsuDetect.
+; Boot: restore the saved OPTIONS (or keep the power-on defaults: FIGHTER
+; SCALE = SNES, HITBOX off) and put them into effect.  D = ENGINE_DP, DB = ENGINE_DB, after MsuDetect.
 SettingsBootFar:
     php
     sep #$20
     .ACCU 8
     rep #$10
     .INDEX 16
-    lda #0
+    lda #1
     sta.w FSC_OPT
+    lda #0
     sta.w HB_ON
     ldx #0
     jsr SvValid

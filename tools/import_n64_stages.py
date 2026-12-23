@@ -7,6 +7,9 @@ do arcade, e grava aqui, sem perda:
   assets/stages/stages_n64/frames/KOF98-<nome>.png
         768 x (224*8), RGB: os 8 valores do contador de auto-animacao do LSPC,
         um embaixo do outro, nas cores RGB555 exatas do original
+  assets/stages/stages_n64/frames/KOF98-USAWharfStage*.npc.png
+        os mesmos quadros sem Mr. Big (e as duas mocas) nem Duck King na
+        plateia: o jogo os esconde quando o personagem esta na luta
   assets/stages/stages_n64/stages.json        nome aqui -> nome la, periodo
 
 La o cenario usa BG1 (perto), BG2 (fundo com paralaxe) e BG3 (frente).  Aqui o
@@ -71,6 +74,44 @@ def far_columns(name, near, far, far_x):
     return lo + np.where(x > hi - lo, 2 * (hi - lo) + 1 - x, x)
 
 
+# Plateia do Wharf, pela paleta do Neo Geo.  Mr. Big e as mocas sao sprites por
+# cima do cenario: basta tira-los.  Duck King faz parte da tira do Fusca; o
+# teto atras dele vem do cenario MUGEN (sprite 15,0), que e a mesma arte 8 px a
+# esquerda e 32 px abaixo.
+TRIO, DUCK, CAR = 239, 174, 157
+CLEAN_SFF = os.path.join(ROOT, "assets/stages/KOF98-USAWharfStage.sff")
+CLEAN_DX, CLEAN_DY = -8, 32
+
+
+def wharf_clean(d, wide):
+    """Plano proximo do Wharf (8 fases de indices) sem Mr. Big e Duck King."""
+    from sff import Sff
+    vram = d["near_vram"].copy()
+    for page in vram:
+        for n in range(381):
+            cell, attr = page[n * 64:n * 64 + 64:2], page[n * 64 + 1:
+                                                          n * 64 + 64:2]
+            off = attr >> 8 == TRIO
+            cell[off] = 0
+            attr[off] = 0
+    near = np.stack([wide.paste(vram, d["near_pages"], k, W)
+                     for k in range(8)])
+    s = Sff(CLEAN_SFF).get(15, 0)
+    art = np.full((H, W), 0, np.uint8)
+    pix = np.frombuffer(bytes(s.pix), np.uint8).reshape(s.h, s.w)
+    art[:, -CLEAN_DX:s.w - CLEAN_DX] = pix[CLEAN_DY:CLEAN_DY + H]
+    # indice do MUGEN -> cor da paleta do carro, pelos pixels em comum
+    duck = (near >> 4 == DUCK).any(0)
+    votes = np.zeros((256, 16), int)
+    both = (near[0] >> 4 == CAR) & (art > 0) & ~duck
+    np.add.at(votes, (art[both], near[0][both] & 15), 1)
+    used = np.unique(art[duck & (art > 0)])
+    sure = votes[used].max(1) / np.maximum(votes[used].sum(1), 1)
+    assert votes[used].sum(1).min() > 0 and sure.min() > .9, (used, sure)
+    roof = np.where(art > 0, CAR * 16 + votes.argmax(1)[art], NONE)
+    return [np.where(n >> 4 == DUCK, roof, n) for n in near]
+
+
 def main():
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
@@ -92,21 +133,27 @@ def main():
             for p, colors in ba.wide_variant(base).items():
                 lut[p * 16:p * 16 + 16] = colors
         planes = wide.layers(base, d)
-        near = planes["near"][0]
-        if "far" in planes:
-            far = planes["far"][0]
-            hole = np.where((np.stack(near) == NONE).any(0), NONE, 0)
-            cols = far_columns(base, hole, far[0], d.get("far_x"))
-            near = [np.where(n == NONE, f[:, cols], n)
-                    for n, f in zip(near, far)]
-        a = np.concatenate(near)
-        rgb = lut[a]
-        rgb = np.stack([v5[rgb & 31], v5[rgb >> 5 & 31], v5[rgb >> 10 & 31]],
-                       -1)
-        rgb[a == NONE] = 0
-        assert rgb.shape == (H * 8, W, 3), (there, rgb.shape)
-        Image.fromarray(rgb).save(
-            os.path.join(DST, "frames", here + ".png"), optimize=True)
+        todo = {here: planes["near"][0]}
+        if base == "usa_wharf":
+            todo[here + ".npc"] = wharf_clean(d, wide)
+        for out, near in todo.items():
+            if "far" in planes:
+                far = planes["far"][0]
+                hole = np.where((np.stack(near) == NONE).any(0), NONE, 0)
+                cols = far_columns(base, hole, far[0], d.get("far_x"))
+                near = [np.where(n == NONE, f[:, cols], n)
+                        for n, f in zip(near, far)]
+            a = np.concatenate(near)
+            rgb = lut[a]
+            rgb = np.stack([v5[rgb & 31], v5[rgb >> 5 & 31],
+                            v5[rgb >> 10 & 31]], -1)
+            rgb[a == NONE] = 0
+            assert rgb.shape == (H * 8, W, 3), (there, rgb.shape)
+            Image.fromarray(rgb).save(
+                os.path.join(DST, "frames", out + ".png"), optimize=True)
+            if out == here:
+                whole = a
+        a = whole
         meta[here] = {"n64": there, "period": wide.PERIOD[base]}
         print(f"{here} <- {there}: periodo {wide.PERIOD[base]}, "
               f"{int((a[:H][24:216] == NONE).sum())} px sem arte", flush=True)

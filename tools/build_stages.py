@@ -9,7 +9,8 @@ packs, cuts the tiles into ROM sections and writes the tables:
 
   stages/*.bin     tiles, 16 KiB at most per section
   stages.inc       those sections and one table section per stage
-  stages_tab.inc   StageTab, one 16-byte row per stage
+  stages_tab.inc   StageTab, one 16-byte row per stage, then the rows of the
+                   Wharf without Mr. Big and/or Duck King in the crowd
   stgmods.inc      ModTab: soundbank module index per stage
 
 Both FIGHTER SCALE options share the art.  KOF_STATIC_STAGES=1 (test profile)
@@ -259,12 +260,15 @@ def anim_chunks(clips, anim_b):
     return out, where
 
 
-def stage_asm(lab, meta, where):
-    """The tables of one art, in one section (one bank for the engine)."""
+def stage_asm(lab, meta, where, art=None):
+    """The tables of one art, in one section (one bank for the engine).
+
+    art: label of the tiles, when they belong to another set of tables."""
+    art = art or lab
     clips = meta["clips"]
     out = [f"{lab}Clips:\n"]
     for i, (k, (chunk, off)) in enumerate(zip(clips, where)):
-        blob = f"{lab}Anim{chunk}"
+        blob = f"{art}Anim{chunk}"
         out.append(words([k["slot"] * 16, k["tiles"] * 32, *k["cols"],
                           f":{blob}"] + [f"{blob}+{o}" for o in off]
                          + [f"SW_POSES+{2 * i}"]))
@@ -279,7 +283,7 @@ def stage_asm(lab, meta, where):
         for c, runs in enumerate(meta[side]):
             ptrs.append(f"{lab}_{side}+{at}")
             for v, m, n in runs:
-                blob = f"{lab}Chr{m // sq.CHUNK}"
+                blob = f"{art}Chr{m // sq.CHUNK}"
                 body.append(words([v * 16, f"{blob}+{m % sq.CHUNK * 32}",
                                    f":{blob}", n * 32]))
                 at += 8
@@ -326,33 +330,59 @@ def build():
                    f"{label}: .INCBIN \"gen_fight/stages/{label}.bin\"\n"
                    ".ENDS\n\n")
 
-    metas = {}
+    metas, npc_rows = {}, []
     for i, name in enumerate(names):
         meta, chr_b, anim_b, pal_b = sq.load(name)
         check_pack(name, meta, chr_b, anim_b, pal_b)
         art = sq.stage_art(name)
+        variants = {}
+        if art in sq.NPC:               # tiles of every variant, once
+            for v in sq.VARIANTS:
+                variants[v], chr_b, anim_b, _ = sq.load(name, v)
+                check_pack(f"{name} {v}", variants[v], chr_b, anim_b, pal_b)
         if art not in arts:
             lab = arts[art] = f"Stg{len(arts)}"
             size = sq.CHUNK * 32
             for n in range(0, len(chr_b), size):
                 blob(f"{lab}Chr{n // size}", chr_b[n:n + size])
-            chunks, where = anim_chunks(meta["clips"], anim_b)
+            clips = {}                  # the variants keep most clips
+            for m in [meta, *variants.values()]:
+                for k in m["clips"]:
+                    clips.setdefault((k["tiles"], *k["poses"]), k)
+            chunks, where = anim_chunks(clips.values(), anim_b)
             for n, data in enumerate(chunks):
                 blob(f"{lab}Anim{n}", data)
-            metas[art] = meta, where
+            at = dict(zip(clips, where))
+            for v, m in {"": meta, **variants}.items():
+                metas[art, v] = m, [at[k["tiles"], *k["poses"]]
+                                    for k in m["clips"]]
         lab = arts[art]
         pals.setdefault(art, []).append((f"Stg{i}Pal", pal_b))
-        tab.append(f"    .DW {lab}Right, {lab}Left, {lab}Map, {lab}Clips, "
-                   f"{lab}ClipsEnd, {0 if STATIC else meta['period']}, "
-                   f"Stg{i}Pal, :{lab}Map\n")
+
+        def row(tl):
+            return (f"    .DW {tl}Right, {tl}Left, {tl}Map, {tl}Clips, "
+                    f"{tl}ClipsEnd, {0 if STATIC else meta['period']}, "
+                    f"Stg{i}Pal{tl[len(lab):]}, :{tl}Map\n")
+        tab.append(row(lab))
+        if variants:
+            npc_rows.append((i, [row(lab + v) for v in variants]))
         print(f"stg{i} {name}: {len(chr_b) // 32} tiles, "
               f"{len(anim_b) // 32} animated in {len(meta['clips'])} clips")
-    for art, lab in arts.items():
-        inc.append(f".SECTION \"{lab}Tables\" {SECTION}\n")
-        for label, pal_b in pals[art]:
-            inc.append(f"{label}:\n" + words(
+    for (art, v), (meta, where) in metas.items():
+        lab = arts[art]
+        inc.append(f".SECTION \"{lab}{v}Tables\" {SECTION}\n")
+        for label, pal_b in pals[art]:  # same bank as the tables
+            inc.append(f"{label}{v}:\n" + words(
                 struct.unpack(f"<{len(pal_b) // 2}H", pal_b)))
-        inc.append(stage_asm(lab, *metas[art]) + ".ENDS\n\n")
+        inc.append(stage_asm(lab + v, meta, where, lab) + ".ENDS\n\n")
+    # StageLoadFar: row NSTAGES + 3 * (stage - STG_NPC0) + flags - 1
+    first = npc_rows[0][0]
+    assert [i for i, _r in npc_rows] == \
+        list(range(first, first + len(npc_rows)))
+    tab[1] += (f".DEFINE STG_NPC0 {first}\n"
+               f".DEFINE STG_NPC1 {first + len(npc_rows)}\n")
+    for _i, rows in npc_rows:
+        tab += rows
     with open(os.path.join(OUT, "stages.inc"), "w") as fh:
         fh.write("".join(inc))
     with open(os.path.join(OUT, "stages_tab.inc"), "w") as fh:

@@ -10,6 +10,8 @@ stages_n64/wide:
   <nome>.pal       4 paletas BGR555 (BG 2, 3, 4 e 7)
   <nome>.json      mapa, cargas por coluna e clipes (ver build())
   <nome>.png       pose 0 ja quantizada, so para conferencia e ordem
+  <nome>.npc.*     o cenario sem NPCs da plateia (ver build_npc()): mapas e
+                   cargas por variante, e os tiles a mais de todas elas
 
 A VRAM do BG1 tem 672 tiles e o cenario usa ate 2112 (96 x 22), entao ela e um
 anel: ficam carregadas WIN colunas em volta da camera, e a coluna que entra
@@ -30,6 +32,7 @@ lutadores e, com a borda na altura dos pes, eles pareciam flutuar fora do
 barco.  Assim os pes caem no meio do conves e a borda fica abaixo deles.
 
 Uso: python3 tools/stage_n64_quant.py [--jobs N] [--gif DIR] [NOME ...]
+     python3 tools/stage_n64_quant.py --npc      so as variantes sem NPC
 """
 import json
 import os
@@ -63,6 +66,10 @@ CHUNK = 512                     # tiles por secao da ROM (16 KiB)
 # Mesma arte com outra iluminacao: os tiles sao os mesmos, so mudam as cores.
 # As duas sao quantizadas juntas.
 TWIN = {"KOF98-USAWharfStage": "KOF98-USAWharfStage-B"}
+# NPCs que somem quando o proprio personagem luta.  Os quadros <nome>.npc.png
+# nao tem nenhum deles; cada um ocupa uma faixa de colunas de pixels.
+NPC = {"KOF98-USAWharfStage": {"big": (200, 288), "duck": (456, 504)}}
+VARIANTS = ("big", "duck", "both")      # bit 0 = Mr. Big, bit 1 = Duck King
 
 
 def anim_room(period):
@@ -501,6 +508,203 @@ def build(name, period, gif=None):
               f" erro OKLab {e[0]:.4f} (max {e.max():.4f})", flush=True)
 
 
+def objects(meta):
+    """Tiles fixos de um pacote: [vram, rom, 1a coluna, ultima coluna]."""
+    out = []
+    for a, r in enumerate(meta["right"]):
+        for v, m, n in r:
+            for i in range(n):
+                b = next(b for b in range(a, COLS)
+                         if any(w <= v + i < w + k and v - w == m - o
+                                for w, o, k in meta["left"][b]))
+                out.append([v + i, m + i, a, b])
+    return out
+
+
+def build_npc(name):
+    """Variantes do pacote pronto sem os NPCs de NPC[name].
+
+    Paletas, mapa, lugares na VRAM e tiles da ROM continuam os do pacote; so
+    as celulas em que o NPC aparecia mudam.  Elas ocupam os lugares que os
+    tiles e clipes dele deixam vagos."""
+    base, chr0, anim0, _pal = load(name)
+    names = [name, TWIN[name]]
+    lab = []
+    for n in names:
+        p = np.frombuffer(load(n)[3], "<u2").reshape(len(BG_PALS), 16)[:, 1:]
+        rgb = np.round(np.stack([p & 31, p >> 5 & 31, p >> 10 & 31], -1)
+                       * 255 / 31).astype(np.uint8)
+        lab.append(rq.srgb_to_oklab(rgb))
+    pal_lab = np.concatenate(lab, -1).astype(np.float32)
+    old = np.concatenate([to_tiles(load_frames(n)) for n in names], -1)
+    new = np.concatenate([to_tiles(load_frames(n + ".npc")) for n in names],
+                         -1)
+    motion = np.sqrt(((new - new[:, :, :1]) ** 2).sum(-1).mean(-1)
+                     / len(names)).max(2)
+    chr_b, anim_b = bytearray(), bytearray()
+    rom = {chr0[i:i + 32]: i // 32 for i in range(0, len(chr0), 32)}
+    poses0 = {}                         # 8 poses de um tile animado -> lugar
+
+    def raw(clip, i, f):
+        at = (clip["poses"][f] + i) * 32
+        return (anim0 + bytes(anim_b))[at:at + 32]
+    for k in base["clips"]:
+        for i in range(k["tiles"]):
+            key = b"".join(raw(k, i, f) for f in range(NF))
+            poses0.setdefault(key, []).append((k, i))
+
+    def index(tiles):
+        d = np.stack([dist(tiles.reshape(-1, tiles.shape[-1]), q)
+                      for q in pal_lab])
+        p = int(d.min(2).sum(1).argmin())
+        return p, d[p].argmin(1).astype(np.uint8).reshape(len(tiles), 64)
+
+    out = {}
+    for variant in VARIANTS:
+        gone = list(NPC[name]) if variant == "both" else [variant]
+        diff = np.zeros((ROWS, COLS), bool)
+        for g in gone:
+            a, b = NPC[name][g]
+            c = slice(a // 8, -(-b // 8))
+            diff[:, c] = (old[:, c] != new[:, c]).any((2, 3, 4))
+        grid = np.array(base["map"], np.int64)          # (coluna, linha)
+        objs = objects(base)
+        taken = ~diff.T                                 # celulas mantidas
+        # o que as celulas mantidas ainda usam
+        keep = []
+        for v, m, a, b in objs:
+            hit = np.flatnonzero(((grid[a:b + 1] & 1023 == v)
+                                  & taken[a:b + 1]).any(1))
+            if len(hit):
+                keep.append([v, m, a + int(hit[0]), a + int(hit[-1])])
+        clips, spare = [], []           # spare: lugares vagos num clipe
+        for k in base["clips"]:
+            a, b = k["cols"]
+            w = np.where(taken[a:b + 1], grid[a:b + 1] & 1023, -1)
+            dead = [i for i in range(k["tiles"])
+                    if not (w == k["slot"] + i).any()]
+            if len(dead) < k["tiles"]:
+                k = dict(k, new={})
+                clips.append(k)
+                spare += [(k, i) for i in dead]
+        # celulas novas: animadas (como as vizinhas) ou fixas
+        anims, fixed = {}, {}
+        for ty, tx in np.argwhere(diff).tolist():
+            if motion[ty, tx] > NOISE:
+                p, px = index(new[ty, tx])
+                if (px != px[0]).any():
+                    key = b"".join(tile4bpp(q + 1) for q in px)
+                    anims.setdefault(key, []).append((ty, tx, p))
+                    continue
+            p, px = index(new[ty, tx, :1])
+            k, f = canon(px[0])
+            fixed.setdefault(tile4bpp(np.frombuffer(k, np.uint8) + 1),
+                             []).append((ty, tx, p, f))
+        fresh = []
+        for key, cs in anims.items():
+            for k, i in poses0.get(key, []):
+                if any(c["slot"] == k["slot"] and c["cols"] == k["cols"]
+                       and (c, i) not in spare for c in clips) \
+                        and all(k["cols"][0] <= tx <= k["cols"][1]
+                                for _y, tx, _p in cs):
+                    for ty, tx, p in cs:
+                        grid[tx, ty] = k["slot"] + i | BG_PALS[p] << 10
+                    break
+            else:
+                fresh.append(key)
+        busy = np.zeros((1024, COLS - WIN + 1), bool)
+        busy[np.setdiff1d(np.arange(1024), SLOTS)] = True
+        for v, _m, a, b in keep:
+            lo, hi = live(a, b)
+            busy[v, lo:hi + 1] = True
+        for k in clips:
+            lo, hi = live(*k["cols"])
+            busy[k["slot"]:k["slot"] + k["tiles"], lo:hi + 1] = True
+
+        def room(a, b):
+            lo, hi = live(a, b)
+            free = np.flatnonzero(~busy[:, lo:hi + 1].any(1))
+            if len(free):
+                busy[free[0], lo:hi + 1] = True
+                return int(free[0])
+
+        def inside(key, a, b):
+            """Um tile (8 poses) num lugar vago de clipe -> VRAM."""
+            k, i = next((k, i) for k, i in spare
+                        if k["cols"][0] <= a and b <= k["cols"][1])
+            spare.remove((k, i))
+            k["new"][i] = key
+            return k["slot"] + i
+        for key in fresh:
+            cols = [tx for _y, tx, _p in anims[key]]
+            v = inside(key, min(cols), max(cols))
+            for ty, tx, p in anims[key]:
+                grid[tx, ty] = v | BG_PALS[p] << 10
+        for key, cs in sorted(fixed.items(), key=lambda kv: kv[1][0][1]):
+            a, b = min(c[1] for c in cs), max(c[1] for c in cs)
+            m = rom.get(key)
+            s = next((v for v, o, x, y in keep
+                      if o == m and x <= a and b <= y), None)
+            if s is None:
+                s = room(a, b)
+                if s is None:
+                    s = inside(key * NF, a, b)
+                else:
+                    if m is None:
+                        m = rom[key] = (len(chr0) + len(chr_b)) // 32
+                        chr_b += key
+                    keep.append([s, m, a, b])
+            for ty, tx, p, f in cs:
+                grid[tx, ty] = (s | BG_PALS[p] << 10
+                                | (0x4000 if f & 1 else 0)
+                                | (0x8000 if f & 2 else 0))
+        for k in clips:                 # poses dos clipes que mudaram
+            got, poses = k.pop("new"), []
+            for f in range(NF if got else 0):
+                data = b"".join(got[i][f * 32:f * 32 + 32] if i in got
+                                else raw(k, i, f) for i in range(k["tiles"]))
+                pool = anim0 + bytes(anim_b)
+                hit = next((i for i in range(0, len(pool), 32)
+                            if pool.startswith(data, i)), None)
+                if hit is None:
+                    hit = len(pool)
+                    anim_b += data
+                poses.append(hit // 32)
+            k["poses"] = poses or k["poses"]
+        sides = []
+        for end in (2, 3):
+            lists = [[] for _ in range(COLS)]
+            for o in sorted(keep):
+                r = lists[o[end]]
+                if (r and r[-1][0] + r[-1][2] == o[0]
+                        and r[-1][1] + r[-1][2] == o[1] and o[1] % CHUNK):
+                    r[-1][2] += 1
+                else:
+                    r.append([o[0], o[1], 1])
+            sides.append(lists)
+        out[variant] = {"period": base["period"], "map": grid.tolist(),
+                        "right": sides[0], "left": sides[1], "clips": clips}
+        load_now = usage([(*k["cols"], k["tiles"]) for k in clips]).max()
+        print(f"{name} sem {variant}: {int(diff.sum())} celulas, "
+              f"{len(fixed)} tiles fixos, {len(anims)} animados, "
+              f"ate {int(load_now)} por janela", flush=True)
+    put(name + ".npc.json", (json.dumps(out, separators=(",", ":"))
+                             + "\n").encode())
+    put(name + ".npc.chr", bytes(chr_b))
+    put(name + ".npc.anim.chr", bytes(anim_b))
+    print(f"{name}: {len(chr_b) // 32} tiles fixos e {len(anim_b) // 32} "
+          "animados a mais")
+    for variant in VARIANTS:            # percorre todas as janelas
+        for n, v in zip(names, range(2)):
+            for f in range(NF):
+                got, was = render(n, f, variant), render(n, f)
+                cols = np.flatnonzero((got != was).any((0, 2)))
+                gone = NPC[name] if variant == "both" else [variant]
+                assert all(any(NPC[name][g][0] // 8 * 8 <= x
+                               < NPC[name][g][1] + 7 for g in gone)
+                           for x in cols), (variant, n, f)
+
+
 def put(fname, data):
     with open(os.path.join(OUT, fname), "wb") as fh:
         fh.write(data)
@@ -511,8 +715,10 @@ def stage_art(name):
     return next((a for a, b in TWIN.items() if b == name), name)
 
 
-def load(name):
-    """-> (json, chr, anim, pal) do pacote, resolvendo o par da mesma arte."""
+def load(name, npc=None):
+    """-> (json, chr, anim, pal) do pacote, resolvendo o par da mesma arte.
+
+    npc: variante de VARIANTS (sem aquele NPC)."""
     def rd(n, ext):
         with open(os.path.join(OUT, n + ext), "rb") as fh:
             return fh.read()
@@ -520,15 +726,20 @@ def load(name):
     base = meta.get("tiles", name)
     if base != name:
         meta = json.loads(rd(base, ".json"))
-    return meta, rd(base, ".chr"), rd(base, ".anim.chr"), rd(name, ".pal")
+    chr_b, anim_b = rd(base, ".chr"), rd(base, ".anim.chr")
+    if npc:
+        meta = json.loads(rd(base, ".npc.json"))[npc]
+        chr_b += rd(base, ".npc.chr")
+        anim_b += rd(base, ".npc.anim.chr")
+    return meta, chr_b, anim_b, rd(name, ".pal")
 
 
 class Vram:
     """O anel de colunas, como o motor o mantem: serve de conferencia aqui e
     de gabarito para tools/test_stages_n64_headless.py."""
 
-    def __init__(self, name, start=0):
-        self.meta, self.chr, self.anim, self.pal = load(name)
+    def __init__(self, name, start=0, npc=None):
+        self.meta, self.chr, self.anim, self.pal = load(name, npc)
         self.v = np.zeros((1024, 32), np.uint8)
         self.first = -WIN
         for _ in range(start + WIN):
@@ -566,9 +777,9 @@ class Vram:
         return px, pal
 
 
-def render(name, pose):
+def render(name, pose, npc=None):
     """Decodifica o pacote pelas janelas, indo e voltando -> 176x768x3."""
-    s = Vram(name)
+    s = Vram(name, npc=npc)
     pal = np.frombuffer(s.pal, "<u2").reshape(len(BG_PALS), 16)
     rgb = np.stack([pal & 31, pal >> 5 & 31, pal >> 10 & 31], -1)
     rgb = np.round(rgb * 255 / 31).astype(np.uint8)
@@ -597,6 +808,10 @@ def render(name, pose):
 def main():
     import multiprocessing as mp
     args = sys.argv[1:]
+    if args == ["--npc"]:
+        for n in NPC:
+            build_npc(n)
+        return
     jobs, gif = max(1, (os.cpu_count() or 2) // 2), None
     if "--jobs" in args:
         i = args.index("--jobs")
@@ -614,6 +829,9 @@ def main():
         for r in [pool.apply_async(build, (n, meta[n]["period"], gif))
                   for n in todo]:
             r.get()
+    for n in NPC:
+        if n in todo:
+            build_npc(n)
     print(f"{len(todo)} pacotes em {time.time() - t0:.0f} s")
 
 

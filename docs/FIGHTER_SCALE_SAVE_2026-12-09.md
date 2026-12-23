@@ -19,6 +19,11 @@ Duas cópias (`+$00` e `+$20`): uma queda de energia durante a gravação não
 perde os ajustes. Grava a cada alteração em OPTIONS e também quando SELECT
 muda o LEVEL na seleção de personagens. Registro inválido = padrões.
 
+Desde 22/12/2026 o padrão sem save é **FIGHTER SCALE = SNES** (antes ARCADE).
+Quem já tem save continua com o que gravou. Sem o `.msu` o jogo roda sempre em
+ARCADE. Os testes sem tela ligam com um save de ARCADE (`ARCADE_SAVE` em
+`tools/calibration/headless.py`); `Core(..., None)` simula o cartucho novo.
+
 ## FIGHTER SCALE = SNES
 
 X 61,0% / Y 87,8%: o Ryu parado de Street Fighter II tem 59×90 px no arcade e

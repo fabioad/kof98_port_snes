@@ -60,8 +60,9 @@ def pinned_rom(src_rom, symfile, src_msu, tmpdir, stage, msu_name):
     return rom
 
 
-def enter_fight(core):
-    """SINGLE VS, Kyo vs Iori, human-controlled; leave at fight start."""
+def enter_fight(core, chars=(0, 1)):
+    """SINGLE VS, Kyo vs Iori (or other char ids), human-controlled; leave at
+    fight start."""
     for _ in range(80):
         if core.ram[0x1020] == 6:
             break
@@ -77,8 +78,7 @@ def enter_fight(core):
         if core.ram[0x1020] == 5:
             break
     wait(core, lambda: core.ram[0x1020] == 5, "select")
-    core.ram[0x1085] = 0                 # Kyo
-    core.ram[0x1086] = 1                 # Iori
+    core.ram[0x1085], core.ram[0x1086] = chars
     core.ram[0x108E] = 1
     core.ram[0x108F] = 1
     core.ram[0x1090] = 0

@@ -116,8 +116,8 @@ Formas ocultas:
 - **Opções e sound test:** ajustes de jogo e audição das faixas.
 - **Save no cartucho:** LEVEL, LANGUAGE e FIGHTER SCALE ficam gravados na
   SRAM assim que são alterados e voltam ao religar o console.
-- **FIGHTER SCALE** (OPTIONS): **ARCADE** (padrão) ou **SNES**, que reduz
-  lutadores, projéteis, hitboxes e colisões para 87,8%, a altura do Ryu de
+- **FIGHTER SCALE** (OPTIONS): **SNES** (padrão sem save) ou **ARCADE**. SNES
+  reduz lutadores, projéteis, hitboxes e colisões para 87,8%, a altura do Ryu de
   Street Fighter II no Super Nintendo, sem afinar ninguém. Exige o `.msu`.
 - **Áudio:** 17 músicas com timbres e bateria baseados em Final Fight Guy,
   preservando as notas e o andamento. Fontes aprovadas em
@@ -418,8 +418,8 @@ Hidden forms:
   Japanese uses an 8x8 kana glyph cache and kana-only quotes (no kanji).
 - **Battery save:** LEVEL, LANGUAGE and FIGHTER SCALE are written to the
   cartridge's SRAM as soon as they change and come back at power-on.
-- **FIGHTER SCALE** (OPTIONS): **ARCADE** (default) or **SNES**, which scales
-  fighters, projectiles, hitboxes and collisions to 87.8%, the height of
+- **FIGHTER SCALE** (OPTIONS): **SNES** (default without a save) or
+  **ARCADE**. SNES scales fighters, projectiles, hitboxes and collisions to 87.8%, the height of
   Street Fighter II's Ryu on the Super Nintendo, at their own proportions.
   Needs the `.msu`.
 - **P2 palettes:** in a mirror match, the second player gets the next palette
