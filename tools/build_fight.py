@@ -5851,10 +5851,14 @@ if "orochichris" in CHARS:
         50: (1.8, -6.5), 51: (2.8, -9.2),
     })
     _oc.setdefault("velset_sids", []).extend([50, 51])
-    # The package CMD maps y/a/b to the weak kick / strong punch states.
-    # Point those commands at the states wired to the SNES face buttons.
+    # The full source CMD (chris_cmd.cns) enters 230/210/250 only at
+    # `P2bodydist X <= 34`; the far HP/LK/HK are 240/220/260.  The close
+    # ones are in close_normals.SOURCE.
+    _oc["source_hits"] = {240: 2}           # 33 + 33 on elements 5 and 10
+    # The package CMD numbers y/a/b as 210/230/240; point those commands at
+    # the states wired to the SNES face buttons.
     _oc.setdefault("cmd_remap", {}).update({
-        210: 230, 230: 210, 240: 250,
+        210: 240, 230: 220, 240: 260,
     })
     _oc["cmd_drop_plain_normals"] = True
     # L alone (sid 69) is the in-place dodge; the package has no neutral
@@ -8534,6 +8538,24 @@ _tweak("eiji", "air_box_patch_frames", {
     1401: {0: [(-20, -115, 75, 10)], 1: [(-20, -115, 75, 10)]},
     1411: {0: [(-20, -115, 80, 10)], 1: [(-20, -115, 80, 10)]},
 })
+
+# Rows written against the trimmed clips, renumbered for the full ones
+# (tools/move_frames.json): each trimmed element is now the run of source
+# elements that covers the same ticks, so the hand-made windows keep their
+# length.  Late tweaks, so the calibration hash of the configs stays.
+_tweak("eiji", "air_box_patch_frames", {
+    1411: {_f: [(-20, -115, 80, 10)] for _f in range(4)}})
+_tweak("rugal", "air_box_patch_frames", {
+    _a: {_f: [(0, -105, 70, 0)] for _f in range(8)}
+    for _a in (3100, 3110, 3150)})
+_tweak("leona", "air_box_patch_frames", {
+    _a: {_f: [(10, -130, 90, -20)] for _f in range(18, 24)}
+    for _a in (1500, 1510)})
+_tweak("vega", "air_box_patch_frames", {
+    1205: {_f: [(-60, -120, 80, 20)] for _f in range(22)}})
+_tweak("heidern", "air_box_patch_frames", {
+    1201: {_f: [(-20, -110, 60, 0)] for _f in range(5)}})
+_tweak("sakura", "slices", {89: (3100, 25, 29)})
 
 # Chun-Li: the 1500 grab's 1505 follow-up only binds; give the slam a real
 # TargetLifeAdd on the release element.
@@ -13176,6 +13198,10 @@ UMFE_CLOSE_ANIMS = (json.load(open(_UMFE_CLOSE_FILE))
 # the tail of bank 59 (MATURE_ORG) to the byte; her close C is an approximate fit
 # (more wind-up elements than the arcade's startup ticks) anyway.
 UMFE_CLOSE_SKIP = {"mature": {6}}
+# Fighters whose cels do not fit the 64 KiB metasprite window otherwise:
+# _emit_sprite trades spare tiles of the last upload slice, up to this many,
+# for 16x16 cells (4 metasprite bytes and one OBJ instead of 16 and four).
+META_PACK = {"rugal": 2}
 # Specials and supers: ticks the victim stays stuck after the last guarded
 # contact (hitstop + blockstun), measured per move in the arcade
 # (tools/neogeo/umfe_specials.py).
@@ -14801,6 +14827,13 @@ def build_char(name, cfg, global_pal=None):
             cns_moves[_state] = dict(cns_moves[_state], p1mugen=int(_p1))
             print(f"{name}: p1stateno of {_state} pinned to {_p1}")
 
+    # A far normal lands once in this engine (NormalResetGateFar).  Where the
+    # source splits it over several equal HitDefs, the one contact carries
+    # their sum.
+    for _state, _count in (cfg.get("source_hits") or {}).items():
+        cns_moves[_state] = dict(
+            cns_moves[_state], damage=cns_moves[_state]["damage"] * _count)
+
     # Per-character TargetLifeAdd values are authored on the source's life
     # scale (Blue Mary uses 1500) and are not HitDef damage rows.  Override
     # the few throws/chokes that need the port's 200-point scale.
@@ -15299,6 +15332,16 @@ def build_char(name, cfg, global_pal=None):
     # sound scheduled late in a long element play several ticks too early.
     voices = {}
     used_states = set(cfg.get("moves", {}).values())
+    # The close normals' own clips (see close_normals.art_clip) keep the
+    # sounds of their states.
+    close_art = {}
+    for _sid in range(5, 9):
+        _far_clip = air.get(anims.get(_sid), ((), 0))[0]
+        _own = close_normals.art_clip(name, _sid, air, orig_air, cns_headers,
+                                      _far_clip)
+        if _own:
+            close_art[_sid] = _own
+            used_states.add(_own[0])
     for state, entries in cns_snds.items():
         durs = []
         loopstart = -1
@@ -15991,7 +16034,10 @@ def build_char(name, cfg, global_pal=None):
         snes_sprites = {
             key: full_scale_sprite(key) for key in wanted
             | {(f[0], f[1]) for _fr in (*throw_art.values(),
-                                        *victim_cels.values()) for f in _fr}}
+                                        *victim_cels.values(),
+                                        *(_own[2] for _own
+                                          in close_art.values()))
+               for f in _fr}}
 
     # The reduced SNES set of a full-scale fighter is resampled from the
     # full-size cels, so the pose normalization has to run on it too.
@@ -16756,6 +16802,29 @@ def build_char(name, cfg, global_pal=None):
                             and page_top(nb + 1) <= top:
                         big[i] = True
                         nb += 1
+            # Phase 4 (META_PACK): the same trade while the upload still ends
+            # in the same vblank, even if it takes a few more tiles.
+            if name in META_PACK:
+                def page_tiles():
+                    n_tiles, n_big, _n = footprint()
+                    if n_tiles > 96 or n_big > 24:
+                        return 999
+                    quads = {(j % 8) * 2 + (j // 8) * 32 + d
+                             for j in range(n_big) for d in (0, 1, 16, 17)}
+                    singles = [x for x in range(96) if x not in quads]
+                    n_small = n_tiles - 4 * n_big
+                    return 1 + max(max(quads, default=-1),
+                                   singles[n_small - 1] if n_small else -1)
+
+                chunk = RUNTIME_ABI["DMACHUNK"] // 32
+                had = page_tiles()
+                room = min(had + META_PACK[name], -(-had // chunk) * chunk)
+                for i in sorted((i for i, b in enumerate(big) if not b
+                                 and len(quad_parts(i)) > 1),
+                                key=lambda i: (-len(quad_parts(i)), i)):
+                    big[i] = True
+                    if page_tiles() > room:
+                        big[i] = False
         # quad slots in first-appearance order; 8x8 tiles fill the singles
         # left over inside the 96-tile page.  Characters with a per-frame DMA
         # cap get their highest-coverage art in the low slots, so the cap
@@ -17142,6 +17211,20 @@ def build_char(name, cfg, global_pal=None):
                     k - throw_frames.FIRST_SLOT][0] - _g),
                 abs(throw_frames.VICTIM_CELS[
                     k - throw_frames.FIRST_SLOT][1] - _n), k))]
+    # The close normals' own cels come last: strikes first, then the poses
+    # shown longest, over the four buttons.
+    _want_close = [k for _own in close_art.values()
+                   for k in dict.fromkeys((f[0], f[1]) for f in _own[2]
+                                          if f[6])]
+    _want_close += [k for _own in close_art.values()
+                    for k in throw_frames.admit_order(_own[2])]
+    _want_close = list(dict.fromkeys(_want_close))
+    _lost_close = [k for k in _want_close if not admit_cel(k)]
+    if close_art:
+        print(f"{name}: close normals {sorted(close_art)} draw their own "
+              f"clip, {len(_want_close) - len(_lost_close)}/"
+              f"{len(_want_close)} cels; blob "
+              f"{sum(len(m) for m in spr_meta)}/{_budget}")
     print(f"{name}: throw cels without room {len(_lost)} own, "
           f"{len(_lost_vic)} victim; blob "
           f"{sum(len(m) for m in spr_meta)}/{_budget}")
@@ -17293,8 +17376,39 @@ def build_char(name, cfg, global_pal=None):
     # final form, with the arcade close lengths and boxes.  Only built when
     # the far clip still has the elements the rows were fitted on.
     close_tables = {}
+    close_clips = {}            # sid -> frames of the bodies with own cels
+    for _sid, (_state, _action, _art) in sorted(close_art.items()):
+        _row = UMFE_CLOSE_ANIMS.get(name, {}).get(str(_sid), {})
+        _cl = [(*f[:7], list(f[7])) for f in _art]
+        if _row.get("src") == _action \
+                and [[f[0], f[1]] for f in _art] == _row["sprites"]:
+            if _row.get("append"):
+                _g, _n, _x, _y, _flip = _row["append"]
+                _cl.append((_g, _n, _x, _y, 1, _flip, [], []))
+            _cl = [(*f[:4], int(t), f[5], [tuple(b) for b in att],
+                    [tuple(b) for b in hurt])
+                   for f, (t, att, hurt) in zip(_cl, _row["frames"])]
+            _timing = "arcade"
+        else:
+            # Not measured: the source's own ticks and boxes, with the time
+            # each cel needs to reach VRAM (as for every other clip).
+            _cl = [(*f[:4], max(f[4], -(-spr_upload_bytes.get(
+                (f[0], f[1]), 0) // upload_budget)), *f[5:]) for f in _cl]
+            _timing = "source"
+        _cl = scale_air_frames(_cl, coord_scale)
+        _cl = scale_air_frames_xy(_cl, char_scale_x, char_scale_y)
+        _cl, _shown = throw_frames.apply_art(_cl, _cl, spr_ids)
+        if not _shown:
+            continue
+        close_clips[_sid] = _cl
+        close_tables[_sid] = (_cl, 0)
+        print(f"{name}: close normal {_sid} plays anim {_action}, "
+              f"{len(_cl)} elements, {sum(f[4] for f in _cl)} ticks "
+              f"({_timing})")
     for _sid, _row in sorted(UMFE_CLOSE_ANIMS.get(name, {}).items()):
         _sid = int(_sid)
+        if _sid in close_tables or "src" in _row:
+            continue
         if _sid in UMFE_CLOSE_SKIP.get(name, ()):
             continue
         _anum = anims.get(_sid)
@@ -17516,9 +17630,38 @@ def build_char(name, cfg, global_pal=None):
                        f"{flags},{atk_id},{hurt_id}\n")
     # Close-normal bodies (same bank as AnimTab: the engine reads them with
     # F_TBANK).  The close profile's word 15 points here.
+    # Three words before the body replace the state's own entries of ActiveTab,
+    # PosTab and ActTab (CloseNormalPtrFar): their rows name elements.
     close_anim_labels = {}
+    close_far_words = {}        # sid -> inc index, filled with the far tables
     for sid, (frames, loopstart) in sorted(close_tables.items()):
         close_anim_labels[sid] = f"{name}AnimCN{sid}"
+        _label = {}
+        if sid in close_clips:
+            _state = close_art[sid][0]
+            _count, _elements = close_normals.contacts(
+                name, sid, close_normals.positive_hitdefs(
+                    _state, cns_hitdef_lists, cns_headers, cns_statedefs),
+                frames)
+            _rows = {
+                "Act": close_normals.close_rows(
+                    name, sid, _elements, cns_acts.get(_state, ()),
+                    cns_acts.get(cfg["moves"].get(sid), ()), frames),
+                "Pos": [(e, dx) for e, dx in cns_posadds.get(_state, ())
+                        if e < len(frames)]}
+            for _kind, _list in _rows.items():
+                if not _list:
+                    continue
+                _label[_kind] = f"{name}{_kind}CN{sid}"
+                inc.append(f"{_label[_kind]}:\n" + "".join(
+                    "    .db " + ",".join(str(v & 0xFF) for v in _r) + "\n"
+                    for _r in _list) + "    .db $FF\n")
+            _active = 1 + min(i for i, f in enumerate(frames) if f[6])
+        else:
+            _active = 0
+            close_far_words[sid] = len(inc)
+        inc.append(f"    .dw {_active},{_label.get('Pos', 0)},"
+                   f"{_label.get('Act', 0)}\n")
         inc.append(f"{name}AnimCN{sid}:\n    .db {len(frames)},{loopstart}\n")
         for i, (g, n, x, y, t, flip, _atk, _hurt) in enumerate(frames):
             flags = (("H" in flip and 1 or 0) | ("V" in flip and 2 or 0)
@@ -17753,7 +17896,7 @@ def build_char(name, cfg, global_pal=None):
     close_normals.profiles(name, cfg, cns_moves, cns_hitdef_lists,
                            move_rows, limit_normal_pushback,
                            cns_headers, cns_statedefs,
-                           anims=close_anim_labels)
+                           anims=close_anim_labels, clips=close_clips)
     # first-wins: one mugen state mapped to several sids (slices) resolves
     # to the first slice for command/state lookups
     state_to_sid = {}
@@ -18797,6 +18940,12 @@ def build_char(name, cfg, global_pal=None):
             for frame, op, arg, cond in act_sids[sid]:
                 inc.append(f"    .db {frame},{op},{arg & 0xFF},{cond}\n")
             inc.append("    .db $FF\n")
+    # Close bodies on the far cels keep the far state's rows.
+    for sid, _at in close_far_words.items():
+        inc[_at] = "    .dw {},{},{}\n".format(
+            move_rows[sid]["active"],
+            f"{name}Pos{sid}" if _slice_rows(cns_posadds, sid) else 0,
+            f"{name}Act{sid}" if act_sids[sid] else 0)
 
     # LockTab: super lock rows (engine/super_lock.asm), 2 bytes per sid.
     lock_rows = super_lock_rows(

@@ -24,7 +24,8 @@ class AfterImageRowsTests(unittest.TestCase):
                 continue
             for lineno, line in enumerate(
                     path.read_text(errors="ignore").splitlines(), 1):
-                if re.search(r"\.db\s+[^,]+,\s*9,\s*1,\s*0", line):
+                # Four bytes: a six-byte animation element may start alike.
+                if re.search(r"\.db\s+[^,]+,\s*9,\s*1,\s*0\s*(;|$)", line):
                     bad.append(f"{path.name}:{lineno}: {line.strip()}")
         self.assertEqual(bad, [])
 

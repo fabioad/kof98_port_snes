@@ -1839,7 +1839,8 @@ NEW_CHARS['orochiyashiro']['palette_recolor_donor'] = {
 # build_fight.py corrige o alvo dos comandos do CMD para o mesmo estado.
 _OROCHI_NORMALS = {
     'orochichris': {
-        6: (230, 230), 7: (210, 210), 8: (250, 250),
+        # 230/210/250 sao os de perto (P2bodydist X <= 34 no CMD da fonte).
+        6: (240, 240), 7: (220, 220), 8: (260, 260),
     },
     # Shermie/Yashiro crouch: 400/420 are the punches (mid) and 410/430 the
     # kicks (low).  Shermie air: 600/630 punch, 610/650 kick (630 is the

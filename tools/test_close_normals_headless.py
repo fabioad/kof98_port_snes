@@ -6,7 +6,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from calibration.headless import Core
-from test_counter_grab_headless import boot_select, enter_fight
+from test_counter_grab_headless import HIDDEN, boot_select, enter_fight
+
+# Pad L/R held over the shared cells (README, "Formas ocultas").
+HIDDEN.update({'mrkarate': {10, 11}, 'drdoom': {10, 11}, 'orochi': {10, 11},
+               'sakuraclassic': {10, 11}, 'orochichris': {10},
+               'orochishermie': {10}, 'orochiyashiro': {10}})
 
 BUTTONS = (1, 9, 0, 8)
 PROFILE = 0x5260
@@ -43,6 +48,10 @@ def main():
                     c.step(4)
                     assert press_until(c, BUTTONS[i], i + 5) == i + 5, (
                         name, close, i, c.ram[F_STATE])
+                    # The frame may end between the state write and the
+                    # profile write of the same EnterState.
+                    if close and row['enabled'] and not c.word(PROFILE):
+                        c.step()
                     assert bool(c.word(PROFILE)) == (close and row['enabled']), (
                         name, close, i, hex(c.word(PROFILE)))
                     for _ in range(240):
@@ -71,21 +80,25 @@ def main():
                 c.buttons[side] = {9}; c.step(); c.buttons[side] = set()
                 victim = 0x4050 if side == 0 else 0x4010
                 victim_x = 0x4040 if side == 0 else 0x4000
-                hp = c.word(victim); px = c.word(victim_x)
-                drops, moves = [], []
+                hp = c.word(victim); x0 = c.word(victim_x)
+                drops, at = [], []
                 for t in range(110):
                     c.step()
                     now = c.word(victim); x = c.word(victim_x)
                     if now < hp:
                         drops.append(hp - now)
-                        moves.append((x - px) / 256)
-                    hp, px = now, x
+                        at.append(x)
+                    hp = now
+                # px the victim travels up to each contact and after the last
+                ends = [x0, *at, x]
+                moves = [abs(b - a) / 256 for a, b in zip(ends, ends[1:])]
                 assert len(drops) == (2 if close else 1), (side,close,drops)
                 if close:
                     # Intermediate contact keeps the victim in place; the
                     # last contact owns the profile pushback.
-                    assert abs(moves[0]) < 0.1, (side, 'early pushback', moves)
-                    assert abs(moves[-1]) > 0.5, (
+                    assert max(moves[:-1]) < 0.1, (
+                        side, 'early pushback', moves)
+                    assert moves[-1] > 8, (
                         side, 'missing final pushback', moves)
                 print(f'PASS Terry P{side+1} {"close" if close else "far"}: '
                       f'{drops}, moves {moves}', flush=True)

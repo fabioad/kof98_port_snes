@@ -1,6 +1,6 @@
 # KOF '98 SNES — um port de fã para Super Nintendo
 
-**Versão 3.7.2** (arquivo `VERSION`, mostrada no canto superior direito da tela título) · [Notas da versão 2.0.2](docs/RELEASE_NOTES_V202.md)
+**Versão 3.7.3** (arquivo `VERSION`, mostrada no canto superior direito da tela título) · [Notas da versão 2.0.2](docs/RELEASE_NOTES_V202.md)
 
 **Português (Brasil)** · [English](#english)
 
@@ -302,7 +302,7 @@ originais.
 <a id="english"></a>
 ## 🇺🇸 English
 
-**Version 3.7.2** (`VERSION` file, shown in the title screen's top-right corner) · [2.0.2 release notes](docs/RELEASE_NOTES_V202.md)
+**Version 3.7.3** (`VERSION` file, shown in the title screen's top-right corner) · [2.0.2 release notes](docs/RELEASE_NOTES_V202.md)
 
 ### A love letter to the SNES
 

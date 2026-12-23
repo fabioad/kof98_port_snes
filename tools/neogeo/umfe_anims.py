@@ -27,10 +27,10 @@ windows of the port are indexed by element).  build_fight.py applies the
 rows when the element count and sprites still match the final clip.
 
 Close normals (clA..clD) go to tools/umfe_close_anims.json, keyed by the
-far sid 5-8: the port plays the far animation's sprites for them, so the
-rows are fitted on the far clip's elements (after its own retime) and
-build_fight.py emits them as a second animation body the close profile
-points at (src/engine/close_normals.asm).
+far sid 5-8.  build_fight.py emits them as a second animation body the close
+profile points at (src/engine/close_normals.asm).  The rows are fitted on the
+close clip of the source ("src": its action); where the source has none, on
+the far clip's elements (after its own retime).
 """
 import collections
 import json
@@ -42,6 +42,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools/neogeo"))
 
+import close_normals  # noqa: E402
 import umfe_compare as uc  # noqa: E402
 
 ARC = ROOT / "work/neogeo/umfe/arcade_frames.json"
@@ -88,12 +89,16 @@ def boxes_of(row, scale):
     return tuple(hurt), tuple(att)
 
 
-def split(ticks, frames):
-    """Element runs [(a, b)] over the arcade ticks, see the module doc."""
+def split(ticks, frames, gap=WRONG_PHASE):
+    """Element runs [(a, b)] over the arcade ticks, see the module doc.
+
+    gap: cost per tick of an idle element between two active ones while the
+    arcade box is out (two contacts drawn over one arcade active phase)."""
     n, d = len(frames), len(ticks)
     if n > d:
         return None
     active = [bool(f[6]) for f in frames]
+    act = [i for i, on in enumerate(active) if on] or [n]
     total = sum(max(1, f[4]) for f in frames)
     cum = [0]
     for f in frames:
@@ -109,7 +114,9 @@ def split(ticks, frames):
         on = pa[b] - pa[a]
         wrong = (b - a - on) if active[i] else on
         same = sum(1 for t in range(a, b) if ticks[t] != ticks[a])
-        return WRONG_PHASE * wrong + same
+        phase = gap if not active[i] and act[0] < i < act[-1] \
+            else WRONG_PHASE
+        return phase * wrong + same
 
     inf = float("inf")
     dp = [[inf] * (d + 1) for _ in range(n + 1)]
@@ -166,7 +173,8 @@ def stretch(ticks, frames):
     return head + mid + tail
 
 
-def retime(frames, exp, start, scale, delta, relax=False):
+def retime(frames, exp, start, scale, delta, relax=False,
+           gap=WRONG_PHASE):
     """(row, None) with the arcade lengths and boxes for the AIR elements
     of a whiffed normal, or (None, reason).  relax: when the elements do
     not fit the arcade phases, stretch() the ticks (row["approx"])."""
@@ -177,18 +185,18 @@ def retime(frames, exp, start, scale, delta, relax=False):
     ticks = [boxes_of(r, scale) for r in tick_rows]
     if not any(t[1] for t in ticks):
         return None, "no arcade box"
-    row, why = fit(frames, ticks)
+    row, why = fit(frames, ticks, gap)
     if row is None and relax and why.startswith("structure"):
         alt = stretch(ticks, frames)
         if alt:
-            row, _ = fit(frames, alt)
+            row, _ = fit(frames, alt, gap)
             if row is not None:
                 row["approx"] = [list(phases([bool(t[1]) for t in ticks])),
                                  list(phases([bool(t[1]) for t in alt]))]
     return row, why if row is None else None
 
 
-def fit(frames, ticks):
+def fit(frames, ticks, gap=WRONG_PHASE):
     arc_ph = phases([bool(t[1]) for t in ticks])
     dur = len(ticks)
     # A clip that ends on its active element (Vice's and Rugal's
@@ -199,7 +207,7 @@ def fit(frames, ticks):
     if frames[-1][6] and arc_ph[2] > 0:
         f0 = frames[0]
         src.append((f0[0], f0[1], f0[2], f0[3], 1, f0[5], [], f0[7]))
-    runs = split(ticks, src)
+    runs = split(ticks, src, gap)
     if runs is None:
         return None, (f"too short: {len(frames)} elements > {dur} "
                       f"arcade ticks")
@@ -288,12 +296,39 @@ def main():
         # close normals: the far clip's elements (with its appended recovery
         # element) on the arcade close timing and boxes
         close = {}
+        orig_path = bf.asset_path(cfg["air"]) + ".orig"
+        orig = bf.parse_air(orig_path) if Path(orig_path).exists() else {}
+        headers = bf.parse_cns(
+            bf.asset_path(cfg["cns"]), scale, cfg.get("damage_scale", 1),
+            char=name, char_scale=bf.char_scale_for(name, cfg))[3]
         for key, sid in zip(uc.CLOSE, range(5, 9)):
             anim = anims.get(sid)
             exp = exps.get(f"{key}_whiff")
             if anim not in air or not exp or "ACT1" not in exp:
                 continue
             frames, loopstart = air[anim]
+            own = close_normals.art_clip(name, sid, air, orig, headers,
+                                         frames)
+            if own:
+                row, why = retime(own[2], exp, 5, scale, delta, relax=True)
+                if row is None:
+                    row, why = retime(own[2], exp, 5, scale, delta,
+                                      relax=True, gap=1)
+                if row is None:
+                    # build_fight.py keeps the source's own timing.
+                    print(f"{name:9} {key:4} close clip {own[1]}: {why}")
+                    report["close source timing"] += 1
+                    continue
+                row.pop("_old"), row.pop("_arc")
+                if row.get("approx"):
+                    (s0, a0, r0), (s1, a1, r1) = row["approx"]
+                    print(f"{name:9} {key:4} close clip {own[1]}: st/act/rec "
+                          f"arcade {s0}/{a0}/{r0}, clip {s1}/{a1}/{r1}")
+                    report["close approx"] += 1
+                row["src"] = own[1]
+                close[str(sid)] = row
+                report["close own"] += 1
+                continue
             if loopstart or any(f[4] <= 0 or f[4] >= 255 for f in frames):
                 continue
             base = list(frames)

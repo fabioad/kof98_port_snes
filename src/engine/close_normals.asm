@@ -1,4 +1,5 @@
-; Proximity normals reuse the existing state, animation, boxes and CHR.
+; Proximity normals reuse the far normal's state with their own HitDef,
+; animation body and element rows (tools/close_normals.py).
 ; Private per-side words use side index 0/2, independently of pose streaming.
 .BASE $00
 .BANK 64 SLOT 0
@@ -153,6 +154,7 @@ CloseNormalTickFar:
 CNT_active:
     lda.w CN_LEFT,y
     beq CNT_done
+    bmi CNT_done                        ; own clip: CloseContactFar re-arms
     lda FP+F_HITDONE,x
     and #$00FF.w
     beq CNT_done
@@ -222,8 +224,8 @@ PauseClass: .db 1,2,7,11
 
 ; EnterState (ES_vdone): A(16) = the AnimTab pointer of the state being
 ; entered.  With a proximity profile on, swap in its own animation body
-; (profile word 15: the far sprites on the arcade close timing and boxes;
-; 0 = keep the far clip).  The body lives in the fighter's F_TBANK, like
+; (profile word 15: the close clip, or the far sprites on the arcade close
+; timing and boxes; 0 = keep the far clip).  The body lives in the fighter's F_TBANK, like
 ; every AnimTab entry.  Keeps X/Y; clobbers cptr.
 CloseNormalAnimFar:
     php
@@ -269,7 +271,7 @@ CNA_done:
 
 ; CharPtr's X is the output DP pointer; Y is the descriptor field.
 ; Adjust its base for the caller's original sid * record-size indexing.
-; All other descriptor fields (especially animation/CHR/events) stay shared.
+; The other descriptor fields stay shared.
 CloseNormalPtrFar:
     php
     rep #$30
@@ -285,7 +287,7 @@ CloseNormalPtrFar:
     sec
     sbc #5.w
     cmp #4.w
-    bcs CNP_none
+    bcs CNP_out
     txa
     lsr a
     lsr a
@@ -294,15 +296,21 @@ CloseNormalPtrFar:
     lsr a
     tax
     lda.w CN_PROFILE,x
-    beq CNP_none
+    beq CNP_out
     sta cptr
     cpy #94.w
-    bcs CNP_none
+    bcs CNP_out
     tya
     tax
     lda.l CNFields,x
     cmp #$FFFF.w
-    beq CNP_none
+    beq CNP_out
+    bit #$0080.w
+    bne CNP_body
+    bra CNP_field
+CNP_out:
+    brl CNP_none                        ; out of 8-bit branch range
+CNP_field:
     pha                                 ; high byte = stride, low = field offset
     and #$00FF.w
     clc
@@ -311,7 +319,7 @@ CloseNormalPtrFar:
     ; Intermediate contacts retain the target; the last uses source pushback.
     ; The low byte of CNFields is the profile word offset: 12 = HitVel,
     ; 20 = guard velocity.  (The high byte is the field stride.)
-    lda 0,s
+    lda 1,s
     and #$00FF.w
     cmp #12.w
     beq CNP_push
@@ -357,6 +365,36 @@ CNP_sub:
     lda #:CloseNormalData
     sta 2,x
     bra CNP_done
+; ActiveTab/PosTab/ActTab: one word each before the animation body (low
+; nibble = distance), in the fighter's F_TBANK (already in 2,x).
+CNP_body:
+    and #$000F.w
+    pha
+    sep #$20
+    .ACCU 8
+    lda #:CloseNormalData
+    sta cptr+2
+    rep #$20
+    .ACCU 16
+    ldy #30.w
+    lda [cptr],y
+    beq CNP_nobody
+    sec
+    sbc 1,s
+    sta 1,s
+    ldx fofs
+    lda FP+F_STATE,x
+    and #$00FF.w
+    asl a                               ; the caller adds state * 2
+    eor #$FFFF.w
+    sec
+    adc 1,s
+    ply
+    plx
+    sta 0,x
+    bra CNP_done
+CNP_nobody:
+    pla
 CNP_none:
     plx
 CNP_done:
@@ -372,11 +410,25 @@ CNP_done:
 ; zero padding before CNZeroVel for the widest field (8 bytes * 3).
 CNZeroPad: .dsb 32,0
 CNZeroVel: .dw 0,0,0,0
+.ENDS
+.ORGA $5800
+.SECTION "CloseNormalProfiles" FORCE
+.INCLUDE "gen_fight/close_normals.inc"
+.ENDS
+
+; Throw-tech helpers: bank 64 is full, so they live in a FREE window of
+; bank 31 (like RosterModeFar).  Called with DBR = $7E (FP is .w).
+.BASE $C0
+.BANK 31 SLOT 0
+.ORG 0
+.SECTION "ThrowTechFar" FREE
+; Descriptor field -> profile word: high byte = stride, low byte = offset in
+; the profile, or $80 | distance before the animation body.
 CNFields:
     .dw $FFFF
     .dw $FFFF
     .dw $FFFF
-    .dw $FFFF
+    .dw $0286                           ; 6 = ActiveTab
     .dw $0204
     .dw $0206
     .dw $0208
@@ -395,14 +447,14 @@ CNFields:
     .dw $020A
     .dw $FFFF
     .dw $FFFF
+    .dw $0284                           ; 44 = PosTab
     .dw $FFFF
     .dw $FFFF
     .dw $FFFF
     .dw $FFFF
     .dw $FFFF
     .dw $FFFF
-    .dw $FFFF
-    .dw $FFFF
+    .dw $0282                           ; 58 = ActTab
     .dw $FFFF
     .dw $FFFF
     .dw $FFFF
@@ -420,18 +472,43 @@ CNFields:
     .dw $FFFF
     .dw $FFFF
     .dw $FFFF
-.ENDS
-.ORGA $5800
-.SECTION "CloseNormalProfiles" FORCE
-.INCLUDE "gen_fight/close_normals.inc"
-.ENDS
 
-; Throw-tech helpers: bank 64 is full, so they live in a FREE window of
-; bank 31 (like RosterModeFar).  Called with DBR = $7E (FP is .w).
-.BASE $C0
-.BANK 31 SLOT 0
-.ORG 0
-.SECTION "ThrowTechFar" FREE
+; MoveHitReset (op18) in a standing normal, X = fofs: the close clip's next
+; contact.  Out: carry clear = re-arm the HitDef.  Keeps A, X, Y.
+CloseContactFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    pha
+    phx
+    txa
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    tax
+    lda.w CN_PROFILE,x
+    beq CCF_no
+    lda.w CN_LEFT,x
+    bpl CCF_no
+    dec a
+    bit #$7FFF.w
+    bne +
+    lda #0.w                            ; the last one: source pushback
++   sta.w CN_LEFT,x
+    plx
+    pla
+    plp
+    clc
+    rtl
+CCF_no:
+    plx
+    pla
+    plp
+    sec
+    rtl
 ; Throw tech (StVictimHeld): the states do not run in the grab's hitstop,
 ; so a held victim's presses there are latched here and read (and cleared)
 ; by TechPressFar on its first unpaused ticks.

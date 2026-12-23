@@ -21,9 +21,21 @@ sys.path.insert(0, str(ROOT / "tools"))
 from test_stages_n64_headless import (CAMX, CORE, FRAMECNT, FSC_ON, GS,  # noqa
                                       NAMES, STAGEIDX, SW_L, SW_POSES,
                                       VRAM_ID, Core, check_vram, pixels, q)
+from test_roster import parse_tables                                  # noqa
 
 FIGHT, INTRO, OPENING = 1, 4, 14
 ON_STAGE = (0, FIGHT, 2, INTRO)
+SEL1, SEL2 = 0x1085, 0x1086
+NPC_BIT = {i: {"mrbig": 1, "duckking": 2}.get(v["name"], 0)
+           for i, v in parse_tables().items()}
+
+
+def variant(c, stage):
+    """Wharf: quem luta sai da plateia (SwNpcRow em stage_stream.asm)."""
+    if not NAMES[stage].startswith("KOF98-USAWharfStage"):
+        return None
+    bits = NPC_BIT[c.ram[SEL1]] | NPC_BIT[c.ram[SEL2]]
+    return (None, *q.VARIANTS)[bits]
 
 
 def follow(c, ref, first):
@@ -67,7 +79,8 @@ def run(rom, snes, fights):
             if (ref is None or c.ram[STAGEIDX] != stage
                     or abs(ref.first - first) > 1):
                 stage = c.ram[STAGEIDX]
-                ref = q.Vram(NAMES[stage], start=first)
+                ref = q.Vram(NAMES[stage], start=first,
+                             npc=variant(c, stage))
             follow(c, ref, first)
             if gs == FIGHT:
                 cams.add(c.word(CAMX))

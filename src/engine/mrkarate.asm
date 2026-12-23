@@ -876,6 +876,10 @@ NormalResetGateFar:
     cmp #(S_CSKICK+1).b
     bcs NRG_allow
 NRG_normal:
+.IFDEF PVSNESLIB
+    jsl CloseContactFar                 ; next strike of a close clip
+    bcc NRG_allow
+.ENDIF
     lda FP+F_NORMHIT,x
     bne NRG_block
 NRG_allow:

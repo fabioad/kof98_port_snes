@@ -22,8 +22,14 @@ This tool puts the source frames back, without touching gameplay:
   * each action is capped at 254 elements: the runtime stores the frame
     count in a byte and 255 means "hold forever".
 
+  * ``--moves FILE`` restores the attack clips listed in FILE instead
+    ({char: [action, ...]}, tools/move_frames.json) for the whole roster.
+    CHR streams from MSU-1 now, so neither the ROM budget nor MOTION_ONLY
+    applies.  Run tools/neogeo/umfe_anims.py afterwards: the arcade timing of
+    the normals is fitted on the elements of the .air.
+
 Usage:
-  smooth_air.py [--apply] [--dry-run] [--chars kyo,iori]
+  smooth_air.py [--apply] [--chars kyo,iori] [--moves tools/move_frames.json]
 """
 import argparse
 import hashlib
@@ -252,7 +258,11 @@ def main():
                     help="rewrite the .air files (default: dry run)")
     ap.add_argument("--chars", help="comma separated character directory "
                                     "names (default: every .air with .orig)")
+    ap.add_argument("--moves", metavar="FILE",
+                    help="restore the attack clips listed in this JSON file")
     args = ap.parse_args()
+    moves = (json.load(open(args.moves, encoding="utf-8"))
+             if args.moves else None)
 
     bf = load_build_config()
     only = ({c.strip().lower() for c in args.chars.split(",")}
@@ -275,6 +285,10 @@ def main():
         path = os.path.join(ROOT, rel)
         if not os.path.exists(path + ".orig"):
             continue
+        if moves is not None:
+            if name not in moves:
+                continue
+            rom, wanted_anims = False, frozenset(moves[name])
         budget = chr_headroom(name) + TWEEN_RECLAIM if rom else None
         sprites = None
         try:
@@ -286,7 +300,7 @@ def main():
             sprites = None
         rep = restore_file(path, budget, sprites, args.apply,
                            wanted_anims=wanted_anims,
-                           motion_only=name in MOTION_ONLY)
+                           motion_only=moves is None and name in MOTION_ONLY)
         if not rep["restored"]:
             continue
         total_frames += rep["frames"]
