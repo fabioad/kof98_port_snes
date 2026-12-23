@@ -208,22 +208,26 @@ MENU_ITS := assets/audio/menu/cipher.it assets/audio/menu/cipher_beta.it \
 # ending themes transcribed to MIDI, with the Dracula X BRR instruments.  The
 # soundbank then spills into bank 56's free low half (SOUNDBANK5, under
 # RalfData at $8000).
-CJ_ITS := assets/audio/cj/cemiterio.it assets/audio/cj/roupa.it
+CJ_ITS := build/gen_audio/it/cj_cemiterio.it build/gen_audio/it/cj_roupa.it
 # Jason & Lucia ending song (module 20): music/gta6op.mid, all voices and
 # drums from the Dracula X set, mixed 20% louder than the other songs.
-# The whole music soundbank ends ~4.3 KiB below RalfData ($F8:8000).
-JL_ITS := assets/audio/jl/gta6op.it
+# The whole music soundbank ends ~4 KiB below RalfData ($F8:8000).
+JL_ITS := build/gen_audio/it/jl_gta6op.it
 AUDIOFILES := assets/audio/esaka/sfx.it $(STG_ITS) $(MENU_ITS) $(CJ_ITS) $(JL_ITS)
 export SOUNDBANK := build/gen_audio/soundbank
 AUDIO_GEN := build/gen_audio/spc_ids.inc build/gen_audio/spc_sfxmap.inc
-# Reviewed music pack: Dracula X timbres (assets/audio/dx).  The older
-# Capcom/FFG pack in assets/audio/ffg is kept for comparison.
-MUSIC_PACK := assets/audio/dx/manifest.json $(wildcard assets/audio/dx/*.it)
+# Reviewed music pack: Dracula X timbres with the most varied line of each
+# song on a guitar.  assets/audio/dx (+ cj, jl) and ffg are the older packs.
+MUSIC_PACK := assets/audio/guitarra/manifest.json $(wildcard assets/audio/guitarra/*.it)
 
 # Keep all seven frontend modules identical to the reviewed source pack.
 $(MENU_ITS) &: $(MUSIC_PACK) tools/approved_music.py tools/it_pattern_limit.py \
         music/The_King_of_Fighters.mid assets/survival_ending/kof00_crystal.mid
 	python3 tools/approved_music.py --frontend
+
+$(CJ_ITS) $(JL_ITS) &: $(MUSIC_PACK) tools/approved_music.py tools/it_pattern_limit.py
+	python3 tools/approved_music.py --endings
+	touch $(CJ_ITS) $(JL_ITS)
 
 include $(PVSNESLIB_HOME)/devkitsnes/snes_rules
 
@@ -306,10 +310,11 @@ $(CJ_END_GEN) &: tools/build_cj_ending.py tools/build_endings.py \
 # CJ ending songs: transcribed MIDI (tools/audio_to_midi.py) -> IT with the
 # Capcom instruments, re-gridded on the SF2 loop point (intro once, then the
 # loop via Bxx) and loudness-matched to the survival ending's module.
+# Not linked since 3.7.2: the ROM takes the guitar versions from MUSIC_PACK.
 CJ_MUSIC_SRC := assets/cj_ending/sf2_chunli_ending_music.json \
 	$(foreach s,cemiterio roupa,assets/cj_ending/sf2_chunli_ending_$(s)_loop.mid \
 		assets/cj_ending/sf2_chunli_ending_$(s)_loop.json)
-$(CJ_ITS) &: tools/build_cj_music.py music/ffg_hq/tools/mid2it_ffg.py \
+assets/audio/cj/cemiterio.it assets/audio/cj/roupa.it &: tools/build_cj_music.py music/ffg_hq/tools/mid2it_ffg.py \
 		music/ffg_hq/tools/build_hq.py $(CJ_MUSIC_SRC)
 	python3 tools/build_cj_music.py
 
@@ -319,7 +324,8 @@ $(CJ_ITS) &: tools/build_cj_music.py music/ffg_hq/tools/mid2it_ffg.py \
 # (music/gta6op_beat.json + assets/audio/jl/kit) comes from the recording's
 # drum stem: tools/gta6op_beat.py, run by hand (Demucs, pcm2midi venv).
 JL_REPORT := assets/audio/jl/report.json
-$(JL_ITS) $(JL_REPORT) &: tools/build_jl_music.py tools/build_cj_music.py \
+# The guitar version has the same rows and tempo, so the report times both.
+assets/audio/jl/gta6op.it $(JL_REPORT) &: tools/build_jl_music.py tools/build_cj_music.py \
 		music/ffg_hq/tools/mid2it_ffg.py music/ffg_hq/tools/build_hq.py \
 		music/gta6op.mid music/gta6op_beat.json \
 		$(wildcard assets/audio/jl/kit/*.wav)

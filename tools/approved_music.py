@@ -1,8 +1,8 @@
 """Install the reviewed arrangements, including on clean/repeated builds.
 
-assets/audio/dx is the production source: the port's 17 songs converted with
-the Dracula X instrument bank (assets/audio/ffg keeps the older Capcom/FFG
-pack, unused unless PACK is pointed back at it). Previews and reference ROMs
+assets/audio/guitarra is the production source: the port's 20 songs with the
+Dracula X instrument bank and the most varied line on a distortion guitar
+(assets/audio/dx, cj, jl and ffg keep the older versions, unused). Previews and reference ROMs
 are not build inputs. Fail on stale MIDI or a modified approved payload so
 changes cannot silently ship with an old arrangement or a different
 instrument bank. Long linear songs are losslessly repacked for SNESMOD's
@@ -16,7 +16,7 @@ from pathlib import Path
 from it_pattern_limit import fit_snesmod, play_once
 
 ROOT = Path(__file__).resolve().parents[1]
-PACK = ROOT / 'assets/audio/dx'
+PACK = ROOT / 'assets/audio/guitarra'
 # The opening outlasts its 43.8 s theme by about 2 s.
 PLAY_ONCE = {'menu_cipher.it'}
 
@@ -36,9 +36,9 @@ def modules():
 def install(row, destination):
     source = PACK / row['file']
     if digest(source) != row['sha256']:
-        raise ApprovedMusicError(f"Approved audio changed: {source}; rebuild/review the FFG pack")
+        raise ApprovedMusicError(f"Approved audio changed: {source}; rebuild/review the music pack")
     if row['midi'] and digest(ROOT / row['midi']) != row['midiSha256']:
-        raise ApprovedMusicError(f"MIDI changed: {row['midi']}; regenerate/review its FFG arrangement")
+        raise ApprovedMusicError(f"MIDI changed: {row['midi']}; regenerate/review its arrangement")
     destination = Path(destination)
     destination.parent.mkdir(parents=True, exist_ok=True)
     payload = fit_snesmod(source.read_bytes())
@@ -63,8 +63,19 @@ def install_frontend():
             install(row, ROOT / row['target'])
 
 
+def install_endings():
+    """CJ / Chun-Li and Jason & Lucia ending songs"""
+    for row in modules():
+        if row['file'].startswith(('cj_', 'jl_')):
+            install(row, ROOT / row['target'])
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--frontend', action='store_true', required=True)
-    parser.parse_args()
-    install_frontend()
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument('--frontend', action='store_true')
+    group.add_argument('--endings', action='store_true')
+    if parser.parse_args().frontend:
+        install_frontend()
+    else:
+        install_endings()

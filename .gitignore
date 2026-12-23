@@ -154,3 +154,5 @@ music/kof98_dx_soundtest/soundtest/res/soundbank.*
 music/kof98_dx_soundtest/soundtest/hdr.asm
 music/kof98_dx_soundtest/soundtest/romsize.mk
 music/kof98_dx_soundtest/soundtest/songs.h
+# Soundtest da guitarra: tudo gerado por tools/make_guitar_lead_test.py
+music/kof98_dx_soundtest/soundtest_guitarra/

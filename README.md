@@ -1,6 +1,6 @@
 # KOF '98 SNES — um port de fã para Super Nintendo
 
-**Versão 3.7.1** (arquivo `VERSION`, mostrada no canto superior direito da tela título) · [Notas da versão 2.0.2](docs/RELEASE_NOTES_V202.md)
+**Versão 3.7.2** (arquivo `VERSION`, mostrada no canto superior direito da tela título) · [Notas da versão 2.0.2](docs/RELEASE_NOTES_V202.md)
 
 **Português (Brasil)** · [English](#english)
 
@@ -119,9 +119,9 @@ Formas ocultas:
 - **FIGHTER SCALE** (OPTIONS): **SNES** (padrão sem save) ou **ARCADE**. SNES
   reduz lutadores, projéteis, hitboxes e colisões para 87,8%, a altura do Ryu de
   Street Fighter II no Super Nintendo, sem afinar ninguém. Exige o `.msu`.
-- **Áudio:** 17 músicas com timbres e bateria baseados em Final Fight Guy,
+- **Áudio:** 20 músicas com a linha mais variada de cada uma na guitarra,
   preservando as notas e o andamento. Fontes aprovadas em
-  [`assets/audio/ffg`](assets/audio/ffg/README.md).
+  [`assets/audio/guitarra`](assets/audio/guitarra/README.md).
 - **Paletas P2:** em espelho, o segundo jogador recebe a próxima paleta do
   pacote de origem.
 - **IA:** perfis de zoner, rush, grappler e equilibrado; a agressividade,
@@ -215,6 +215,9 @@ Muito obrigado também à comunidade MUGEN, aos mantenedores do PVSnesLib e do
 WLA-DX, à cena SNES/SPC700 e aos desenvolvedores de emuladores como Snes9x,
 Mesen e bsnes, que tornam possível testar e preservar tudo isso.
 
+A guitarra das músicas vem da SoundFont **FluidR3 GM**, © 2000-2002, 2008
+Frank Wen, distribuída sob a licença MIT.
+
 Se eu esqueci alguém, me avise: o crédito é de vocês.
 
 ### Como compilar
@@ -299,7 +302,7 @@ originais.
 <a id="english"></a>
 ## 🇺🇸 English
 
-**Version 3.7.1** (`VERSION` file, shown in the title screen's top-right corner) · [2.0.2 release notes](docs/RELEASE_NOTES_V202.md)
+**Version 3.7.2** (`VERSION` file, shown in the title screen's top-right corner) · [2.0.2 release notes](docs/RELEASE_NOTES_V202.md)
 
 ### A love letter to the SNES
 
@@ -338,9 +341,9 @@ emulator).
   [framerate technical note](docs/PERF_FRAMERATE_2026-11-09.md).
 - Music and sound effects through SPC700/SNESMOD; graphics, voices and extras
   can be streamed from the MSU-1 file.
-- 17 music tracks use the approved Final Fight Guy instrument/drum profile,
-  preserving their notes and timing; sources live in
-  [`assets/audio/ffg`](assets/audio/ffg/README.md).
+- 20 music tracks with the most varied line of each on a guitar, preserving
+  their notes and timing; sources live in
+  [`assets/audio/guitarra`](assets/audio/guitarra/README.md).
 
 ### Port numbers
 
@@ -505,6 +508,9 @@ GONZO-, JIN, J.LEE, BLUE BLOOD
 Thank you also to the MUGEN community, the PVSnesLib and WLA-DX maintainers,
 the SNES/SPC700 scene, and the developers of emulators such as Snes9x, Mesen
 and bsnes, who make it possible to test and preserve all of this.
+
+The guitar in the music comes from the **FluidR3 GM** SoundFont, © 2000-2002,
+2008 Frank Wen, released under the MIT license.
 
 If I forgot anyone, please let me know: the credit belongs to you.
 

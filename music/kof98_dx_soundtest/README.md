@@ -88,8 +88,8 @@ order (module *i* = track *i*).
 
 ## Port integration
 
-The KOF '98 port itself now plays these timbres: `assets/audio/dx/` is the
-approved music pack the game installs from (`tools/approved_music.py`), and
+Up to 3.7.1 the port installed `assets/audio/dx/` (3.7.2 on: the guitar pack
+below, made from it), and
 the older Capcom/FFG pack stays in `assets/audio/ffg/` for comparison.
 
 ```sh
@@ -210,6 +210,22 @@ with the same 17 stage/menu songs; its track order is different, hence the two n
 
 The Dracula X bank is 1–3 dB louder and clearly brighter than the Capcom
 bank on all three, which is what the previous 16-sample version lacked.
+
+## Guitar lead A/B (`kof98-guitarra-soundtest.sfc`)
+
+```sh
+python3 music/kof98_dx_soundtest/tools/make_guitar_lead_test.py
+python3 music/kof98_dx_soundtest/tools/test_guitar_lead_headless.py
+```
+
+The 20 songs as shipped up to 3.7.1 (ATUAL) and again with the most varied line
+of each one on a sampled distortion guitar (FluidR3_GM, MIT licence, read from
+`/usr/share/sounds/sf2`; `GUITAR_SF2` overrides it). How the line is chosen is
+in the tool's docstring; the channel picked per song, levels and ARAM sizes are
+in `guitar_lead_report.json`. MP3 pairs go to `build/guitarra_previews/`.
+
+The game plays the guitar versions since 3.7.2: `tools/install_guitar_pack.py`
+copies them to `assets/audio/guitarra/`, the pack the build installs from.
 
 ## Notes
 

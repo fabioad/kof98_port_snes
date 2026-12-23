@@ -27,13 +27,14 @@ def pattern_hash(data):
 class ApprovedMusicTests(unittest.TestCase):
     def test_all_production_sources_match_reviewed_notes_and_payloads(self):
         rows = music.modules()
-        self.assertEqual(len(rows), 17)
+        self.assertEqual(len(rows), 20)
         for row in rows:
             with self.subTest(song=row['file']):
                 data = (music.PACK / row['file']).read_bytes()
                 self.assertEqual(hashlib.sha256(data).hexdigest(), row['sha256'])
                 self.assertEqual(pattern_hash(data), row['patternSha256'])
-                self.assertLessEqual(row['aramBytes'], validate_snesmod.MAX_MODULE_BYTES)
+                self.assertLessEqual(row['smconvBytes'], validate_snesmod.MAX_MODULE_BYTES)
+                self.assertLessEqual(row['aramBytes'], validate_snesmod.MAX_FOOTPRINT_BYTES)
 
     def test_midi_routing_restores_exact_approved_module_without_converter(self):
         with tempfile.TemporaryDirectory() as tmp:

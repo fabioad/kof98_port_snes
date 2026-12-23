@@ -370,7 +370,8 @@ def convert(sdir, mid, out, name, mix=96, max_seconds=None, merge_pan=False,
             c5 = samples[smp][2]
         else:
             m = meta[str(sid)]
-            period = m['length'] - m['loop_sample']
+            # 'cycles': waveform cycles in the loop (1 in the shared banks)
+            period = (m['length'] - m['loop_sample']) / m.get('cycles', 1)
             c5 = int(round(261.626 * period))
             smp = add_sample(sid, c5, (m['loop_sample'], m['length']), gain)
         pan = pan_bucket(cc10)

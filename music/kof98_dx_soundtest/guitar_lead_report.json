@@ -1,0 +1,702 @@
+{
+  "ESAKA": {
+    "label": "01 ESAKA",
+    "reproducesShipped": true,
+    "soloStartOrder": 1,
+    "channels": [
+      {
+        "ch": 2,
+        "family": "strings",
+        "notes": 282,
+        "distinct": 11,
+        "pitchBits": 3.07,
+        "intervalBits": 3.26,
+        "median": 79,
+        "cover": 0.57
+      },
+      {
+        "ch": 6,
+        "family": "fx",
+        "notes": 159,
+        "distinct": 9,
+        "pitchBits": 2.97,
+        "intervalBits": 3.37,
+        "median": 66,
+        "cover": 0.2
+      }
+    ],
+    "guitarGV": 126,
+    "leadChangeDb": 1.5,
+    "mix": [
+      76,
+      74
+    ],
+    "rmsDb": [
+      -19.4,
+      -19.5
+    ],
+    "peak": [
+      21753,
+      22549
+    ],
+    "smconvBytes": 27219,
+    "aramBytes": 28014
+  },
+  "DORA": {
+    "label": "02 SENRITSU NO DORA",
+    "reproducesShipped": true,
+    "soloStartOrder": 0,
+    "channels": [
+      {
+        "ch": 2,
+        "family": "epiano",
+        "notes": 653,
+        "distinct": 23,
+        "pitchBits": 4.01,
+        "intervalBits": 2.69,
+        "median": 75,
+        "cover": 0.8
+      }
+    ],
+    "guitarGV": 128,
+    "leadChangeDb": 0.9,
+    "mix": [
+      65,
+      65
+    ],
+    "rmsDb": [
+      -18.2,
+      -18.2
+    ],
+    "peak": [
+      24096,
+      23138
+    ],
+    "smconvBytes": 31165,
+    "aramBytes": 32020
+  },
+  "ARASHI": {
+    "label": "03 ARASHI NO SAX 2",
+    "reproducesShipped": true,
+    "soloStartOrder": 1,
+    "channels": [
+      {
+        "ch": 2,
+        "family": "reed",
+        "notes": 525,
+        "distinct": 18,
+        "pitchBits": 3.43,
+        "intervalBits": 3.6,
+        "median": 62,
+        "cover": 0.76
+      }
+    ],
+    "guitarGV": 124,
+    "leadChangeDb": 1.5,
+    "mix": [
+      67,
+      70
+    ],
+    "rmsDb": [
+      -16.8,
+      -16.8
+    ],
+    "peak": [
+      23917,
+      27545
+    ],
+    "smconvBytes": 42511,
+    "aramBytes": 43296
+  },
+  "SOULTOWN": {
+    "label": "04 SOUL TOWN",
+    "reproducesShipped": true,
+    "soloStartOrder": 3,
+    "channels": [
+      {
+        "ch": 3,
+        "family": "guitar",
+        "notes": 64,
+        "distinct": 12,
+        "pitchBits": 3.4,
+        "intervalBits": 3.05,
+        "median": 74,
+        "cover": 0.15
+      },
+      {
+        "ch": 2,
+        "family": "brass",
+        "notes": 86,
+        "distinct": 9,
+        "pitchBits": 2.97,
+        "intervalBits": 3.19,
+        "median": 69,
+        "cover": 0.23
+      }
+    ],
+    "guitarGV": 105,
+    "leadChangeDb": 1.5,
+    "mix": [
+      75,
+      75
+    ],
+    "rmsDb": [
+      -17.2,
+      -17.4
+    ],
+    "peak": [
+      26796,
+      27361
+    ],
+    "smconvBytes": 24141,
+    "aramBytes": 24986
+  },
+  "RUMBLING": {
+    "label": "05 RUMBLING ON CITY",
+    "reproducesShipped": true,
+    "soloStartOrder": 0,
+    "channels": [
+      {
+        "ch": 6,
+        "family": "strings",
+        "notes": 118,
+        "distinct": 11,
+        "pitchBits": 3.14,
+        "intervalBits": 3.05,
+        "median": 70,
+        "cover": 0.3
+      },
+      {
+        "ch": 2,
+        "family": "guitar",
+        "notes": 92,
+        "distinct": 15,
+        "pitchBits": 3.52,
+        "intervalBits": 3.0,
+        "median": 66,
+        "cover": 0.18
+      }
+    ],
+    "guitarGV": 128,
+    "leadChangeDb": 1.4,
+    "mix": [
+      78,
+      78
+    ],
+    "rmsDb": [
+      -19.7,
+      -19.5
+    ],
+    "peak": [
+      23731,
+      22698
+    ],
+    "smconvBytes": 30344,
+    "aramBytes": 31126
+  },
+  "THERD": {
+    "label": "06 THE R.D.",
+    "reproducesShipped": true,
+    "soloStartOrder": 3,
+    "channels": [
+      {
+        "ch": 4,
+        "family": "strings",
+        "notes": 112,
+        "distinct": 19,
+        "pitchBits": 4.06,
+        "intervalBits": 2.64,
+        "median": 65,
+        "cover": 0.3
+      }
+    ],
+    "guitarGV": 125,
+    "leadChangeDb": 1.5,
+    "mix": [
+      74,
+      74
+    ],
+    "rmsDb": [
+      -19.1,
+      -19.1
+    ],
+    "peak": [
+      23553,
+      21861
+    ],
+    "smconvBytes": 18574,
+    "aramBytes": 19350
+  },
+  "FAIRY": {
+    "label": "07 FAIRY",
+    "reproducesShipped": true,
+    "soloStartOrder": 2,
+    "channels": [
+      {
+        "ch": 4,
+        "family": "strings",
+        "notes": 165,
+        "distinct": 13,
+        "pitchBits": 3.4,
+        "intervalBits": 3.29,
+        "median": 76,
+        "cover": 0.74
+      }
+    ],
+    "guitarGV": 128,
+    "leadChangeDb": 1.5,
+    "mix": [
+      75,
+      75
+    ],
+    "rmsDb": [
+      -17.9,
+      -17.8
+    ],
+    "peak": [
+      28428,
+      28663
+    ],
+    "smconvBytes": 31055,
+    "aramBytes": 31822
+  },
+  "SLUM5": {
+    "label": "08 SLUM NO. 5",
+    "reproducesShipped": true,
+    "soloStartOrder": 7,
+    "channels": [
+      {
+        "ch": 0,
+        "family": "brass",
+        "notes": 420,
+        "distinct": 9,
+        "pitchBits": 2.74,
+        "intervalBits": 3.11,
+        "median": 72,
+        "cover": 0.22
+      }
+    ],
+    "guitarGV": 128,
+    "leadChangeDb": 0.5,
+    "mix": [
+      65,
+      65
+    ],
+    "rmsDb": [
+      -22.1,
+      -21.9
+    ],
+    "peak": [
+      24206,
+      22935
+    ],
+    "smconvBytes": 29712,
+    "aramBytes": 30470
+  },
+  "ARTOFFIGHT": {
+    "label": "09 ART OF FIGHT",
+    "reproducesShipped": true,
+    "soloStartOrder": 3,
+    "channels": [
+      {
+        "ch": 3,
+        "family": "strings",
+        "notes": 270,
+        "distinct": 7,
+        "pitchBits": 2.5,
+        "intervalBits": 3.47,
+        "median": 71,
+        "cover": 0.62
+      },
+      {
+        "ch": 5,
+        "family": "guitar",
+        "notes": 183,
+        "distinct": 9,
+        "pitchBits": 2.92,
+        "intervalBits": 3.24,
+        "median": 60,
+        "cover": 0.18
+      }
+    ],
+    "guitarGV": 122,
+    "leadChangeDb": 1.5,
+    "mix": [
+      61,
+      58
+    ],
+    "rmsDb": [
+      -19.7,
+      -19.7
+    ],
+    "peak": [
+      24028,
+      27732
+    ],
+    "smconvBytes": 42675,
+    "aramBytes": 43430
+  },
+  "KURIKINTON": {
+    "label": "10 KURIKINTON",
+    "reproducesShipped": true,
+    "soloStartOrder": 0,
+    "channels": [
+      {
+        "ch": 0,
+        "family": "brass",
+        "notes": 732,
+        "distinct": 8,
+        "pitchBits": 2.51,
+        "intervalBits": 2.7,
+        "median": 72,
+        "cover": 0.73
+      }
+    ],
+    "guitarGV": 128,
+    "leadChangeDb": 0.4,
+    "mix": [
+      64,
+      64
+    ],
+    "rmsDb": [
+      -19.9,
+      -19.8
+    ],
+    "peak": [
+      23890,
+      23935
+    ],
+    "smconvBytes": 29936,
+    "aramBytes": 30676
+  },
+  "CIPHER": {
+    "label": "11 CIPHER INTRO",
+    "reproducesShipped": true,
+    "soloStartOrder": 3,
+    "channels": [
+      {
+        "ch": 5,
+        "family": "lead",
+        "notes": 105,
+        "distinct": 8,
+        "pitchBits": 2.69,
+        "intervalBits": 3.02,
+        "median": 87,
+        "cover": 0.29
+      }
+    ],
+    "guitarGV": 128,
+    "leadChangeDb": -1.8,
+    "mix": [
+      56,
+      64
+    ],
+    "rmsDb": [
+      -22.3,
+      -22.2
+    ],
+    "peak": [
+      17726,
+      19256
+    ],
+    "smconvBytes": 15209,
+    "aramBytes": 16040
+  },
+  "CIPHERB": {
+    "label": "12 CIPHERB TITLE",
+    "reproducesShipped": true,
+    "soloStartOrder": 0,
+    "channels": [
+      {
+        "ch": 5,
+        "family": "lead",
+        "notes": 198,
+        "distinct": 8,
+        "pitchBits": 2.68,
+        "intervalBits": 3.06,
+        "median": 87,
+        "cover": 1.0
+      }
+    ],
+    "guitarGV": 128,
+    "leadChangeDb": -1.6,
+    "mix": [
+      53,
+      63
+    ],
+    "rmsDb": [
+      -19.0,
+      -18.9
+    ],
+    "peak": [
+      17836,
+      17880
+    ],
+    "smconvBytes": 9135,
+    "aramBytes": 9866
+  },
+  "CRYSTAL": {
+    "label": "13 CRYSTAL SURVIVOR",
+    "reproducesShipped": true,
+    "soloStartOrder": 1,
+    "channels": [
+      {
+        "ch": 1,
+        "family": "lead",
+        "notes": 41,
+        "distinct": 15,
+        "pitchBits": 3.57,
+        "intervalBits": 3.81,
+        "median": 77,
+        "cover": 0.43
+      }
+    ],
+    "guitarGV": 128,
+    "leadChangeDb": -0.2,
+    "mix": [
+      70,
+      70
+    ],
+    "rmsDb": [
+      -17.3,
+      -17.2
+    ],
+    "peak": [
+      27290,
+      26045
+    ],
+    "smconvBytes": 27860,
+    "aramBytes": 28744
+  },
+  "KOF": {
+    "label": "14 KOF SELECT",
+    "reproducesShipped": true,
+    "soloStartOrder": 0,
+    "channels": [
+      {
+        "ch": 0,
+        "family": "bass",
+        "notes": 360,
+        "distinct": 4,
+        "pitchBits": 1.66,
+        "intervalBits": 2.81,
+        "median": 31,
+        "cover": 1.0
+      }
+    ],
+    "guitarGV": 88,
+    "leadChangeDb": 1.5,
+    "mix": [
+      72,
+      92
+    ],
+    "rmsDb": [
+      -18.5,
+      -18.5
+    ],
+    "peak": [
+      23969,
+      26620
+    ],
+    "smconvBytes": 9728,
+    "aramBytes": 10430
+  },
+  "LASTDANCE": {
+    "label": "15 LASTDANCE END1",
+    "reproducesShipped": true,
+    "soloStartOrder": 2,
+    "channels": [
+      {
+        "ch": 2,
+        "family": "lead",
+        "notes": 816,
+        "distinct": 10,
+        "pitchBits": 2.71,
+        "intervalBits": 3.46,
+        "median": 47,
+        "cover": 0.72
+      }
+    ],
+    "guitarGV": 128,
+    "leadChangeDb": 0.2,
+    "mix": [
+      63,
+      63
+    ],
+    "rmsDb": [
+      -18.1,
+      -17.9
+    ],
+    "peak": [
+      23724,
+      26141
+    ],
+    "smconvBytes": 27988,
+    "aramBytes": 28908
+  },
+  "SUNSET": {
+    "label": "16 SUNSET END2",
+    "reproducesShipped": true,
+    "soloStartOrder": 0,
+    "channels": [
+      {
+        "ch": 1,
+        "family": "piano",
+        "notes": 864,
+        "distinct": 14,
+        "pitchBits": 3.6,
+        "intervalBits": 4.22,
+        "median": 60,
+        "cover": 0.86
+      }
+    ],
+    "guitarGV": 123,
+    "leadChangeDb": 1.5,
+    "mix": [
+      57,
+      57
+    ],
+    "rmsDb": [
+      -21.2,
+      -21.0
+    ],
+    "peak": [
+      24096,
+      22868
+    ],
+    "smconvBytes": 27745,
+    "aramBytes": 28562
+  },
+  "WINNER": {
+    "label": "17 WINNER FINAL",
+    "reproducesShipped": true,
+    "soloStartOrder": 0,
+    "channels": [
+      {
+        "ch": 0,
+        "family": "pad",
+        "notes": 16,
+        "distinct": 7,
+        "pitchBits": 2.75,
+        "intervalBits": 2.52,
+        "median": 81,
+        "cover": 1.0
+      }
+    ],
+    "guitarGV": 128,
+    "leadChangeDb": 1.4,
+    "mix": [
+      37,
+      37
+    ],
+    "rmsDb": [
+      -23.8,
+      -23.6
+    ],
+    "peak": [
+      13852,
+      14048
+    ],
+    "smconvBytes": 7657,
+    "aramBytes": 8388
+  },
+  "CHUNLI1": {
+    "label": "18 CHUN-LI CEMITERY",
+    "reproducesShipped": true,
+    "soloStartOrder": 0,
+    "channels": [
+      {
+        "ch": 4,
+        "family": "piano",
+        "notes": 272,
+        "distinct": 18,
+        "pitchBits": 3.52,
+        "intervalBits": 4.18,
+        "median": 68,
+        "cover": 0.9
+      }
+    ],
+    "guitarGV": 128,
+    "leadChangeDb": 1.4,
+    "mix": [
+      66,
+      66
+    ],
+    "rmsDb": [
+      -19.3,
+      -19.1
+    ],
+    "peak": [
+      18865,
+      18951
+    ],
+    "smconvBytes": 13613,
+    "aramBytes": 14404
+  },
+  "CHUNLI2": {
+    "label": "19 CHUN-LI ROUPA",
+    "reproducesShipped": true,
+    "soloStartOrder": 0,
+    "channels": [
+      {
+        "ch": 2,
+        "family": "pad",
+        "notes": 144,
+        "distinct": 11,
+        "pitchBits": 2.96,
+        "intervalBits": 3.99,
+        "median": 62,
+        "cover": 1.0
+      }
+    ],
+    "guitarGV": 125,
+    "leadChangeDb": 1.5,
+    "mix": [
+      68,
+      68
+    ],
+    "rmsDb": [
+      -18.8,
+      -18.7
+    ],
+    "peak": [
+      17394,
+      19631
+    ],
+    "smconvBytes": 4192,
+    "aramBytes": 4922
+  },
+  "JASONLUCIA": {
+    "label": "20 JASON & LUCIA",
+    "reproducesShipped": true,
+    "soloStartOrder": 0,
+    "channels": [
+      {
+        "ch": 1,
+        "family": "guitar",
+        "notes": 952,
+        "distinct": 36,
+        "pitchBits": 4.45,
+        "intervalBits": 5.09,
+        "median": 64,
+        "cover": 0.78
+      }
+    ],
+    "guitarGV": 22,
+    "leadChangeDb": 1.3,
+    "mix": [
+      125,
+      111
+    ],
+    "rmsDb": [
+      -22.9,
+      -22.9
+    ],
+    "peak": [
+      23139,
+      21190
+    ],
+    "smconvBytes": 30148,
+    "aramBytes": 30928
+  }
+}

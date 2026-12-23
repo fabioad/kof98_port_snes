@@ -17,6 +17,7 @@ MAX_MODULE_BYTES = 42850  # ARAM budget with the combat effects + stream buffer
 # 2026-11-12: the FFG HQ stg8 at 44331 B (45090 B real footprint) still froze
 # the TEAM PLAY winner-theme load; stg2 at 42835 B (43622 B real) passes the
 # whole stage-8 regression, so that proven size is the budget now.
+MAX_FOOTPRINT_BYTES = 43622  # the same limit in real ARAM bytes (module + BRR)
 
 
 def main(tool, paths):

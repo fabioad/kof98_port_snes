@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Load all 17 approved songs from the built ROM, using its sound-test UI.
+"""Load all 20 approved songs from the built ROM, using its sound-test UI.
 Check each live SPC module header against the reviewed preview and observe
 actual audio plus progressing game ticks across every upload handshake.
 """
@@ -12,8 +12,9 @@ from test_start_transition import tap, wait_for
 ROOT = Path(__file__).resolve().parents[1]
 CORE = '/usr/lib/x86_64-linux-gnu/libretro/snes9x_libretro.so'
 GS, FRAME, ITEM, OPT, SONG = 0x1020, 0x1024, 0xF070, 0xF079, 0xF07A
-# smconv SPC of each approved module (music/ffg_hq/tools/build_hq.py)
-PREVIEWS = ROOT / 'music/kof98_dx_soundtest/game_spc'
+SOUND_ROW = 4                           # OPT_R_SOUND in src/engine/options.asm
+# smconv SPC of each approved module (tools/install_guitar_pack.py there)
+PREVIEWS = ROOT / 'music/kof98_dx_soundtest/guitar_spc'
 ORDER = ['menu_cipher', 'menu_cipher_beta', 'menu_kof', 'menu_lastdance',
          'menu_sunset', 'menu_winner', 'menu_crystal'] + [f'stg{i}' for i in range(10)] + \
         ['cj_cemiterio', 'cj_roupa', 'jl_gta6op']    # CHUN-LI 1/2 and JL (ending songs)
@@ -35,15 +36,16 @@ def main():
         tap(core, 3)
         wait_for(core, lambda: core.word(GS) == 0, 'title', 8000)
         core.step(20)                       # title song load (see test_start_transition)
+        tap(core, 3)                        # opens the ARCADE / SNESFEST choice
+        core.step(20)
         tap(core, 3)
         wait_for(core, lambda: core.word(GS) == 6, 'mode menu', 8000)
         core.ram[ITEM] = 6
         tap(core, 3)
         wait_for(core, lambda: core.word(GS) == 11, 'options')
-        tap(core, 5)
-        tap(core, 5)
-        tap(core, 5)
-        wait_for(core, lambda: core.ram[OPT] == 3, 'sound test')
+        for _ in range(SOUND_ROW):
+            tap(core, 5)
+        wait_for(core, lambda: core.ram[OPT] == SOUND_ROW, 'sound test')
         core.capture_audio = True
         for index, name in enumerate(ORDER):
             wait_for(core, lambda: core.ram[SONG] == index, name + ' select')

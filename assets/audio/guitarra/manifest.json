@@ -1,0 +1,205 @@
+{
+  "profile": "Dracula X timbres, most varied line on a distortion guitar",
+  "modules": [
+    {
+      "file": "stg0.it",
+      "target": "build/gen_audio/it/stg0.it",
+      "midi": "music/EsakaVer3.mid",
+      "midiSha256": "dec1c1dda0e40e7fa70be5b27b8ad19eeb749281dc4f573702df0900db49f4f1",
+      "sha256": "acd1a4e178f59f347f7ebcaba2977c29c625fca0e65cb50c8b4b464fe4dbd7b7",
+      "patternSha256": "8e09d727877cf0870d0f89c47d728727ea553ff6a43ffb170a38c19797e45c70",
+      "smconvBytes": 27219,
+      "aramBytes": 28014
+    },
+    {
+      "file": "stg1.it",
+      "target": "build/gen_audio/it/stg1.it",
+      "midi": "music/kof98_dora.mid",
+      "midiSha256": "098ada0d727b7d87a84700b37d1a6bb12ca73ee6d2bb89f09c481355fc0d832e",
+      "sha256": "48e3828b70f9605fc1734a4cb4ccbd9cf64470ca798ff7ccfb379a8fdbeb78b4",
+      "patternSha256": "3868e9676e278bc3ad8275f61c96cc886932dd5f828ca8f99ae75259195c2b08",
+      "smconvBytes": 31165,
+      "aramBytes": 32020
+    },
+    {
+      "file": "stg2.it",
+      "target": "build/gen_audio/it/stg2.it",
+      "midi": "music/KOF98Arashi2.mid",
+      "midiSha256": "9f9507bb90d1bf1371e30076fe193dcf4a73b3eefefd2176dc4ed164d25cbb0f",
+      "sha256": "0b8d04a1d473a6989c156963b563d0a2afd2274d7cd2e6840be7a2486544c349",
+      "patternSha256": "10f6d253180e526af8c4b53baef0b8d94714d5a3e03451fd32e570f5fd5dc542",
+      "smconvBytes": 42511,
+      "aramBytes": 43296
+    },
+    {
+      "file": "stg3.it",
+      "target": "build/gen_audio/it/stg3.it",
+      "midi": "music/kof98_stown.mid",
+      "midiSha256": "c3cde4f7177782f912c476341ca8af615b4ff263411d406b65b8be1bca68b0cd",
+      "sha256": "b4671a80e4f50f5783c80c0dc530baf08c9d5888e80adc4ef0586d77532470ac",
+      "patternSha256": "5c1a4afa8eb1b10f599aa7b61b39d639aea2d1b83af552ffda817bfd9c5c3ba8",
+      "smconvBytes": 24141,
+      "aramBytes": 24986
+    },
+    {
+      "file": "stg4.it",
+      "target": "build/gen_audio/it/stg4.it",
+      "midi": "music/Rumbling.mid",
+      "midiSha256": "1caaef08dc86d3fe28d5ab95544f9a14b08ab1269a607494995e34a9fcbc5518",
+      "sha256": "e6258c899d5af0f75491cefcc23604b156f9b276e18711c2c3a49afb1027e178",
+      "patternSha256": "e0e2780b343a9d3ce6479c70f531e958f318317336c38b74b013943afc3d687b",
+      "smconvBytes": 30344,
+      "aramBytes": 31126
+    },
+    {
+      "file": "stg5.it",
+      "target": "build/gen_audio/it/stg5.it",
+      "midi": "music/rugalomega98.mid",
+      "midiSha256": "b3d06ee54e88cfe5a1a8a742b4b72771779032f22ed0ce672653d52ae991b03a",
+      "sha256": "85f5ad0e2aed7c711d5ec81105cb205cec34508a56b25a51508446fa151009d7",
+      "patternSha256": "c7deddfd8971359bdaceb93b0d2938248b2a95b6f959aa887a229a89f01edea8",
+      "smconvBytes": 18574,
+      "aramBytes": 19350
+    },
+    {
+      "file": "stg6.it",
+      "target": "build/gen_audio/it/stg6.it",
+      "midi": "music/Fairy98.mid",
+      "midiSha256": "40f046eb6fb9313c21e7fa44eccf3983982ab9d0b5887dbf3b5a26b8c165662c",
+      "sha256": "746d0a0a3be517c61a3ecfcebab03cea87a0fcd5fcf347010eba53d5067a76d6",
+      "patternSha256": "3a478e1da10f739187c3a994d2d26cf3a307cc260a1cbbf3ca477ecf53eef31a",
+      "smconvBytes": 31055,
+      "aramBytes": 31822
+    },
+    {
+      "file": "stg7.it",
+      "target": "build/gen_audio/it/stg7.it",
+      "midi": "music/KOF98Slum.mid",
+      "midiSha256": "e1daffd8de4a28fc480cd61eca20a397576a7ebe9ec43a4ef9a3e1527b1f4e75",
+      "sha256": "12e00225ff701c28facd6314819abee63d435ff6446371efd0c007c51369715b",
+      "patternSha256": "bbf32c6d85a5a01635168544360820ddb8a2c7a6384a243958e2b2b15b21d649",
+      "smconvBytes": 29712,
+      "aramBytes": 30470
+    },
+    {
+      "file": "stg8.it",
+      "target": "build/gen_audio/it/stg8.it",
+      "midi": "music/Ryu-ko_Final.mid",
+      "midiSha256": "fa495551322461673acd147a31f9ce96529cf57099ba8f526e2b81afdd0385ec",
+      "sha256": "b3c058086fbf188c36ff29a48899584820c4925eee5dabdaeaa063b11fe3e440",
+      "patternSha256": "2d0fb83a0352626bfa50f873bbf724d750b554994b18cf556ba94e676b6de037",
+      "smconvBytes": 42675,
+      "aramBytes": 43430
+    },
+    {
+      "file": "stg9.it",
+      "target": "build/gen_audio/it/stg9.it",
+      "midi": "music/Kurikinton_Gomame_Guitar_Ver_.mid",
+      "midiSha256": "5ba91dc2b9ad7bd26fa1ca0d27305322cbc9a0426ee03708dedb63bef8fdf2fb",
+      "sha256": "05a8513dabd2ff14a0e4ecbc057323c834d8f0a2171a14230d7b29ace2080012",
+      "patternSha256": "aee743fe5b821904a6b8331d05df1cb07ae2bfbd3263513b06392147eb0a2f83",
+      "smconvBytes": 29936,
+      "aramBytes": 30676
+    },
+    {
+      "file": "menu_cipher.it",
+      "target": "assets/audio/menu/cipher.it",
+      "midi": "music/Cipher.mid",
+      "midiSha256": "c90a9b22b824a170d06b20727122755bc39b9c0ef9afb3047c6398c3d218d9a0",
+      "sha256": "c198337c6d5c86a6a7b62a78ea53a7aa4f969771755306b27aab5f439187e929",
+      "patternSha256": "2d3df54464bc250f62d8d083d901c01d906a92793377216f5a342efb0fcfafc6",
+      "smconvBytes": 15209,
+      "aramBytes": 16040
+    },
+    {
+      "file": "menu_cipher_beta.it",
+      "target": "assets/audio/menu/cipher_beta.it",
+      "midi": "music/Cipher_Beta.mid",
+      "midiSha256": "5b04a36ae842633d95fdaa294c4138424d4d5c75950c4d9ecf9058a6f70f4234",
+      "sha256": "0980d16c474c98ff93f6e09eef4e1ad1d4bec21f2cfd941141a01999591b3ce0",
+      "patternSha256": "79277659ae15b3570ac8d8f5ff16b11ccc002ffbfee44236b194ce8cc605c49e",
+      "smconvBytes": 9135,
+      "aramBytes": 9866
+    },
+    {
+      "file": "menu_crystal.it",
+      "target": "assets/audio/menu/crystal.it",
+      "midi": "assets/survival_ending/kof00_crystal.mid",
+      "midiSha256": "3fbd78022a22fedfdf1c716da1a95ea7aa482b4ca5cad3d65c6f8986e3483a9f",
+      "sha256": "0f2c1c07c2328aaaebf50c18c6eb3646e2e10cc1149df1360883ad6570430cba",
+      "patternSha256": "488157e2214a5dafaab1b4996f77f5963516b1d3301b7f2adfcd52b7e80d15e0",
+      "smconvBytes": 27860,
+      "aramBytes": 28744
+    },
+    {
+      "file": "menu_kof.it",
+      "target": "assets/audio/menu/kof.it",
+      "midi": "music/The_King_of_Fighters.mid",
+      "midiSha256": "dddd2ce1ede0f6b4359168216da0a01dd7e28af573583977cc9693035e9e099f",
+      "sha256": "1045e55d0469c6619ef9d99158a09053acf9dd0d3bfc0059cfe987ca1e1c0145",
+      "patternSha256": "eb1e23c8f26a3c88d0f77c3a3a26daf691535e41f5b1e7b041ba27199f257fc7",
+      "smconvBytes": 9728,
+      "aramBytes": 10430
+    },
+    {
+      "file": "menu_lastdance.it",
+      "target": "assets/audio/menu/lastdance.it",
+      "midi": "music/kof02_lastdancerugal.mid",
+      "midiSha256": "6bc0afb761725d9bd0e96f06d90e432768cac7b5835b37dc9279994224d6b9b2",
+      "sha256": "86b069fa41378bff26975609104884295ee4ca5323a3c8b8d9d736cd53033bd2",
+      "patternSha256": "29dc0a40722314a3fefbf65dbd1959130684ee5be887b0bad3a2358dce63d854",
+      "smconvBytes": 27988,
+      "aramBytes": 28908
+    },
+    {
+      "file": "menu_sunset.it",
+      "target": "assets/audio/menu/sunset.it",
+      "midi": "music/KOF94Sunset.mid",
+      "midiSha256": "b57b48b2cabb33ed6789b0722823214b2d9d31a70c678ad53c8d26bc4d7d780b",
+      "sha256": "7e6a0028c3fd1cf31c1fd7d41bafc1a15ce5eb84d2abc7a33732f81bbfdb048a",
+      "patternSha256": "fd19c347a231465e9cd18acc58f8eb52e0242a3342d5b04c9ec148d05b019ab1",
+      "smconvBytes": 27745,
+      "aramBytes": 28562
+    },
+    {
+      "file": "menu_winner.it",
+      "target": "assets/audio/menu/winner.it",
+      "midi": "music/W.mid",
+      "midiSha256": "57a2f7298afb9670d1fd72a575b3b0911c66c42ef2b37b6e5311e3219e84aead",
+      "sha256": "1fb62dbb3533cbe1bba2165bbde33d07a5d76e1719c4f7615a87fb54592b37b2",
+      "patternSha256": "9a3829a3af06ae6ad2946220341de609f3b549af11763d00ddf6132d9ceb954d",
+      "smconvBytes": 7657,
+      "aramBytes": 8388
+    },
+    {
+      "file": "cj_cemiterio.it",
+      "target": "build/gen_audio/it/cj_cemiterio.it",
+      "midi": "assets/cj_ending/sf2_chunli_ending_cemiterio_loop.mid",
+      "midiSha256": "60853aff5848897e67517999de3725f2217827d49264c0ebe4d540c73b476a5a",
+      "sha256": "902fb796678deaac5cde774411a1ce95638d3b5361b39df694f3151bb460b252",
+      "patternSha256": "e80d3177d808ac93b7b504098e0b883ebaf673e9ef557da770a82c9ea143b6c9",
+      "smconvBytes": 13613,
+      "aramBytes": 14404
+    },
+    {
+      "file": "cj_roupa.it",
+      "target": "build/gen_audio/it/cj_roupa.it",
+      "midi": "assets/cj_ending/sf2_chunli_ending_roupa_loop.mid",
+      "midiSha256": "266d4e662c39fb8f5f1b303336b2f55a701b5c70dee691c0febf583dd9d0ca74",
+      "sha256": "69d03c42afaf74560e0cc9b36923564915e69a55077efb773051838a1d175f4b",
+      "patternSha256": "dd7a50c87ca4707dd724ecca1b3a86447eec7fe1dfa82178f7db485925e54582",
+      "smconvBytes": 4192,
+      "aramBytes": 4922
+    },
+    {
+      "file": "jl_gta6op.it",
+      "target": "build/gen_audio/it/jl_gta6op.it",
+      "midi": "music/gta6op.mid",
+      "midiSha256": "83e449799ef34feb8343f0552acd3f59e0bda303929c2b32cb930b1f4cdc46d4",
+      "sha256": "8e376e6543bc86a2e3233c9bd978f8ea00eb34123a20b0fa0ef4352bca27b71a",
+      "patternSha256": "0bd811f67dc3df2cd86f3bc0a9d87cf32a650ee1ec3a061e1b36157baf5b2e74",
+      "smconvBytes": 30148,
+      "aramBytes": 30928
+    }
+  ]
+}
