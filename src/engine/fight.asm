@@ -27317,7 +27317,16 @@ HHNG_nog:
 HHNG_keep:
     rtl
 HHNG_fight:
-    lda.w FSC_ON
+    ; Arm only from the NMI that MainLoop is waiting for.  A song load switches
+    ; NMI back on while gamestate still says "fight"; when that landed in
+    ; vblank on the way from the attract demo to the opening, the bars (ch4)
+    ; were armed under OpnFill's channel 4 DMAs: the first chunks came out
+    ; short and the console locked on garbage.  FightNmi's own channel 7 DMA
+    ; has the same condition, and an armed HDMA survives a lag frame.
+    lda.l vblank_flag
+    bne +
+    rtl
++   lda.w FSC_ON
     bne HHNG_snes
     ; ARCADE: the gradient alone (ch1-3), armed once per fight in vblank and
     ; left armed: with it dropped, CgDma's palette uploads and a late present
@@ -27954,7 +27963,7 @@ PushOamShadowFar:
     sta.l OAMADDL
     sta.l OAMADDL+1
     sta.l $4360                           ; mode 0: bytes to a single reg
-    lda #$34.b
+    lda #$04.b
     sta.l $4361                           ; -> $2104 OAMDATA
     rep #$20
     .ACCU 16

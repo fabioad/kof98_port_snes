@@ -19,6 +19,7 @@
 .DEFINE OP_RING     $8800                 ; $7E:8800-$C7FF (MsuOpeningRing)
 .DEFINE OP_MASK     $3FFF
 .DEFINE OP_CHUNK    2048
+.DEFINE OP_GIVEUP   300                   ; vblanks behind (5 s) before giving up
 .DEFINE OP_FILL     3                     ; chunks per tick, as in the generator
 .DEFINE OP_WR       $8650                 ; .w bytes put in the ring
 .DEFINE OP_RD       $8652                 ; .w bytes taken from the ring
@@ -58,6 +59,7 @@ OpnStartFar:
     sep #$20
     .ACCU 8
     lda #0
+    sta.l $00420C                         ; no HDMA: the ring DMAs use channel 4
     sta.l $002106                         ; mosaic off
     ldx #$0E
 -   sta.l $002123,x                       ; $2123-$2131: no windows, layers or
@@ -159,6 +161,7 @@ OF_chunk:
     cmp #OP_MASK+2-OP_CHUNK               ; room for a whole chunk?
     bcs OF_done
     jsr OpnSeek
+    bcs OF_done                           ; card too slow: same chunk next tick
     lda.w OP_WR
     and #OP_MASK
     clc
@@ -206,7 +209,9 @@ OF_done:
     rts
 
 ; Point the MSU at OP_SRC0/1.  A seek written over a running one is lost on
-; the SD2SNES, so wait before and after; both waits are bounded.
+; the SD2SNES, so wait before and after; both waits are bounded.  Carry set:
+; still busy, and $2001 would return old bytes (one wrong chunk derails every
+; packet after it), so nothing may be read.
 OpnSeek:
     sep #$20
     .ACCU 8
@@ -215,6 +220,7 @@ OpnSeek:
     bpl +
     dex
     bne -
+    bra OS_busy
 +   lda.w OP_SRC0
     sta.l $002000
     lda.w OP_SRC0+1
@@ -228,7 +234,12 @@ OpnSeek:
     bpl +
     dex
     bne -
-+   rep #$20
+OS_busy:
+    rep #$21
+    .ACCU 16
+    sec
+    rts
++   rep #$21
     .ACCU 16
     rts
 
@@ -328,6 +339,11 @@ OV_end:
     pld
     rtl
 OV_hold:
+    ; Nothing is checked on the way here: the largest packets end on the last
+    ; line of vblank.  A bad length never fits and ends up here as well.
+    lda.w OP_BEHIND
+    cmp #OP_GIVEUP
+    bcs OV_end                            ; the stream is dead: go to the title
     inc.w OP_HELD
     pld
     rtl
