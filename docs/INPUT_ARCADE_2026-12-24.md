@@ -34,6 +34,8 @@ para a frente a partir das últimas 16 entradas do direcional.
 - Com outro botão de ataque preso, especiais e supers não saem.
 - A corrida e o recuo exigem dois toques limpos. Antes, rolar 2-3-6 sem botão
   já fazia correr.
+- Frente ou trás + botão pede a direção exata no chão: 3+B é o B agachado, não
+  o 6+B. No ar, a diagonal vale. Os arremessos não mudaram.
 - Na carga, 3 não conta como frente: soltar a defesa agachada não dá golpe.
 - Terry, King, Duck King, Andy, Kim, Billy e Brian aceitam também a forma
   rolada por baixo (2141236 ou 2363214) dos comandos 2-4-6 e 2-6-4.

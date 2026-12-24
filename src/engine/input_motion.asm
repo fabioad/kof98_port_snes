@@ -724,6 +724,28 @@ CS_buttons:
     beq +
     jmp CS_end
 +   jsr CS_Sid
+    ; Forward or back + button on the ground wants exactly that direction:
+    ; 3+B is a crouching B, not 6+B.  In the air a diagonal will do.
+    lda.w IS_PD
+    and #3.b
+    beq CS_exact
+    lda.w IS_SID
+    cmp #74.b                           ; the throws have their own masks
+    beq CS_exact
+    ldy ct_row
+    iny
+    lda [boxp],y                        ; the direction may be in either place
+    ora.w IS_LAST
+    beq CS_exact
+    and #3.b
+    bne CS_exact
+    iny
+    iny
+    lda [boxp],y                        ; posture
+    and #3.b
+    beq CS_exact
+    jmp CS_next
+CS_exact:
     lda ct_cancel                       ; a command normal does not cancel
     cmp #1.b                            ;   into another one
     bne +
