@@ -13282,6 +13282,9 @@ NORMAL_HEAVY_PUSH = 63
 # MAME (tools/neogeo/pushback_arcade.py, 38 fighters): a guarded CD pushes
 # the victim 85 px, with the same braking profile as a hit.
 NORMAL_CD_GUARD_PUSH = 85
+# MAME (24/12/2026, Ryo/Kyo/Terry/Iori, contacts from 10 to 51 px up): a jump
+# normal pushes a grounded victim 28 px, light or heavy, on hit and on guard.
+AIR_NORMAL_SIDS = frozenset((23, 24, 25, 26))
 NORMAL_LIGHT_SIDS = frozenset((5, 7, 19, 21, 23, 25))
 NORMAL_HEAVY_SIDS = frozenset((6, 8, 20, 22, 24, 26))
 # Per-character combo levers for the normals: (light hittime, heavy hittime,
@@ -13470,6 +13473,12 @@ def limit_normal_pushback(rows, name=None):
             # the 1472 / 3008 that the old 15 / 23 windows needed.
             impulse = 1593 if light else 3050
             target = NORMAL_LIGHT_PUSH if light else NORMAL_HEAVY_PUSH
+        # The push of an airborne victim keeps the light/heavy budget.
+        air_target = target
+        if sid in AIR_NORMAL_SIDS:
+            target = min(target, NORMAL_LIGHT_PUSH)
+            if not light:
+                impulse = min(impulse, 1472)
         if row.get("gvx", 0) > 0:
             row["gvx"] = impulse
         # Guard and air hit/guard don't use StHit's ground friction.  Bound
@@ -13483,7 +13492,7 @@ def limit_normal_pushback(rows, name=None):
         for key, window in (("avx", row["slidetime"]),
                             ("agvx", row["slidetime"])):
             if row.get(key, 0) > 0 and window:
-                row[key] = min(row[key], target * 256 // window)
+                row[key] = min(row[key], air_target * 256 // window)
         rows[sid] = row
 
 

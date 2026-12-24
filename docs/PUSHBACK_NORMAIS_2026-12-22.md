@@ -1,5 +1,17 @@
 # Afastamento (pushback) dos normais no chão — port × arcade (22/12/2026)
 
+> **24/12/2026:** o recuo no canto deixou de ser instantâneo
+> (`CornerRecoilFar` / `GuardCornerRecoilFar` não existem mais). Ver
+> `CANTO_RECUO_2026-12-24.md`.
+>
+> **Voadoras (24/12/2026):** no arcade um normal aéreo empurra quem está no
+> chão **28 px**, fraco ou forte, no acerto e na defesa (MAME: Ryo, Kyo, Terry
+> e Iori, contatos de 10 a 51 px de altura). O port não freava esse empurrão:
+> 62 px no fraco e 172 px, até a borda, no forte. Agora `SlideBrakeFar` freia
+> também os estados 23 a 26, e `limit_normal_pushback` usa o orçamento de
+> 28 px para eles: 29 a 30 px nos 64 lutadores medidos. Teste:
+> `tools/test_air_normal_push_headless.py`.
+
 Pergunta: o empurrão dos golpes normais no chão do port está igual ao do
 KOF '98 arcade (`kof98.zip`)?
 

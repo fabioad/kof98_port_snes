@@ -915,12 +915,13 @@ GSS_yes:
 .SECTION "SlideBrake" FREE
 ; HitOne, victim left in S_HIT with its final F_VX and F_SLIDE: choose
 ; whether StHit brakes the push (NormalSlideFrictionFar).
-;   * ground normals: always (arcade 28 px light / 62 px heavy);
+;   * normals: always (arcade 28 px light / 62 px heavy, and 28 px for every
+;     jump normal: unbraked they ran 62 / 170 px);
 ;   * specials and supers: only the long, fast pushes, 5.5 px/tick or more for
 ;     at least 9 ticks.  They ran 75-190 px at constant speed, because the CNS
 ;     velocities are written for MUGEN's stand friction.  Braked they stop at
 ;     28-57 px.  Slower or shorter pushes (multi-hit moves) stay as authored;
-;   * CJ keeps his own mechanics; air normals and projectiles are unchanged.
+;   * CJ keeps his own mechanics; projectiles are unchanged.
 ; In: aofs/vofs.  Clobbers scr0.  Keeps P.
 SlideBrakeFar:
     php
@@ -936,7 +937,7 @@ SlideBrakeFar:
     bcc SBF_brake
     cmp #S_CPUNCH.w
     bcc SBF_out
-    cmp #(S_CSKICK+1).w
+    cmp #(S_ASKICK+1).w                     ; 19-22 crouching, 23-26 jumping
     bcc SBF_brake
     cmp #S_SPECIAL.w
     bcc SBF_out
