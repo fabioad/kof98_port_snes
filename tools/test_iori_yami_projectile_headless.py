@@ -4,8 +4,8 @@
 108 Shiki: Yami Barai (sids 48/49) is a travelling ground flame again.  The
 port imports the arcade KOF'98 flame clip and recolours it with Iori's purple
 ramp; the shot must spawn from the launch state, travel forward along the
-floor, connect with a distant dummy and keep the source damage (14 weak /
-18 strong).
+floor, connect with a distant dummy and deal the arcade damage (19 weak /
+21 strong, measured in tools/arcade_moves).
 
 Run after a PVSnesLib build:
 
@@ -97,10 +97,10 @@ def main(core_path, rom):
     core = Core(core_path, rom)
     try:
         select = boot_select(core)
-        lost, x0, x1 = run(core, select, X, STRONG, 18)
+        lost, x0, x1 = run(core, select, X, STRONG, 21)
         print(f"PASS Iori Yami Barai strong: shot {x0}->{x1}, {lost} damage",
               flush=True)
-        lost, x0, x1 = run(core, select, Y, WEAK, 14)
+        lost, x0, x1 = run(core, select, Y, WEAK, 19)
         print(f"PASS Iori Yami Barai weak: shot {x0}->{x1}, {lost} damage",
               flush=True)
         print("PASS Iori Yami Barai: purple flame projectile travels and hits",

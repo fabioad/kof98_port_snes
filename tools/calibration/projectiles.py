@@ -618,9 +618,10 @@ PROJECTILE_CALIBRATION = {
     # than a Hadouken.  Keep the source speed and give it a commensurate
     # HUD value.
     "chunli": {48: (0x0300, 24)},
-    # Iori's Yami Barai uses the imported arcade flame clip recoloured with
-    # his purple ramp; same speed/damage as Kyo's fire.
-    "iori": {48: (0x0300, 14), 49: (0x0400, 18)},
+    # Iori's Yami Barai: speed and damage measured in the arcade
+    # (tools/arcade_moves/kyo_iori_timing.json).  3.97 / 7.06 px per tick,
+    # 10 / 11 of a 103-point bar, i.e. 19 / 21 of the port's 200.
+    "iori": {48: (0x0400, 19), 49: (0x0700, 21)},
     "kyo": {48: (0x0300, 14), 49: (0x0400, 18)},
     "rugal": {48: (0x0300, 16), 49: (0x0400, 20)},
     # Saisyu's Yami Barai uses the same compiled clip as Kyo
