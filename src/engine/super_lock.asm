@@ -1099,7 +1099,7 @@ SRH_fall:
 SRH_out:
     plx
     plp
-    rtl
+    jml ChoiHitFar                          ; Choi's darts (choi_air.asm)
 
 ; HitOne, before the damage is applied: scr0 = damage.  The rising contact
 ; on a victim still reeling from the first deals half (11 -> 5 in the

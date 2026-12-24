@@ -1161,6 +1161,8 @@ DG_iori:
     beq DG_allow
     ; falls through
 DG_super:
+    jsl ChoiJuggleFar                     ; thrown by one of Choi's darts
+    bcs DG_allow
     ; A super reaches a victim that is still falling (K2); everything else
     ; needs the fall to be open (counter hit).
     lda aofs

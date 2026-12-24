@@ -43,7 +43,7 @@ DFDF = (D, F, D, F)
 CASES = (
     ("choi", "1000 Tatsumaki", QCB, {A}, {107}, 15, False),
     ("choi", "1010 Tatsumaki S", QCB, {B_BTN}, {108}, 15, False),
-    ("choi", "1100 Senpuu", QCF, {A, B_BTN}, {109}, 10, False),
+    ("choi", "1100 Senpuu", QCF, {A, B_BTN}, {54, 55, 109}, 10, False),
     ("choi", "1200 Hishou", QCF2, {A, B_BTN}, {110}, 10, False),
     ("choi", "1210 Hishou S", QCF2, {C}, {115}, 15, False),
     ("choi", "1300 Kaiten", QCB, {X}, {50}, 10, False),

@@ -455,6 +455,8 @@ ArcKnockdownFar:
     phx
     phy
     ldx aofs
+    jsr ChoiDart                          ; (choi_air.asm) thrown like by a CD
+    bcs AKD_dart
     lda FP+F_STATE,x
     and #$00FF.w
     pha
@@ -470,8 +472,13 @@ ArcKnockdownFar:
     lda scr5
     and #$0800.w                          ; ground.type = Trip
     bne AKD_sweep
+AKD_cd:
     jsr ArcSetCd
     bra AKD_out
+AKD_dart:
+    ldx vofs
+    jsr ArcSign
+    bra AKD_cd
 AKD_sweep:
     jsr ArcSetSweep
     bra AKD_out

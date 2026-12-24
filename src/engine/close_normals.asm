@@ -188,7 +188,7 @@ CNT_done:
     plx
     pla
     plp
-    rtl
+    jml ChoiAirTickFar                  ; choi_air.asm: same once-a-tick slot
 
 ; PauseTab byte with bit7 set (supers whose arcade hits stop briefly and
 ; whose final, launching contact freezes long): bits 5-6 = per-hit class

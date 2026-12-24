@@ -713,6 +713,7 @@ MsuChrPageClamp:
 .INCLUDE "engine/mrkarate_combat.asm"
 .INCLUDE "engine/super_lock.asm"      ; multi-hit super victim hold (bank 64)
 .INCLUDE "engine/arcade_physics.asm"  ; KOF'98 movement and knockdown arcs
+.INCLUDE "engine/choi_air.asm"        ; Choi's chained darts and air combos
 
 .INCLUDE "engine/thunder.asm"
 

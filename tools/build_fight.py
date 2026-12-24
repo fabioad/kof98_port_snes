@@ -1980,7 +1980,8 @@ PROJECTILE_EXCLUDE = {
     # Choi, Kim, Mary, Vega and Yashiro have no travelling projectile in
     # their wired move set.  Their follow-up HitDefs/dashes were being
     # compiled as invisible shots.
-    "choi": (50, 51, 86, 109, 111, 112, 116),
+    "choi": (50, 51, 54, 55, 56, 57, 58, 59, 66, 68, 86, 98,
+             109, 111, 112, 116),
     "kim": (53, 85, 86),
     "mary": (54, 55, 87),
     "vega": (48, 49, 52, 53, 85, 86),
@@ -2257,8 +2258,8 @@ POST_CAL_VEL = {
     "athena":   {54: (3, 5), 53: (4, 5)},                # Psycho Reflect
     "brian":    {88: (4, 5), 108: (4, 6)},               # 3210 / 3400
     "chizuru":  {87: (3, 5)},                            # super 2200
-    "choi":     {118: (7, 14), 109: (5, 6), 110: (4, 6), 111: (6, 8),
-                 115: (5, 6), 116: (6, 8)},       # 1100 / 1200 / 1600 / 1210 / 1610
+    "choi":     {118: (7, 14), 110: (4, 6), 111: (6, 8),
+                 115: (5, 6), 116: (6, 8)},       # 1200 / 1600 / 1210 / 1610
     # chunli 57 (Hyakuretsu): no step-in, op23 latches the air-blow knockdown flag
     "daimon":   {113: (3, 5), 112: (3, 5), 110: (3, 5)},
     "heavyd":   {50: (3, 5), 51: (3, 5)},                # 1100 / 1150
@@ -5934,7 +5935,19 @@ if "choi" in CHARS:
     POST_CAL_REACTIVATED.setdefault("choi", []).extend([
         (107, 1000, 1000),     # Tatsumaki Shippuu Zan weak
         (108, 1010, 1010),     # Tatsumaki Shippuu Zan strong
-        (109, 1100, 1160),     # Senpuu Hien Shitotsu (reuse the dive)
+        # Senpuu Hien Shitotsu: wind-up, dart, somersault and up to three
+        # more darts in the direction asked for.  engine/choi_air.asm drives
+        # the chain and names these sids; 4/1/7 are 6/3/9 facing the other way.
+        (54, 1100, 1100),      # wind-up, weak kick
+        (55, 1100, 1100),      # wind-up, strong kick
+        (109, 1101, 1160),     # first dart, and every level one
+        (56, 1105, 1105),      # somersault before a new dart
+        (66, 1110, 1190),      # dart up-forward
+        (68, 1110, 1180),      # dart straight up
+        (59, 1110, 1130),      # dart down-forward
+        (98, 1110, 1120),      # dart straight down
+        (57, 1191, 811),       # fall after a rising dart
+        (58, 1102, 1102),      # landing
         (110, 1200, 1000),     # Hishou Kuuretsu Zan
         (111, 1600, 1000),     # Shissou Hishou Zan
         (112, 2400, 2901),     # Ultimate Storm (reuse the rush)
@@ -5965,13 +5978,12 @@ if "choi" in CHARS:
     })
     _choi.setdefault("velset_sids", []).extend([48, 49, 52, 53, 94, 95, 114])
     _choi.setdefault("slice_damage", {}).update({
-        87: 13, 107: 25, 108: 30, 109: 20, 110: 20,
+        87: 13, 107: 25, 108: 30, 110: 20,
         111: 15, 112: 0, 113: 12, 114: 0,
         115: 22, 116: 18, 117: 12, 118: 0, 64: 0})
     _choi.setdefault("hitdef_override", {}).update({
         87: {"active": 12, "damage": 13, "gdamage": 2, "fall": 0,
              "gvx": 0, "gvy": 0},
-        109: {"active": 1, "damage": 20, "gdamage": 2, "fall": 1},
         110: {"active": 3, "damage": 20, "gdamage": 2, "fall": 1},
         111: {"active": 3, "damage": 15, "gdamage": 2, "fall": 1},
         112: {"active": 1, "damage": 0, "gdamage": 0, "throw": 1,
@@ -5986,6 +5998,26 @@ if "choi" in CHARS:
         64: {"active": 0, "damage": 0, "gdamage": 0, "fall": 0,
              "gvx": 0, "gvy": 0},
     })
+    # The darts (MAME: 8-10 of 103 life, 11 ticks of hitstop, a standing
+    # victim only slides).  An airborne victim is knocked down by
+    # ChoiHitFar, so the row itself never floors.
+    _CHOI_DARTS = (109, 66, 68, 59, 98)
+    _choi["hitdef_override"].update({
+        _s: {"active": 1, "damage": 10, "gdamage": 2, "fall": 0, "trip": 0,
+             "low": 0, "throw": 0, "animtype": 2, "hittime": 19,
+             "guardtime": 17, "slidetime": 18, "p1pause": 11, "p1gpause": 11,
+             "gvx": 11 * 256, "gvy": 0, "avx": 4 * 256, "avy": -9 * 256,
+             "grvx": 11 * 256}
+        for _s in _CHOI_DARTS})
+    _choi["slice_damage"].update({_s: 10 for _s in _CHOI_DARTS})
+    # The hook rewrites these speeds; the rows keep StSpecial from pinning
+    # F_VX and source_motion_rows from guessing at the source's ramps.
+    _choi["state_vel"][109] = (9, -4)
+    _choi["velset_sids"].extend([*_CHOI_DARTS, 57])
+    # Only the landing or the hook ends a dart: no "clip over -> stand".
+    _choi.setdefault("trans_drop", []).extend(
+        (_s, 0) for _s in (*_CHOI_DARTS, 57))
+    _choi.setdefault("extra_trans", []).append((57, 58, 1, 0))
     # Multi-hit supers: the source re-arms its HitDef/flurry after the first
     # contact.  The native engine needs an explicit MoveHitReset per strike
     # element (1-based) or the first hit latches and the rest never connect.
@@ -6000,7 +6032,10 @@ if "choi" in CHARS:
         3100: [4, 6, 12, 19, 26],
         3110: [4, 6, 12, 19, 26],      # strong variant, same spin
     })
-    _choi["air_spin"] = {113: (4, 11, 2), 117: (4, 11, 2)}
+    # The darts keep turning for as long as they fly.
+    _choi["air_spin"] = {113: (4, 11, 2), 117: (4, 11, 2),
+                         109: (0, 8, 2), 66: (0, 8, 1), 59: (0, 8, 1),
+                         98: (0, 8, 1)}
     # Houou Kyaku: 3200 is only the startup.  The source dash (3201) carries
     # the HitDef with p1stateno=3210; 3210 owns the TargetBind/TargetLifeAdd
     # throw sequence.  Wire the three phases instead of playing the 3200
@@ -6051,6 +6086,9 @@ if "choi" in CHARS:
         {"name": "SENPUU", "label": "SENPUU HIEN SHITOTSU",
          "state": 1100, "posture": 3, "time": 30,
          "elems": [(0x28, 0), (4, 4)]},          # ~B, F + a
+        {"name": "SENPUU_S", "label": "SENPUU HIEN SHITOTSU S",
+         "state": 1100, "sid": 55, "posture": 3, "time": 30,
+         "elems": [(0x28, 0), (4, 8)]},          # ~B, F + b
         {"name": "HISHOU", "label": "HISHOU KUURETSU ZAN",
          "state": 1200, "posture": 3, "time": 30,
          "elems": [(0x22, 0), (1, 4)]},          # ~D, U + a
@@ -18218,6 +18256,8 @@ def build_char(name, cfg, global_pal=None):
     for _spec in (cfg.get("cmd_extra") or ()):
         _sid = next((s for s, m in move_ids.items()
                      if m == _spec["state"]), None)
+        if _spec.get("sid") in move_ids:
+            _sid = _spec["sid"]         # second strength of the same state
         if _sid is None:
             # Reactivated slots moved to their attack phase (2300 -> 2301);
             # match the alias against the remembered root state.
