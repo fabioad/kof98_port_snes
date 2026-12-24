@@ -763,6 +763,8 @@ SpecialCancelGate:
     .ACCU 16
     .INDEX 16
     ldx fofs
+    lda.w AP_FALL,x                       ; falling after the move: too late
+    bne SCG_no
     lda FP+F_HITDONE,x
     and #$00FF.w
     beq SCG_no
@@ -838,8 +840,8 @@ WallPushMarkFar:
     rep #$30
     .ACCU 16
     .INDEX 16
-    phx
     pha
+    phx
     ldx vofs
     lda #1.w
     sta.w AP_WALL,x                         ; cleared by the next EnterState
@@ -902,12 +904,65 @@ WPF_store:
     sta FP+F_X,y
 WPF_done:
     ply
-    plx
+WPF_out:
+    lda FP+F_VX,x
+    rtl
+.ENDS
+
+.SECTION "SpecialFall" FREE
+; AnimTick, animation over with nothing left to wait for.  A = next state
+; (A16).  A special or super that ends in the air used to drop into S_STAND:
+; the fighter fell in his standing pose with full control, so a normal, a jump
+; or another special came out on the way down (Ryo's Koho and some thirty
+; others).  He now falls in the move's last pose, harmless and without
+; control, and lands in S_LAND.
+; C = 1: keep the pose.  C = 0: enter the state in A.  Keeps Y.
+SpecialFallFar:
+    .ACCU 16
+    .INDEX 16
+    ldx fofs
+    cmp #S_STAND.w
+    bne SFF_go
+    lda FP+F_STATE,x
+    and #$00FF.w
+    cmp #S_SPECIAL.w
+    bcc SFF_stand
+    cmp #S_VSHAKE.w                         ; 48-69 specials
+    bcc SFF_move
+    cmp #S_SUPPER.w                         ; 85-89 supers
+    bcc SFF_stand
+    cmp #S_WPOSE.w
+    bcc SFF_move
+    cmp #S_REVACT.w                         ; 103-121 follow-ups
+    bcc SFF_stand
+SFF_move:
+    lda FP+F_Y,x
+    bne SFF_hold
+    lda.w AP_FALL,x
+    beq SFF_stand
+    lda #S_LAND.w                           ; touchdown
+SFF_go:
     clc
     rtl
-GSS_yes:
-    ply
-    plx
+SFF_stand:
+    lda #S_STAND.w
+    clc
+    rtl
+SFF_hold:
+    lda #1.w
+    sta.w AP_FALL,x                         ; cleared by the next EnterState
+    stz FP+F_VX,x                           ; what the state change used to end
+    sep #$20
+    .ACCU 8
+    stz FP+F_NOGRAV,x
+    stz FP+F_VMUL,x
+    stz FP+F_INVUL,x
+    stz FP+F_PFX,x
+    dec FP+F_FRAME,x                        ; the pose stays as uploaded: no
+    lda #1.b                                ;   AnimSetFrame, so its actions
+    sta FP+F_FTICK,x                        ;   and shifts do not run again
+    rep #$20
+    .ACCU 16
     sec
     rtl
 .ENDS
@@ -924,6 +979,7 @@ GSS_yes:
 ;   * CJ keeps his own mechanics; projectiles are unchanged.
 ; In: aofs/vofs.  Clobbers scr0.  Keeps P.
 SlideBrakeFar:
+    jsl WallPushHitFar
     php
     rep #$30
     .ACCU 16
@@ -980,7 +1036,6 @@ SaisyuOniyaki:
     ldx aofs
     lda FP+F_CHAR,x
     cmp #CharSaisyu.w
-    jsl WallPushHitFar
     bne SON_no
     lda FP+F_STATE,x
     and #$00FF.w

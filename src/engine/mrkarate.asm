@@ -1082,6 +1082,7 @@ DownedGateFar:
     ldx aofs
     lda FP+F_SFRZ,x                       ; frozen by a super flash: no hits
     and #$00FF.w
+    ora.w AP_FALL,x                       ; or only falling after his special
     beq +
     jmp DG_block
 +   ldx vofs

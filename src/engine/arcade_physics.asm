@@ -127,6 +127,8 @@ ArcEnterFar:
     stz.w AP_CNT,x
     stz.w AP_STEP,x
     stz.w AP_FEET,x
+    stz.w AP_WALL,x
+    stz.w AP_FALL,x
     lda FP+F_STATE,x
     and #$00FF.w
     cmp #S_HIT.w
@@ -179,9 +181,9 @@ ArcStepFar:
     .ACCU 16
     .INDEX 16
     ldx fofs
+    jsl WallPushFar                       ; launched off the wall: first tick
     stz.w AP_DX
 ASF_step:
-    jsl WallPushFar                       ; launched off the wall: first tick
     lda.w AP_DX
     clc
     adc FP+F_VX,x
@@ -449,9 +451,9 @@ ArcScaleVyFar:
 ; HitOne, knockdown branch: the victim just entered S_DOWN with the HitDef's
 ; own speeds.  scr5 = HitDef flags.  Out: A = lie-down ticks.
 ArcKnockdownFar:
+    jsl WallPushHitFar
     php
     rep #$30
-    jsl WallPushHitFar
     .ACCU 16
     .INDEX 16
     phx

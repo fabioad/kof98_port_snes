@@ -432,6 +432,8 @@
 .DEFINE AP_BVY      $5314
 .DEFINE AP_BG       $5316
 .DEFINE AP_FEET     $5318               ; hit in the air by a normal: lands up
+.DEFINE AP_WALL     $531A               ; hit body to body: the wall pushes back
+.DEFINE AP_FALL     $531C               ; special over in the air: just falls
 .DEFINE AP_DX       $5380               ; scratch
 .DEFINE AP_OLD      $5382
 .DEFINE AP_SGN      $5384
@@ -9217,6 +9219,8 @@ StLand:                                 ; grounded recovery, no control
     stz.w ACHAIN,x                     ; air chain ends on the ground
     rep #$20
     .ACCU 16
+    stz FP+F_Y,x                          ; some land rules fire 9 px up: do
+                                          ;   not act from there (Brian)
     stz FP+F_VX,x
     stz FP+F_VY,x
     jmp StateRet                          ; anim end -> S_STAND
@@ -10204,6 +10208,8 @@ AT_nodown:
     jsr TransLive                         ; still waiting on a live rule?
     bne ++                                ;   yes: freeze the last frame
     lda #S_STAND
++   jsl SpecialFallFar                    ; still in the air: fall first
+    bcs +
     jmp EnterState
 +   rts
 ++  sep #$20
