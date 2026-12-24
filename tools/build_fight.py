@@ -37,6 +37,7 @@ from calibration.projectiles import (PROJECTILE_ACTIONS,
                                      PROJECTILE_ACTION_SEQUENCES,
                                      PROJECTILE_SOURCE_PALETTES,
                                      PROJECTILE_ZOOM, GROUND_PROJECTILES,
+                                     PROJECTILE_SOLID_CLIPS,
                                      TORSO_PROJECTILES,
                                      PROJECTILE_TORSO_SIDS,
                                      PROJECTILE_ZOOM_BY_CHAR,
@@ -22895,6 +22896,9 @@ def emit_newchars_inc(new_keys, msu_slices):
         proj_blob += payload + payload2
     open(os.path.join(OUT, "projectiles.bin"), "wb").write(proj_blob)
     proj_meta = []
+    # Anim records of the solid clips go last, behind ProjFxSolidStart: the
+    # engine tells an opaque shot from a translucent one with one compare.
+    solid_meta = []
     for k in proj_order:
         frames = PROJECTILE_TABLES.get(k)
         frames2 = PROJECTILE_TABLES2.get(k)
@@ -22920,14 +22924,15 @@ def emit_newchars_inc(new_keys, msu_slices):
                 f"{int(ball['gravity']) & 0x0F},${flags:02X}\n")
         else:
             proj_meta.append("    .db 0,0,0\n")
-        if frames is not None:
-            proj_meta.append(f"{k}ProjFxAnim: .db {len(frames)}\n")
-            for fi in range(len(frames)):
-                proj_meta.append(f"    .dw {k}ProjFxF{fi}\n")
-        if frames2 is not None:
-            proj_meta.append(f"{k}ProjFx2Anim: .db {len(frames2)}\n")
-            for fi in range(len(frames2)):
-                proj_meta.append(f"    .dw {k}ProjFx2F{fi}\n")
+        for clip, tag, clip_frames in ((1, "", frames), (2, "2", frames2)):
+            if clip_frames is None:
+                continue
+            solid = (clip in PROJECTILE_SOLID_CLIPS.get(k, ())
+                     or not any(cells for _t, cells in clip_frames))
+            rec = solid_meta if solid else proj_meta
+            rec.append(f"{k}ProjFx{tag}Anim: .db {len(clip_frames)}\n")
+            for fi in range(len(clip_frames)):
+                rec.append(f"    .dw {k}ProjFx{tag}F{fi}\n")
         if frames is not None:
             for fi, (ticks, cells) in enumerate(frames):
                 proj_meta.append(f"{k}ProjFxF{fi}: .db {ticks},{len(cells)}\n")
@@ -22944,6 +22949,7 @@ def emit_newchars_inc(new_keys, msu_slices):
                 for dx, dy, slot in cells:
                     proj_meta.append(f"    .db {dx & 0xFF},{dy & 0xFF}\n"
                     f"    .dw ${SPARK_SLOTS[slot]:04X}\n")
+    proj_meta += [PROJ_SOLID_MARK, *solid_meta]
     open(os.path.join(OUT, "projectiles_meta.inc"), "w").write(
         "".join(proj_meta))
     proj_inc = ["ProjFxGlobal:\n", '.INCLUDE "gen_fight/projectiles_meta.inc"\n']
@@ -23333,6 +23339,9 @@ def snes_windows():
     return out
 
 
+PROJ_SOLID_MARK = "ProjFxSolidStart:\n"
+
+
 def snes_effect_gfx(proj_order):
     """Reduced copies of the projectile clips: (meta rows, CHR per label).
 
@@ -23341,9 +23350,10 @@ def snes_effect_gfx(proj_order):
     output tells the reservation the truth.
     """
     meta, gfx = [], {}
+    src, solid = open(os.path.join(OUT, "projectiles_meta.inc")).read().split(
+        PROJ_SOLID_MARK)
     for k in proj_order:
         f1, f2 = PROJECTILE_TABLES.get(k), PROJECTILE_TABLES2.get(k)
-        src = open(os.path.join(OUT, "projectiles_meta.inc")).read()
         m = re.search(rf"^{k}ProjFxTab:.*?(?=^\w+ProjFxTab:|\Z)", src,
                       re.M | re.S)
         head = m.group(0).split(f"{k}ProjFxF0:")[0].split(
@@ -23371,6 +23381,7 @@ def snes_effect_gfx(proj_order):
                     meta.append("    .db " + ",".join(["0"] * pad) + "\n")
                 ofs += len(page)
             gfx[f"{k}SnesFx{tag}Chr"] = b"".join(chrs)
+    meta.append(re.sub(r"^\w+:", "   ", solid, flags=re.M))
     return meta, gfx
 
 

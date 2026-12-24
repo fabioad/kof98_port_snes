@@ -339,6 +339,21 @@ PROJECTILE_SOURCE_PALETTES = {
 }
 PROJECTILE_ZOOM = 2
 
+# Clips that are bodies, objects or blades rather than energy: they are drawn
+# opaque.  Value: which clips of the character (1 = primary, 2 = alternate).
+# Clips without any cell (melee moves that only carry a travelling hitbox,
+# such as Duck King's rolls) are treated as solid automatically.
+PROJECTILE_SOLID_CLIPS = {
+    "lucky": (1,),      # basketball
+    "mai": (1,),        # folding fan
+    "choi": (1,),       # claw slash
+    "jason": (1,),      # gunshot
+    "lucia": (1,),      # gunshot
+    "cj": (1, 2),       # gunshot, homie with the bat
+    "yuki": (2,),       # Kyo's body (Ai no Kusanagi)
+    "rugal": (2,),      # the running figure of SFF group 1700
+}
+
 # Projectile effects drawn from external PNG art instead of the fighter's SFF
 # (see tools/extract_yamibarai_art.py).  Value: (ticks per frame, files in
 # assets/projectiles).  Two frames at most: the build shrinks them just

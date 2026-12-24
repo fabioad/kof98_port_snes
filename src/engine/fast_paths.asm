@@ -2131,10 +2131,8 @@ DfcTryFar:
     sta.w OAMC_TMP+8
     sep #$20
     .ACCU 8
-    lda FP+F_PFX,x                      ; only "flash on" changes the palette
-    beq +
-    lda #1.b
-+   sta.w OAMC_TMP+10
+    jsl FlashPalFar                     ; 1 = drawn with the flash palette
+    sta.w OAMC_TMP+10
     lda FP+F_CHAR,x
     sta.w OAMC_TMP+11
     lda FP+F_GDRWFACE,x                 ; guard turn: the same mirror the

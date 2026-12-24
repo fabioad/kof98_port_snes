@@ -37,13 +37,29 @@ class ProjectileTranslucencyTests(unittest.TestCase):
         self.assertEqual((attr >> 4) & 3, 3)    # priority unchanged
         self.assertIn("lda #PROJ_OBJATTR.b\nDS_palette_set:", self.fight)
 
-    def test_lucky_basketball_stays_opaque(self):
+    def test_solid_clips_stay_opaque(self):
         attr = int(re.search(r"\.DEFINE PROJ_SOLIDATTR \$([0-9A-F]{2})",
                              self.fight).group(1), 16)
         self.assertLess((attr >> 1) & 7, 4)     # never colour-mathed
         self.assertEqual((attr >> 4) & 3, 3)
         # one palette choice in DrawSparks, one blend gate per spark slot
-        self.assertEqual(self.fight.count("cmp #luckyProjFxAnim.w"), 3)
+        self.assertEqual(self.fight.count("cmp #ProjFxSolidStart.w"), 3)
+        solid = build_fight.PROJECTILE_SOLID_CLIPS
+        for name in ("lucky", "mai", "choi", "jason", "lucia", "cj"):
+            self.assertIn(1, solid[name])
+        for name in ("yuki", "rugal", "cj"):
+            self.assertIn(2, solid[name])
+        for name in ("ryu", "kyo", "iori", "terry", "athena", "king"):
+            self.assertNotIn(name, solid)       # energy keeps the blend
+
+    def test_flashing_body_is_never_blended(self):
+        # OBJ palettes 5/6 (PalFX) are colour-mathed: the draw and the OAM
+        # cache key take the same decision while a shot is alive.
+        fast = (ENGINE / "fast_paths.asm").read_text()
+        self.assertEqual(self.fight.count("jsl FlashPalFar"), 1)
+        self.assertEqual(fast.count("jsl FlashPalFar"), 1)
+        self.assertIn("jsr ShotBlendLive",
+                      block(self.fight, "FlashPalFar", "ProjFxPalFar"))
 
     def test_nothing_overwrites_the_projectile_palette(self):
         chars = block(self.fight, "UpCharPals", "PalUpX")

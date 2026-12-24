@@ -24,10 +24,23 @@ usavam a paleta 2, a mesma das faíscas.
 
 O tornado cosmético do Joe (`MkCosmeticShotFar`) também usa a paleta 4.
 
-**Exceção (3.7.1): a bola de basquete de Lucky é opaca.** É um objeto, não
-energia. `DrawSparks` a reconhece pelo clipe (`luckyProjFxAnim`) e a desenha
-com `PROJ_SOLIDATTR` (paleta OBJ 2); `SuperFxApply` não liga a soma por causa
-dela.
+## O que fica opaco
+
+Só magias e fireballs são translúcidas. A build põe os clipes sólidos depois
+do rótulo `ProjFxSolidStart`, e o motor os reconhece com uma comparação do
+ponteiro do clipe: usam `PROJ_SOLIDATTR` (paleta OBJ 2) e não ligam a soma.
+
+- **Objetos, corpos e lâminas** (`PROJECTILE_SOLID_CLIPS`, em
+  `tools/calibration/projectiles.py`): bola de Lucky, leque da Mai, garra do
+  Choi, tiros de Jason, Lucia e CJ, parceiro do CJ com o taco, Kyo chamado pela
+  Yuki e a figura do Eye Beam do Rugal.
+- **Golpes sem desenho de projétil** (automático): as rolagens de Duck King e
+  os golpes de Chang, Yashiro, Mary, Brian, Vega e o Flame Raid do John levam
+  só uma caixa de golpe invisível. Ela ligava a soma e deixava translúcido o
+  corpo que piscasse, porque o PalFX usa as paletas OBJ 5 e 6.
+- **Corpo dos lutadores**: com uma magia na tela, o lutador que pisca mantém a
+  paleta normal (`FlashPalFar`). Perde o brilho do PalFX nesses quadros, mas
+  não fica translúcido.
 
 ## Limites
 
@@ -36,8 +49,8 @@ dela.
   projéteis ficam opacos até o efeito acabar.
 - O subscreen não tem sprites. Sobre um lutador, a aura mostra o cenário, e
   não o corpo dele.
-- As paletas 5 a 7 (flash de golpe e chamas dos explods) também são somadas
-  enquanto houver um projétil na tela.
+- Os explods nas paletas 5 e 7 (chamas, fumaça) também são somados enquanto
+  houver uma magia na tela.
 - Golpes de energia desenhados no próprio sprite do lutador usam a paleta dele
   e não mudam.
 
@@ -46,6 +59,5 @@ dela.
 - `tools/tests/test_projectile_translucency.py` confere a paleta, os
   registradores e a graduação a partir das fontes.
 - Os testes headless que procuravam projéteis na paleta 2 foram ajustados.
-- **Pendente:** esta mudança ainda não foi montada nem testada em emulador. A
-  ROM do repositório é anterior a ela; falta o build e a execução dos testes
-  headless.
+- `tools/test_solid_projectile_headless.py` confere no emulador o registrador
+  da soma e as paletas: giro do Duck King, clipes sólidos e magias.
