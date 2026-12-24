@@ -99,16 +99,15 @@ def run(buttons, expected_state, expected_damage, expected_power):
 
 def check_visible_clip():
     meta = (ROOT / "build/gen_fight/projectiles_meta.inc").read_text()
-    m = re.search(r"terryProjFx2F0:\s*\.db\s+\d+,(\d+)\b", meta)
-    assert m, "terryProjFx2F0 record missing"
-    cells = int(m.group(1))
-    # 3 columns x 8 rows with the top row missing one cell = 23.  Guard
-    # against a silent regression to the old 5-row (14-cell) pillar; the
-    # tiled rows reuse the same tiles, so the unique-cell page still fits.
-    assert cells >= 20, (
-        f"terryProjFx2F0 has {cells} cells; the tiled 48x128 geyser "
-        f"pillar must keep its repeated rows")
-    print(f"PASS Power Geyser: alternate clip has {cells} drawable cells")
+    rows = re.findall(r"terryProjFx2F\d+:\s*\.db\s+\d+,(\d+)\b([^\n]*(?:\n"
+                      r"(?!\w)[^\n]*)*)", meta)
+    assert rows, "terryProjFx2 records missing"
+    # The arcade clip starts as a burst on the ground and grows into the
+    # pillar: some frame must have the tall column.
+    cells = max(int(n) for n, _rest in rows)
+    assert len(rows) >= 4 and cells >= 14, (
+        f"terryProjFx2: {len(rows)} frames, at most {cells} cells")
+    print(f"PASS Power Geyser: {len(rows)} frames, up to {cells} cells")
 
 
 def main(core_path, rom):

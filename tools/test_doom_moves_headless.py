@@ -188,8 +188,8 @@ def expect_clip(core, sims, label, directions, button, state, clip_label):
 def test_projectiles(core, select_state, roster, syms):
     cases = [
         ("Plasma weak", QCF, Y, 48, "johnProjFxAnim"),
-        ("Plasma strong", QCF, X, 55, "yuriProjFxAnim"),
-        ("Photon weak", QCB, Y, 49, "orochishermieProjFxAnim"),
+        ("Plasma strong", QCF, X, 55, "drdoomProjFx3Anim"),
+        ("Photon weak", QCB, Y, 49, "drdoomProjFx4Anim"),
         ("Photon strong", QCB, X, 56, "terryProjFx2Anim"),
     ]
     for label, dirs, btn, state, clip in cases:
@@ -200,13 +200,13 @@ def test_projectiles(core, select_state, roster, syms):
     # down-forward + kick fires Plasma forwards (weak and strong variants).
     for label, dirs, btn, state, clip, sign in (
             ("Back Photon weak", DDB, B, 60,
-             "orochishermieProjFxAnim", -1),
+             "drdoomProjFx4Anim", -1),
             ("Back Photon strong", DDB, A, 61,
              "terryProjFx2Anim", -1),
             ("Front Plasma weak", DDF, B, 62,
              "johnProjFxAnim", 1),
             ("Front Plasma strong", DDF, A, 63,
-             "yuriProjFxAnim", 1)):
+             "drdoomProjFx3Anim", 1)):
         enter_fight(core, select_state, roster)
         motion(core, dirs, btn)
         slot, anim, vx, vy = spawn_clip(core, label, state, syms)
@@ -223,8 +223,8 @@ def test_projectiles(core, select_state, roster, syms):
     # Air weak = diagonal downward, air strong = horizontal.
     for label, dirs, btn, state, clip, want_vy_signed in (
             ("Air Plasma weak", QCF, Y, 51, "johnProjFxAnim", True),
-            ("Air Plasma strong", QCF, X, 58, "yuriProjFxAnim", False),
-            ("Air Photon weak", QCB, Y, 52, "orochishermieProjFxAnim", True),
+            ("Air Plasma strong", QCF, X, 58, "drdoomProjFx3Anim", False),
+            ("Air Photon weak", QCB, Y, 52, "drdoomProjFx4Anim", True),
             ("Air Photon strong", QCB, X, 59, "terryProjFx2Anim", False)):
         enter_fight(core, select_state, roster)
         tap(core, UP, hold=3, after=2)
@@ -353,8 +353,8 @@ def test_hidden_missiles(core, select_state, roster, syms):
 def test_supers(core, select_state, roster, syms):
     clips = {
         syms["johnProjFxAnim"] & 0xFFFF,
-        syms["yuriProjFxAnim"] & 0xFFFF,
-        syms["orochishermieProjFxAnim"] & 0xFFFF,
+        syms["drdoomProjFx3Anim"] & 0xFFFF,
+        syms["drdoomProjFx4Anim"] & 0xFFFF,
         syms["terryProjFx2Anim"] & 0xFFFF,
     }
     for max_mode in (False, True):

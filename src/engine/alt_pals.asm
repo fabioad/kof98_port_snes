@@ -17,10 +17,10 @@ UpCharPalsAltFar:
     ldx #0
     lda #144.w                          ; P2 OBJ palette 1
     jsr AltPalUpFar
-    ; Row entry 3 (dim) is not uploaded: OBJ palette 4 (CGRAM 192) holds the
-    ; translucent projectile colours, set by ProjFxPalFar.
+    ; Row entry 3 (dim) is not uploaded.  The flash copy goes to OBJ palette 3
+    ; because 4 and 6 hold the colours of the live shots (fx_pages.asm).
     ldx #6
-    lda #224.w                          ; P2 OBJ palette 6 (flash)
+    lda #176.w                          ; P2 OBJ palette 3 (flash)
     jsr AltPalUpFar
     rep #$20
     .ACCU 16

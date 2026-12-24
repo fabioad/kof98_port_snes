@@ -166,7 +166,7 @@ class ReducedSetPlanTests(unittest.TestCase):
         with mock.patch.object(bf, "SNES_SETS", sets), \
                 mock.patch.object(bf, "snes_windows",
                                   lambda: [(18, 0, 0x100), (19, 0, 1000)]):
-            return bf.snes_plan(16, [], (), 0, unused)
+            return bf.snes_plan(16, (), 0, unused)
 
     def test_overflow_borrows_a_small_free_window(self):
         plan = self.plan([[47, 0, 65536], [50, 0, 4096], [19, 1000, 900],

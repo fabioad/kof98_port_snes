@@ -5,7 +5,8 @@
   leave the colour math off;
 * melee moves that only carry an invisible travelling hitbox (Duck King's
   Head Spin) leave it off too, so a flashing body stays opaque;
-* energy shots keep OBJ palette 4 and the additive blend, and a fighter that
+* energy shots use OBJ palette 4 (6 in the second spark slot) and the
+  additive blend, and a fighter that
   flashes meanwhile keeps the normal, unblended palette.
 
 Usage: test_solid_projectile_headless.py [rom]   (the .sym sits beside it)
@@ -112,7 +113,7 @@ def main():
                 if kind == "solid":
                     ok = math == 0 and 2 in pals and 4 not in pals
                 else:
-                    ok = math == 0x10 and 4 in pals and not pals & {5, 6}
+                    ok = math == 0x10 and 4 in pals and not pals & {3, 5}
                 check(f"{kind} {name}{alt}", ok,
                       f"CGADSUB=${math:02X} palettes={sorted(pals)}")
     finally:

@@ -8,21 +8,24 @@ no arcade: o núcleo claro continua sólido e a aura deixa ver o fundo.
 O SNES só aplica color math em sprites das paletas OBJ 4 a 7. Os projéteis
 usavam a paleta 2, a mesma das faíscas.
 
-- **Paleta própria.** `DrawSparks` desenha os projéteis com `PROJ_OBJATTR`
-  (`$38`: prioridade 3, paleta OBJ 4). As faíscas continuam na paleta 2,
-  opacas. A paleta 4 guardava a cópia escura do P2 para as sombras, removidas
-  em 27/10/2026.
-- **Cores graduadas.** `additive_pal` (`tools/build_fight.py`) gera
-  `proj_pal.bin` a partir de `spark_pal.bin`. Na soma, o brilho da cor é a sua
-  opacidade: o branco fica igual e as cores escuras caem até 45%
-  (`PROJECTILE_AURA_WEIGHT`; valor menor = aura mais transparente). Com a
-  paleta original, o projétil estourava em branco nos cenários claros.
+- **Paleta própria.** `DrawSparks` desenha a magia do espaço de efeito 0 com
+  `PROJ_OBJATTR` (`$38`, paleta OBJ 4) e a do espaço 1 com `PROJ_OBJATTR2`
+  (`$3C`, paleta OBJ 6). Assim duas magias na tela têm cores independentes. As
+  faíscas continuam na paleta 2, opacas. O flash (PalFX) do P2, que usava a
+  paleta 6, passou para a 3.
+- **Cores graduadas.** `additive_pal` (`tools/build_fight.py`) prepara as
+  cores de cada clipe. Na soma, o brilho da cor é a sua opacidade: o branco
+  fica igual e as cores escuras caem até 45% (`PROJECTILE_AURA_WEIGHT`; valor
+  menor = aura mais transparente). Com a paleta original, o projétil estourava
+  em branco nos cenários claros. A palavra antes de cada quadro aponta para as
+  suas 16 cores, e `FxPrepareBoth` (`src/engine/fx_pages.asm`) as envia junto
+  com a página de tiles. Ver `ARTE_ARCADE_EFEITOS_2026-12-23.md`.
 - **Mistura.** Com um projétil vivo, `SFA_proj` (`SuperFxApply`) liga
   `TS = $07` (BG1+BG2+BG3), `CGWSEL = $02` (soma o subscreen),
   `CGADSUB = $10` (só OBJ, sem metade) e `COLDATA = $E0` (preto). Sem projétil,
   a color math fica desligada como antes.
 
-O tornado cosmético do Joe (`MkCosmeticShotFar`) também usa a paleta 4.
+O tornado cosmético do Joe (`MkCosmeticShotFar`) segue a mesma regra.
 
 ## O que fica opaco
 
@@ -37,7 +40,7 @@ ponteiro do clipe: usam `PROJ_SOLIDATTR` (paleta OBJ 2) e não ligam a soma.
 - **Golpes sem desenho de projétil** (automático): as rolagens de Duck King e
   os golpes de Chang, Yashiro, Mary, Brian, Vega e o Flame Raid do John levam
   só uma caixa de golpe invisível. Ela ligava a soma e deixava translúcido o
-  corpo que piscasse, porque o PalFX usa as paletas OBJ 5 e 6.
+  corpo que piscasse, porque o PalFX do P1 usa a paleta OBJ 5.
 - **Corpo dos lutadores**: com uma magia na tela, o lutador que pisca mantém a
   paleta normal (`FlashPalFar`). Perde o brilho do PalFX nesses quadros, mas
   não fica translúcido.

@@ -28,11 +28,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from asset_paths import resolve as resolve_asset
 from sff import Sff, Sprite, snes_pal, tiles4bpp
 import arcade_combat
+import arcade_fx
 import close_normals
 import fighter_scale
 import input_motions
 from kana_charset import KANA
 from runtime_abi import ABI as RUNTIME_ABI, emit as emit_runtime_abi
+from calibration.arcade_fx import (ARCADE_ALIAS_ALT_SIDS, ARCADE_CLIP_SIDS,
+                                   ARCADE_FX, ARCADE_LOOP_CLIPS, ARCADE_SPARKS)
 from calibration.projectiles import (PROJECTILE_ACTIONS,
                                      PROJECTILE_ACTION_SEQUENCES,
                                      PROJECTILE_SOURCE_PALETTES,
@@ -311,8 +314,13 @@ PROJECTILE_TABLES = {}
 # PROJECTILE_ALT_SIDS names the ProjTab rows that select it.
 PROJECTILE_BLOBS2 = {}
 PROJECTILE_TABLES2 = {}
-PROJECTILE_ALT_SIDS = {}
-PROJECTILE_ALT_RELEASE = {}
+# The arcade clips (tools/calibration/arcade_fx.py) know theirs beforehand.
+PROJECTILE_ALT_SIDS = {
+    **{_c: set(_f[2]["sids"]) for _c, _f in ARCADE_FX.items() if 2 in _f},
+    **{_c: set(_sids) for _c, _sids in ARCADE_ALIAS_ALT_SIDS.items()}}
+PROJECTILE_ALT_RELEASE = {
+    _c: dict.fromkeys(_f[2]["sids"], _f[2]["release"])
+    for _c, _f in ARCADE_FX.items() if "release" in _f.get(2, {})}
 # Some effect sheets only exist in a partial source palette: the forced
 # palette 4 defines Iori's 17..25 Yami Barai ramp but leaves 65..75 on the
 # 0,255,0 chroma key, so the Ya Sakazuki pillar (3101,2..4) came out as one
@@ -2031,7 +2039,7 @@ REFLECTORS = {
 }
 
 # Dr. Doom's per-sid projectile artwork, read by MkNativeProjSpawnFar from
-# DrdoomProjClipTab (emitted in drdoom_spr.inc).  Every clip below lives in
+# drdoomProjClipTab (emitted in drdoom_spr.inc).  Every clip below lives in
 # the shared ProjFxGlobal bank, so only the 16-bit anim pointer changes.
 #   Plasma Beans   weak 48/51 John,      strong 55/58 Yuri
 #   Photon Shots   weak 49/52 Shermie,   strong 56/59 Terry's Power Geyser
@@ -2040,26 +2048,26 @@ REFLECTORS = {
 #   Front Plasma 62/63 (down-forward + kick): John/Yuri, forward
 # Supers (85-89) pick their clip per shot in the engine queue (DoomVolleyAfterFar):
 # seven directions normally, 21 shots while MAX is active.
-# Optional third tuple item = flags byte in DrdoomProjClipTab; bit0 makes
+# Optional third tuple item = flags byte in drdoomProjClipTab; bit0 makes
 # the engine launch the shot away from the caster (backwards) and flip art.
 DOOM_PROJ_CLIPS = (
     (48, "johnProjFxAnim"),
-    (55, "yuriProjFxAnim"),
-    (49, "orochishermieProjFxAnim"),
+    (55, "drdoomProjFx3Anim"),
+    (49, "drdoomProjFx4Anim"),
     (56, "terryProjFx2Anim"),
     (51, "johnProjFxAnim"),
-    (58, "yuriProjFxAnim"),
-    (52, "orochishermieProjFxAnim"),
+    (58, "drdoomProjFx3Anim"),
+    (52, "drdoomProjFx4Anim"),
     (59, "terryProjFx2Anim"),
     (53, "johnProjFxAnim"),
     (54, "johnProjFxAnim"),
-    (60, "orochishermieProjFxAnim", 1),
+    (60, "drdoomProjFx4Anim", 1),
     (61, "terryProjFx2Anim", 1),
     (62, "johnProjFxAnim"),
-    (63, "yuriProjFxAnim"),
+    (63, "drdoomProjFx3Anim"),
     (85, "johnProjFxAnim"),
-    (86, "yuriProjFxAnim"),
-    (87, "orochishermieProjFxAnim"),
+    (86, "drdoomProjFx3Anim"),
+    (87, "drdoomProjFx4Anim"),
     (88, "terryProjFx2Anim"),
     (89, "johnProjFxAnim"),
 )
@@ -2608,9 +2616,9 @@ for _c, _extra in EXTRA_PROJECTILE_MOVES.items():
     for _sid in range(98):
         CHARS[_c]["anims"].setdefault(_sid, 47)
 
-# Share Yuri's six-cel Ko'ou Ken with the rest of the Kyokugen team.  The
-# alias skips compiling their shorter/older effect atlases and points the
-# runtime descriptor (and verify_chars) at Yuri's generated ProjFx table.
+# Fighters drawn with somebody else's clip: the alias skips compiling their
+# own effect atlas and points the runtime descriptor (and verify_chars) at the
+# other fighter's generated ProjFx table.
 for _c, _src in PROJECTILE_FX_ALIAS.items():
     if _c in CHARS and _src in CHARS:
         CHARS[_c]["projfx_alias"] = _src
@@ -14246,7 +14254,7 @@ if "mrkarate" in CHARS:
     _mk["anims"][118] = 9050           # masked four-strike contact loop
     _mk["moves"][118] = 9000           # no automatic source attack/throw
     _mk["palette_act"] = "assets/robert_mrkarate/MrKarate-KOF98/act/MrKarate.act"
-    _mk["projfx_alias"] = CHARS["robert"]["projfx_alias"]
+    _mk["projfx_alias"] = "robert"      # Ko'ou Ken and Haoh Shikou Ken
     CHARS["mrkarate"] = _mk
     # Secret boss: always runs the level-9 personality in the engine (see
     # AI_one).  Keep him close, highly reactive and counter-heavy instead of
@@ -16592,14 +16600,18 @@ def build_char(name, cfg, global_pal=None):
     # by 16% on Chang) and only the poses that still fit the character's
     # 64 KiB CH_MBANK window are kept.  See _emit_held_poses below.
     move_ids = cfg.get("moves", {})
-    proj_fx = None if cfg.get("projfx_alias") else projectile_effect(
-        name, cfg, sff, air, cns_statedefs, cns_headers, move_ids,
-        palidx, global_pal, mapped_color)
-    alt_spec = cfg.get("projectile_alt") or PROJECTILE_ALT_EFFECTS.get(name)
+    # Arcade clips replace the SFF ones and are compiled once, right before
+    # the shared tables are emitted (projectile_clips()).
+    arcade_clips = ARCADE_FX.get(name, {})
+    proj_fx = (None if cfg.get("projfx_alias") or 1 in arcade_clips
+               else projectile_effect(
+                   name, cfg, sff, air, cns_statedefs, cns_headers, move_ids,
+                   palidx, global_pal, mapped_color))
+    alt_spec = None if 2 in arcade_clips else (
+        cfg.get("projectile_alt") or PROJECTILE_ALT_EFFECTS.get(name))
     proj_fx_alt = None
-    # An alternate clip is independent of the primary alias: Geese keeps
-    # Terry's compiled Reppuken (projfx_alias) but still needs his own blue
-    # Raising Storm page, so compile the alt even when aliased.
+    # An alternate clip is independent of the primary one: Geese fires the
+    # arcade Reppuken but still needs his own blue Raising Storm page.
     if alt_spec is not None:
         proj_fx_alt = projectile_effect_alt(name, sff, air, alt_spec)
     # A clip with no drawable cells still costs a 2 KiB CHR page.  Empty
@@ -17631,7 +17643,7 @@ def build_char(name, cfg, global_pal=None):
     inc.append(f"{name}SprData:\n")
     for meta in spr_meta:
         inc.append("    .db " + ",".join(f"${b:02X}" for b in meta) + "\n")
-    if not cfg.get("projfx_alias"):
+    if not cfg.get("projfx_alias") and 1 not in arcade_clips:
         PROJECTILE_BLOBS[name] = proj_chr
         PROJECTILE_TABLES[name] = proj_frames
     if proj_fx_alt is not None:
@@ -19288,12 +19300,16 @@ def build_char(name, cfg, global_pal=None):
         shade_pal(alt_base_pal, 140, 0))
     open(os.path.join(OUT, f"{name}_pal_p2_hi.bin"), "wb").write(
         shade_pal(alt_base_pal, 160, 160))
-    if name == "drdoom":
+    clip_rows = (DOOM_PROJ_CLIPS if name == "drdoom" else
+                 tuple((_s, f"{name}ProjFx{_c}Anim")
+                       for _s, _c in ARCADE_CLIP_SIDS.get(name, {}).items()))
+    if clip_rows:
         # Per-sid projectile clips from the shared ProjFxGlobal bank:
-        # (sid, 0) + 16-bit anim pointer, $FF terminator (MkNativeProjSpawnFar).
+        # (sid, flags) + 16-bit anim pointer, $FF terminator
+        # (MkNativeProjSpawnFar).
         inc.append("; per-sid projectile clips (engine: MkNativeProjSpawnFar)\n"
-                   "DrdoomProjClipTab:\n")
-        for _dent in DOOM_PROJ_CLIPS:
+                   f"{name}ProjClipTab:\n")
+        for _dent in clip_rows:
             _dsid, _dlab = _dent[:2]
             _dflg = _dent[2] if len(_dent) > 2 else 0
             inc.append(f"    .db {_dsid},${_dflg:02X}\n    .dw {_dlab}\n")
@@ -19339,40 +19355,12 @@ def build_char(name, cfg, global_pal=None):
 SPARK_SLOTS = ([192 + 2 * k for k in range(8)] +
                [224 + 2 * k for k in range(8)])
 
-# anim label -> (SFF path, AIR path, action, downscale, frame indices).
-# Kyo-N.cns uses s6001 for regular HitDefs; this generic impact is shared by
-# every fighter.  Guard and character-specific Explods retain their sources.
-# One 64-tile page (16 16x16 cells) holds every impact spark plus the first
-# explod, so the four clips split a fixed budget:  hit 4 + guard 1 + super 6
-# + max 4 + bottle 1 = 16.  The super and MAX impacts are the two the player
-# reads as "big hit", so they get the size:
-#   * hit  : the widest source burst (6001.5, 47x47 -> 24x24) held for two
-#            source ticks.  The 3-frame strobe cost 11 cells and left the
-#            super/MAX at half size.
-#   * super: s6002's 11-tick burst at full size (31x36) instead of half
-#            (16x18): what the player sees for the whole hit.
-#   * MAX  : s6004 (what the source picks while in MAX, sparkno +3) at full
-#            size, 22x28 instead of 11x14.
+# Impact sparks every fighter shares, drawn from the arcade ROM's own cels
+# (ARCADE_SPARKS).  Each one owns a 16-cell page: they are never shown in the
+# same slot together, so nothing is gained by packing them into one.
 # The engine indexes this table by position, so keep the order:
 # 0 Hit, 1 Guard, 2 Super, 3 Max (SPARK_ANIM_* in fight.asm).
-SPARK_ANIMS = {
-    "SparkHit":   ("assets/characters/Kyo-KOF98/Kyo.sff",
-                   "assets/characters/Kyo-KOF98/Kyo.air",
-                   6001, 2, [5, 5]),
-    # Action 40 is a 12-frame expanding guard ring.  The page budget fits
-    # three of its cells, and each is held two ticks: the previous single
-    # 1-tick frame expired in TickSpark before BuildOam could draw it, so
-    # guard sparks never appeared.  Now the flash is visible for five ticks.
-    "SparkGuard": ("assets/data/fightfx.sff",
-                   "assets/data/fightfx.air",
-                   40, 3, [(3, 2), (4, 2), (5, 2)]),
-    "SparkSuper": ("assets/characters/Kyo-KOF98/Kyo.sff",
-                   "assets/characters/Kyo-KOF98/Kyo.air",
-                   6002, 1, [0]),
-    "SparkMax":   ("assets/characters/Kyo-KOF98/Kyo.sff",
-                   "assets/characters/Kyo-KOF98/Kyo.air",
-                   6004, 1, [0]),
-}
+SPARK_ANIMS = tuple(ARCADE_SPARKS)
 
 # Explod effects compiled from the char SFFs: the intro's flying wood pieces.
 # anim label -> (sff path, scale, [(group,num,ticks)], attr byte)
@@ -19494,17 +19482,8 @@ INVUL_TICKS = {
     # Geese Raging Storm: elements 1-13 are 2+3+3+3+3+17+2+2+6+2+2+2 ticks.
     "geese": {3000: 47, 3010: 47},
 }
-# Explods whose cells live on the *spark* page (page A), used to relieve the
-# 16-cell explod page.  FxPrepareBoth selects the page by comparing the anim
-# record against SparkMiscStart, so these must also be emitted before that
-# marker; EXPLOD_ORDER keeps the table and index order identical.
-# Orochi Chris's hand flame is baked into the idle cels (cfg["bake_effect"]),
-# not spawned: it needs no explod or spark cell at all.
-PAGE_A_EXPLODS = set()
-EXPLOD_ORDER = ([label for label in EXPLODS if label in PAGE_A_EXPLODS]
-                + [label for label in EXPLODS if label not in PAGE_A_EXPLODS])
 EXPLODS_IDX = {label: i for i, label in enumerate(
-    list(SPARK_ANIMS) + EXPLOD_ORDER)}
+    [*SPARK_ANIMS, *EXPLODS])}
 
 # Verified source AIR clips for characters whose converted CNS lost ProjAnim.
 # Others are resolved from their Projectile controllers first.
@@ -20661,12 +20640,15 @@ PROJ_PAL_BOOST = {"kyo": 8, "kyonests": 8, "kyoash": 8, "iori": 12,
                   "geese": 10,
                   "saisyu": 8}
 
-# Colours the shared 15-slot OBJ effect palette must keep for the external
-# projectile art (see PROJECTILE_EXTERNAL_ART).  build_spark's median cut is
-# driven by the whole roster, so the violet Yami Barai ramp is pinned here and
-# missing entries are taken from the least-used colours.
-PROJECTILE_PALETTE_PINS = ((74, 36, 120), (150, 92, 200), (214, 186, 245),
-                           (98, 213, 254), (8, 114, 221))
+# Colours the shared 15-slot OBJ effect palette must keep: build_spark's
+# reduction is driven by the whole roster and could merge them.  Missing entries are
+# taken from the least-used colours.
+PROJECTILE_PALETTE_PINS = ((98, 213, 254), (8, 114, 221),
+                           (184, 16, 10))       # the tassel of Mai's fan
+
+# Weight of an impact spark's pixels in that palette.  They cover few pixels,
+# but they are on screen on every hit.
+SPARK_PAL_WEIGHT = 12
 
 # Weight kept by a black-luma colour in the additive projectile palette;
 # white keeps 1.0.  Lower = more transparent aura.
@@ -20691,14 +20673,53 @@ def additive_pal(raw, aura=PROJECTILE_AURA_WEIGHT):
     return bytes(out)
 
 
+def effect_palette(hist, count):
+    """``count`` colours for {(r, g, b): pixels}, deterministic.
+
+    Seeds are the colours worst served so far, then a few k-means rounds.
+    The square root of the pixel counts keeps the white cores, most of the
+    pixels, from taking every slot with near-identical whites (what the old
+    median cut did) while the flames share three oranges.
+    """
+    cols = sorted(hist)
+    if len(cols) <= count:
+        return cols
+    weight = [hist[c] ** 0.5 for c in cols]
+    chosen = [max(cols, key=lambda c: (hist[c], c))]
+    near = [_rgb_dist(c, chosen[0]) for c in cols]
+    while len(chosen) < count:
+        i = max(range(len(cols)), key=lambda i: (near[i] * weight[i], i))
+        chosen.append(cols[i])
+        near = [min(d, _rgb_dist(c, cols[i])) for c, d in zip(cols, near)]
+    for _round in range(12):
+        sums = [[0.0] * 4 for _c in chosen]
+        for c, w in zip(cols, weight):
+            k = min(range(count), key=lambda k: _rgb_dist(c, chosen[k]))
+            for ch in range(3):
+                sums[k][ch] += c[ch] * w
+            sums[k][3] += w
+        chosen = [tuple(int(v / t[3] + 0.5) for v in t[:3]) if t[3] else c
+                  for t, c in zip(sums, chosen)]
+    return chosen
+
+
+def effect_page(quads):
+    """2 KiB OBJ page holding 16x16 cells (4-tile quads) in slot order."""
+    page = bytearray(2048)
+    for slot, quad in enumerate(quads):
+        base = (SPARK_SLOTS[slot] - 192) * 32
+        page[base:base + 64] = quad[:64]
+        page[base + 512:base + 576] = quad[64:]
+    return bytes(page)
+
+
 def build_spark():
-    """Emit spark.chr (tiles placed at fixed OBJ indices), spark.inc
-    (animation cell tables) and spark_pal.bin from the generic impact and
-    guard sprites.  Explods ride the same pipeline with their own palette."""
+    """Emit spark.chr (one 2 KiB page per impact spark, then the explods'
+    page), spark.inc (animation cell tables) and spark_pal.bin.  Explods ride
+    the same pipeline with their own palette."""
     if os.environ.get("KOF_SKIP_SPARK") == "1" and all(
             os.path.exists(os.path.join(OUT, f)) for f in
-            ("spark.chr", "spark_b.chr", "spark_pal.bin", "proj_pal.bin",
-             "wood_pal.bin", "spark.inc")):
+            ("spark.chr", "spark_pal.bin", "wood_pal.bin", "spark.inc")):
         print("spark: reused existing outputs (KOF_SKIP_SPARK=1)")
         return
     sff_cache = {}
@@ -20713,29 +20734,33 @@ def build_spark():
             air_cache[air_abs] = parse_air(air_abs)
         return sff_cache[sff_abs], air_cache[air_abs]
 
-    # Palette 2 is shared by impact sparks and all character projectiles.
-    # Build it from the actual effect pixels across the roster so each source
-    # keeps its energy hue instead of inheriting the fighter's body palette.
+    # Palette 2 is shared by the impact sparks, the solid projectiles and the
+    # shots that still come from a fighter's SFF.  Build it from the pixels
+    # they really draw, so each source keeps its energy hue instead of
+    # inheriting the fighter's body palette.  The arcade shots are not here:
+    # each one carries its own colours (projectile_clips()).
     color_hist = {}
-    for _label, (sff_rel, air_rel, anum, scale, idxs) in SPARK_ANIMS.items():
-        sff, air = spark_source(sff_rel, air_rel)
-        frames, _loop = air[anum]
-        for fi in idxs:
-            if isinstance(fi, (tuple, list)):
-                fi = fi[0]
-            g, n, x, y, t, flip, _a, _h = frames[fi]
-            s = spark_sprite(sff.get(g, n), scale)
-            for idx in sorted(set(s.pix)):
-                if idx == 0:
-                    continue
-                c = projectile_source_color(sff, s, idx, _label)
-                color_hist[c] = color_hist.get(c, 0) + s.pix.count(idx)
+    for label in SPARK_ANIMS:
+        for c, n in arcade_fx.spark_pixels(label).items():
+            color_hist[c] = color_hist.get(c, 0) + n * SPARK_PAL_WEIGHT
+    for name, clips in PROJECTILE_SOLID_CLIPS.items():
+        for clip in clips:
+            if clip in ARCADE_FX.get(name, {}):
+                frames, src, _scale = arcade_fx.compile_clip(name, clip)
+                for c, n in arcade_fx.count_colours(frames, src).items():
+                    color_hist[c] = color_hist.get(c, 0) + n
 
     # Sample the source frames from each verified projectile effect,
     # matching the clip compiler's frame selection. Weight projectile
     # pixels above the generic hit spark so palette slots preserve magic hues.
     for name, cfg in CHARS.items():
-        if name in PROJECTILE_EXTERNAL_ART:
+        arcade_clips = ARCADE_FX.get(name, {})
+        if 1 in arcade_clips and not (
+                2 not in arcade_clips
+                and (cfg.get("projectile_alt")
+                     or name in PROJECTILE_ALT_EFFECTS)):
+            continue                    # nothing of the SFF is drawn
+        if name in PROJECTILE_EXTERNAL_ART and 1 not in arcade_clips:
             # PNG art: its exact colours feed the shared palette.
             for rgba, _ticks in load_external_projectile_art(name):
                 cols, counts = np_unique_colors(rgba)
@@ -20747,7 +20772,9 @@ def build_spark():
             continue
         sff, air = spark_source(asset_path(cfg["sff"]), asset_path(cfg["air"]))
         sequence = PROJECTILE_ACTION_SEQUENCES.get(name)
-        if sequence is not None:
+        if 1 in arcade_clips:
+            selected = ()               # only the alternate clip below
+        elif sequence is not None:
             selected = projectile_collect_usable(sff, air, sequence)
         else:
             cns = parse_cns(asset_path(cfg["cns"]),
@@ -20762,7 +20789,7 @@ def build_spark():
                 if len(usable) >= 2:
                     selected = [usable[0], usable[-1]]
                     break
-        if not selected:
+        if not selected and 1 not in arcade_clips:
             continue
         for _action, _fi, _frame, spr in selected:
             for idx in set(spr.pix):
@@ -20793,31 +20820,7 @@ def build_spark():
                     color_hist[c] = color_hist.get(c, 0) + (
                     spr.pix.count(idx) * 4 * PROJ_PAL_BOOST.get(name, 1))
 
-    # Weighted median cut to the 15 opaque SNES OBJ colors. Deterministic
-    # ordering keeps generated ROMs reproducible.
-    buckets = [sorted(color_hist)] if color_hist else []
-    while len(buckets) < 15:
-        def spread(bucket):
-            return max(max(c[i] for c in bucket) - min(c[i] for c in bucket)
-                       for i in range(3)) if bucket else 0
-        bucket = max(buckets, key=spread, default=[])
-        if len(bucket) < 2 or spread(bucket) == 0:
-            break
-        buckets.remove(bucket)
-        ch = max(range(3), key=lambda i: max(c[i] for c in bucket)
-                 - min(c[i] for c in bucket))
-        bucket.sort(key=lambda c: c[ch])
-        total = sum(color_hist[c] for c in bucket)
-        acc, split = 0, 0
-        while split < len(bucket) - 1 and acc < total / 2:
-            acc += color_hist[bucket[split]]
-            split += 1
-        buckets.extend((bucket[:split], bucket[split:]))
-    colors = []
-    for bucket in buckets:
-        total = sum(color_hist[c] for c in bucket)
-        colors.append(tuple(sum(c[i] * color_hist[c] for c in bucket) // total
-                            for i in range(3)))
+    colors = effect_palette(color_hist, 15)
     pal = [(0, 0, 0)] + colors
     palidx = {c: i for i, c in enumerate(pal)}
     def shared_color_index(color):
@@ -20831,11 +20834,7 @@ def build_spark():
         return min(range(1, len(pal)),
                    key=lambda i: sum((pal[i][ch] - color[ch]) ** 2
                                      for ch in range(3)))
-    # Pin the violet Yami Barai ramp.  The median cut spreads its fifteen slots
-    # over every flash and orb in the roster, and the purple burst earns only
-    # one of them; two more are taken from the least-used colours (weighted by
-    # the histogram) so Iori's shot keeps its dark base and mid tone instead of
-    # collapsing into white with stray blue speckles.
+    # Pins take the place of the least-used colours, weighted by the histogram.
     pins = list(PROJECTILE_PALETTE_PINS)
     if pins:
         usage = [0] * len(pal)
@@ -20888,15 +20887,25 @@ def build_spark():
     wpidx = {c: (wood_pal.index(c) if c in wood_pal else nearest(c))
              for c in counts}
 
-    # collect all cells as 4bpp tile quads, dedup into the slot pool
-    # Two 2 KiB static pages: page 0 = impact sparks (animated hit + guard),
-    # page 1 = explods.  FxPrepareBoth uploads the page of the live anim.
-    pools = ({}, {})     # tile quad bytes -> slot index, per page
+    # collect all cells as 4bpp tile quads, dedup into the slot pool of their
+    # 2 KiB page: one page per impact spark, then the explods' page.
+    # FxPrepareBoth uploads the page named by the word before the live anim.
+    pages = [*SPARK_ANIMS, "explods"]
+    pools = {page: {} for page in pages}    # tile quad bytes -> slot index
+    page_of = {label: "explods" for label in EXPLODS}
+    page_of.update((label, label) for label in SPARK_ANIMS)
     anims = {}
-    cur_page = [0]
+
+    def slot_of(quad, page):
+        pool = pools[page]
+        if quad not in pool:
+            if len(pool) >= len(SPARK_SLOTS):
+                raise SystemExit(f"spark: the page of {page} needs more than "
+                                 f"{len(SPARK_SLOTS)} cells")
+            pool[quad] = len(pool)
+        return SPARK_SLOTS[pool[quad]]
 
     def sprite_cells(s, remap):
-        pool = pools[cur_page[0]]
         cells = []
         cols = (s.w + CELL - 1) // CELL
         rows = (s.h + CELL - 1) // CELL
@@ -20918,96 +20927,58 @@ def build_spark():
                 if not any_px:
                     continue
                 quad = tiles4bpp(block, CELL, CELL)[0]
-                if quad not in pool:
-                    if len(pool) >= len(SPARK_SLOTS):
-                        raise SystemExit(
-                            f"spark: page {cur_page[0]} cell pool exceeds "
-                            f"{len(SPARK_SLOTS)} slots ({len(pool)}+1)")
-                    pool[quad] = len(pool)
                 cells.append((cx * CELL - s.ax, cy * CELL - s.ay,
-                              SPARK_SLOTS[pool[quad]]))
+                              slot_of(quad, "explods")))
         return cells
 
-    cur_page[0] = 0
-    for label, (sff_rel, air_rel, anum, scale, idxs) in SPARK_ANIMS.items():
-        sff, air = spark_source(sff_rel, air_rel)
-        frames, _loop = air[anum]
+    for label in SPARK_ANIMS:
+        frames, src = arcade_fx.compile_spark(label)
+        remap = [0] + [shared_color_index(c) for c in src[1:]]
+        anims[label] = [
+            (ticks, [(dx, dy, slot_of(tiles4bpp(arcade_fx.recolour(b, remap),
+                                                CELL, CELL)[0], label))
+                     for dx, dy, b in cells])
+            for ticks, cells in frames]
+
+    for label, (sff_rel, scale, frs, attr) in EXPLODS.items():
+        csff = Sff(os.path.join(ROOT, sff_rel))
         out_frames = []
-        for fi in idxs:
-            tick_override = None
-            if isinstance(fi, (tuple, list)):
-                fi, tick_override = fi
-            g, n, x, y, t, flip, _a, _h = frames[fi]
-            s = spark_sprite(sff.get(g, n), scale)
+        for g, n, t in frs:
+            if g < 0:
+                out_frames.append((t, []))
+                continue
+            s = spark_sprite(csff.get(g, n), scale)
             remap = [0] * 256
-            srcpal = sff.palettes[s.palidx] if s.palidx is not None else []
+            # `ownpal` effects (Athena/Kensou's magic bursts) must read
+            # the character palette.  Their own SFF palette copy is all
+            # black, which mapped the disc's interior to transparent and
+            # left the flat background as a pale square with a hole.
+            srcpal = csff.palettes[EXPLOD_PALETTE.get(label, s.palidx)]
+            # OBJ palette 2 (0x34/0x24) is SparkPal, the same shared
+            # atlas palette projectiles use; palette 5 entries (0x2A)
+            # also index shared colours.
+            use_magic = ((attr & 0x1C) == 0x08
+                         or ((attr >> 1) & 0x07) == 2)
             for i, c in enumerate(srcpal):
-                remap[i] = 0 if i == 0 else shared_color_index(c)
-            out_frames.append((int(t) if tick_override is None
-                               else int(tick_override),
-                               sprite_cells(s, remap)))
+                # Index 0 is the sprite key colour; keep it transparent
+                # instead of remapping it into a visible palette entry
+                # (John's 6040 flame uses a magenta key that rendered as
+                # a purple strip).
+                remap[i] = (0 if i == 0 else
+                            shared_color_index(c) if use_magic
+                            else wpidx.get(c, 0))
+            out_frames.append((t, sprite_cells(s, remap)))
         anims[label] = out_frames
 
-    wood_attrs = {}
-    for _page, _labels in (
-            (0, [l for l in EXPLODS if l in PAGE_A_EXPLODS]),
-            (1, [l for l in EXPLODS if l not in PAGE_A_EXPLODS])):
-        cur_page[0] = _page
-        for label in _labels:
-            sff_rel, scale, frs, attr = EXPLODS[label]
-            csff = Sff(os.path.join(ROOT, sff_rel))
-            out_frames = []
-            for g, n, t in frs:
-                if g < 0:
-                    out_frames.append((t, []))
-                    continue
-                s = spark_sprite(csff.get(g, n), scale)
-                remap = [0] * 256
-                # `ownpal` effects (Athena/Kensou's magic bursts) must read
-                # the character palette.  Their own SFF palette copy is all
-                # black, which mapped the disc's interior to transparent and
-                # left the flat background as a pale square with a hole.
-                srcpal = csff.palettes[EXPLOD_PALETTE.get(label, s.palidx)]
-                # OBJ palette 2 (0x34/0x24) is SparkPal, the same shared
-                # atlas palette projectiles use; palette 5 entries (0x2A)
-                # also index shared colours.
-                use_magic = ((attr & 0x1C) == 0x08
-                             or ((attr >> 1) & 0x07) == 2)
-                for i, c in enumerate(srcpal):
-                    # Index 0 is the sprite key colour; keep it transparent
-                    # instead of remapping it into a visible palette entry
-                    # (John's 6040 flame uses a magenta key that rendered as
-                    # a purple strip).
-                    remap[i] = (0 if i == 0 else
-                                shared_color_index(c) if use_magic
-                                else wpidx.get(c, 0))
-                out_frames.append((t, sprite_cells(s, remap)))
-            anims[label] = out_frames
-            wood_attrs[label] = attr
-
-    # tile buffer covering both zones: pool slot -> tile quad bytes
-    chrbufs = []
-    for pool in pools:
-        chrbuf = bytearray(128 * 32)
-        for quad, slot in pool.items():
-            ti = SPARK_SLOTS[slot]
-            base = ti - 192
-            chrbuf[base * 32:(base + 2) * 32] = quad[:64]
-            chrbuf[(base + 16) * 32:(base + 18) * 32] = quad[64:]
-        chrbuf[2048:] = chrbuf[:2048]
-        chrbufs.append(chrbuf)
+    chrs = b"".join(effect_page(pools[page]) for page in pages)
 
     inc = ["; generated by build_fight.py -- shared hit sparks + explods\n",
            "SparkAnimTab:\n"]
-    for label in list(SPARK_ANIMS) + EXPLOD_ORDER:
+    for label in EXPLODS_IDX:
         inc.append(f"    .dw {label}\n")
-    _first_b = next(label for label in EXPLOD_ORDER
-                    if label not in PAGE_A_EXPLODS)
     for label, frames in anims.items():
-        if label == _first_b:
-            # anim records at/after this label use page B (SparkChrB)
-            inc.append("SparkMiscStart:\n")
-        inc.append(f"{label}:\n    .db {len(frames)}\n")
+        inc.append(f"    .dw SparkChr+{pages.index(page_of[label]) * 2048}\n"
+                   f"{label}:\n    .db {len(frames)}\n")
         for i in range(len(frames)):
             inc.append(f"    .dw {label}f{i}\n")
         for i, (t, cells) in enumerate(frames):
@@ -21016,18 +20987,13 @@ def build_spark():
                 inc.append(f"    .db {dx & 0xFF},{dy & 0xFF}\n"
                            f"    .dw ${ti:04X}\n")
 
-    # FxPrepareBoth DMAs only the first 2 KiB of each page; the duplicated
-    # upper half was dead ROM, so each page ships 2 KiB (same total as before).
-    open(os.path.join(OUT, "spark.chr"), "wb").write(chrbufs[0][:2048])
-    open(os.path.join(OUT, "spark_b.chr"), "wb").write(chrbufs[1][:2048])
+    open(os.path.join(OUT, "spark.chr"), "wb").write(chrs)
     open(os.path.join(OUT, "spark_pal.bin"), "wb").write(snes_pal(pal, 16))
-    open(os.path.join(OUT, "proj_pal.bin"), "wb").write(
-        additive_pal(snes_pal(pal, 16)))
     open(os.path.join(OUT, "wood_pal.bin"), "wb").write(
         snes_pal(wood_pal, 16))
     open(os.path.join(OUT, "spark.inc"), "w").write("".join(inc))
-    print(f"spark: hit page {len(pools[0])}/{len(SPARK_SLOTS)} cells, "
-          f"misc page {len(pools[1])}/{len(SPARK_SLOTS)} cells, "
+    used = ", ".join(f"{page} {len(pool)}" for page, pool in pools.items())
+    print(f"spark: cells per page: {used} (of {len(SPARK_SLOTS)}); "
           f"{sum(len(f) for f in anims.values())} "
           f"frames, shared magic palette {len(pal) - 1} colors, "
           f"wood palette {len(wood_pal) - 1} colors")
@@ -22477,7 +22443,7 @@ def emit_newchars_inc(new_keys, msu_slices):
               f"    .db :{C}PalHi, 0\n",
               f"    .dw {k}ProjTab\n",
               f"    .db :{k}SprData, 0\n",
-              f"    .dw {k if k in PROJECTILE_BLOBS2 else pfx}ProjFxTab, "
+              f"    .dw {k if 'projfx_alias' not in CHARS[k] or k in PROJECTILE_BLOBS2 else pfx}ProjFxTab, "
               f"{pfx}ProjFxChr\n",
               f"    .dw {k}CmdList\n",
               f"    .db :{k}CmdList, {MAX_MASKS.get(k, 0)}\n",
@@ -22809,7 +22775,10 @@ def emit_newchars_inc(new_keys, msu_slices):
                 slot = min(candidates,
                            key=lambda c: (c[0], c[1]))
             else:
-                slot = min(candidates, key=lambda c: c[2])
+                # Banks the stage sections cannot use go first: the linker
+                # needs what is left in the others.
+                slot = min(candidates,
+                           key=lambda c: (stage_bank(c[0]), c[2]))
             alloc[k] = (slot[0], slot[1])
             slot[1] += sz_map[k] + guard
             slot[2] -= sz_map[k] + guard
@@ -22879,79 +22848,33 @@ def emit_newchars_inc(new_keys, msu_slices):
     # free ROM windows and carry their own bank byte for DMA.
     # Include alternate-clip-only characters (Geese keeps the Terry primary
     # alias but owns the blue Raising Storm page).
-    proj_order = [k for k in CHARS
-                  if k in PROJECTILE_BLOBS or k in PROJECTILE_BLOBS2]
+    clips = projectile_clips()
+    proj_order = list(dict.fromkeys(k for k, _clip in clips))
+    # Recoloured shots (the Kyokugen team's Ko'ou Ken, Kyo's and Iori's Yami
+    # Barai) have identical tiles: the first fighter's section carries them
+    # and the others only add their label to it.
     proj_blob = bytearray()
-    proj_offsets = {}
     proj_lengths = {}
-    proj_length1 = {}
-    proj_length2 = {}
-    for k in proj_order:
-        payload = PROJECTILE_BLOBS.get(k, b"")
-        payload2 = PROJECTILE_BLOBS2.get(k, b"")
-        proj_offsets[k] = len(proj_blob)
-        proj_length1[k] = len(payload)
-        proj_length2[k] = len(payload2)
-        proj_lengths[k] = len(payload) + len(payload2)
-        proj_blob += payload + payload2
+    proj_parts = {k: [] for k in proj_order}    # [(offset, length, labels)]
+    stored = {}
+    for (k, clip), fx in clips.items():
+        blob = b"".join(fx["pages"])
+        label = f"{k}ProjFx{clip_tag(clip)}Chr"
+        if blob in stored:
+            stored[blob].append(label)
+            continue
+        stored[blob] = [label]
+        proj_parts[k].append((len(proj_blob), len(blob), stored[blob]))
+        proj_lengths[k] = proj_lengths.get(k, 0) + len(blob)
+        proj_blob += blob
     open(os.path.join(OUT, "projectiles.bin"), "wb").write(proj_blob)
-    proj_meta = []
-    # Anim records of the solid clips go last, behind ProjFxSolidStart: the
-    # engine tells an opaque shot from a translucent one with one compare.
-    solid_meta = []
-    for k in proj_order:
-        frames = PROJECTILE_TABLES.get(k)
-        frames2 = PROJECTILE_TABLES2.get(k)
-        # A character may keep another fighter's primary clip (projfx_alias)
-        # while owning only the alternate page (Geese's blue Raising Storm).
-        primary = CHARS[k].get("projfx_alias", k)
-        prim_label = (f"{k}ProjFxAnim" if frames is not None
-                      else f"{primary}ProjFxAnim")
-        second = prim_label if frames2 is None else f"{k}ProjFx2Anim"
-        # ProjFxTab header: primary anim, alternate anim, then the spawn
-        # height byte at offset 4.  ProjSpawn reads the height from offset 4
-        # regardless of which clip is selected; keep this layout in sync.
-        # Offsets 5-7 are the optional ballistic profile (spawn height,
-        # gravity in 1/16 px/tick^2, flags).  Ordinary characters emit zeros.
-        proj_meta.append(f"{k}ProjFxTab: .dw {prim_label}, {second}\n")
-        spawn_row = 2 if k in TORSO_PROJECTILES else int(k in GROUND_PROJECTILES)
-        proj_meta.append(f"    .db {spawn_row}\n")
-        ball = PROJECTILE_BALLISTIC.get(k)
-        if ball:
-            flags = 0x01 | ((int(ball["drift"]) & 0x0F) << 4)
-            proj_meta.append(
-                f"    .db {int(ball['height']) & 0xFF},"
-                f"{int(ball['gravity']) & 0x0F},${flags:02X}\n")
-        else:
-            proj_meta.append("    .db 0,0,0\n")
-        for clip, tag, clip_frames in ((1, "", frames), (2, "2", frames2)):
-            if clip_frames is None:
-                continue
-            solid = (clip in PROJECTILE_SOLID_CLIPS.get(k, ())
-                     or not any(cells for _t, cells in clip_frames))
-            rec = solid_meta if solid else proj_meta
-            rec.append(f"{k}ProjFx{tag}Anim: .db {len(clip_frames)}\n")
-            for fi in range(len(clip_frames)):
-                rec.append(f"    .dw {k}ProjFx{tag}F{fi}\n")
-        if frames is not None:
-            for fi, (ticks, cells) in enumerate(frames):
-                proj_meta.append(f"{k}ProjFxF{fi}: .db {ticks},{len(cells)}\n")
-                proj_meta.append(f"    .dw {k}ProjFxChr+{fi * 2048}\n"
-                                 f"    .db :{k}ProjFxChr\n")
-                for dx, dy, slot in cells:
-                    proj_meta.append(f"    .db {dx & 0xFF},{dy & 0xFF}\n"
-                    f"    .dw ${SPARK_SLOTS[slot]:04X}\n")
-        if frames2 is not None:
-            for fi, (ticks, cells) in enumerate(frames2):
-                proj_meta.append(f"{k}ProjFx2F{fi}: .db {ticks},{len(cells)}\n")
-                proj_meta.append(f"    .dw {k}ProjFx2Chr+{fi * 2048}\n"
-                                 f"    .db :{k}ProjFx2Chr\n")
-                for dx, dy, slot in cells:
-                    proj_meta.append(f"    .db {dx & 0xFF},{dy & 0xFF}\n"
-                    f"    .dw ${SPARK_SLOTS[slot]:04X}\n")
-    proj_meta += [PROJ_SOLID_MARK, *solid_meta]
+    rows = effect_meta(proj_order, clips, {
+        key: (fx["frames"], [(f"{key[0]}ProjFx{clip_tag(key[1])}Chr", n * 2048)
+                             for n in fx["page_of"]])
+        for key, fx in clips.items()})
     open(os.path.join(OUT, "projectiles_meta.inc"), "w").write(
-        "".join(proj_meta))
+        "".join((f"{label}:" if label else "") + text
+                for label, text in rows))
     proj_inc = ["ProjFxGlobal:\n", '.INCLUDE "gen_fight/projectiles_meta.inc"\n']
     open(os.path.join(OUT, "projectiles.inc"), "w").write(
         "".join(proj_inc))
@@ -22960,10 +22883,8 @@ def emit_newchars_inc(new_keys, msu_slices):
     # allocations below fragment those windows.
     snes_meta, snes_gfx = ([], {})
     if build_snes_set():
-        snes_meta, snes_gfx = snes_effect_gfx(proj_order)
-    snes_rom = snes_plan(proj_size,
-                         [(label, len(data)) for label, data in snes_gfx.items()],
-                         PVS_SLOTS, proj_org=0, unused=free)
+        snes_meta, snes_gfx = snes_effect_gfx(proj_order, clips)
+    snes_rom = snes_plan(proj_size, PVS_SLOTS, proj_org=0, unused=free)
 
     def _cut(bank, lo, hi):
         """Remove [lo, hi) of ``bank`` from the free list."""
@@ -23074,6 +22995,13 @@ def emit_newchars_inc(new_keys, msu_slices):
     all_sizes.update({("proj", k): size + 16
                       for k, size in proj_lengths.items()})
     all_sizes[("ai",)] = ai_sz
+    # The reduced projectile tiles are small and may go anywhere.  A page is
+    # always DMAed as 2 KiB; when a 1 KiB one ends a bank the DMA wraps to the
+    # bank's start and fills eight slots that no cell of the frame uses.
+    all_sizes.update({("snesfx", label): len(data)
+                      for label, data in snes_gfx.items()})
+    all_sizes[("sparkchr",)] = os.path.getsize(
+        os.path.join(OUT, "spark.chr")) + 16
     _need, _have = sum(all_sizes.values()), sum(s[2] for s in free)
     print(f"PVS pool: need {_need}, free {_have}, slack {_have - _need}",
           flush=True)
@@ -23103,6 +23031,8 @@ def emit_newchars_inc(new_keys, msu_slices):
     pvs_projgfx = {k: combined_alloc[("proj", k)]
                    for k in proj_lengths}
     pvs_ai = combined_alloc[("ai",)]
+    snes_rom += [("gfx", label, len(data), *combined_alloc["snesfx", label])
+                 for label, data in snes_gfx.items()]
     # The shared projectile descriptor table is small; allocate it after the
     # 64 KiB Chang meta section has claimed the full-window slot.
     _proj_cand = [slot for slot in free
@@ -23188,24 +23118,19 @@ def emit_newchars_inc(new_keys, msu_slices):
     assert max(qstr_sz.values()) <= 0x8000
     assert 0x8000 + qtab_sz <= 0x10000
     gfx_inc = ["; per-frame 2x projectile atlases\n.IFDEF PVSNESLIB\n"]
-    for k in proj_order:
+    for k in proj_lengths:
         bk, org = pvs_projgfx[k]
         gfx_inc += [pvs_bank(bk), f".ORGA ${org:04X}\n",
                     f'.SECTION "{k}ProjGfx" FORCE\n']
-        # Alternate-only characters (Geese) keep the alias's primary CHR;
-        # emitting a zero-byte ProjFxChr label would break .INCBIN READ 0.
-        if proj_length1[k]:
-            gfx_inc += [
-                f"{k}ProjFxChr:\n",
-                f'    .INCBIN "gen_fight/projectiles.bin" '
-                f'SKIP {proj_offsets[k]} READ {proj_length1[k]}\n']
-        if k in PROJECTILE_BLOBS2:
-            gfx_inc += [
-                f"{k}ProjFx2Chr:\n",
-                f'    .INCBIN "gen_fight/projectiles.bin" '
-                f'SKIP {proj_offsets[k] + proj_length1[k]} '
-                f'READ {proj_length2[k]}\n']
+        for ofs, length, labels in proj_parts[k]:
+            gfx_inc += [f"{label}:\n" for label in labels]
+            gfx_inc.append(f'    .INCBIN "gen_fight/projectiles.bin" '
+                           f'SKIP {ofs} READ {length}\n')
         gfx_inc.append(".ENDS\n")
+    bk, org = combined_alloc[("sparkchr",)]
+    gfx_inc += [pvs_bank(bk), f".ORGA ${org:04X}\n",
+                '.SECTION "SparkPages" FORCE\n', "SparkChr:\n",
+                '    .INCBIN "gen_fight/spark.chr"\n', ".ENDS\n"]
     # PVSnesLib build uses the fixed-bank FORCE sections above.  The
     # standalone ExHiROM branch duplicated every ProjFxChr label when WLA
     # parsed both sides; the shipping ROM is PVS-only, so emit just the
@@ -23322,7 +23247,19 @@ SNES_WINDOWS = [
     (58, 0x4300, 0x9000), (60, 0x5400, 0x9000),
     (117, 0x2000, 0x8000), (119, 0x1800, 0x8000), (123, 0xCC00, 0x10000),
     (125, 0xDF00, 0x10000),
+    # Tails behind fixed src/ sections.  The linker's stage sections cannot
+    # reach these banks, so data placed here leaves them more room.
+    (1, 0x1000, 0x8000), (23, 0x2000, 0x8000), (23, 0xC000, 0x10000),
+    (31, 0xA000, 0x10000), (44, 0x8800, 0x10000),
 ]
+
+
+def stage_bank(bank):
+    """Can the linker put a stage section here?  (build_stages.SECTION)"""
+    import build_stages
+    return any(int(lo) <= bank <= int(hi) for lo, hi in
+               (span.split("-") for span in
+                build_stages.SECTION.split("BANKS ")[1].split("/")))
 # Windows that start right after a fighter's tables: bank -> (file, base).
 SNES_WINDOW_AFTER = {57: ("leona_spr.inc", 0x8000), 58: ("iori_spr.inc", 0),
                      60: ("kyo_spr.inc", 0)}
@@ -23339,54 +23276,168 @@ def snes_windows():
     return out
 
 
-PROJ_SOLID_MARK = "ProjFxSolidStart:\n"
+PROJ_SOLID_MARK = "ProjFxSolidStart"
 
 
-def snes_effect_gfx(proj_order):
+PROJ_LOOP_MARK = "ProjFxLoopStart"
+
+
+def clip_tag(clip):
+    """Label infix of a clip: ryuProjFxAnim, ryuProjFx2Anim, ..."""
+    return "" if clip == 1 else str(clip)
+
+
+def projectile_clips():
+    """{(fighter, clip): clip} of every projectile effect, in roster order.
+
+    frames   [(ticks, [(dx, dy, slot index)])]
+    pages    the 2 KiB OBJ pages of the clip
+    page_of  page number of each frame
+    pal      its 15 colours, transparent entry first, or None for the shared
+             effect palette
+    solid    drawn opaque with the spark palette
+    """
+    out = {}
+    for k in CHARS:
+        arcade = ARCADE_FX.get(k, {})
+        sff = {1: (PROJECTILE_TABLES, PROJECTILE_BLOBS),
+               2: (PROJECTILE_TABLES2, PROJECTILE_BLOBS2)}
+        for clip in sorted({*arcade, 1, 2}):
+            solid = clip in PROJECTILE_SOLID_CLIPS.get(k, ())
+            pal = None
+            if clip in arcade:
+                cels, src, _scale = arcade_fx.compile_clip(k, clip)
+                remap = range(16)
+                if solid:               # the fan, the ball: spark palette
+                    remap = [0] + [min(
+                        range(1, len(PROJECTILE_PALETTE)),
+                        key=lambda i: _rgb_dist(PROJECTILE_PALETTE[i], c))
+                        for c in src[1:]]
+                    remap += [0] * (16 - len(remap))
+                else:
+                    pal = src
+                frames, blocks = arcade_fx.share_pages(cels)
+                pages, page_of = [], []
+                for blk in blocks:
+                    page = effect_page([
+                        tiles4bpp(arcade_fx.recolour(b, remap), CELL, CELL)[0]
+                        for b in blk])
+                    if page not in pages:
+                        pages.append(page)
+                    page_of.append(pages.index(page))
+            elif k in sff[clip][0]:
+                frames, blob = sff[clip][0][k], sff[clip][1][k]
+                pages = [blob[i:i + 2048] for i in range(0, len(blob), 2048)]
+                page_of = list(range(len(frames)))
+            else:
+                continue
+            out[k, clip] = {
+                "frames": frames, "pages": pages, "page_of": page_of,
+                "pal": pal,
+                "solid": solid or not any(cells for _t, cells in frames)}
+    return out
+
+
+def effect_meta(proj_order, clips, art):
+    """[(label, text)] of the projectile clip table (ProjFxGlobal).
+
+    ``art`` gives the frames of each clip and the (label, offset) of their
+    CHR.  The reduced set calls this with its own cells and CHR and drops the
+    labels: both tables have the same layout at the same address, so every
+    16-bit pointer inside them, palettes included, is shared.
+    """
+    meta, loops, solids, data = [], [], [], []
+    pals = {None: 0}                    # colours -> ProjFxPal number
+    for k in proj_order:
+        # A character may keep another fighter's primary clip (projfx_alias)
+        # while owning only the alternate page.
+        prim = (f"{k}ProjFxAnim" if (k, 1) in clips
+                else f"{CHARS[k].get('projfx_alias', k)}ProjFxAnim")
+        second = f"{k}ProjFx2Anim" if (k, 2) in clips else prim
+        # ProjFxTab header: primary anim, alternate anim, then the spawn
+        # height byte at offset 4.  ProjSpawn reads the height from offset 4
+        # regardless of which clip is selected; keep this layout in sync.
+        # Offsets 5-7 are the optional ballistic profile (spawn height,
+        # gravity in 1/16 px/tick^2, flags).  Ordinary characters emit zeros.
+        meta.append((f"{k}ProjFxTab", f" .dw {prim}, {second}\n"))
+        spawn_row = 2 if k in TORSO_PROJECTILES else int(k in GROUND_PROJECTILES)
+        meta.append((None, f"    .db {spawn_row}\n"))
+        ball = PROJECTILE_BALLISTIC.get(k)
+        if ball:
+            flags = 0x01 | ((int(ball["drift"]) & 0x0F) << 4)
+            meta.append((None, f"    .db {int(ball['height']) & 0xFF},"
+                               f"{int(ball['gravity']) & 0x0F},${flags:02X}\n"))
+        else:
+            meta.append((None, "    .db 0,0,0\n"))
+    for (k, clip), fx in clips.items():
+        name = f"{k}ProjFx{clip_tag(clip)}"
+        # The engine tells the clip kinds apart by address: the alternates
+        # that loop start at ProjFxLoopStart and the opaque ones at
+        # ProjFxSolidStart.
+        rec = (solids if fx["solid"] else
+               loops if clip in ARCADE_LOOP_CLIPS.get(k, ()) else meta)
+        rec.append((f"{name}Anim", f" .db {len(fx['frames'])}\n"))
+        rec += [(None, f"    .dw {name}F{i}\n")
+                for i in range(len(fx["frames"]))]
+        key = tuple(fx["pal"]) if fx["pal"] else None
+        pal = pals.setdefault(key, len(pals))
+        frames, chrs = art[k, clip]
+        for i, ((ticks, cells), (_t, full), (chr_label, ofs)) in enumerate(
+                zip(frames, fx["frames"], chrs)):
+            # The word before a frame is its palette (FxPrepareBoth).
+            data.append((None, f"    .dw ProjFxPal{pal}\n"))
+            data.append((f"{name}F{i}", f" .db {ticks},{len(cells)}\n"))
+            data.append((None, f"    .dw {chr_label}+{ofs}\n"
+                               f"    .db :{chr_label}\n"))
+            for dx, dy, slot in cells:
+                data.append((None, f"    .db {dx & 0xFF},{dy & 0xFF}\n"
+                                   f"    .dw ${SPARK_SLOTS[slot]:04X}\n"))
+            pad = 4 * (len(full) - len(cells))
+            if pad:
+                data.append((None, "    .db " + ",".join(["0"] * pad) + "\n"))
+    out = [*meta, *data, (PROJ_LOOP_MARK, "\n"), *loops,
+           (PROJ_SOLID_MARK, "\n"), *solids]
+    for colours, n in pals.items():
+        raw = snes_pal(list(colours or PROJECTILE_PALETTE), 16)
+        out.append((f"ProjFxPal{n}",
+                    " .db " + ",".join(map(str, additive_pal(raw))) + "\n"))
+    return out
+
+
+def snes_effect_gfx(proj_order, clips):
     """Reduced copies of the projectile clips: (meta rows, CHR per label).
 
     The reducer runs here, before snes_plan(), because a frame's page is
     1 KiB or 2 KiB depending on how many cells it needs -- only the real
     output tells the reservation the truth.
     """
-    meta, gfx = [], {}
-    src, solid = open(os.path.join(OUT, "projectiles_meta.inc")).read().split(
-        PROJ_SOLID_MARK)
-    for k in proj_order:
-        f1, f2 = PROJECTILE_TABLES.get(k), PROJECTILE_TABLES2.get(k)
-        m = re.search(rf"^{k}ProjFxTab:.*?(?=^\w+ProjFxTab:|\Z)", src,
-                      re.M | re.S)
-        head = m.group(0).split(f"{k}ProjFxF0:")[0].split(
-            f"{k}ProjFx2F0:")[0]
-        meta.append(re.sub(r"^\w+:", "   ", head, flags=re.M))
-        for tag, frames, blob in (("", f1, PROJECTILE_BLOBS.get(k)),
-                                  ("2", f2, PROJECTILE_BLOBS2.get(k))):
-            if frames is None:
-                continue
-            if any(cells for _t, cells in frames):
+    art, gfx, done = {}, {}, {}
+    for (k, clip), fx in clips.items():
+        blob = b"".join(fx["pages"][n] for n in fx["page_of"])
+        # Recoloured copies reduce to the same tiles: store them once.
+        key = repr(fx["frames"]), blob
+        if key not in done:
+            pal = list(fx["pal"] or PROJECTILE_PALETTE)
+            pal += [(0, 0, 0)] * (16 - len(pal))
+            if any(cells for _t, cells in fx["frames"]):
                 small, chrs = fighter_scale.reduce_effect(
-                    frames, blob, list(PROJECTILE_PALETTE), SPARK_SLOTS)
+                    fx["frames"], blob, pal, SPARK_SLOTS)
             else:
-                small, chrs = frames, [b"\0" * 32] * len(frames)
-            ofs = 0
-            for (ticks, cells), (_t, old), page in zip(small, frames, chrs):
-                meta.append(f"    .db {ticks},{len(cells)}\n"
-                            f"    .dw {k}SnesFx{tag}Chr+{ofs}\n"
-                            f"    .db :{k}SnesFx{tag}Chr\n")
-                for dx, dy, slot in cells:
-                    meta.append(f"    .db {dx & 0xFF},{dy & 0xFF}\n"
-                                f"    .dw ${SPARK_SLOTS[slot]:04X}\n")
-                pad = 4 * (len(old) - len(cells))
-                if pad:
-                    meta.append("    .db " + ",".join(["0"] * pad) + "\n")
-                ofs += len(page)
-            gfx[f"{k}SnesFx{tag}Chr"] = b"".join(chrs)
-    meta.append(re.sub(r"^\w+:", "   ", solid, flags=re.M))
-    return meta, gfx
+                small, chrs = fx["frames"], [b"\0" * 32] * len(fx["frames"])
+            label = f"{k}SnesFx{clip_tag(clip)}Chr"
+            data, at = b"", {}
+            for page in chrs:
+                if page not in at:
+                    at[page] = len(data)
+                    data += page
+            gfx[label] = data
+            done[key] = small, [(label, at[page]) for page in chrs]
+        art[k, clip] = done[key]
+    return [text for _label, text in effect_meta(proj_order, clips, art)], gfx
 
 
-def snes_plan(proj_size, gfx_sizes, pool=(), proj_org=0, unused=()):
-    """Where every FIGHTER SCALE = SNES section goes.
+def snes_plan(proj_size, pool=(), proj_org=0, unused=()):
+    """Where the FIGHTER SCALE = SNES tables go.
 
     Returns [(kind, label, bytes, bank, org)].  The same plan reserves ROM in
     the PVS pool and emits snes_banks.inc, so the two cannot disagree about
@@ -23425,13 +23476,7 @@ def snes_plan(proj_size, gfx_sizes, pool=(), proj_org=0, unused=()):
     slot[1] = proj_org + proj_size
     items = [("meta", n, SNES_SETS[n].blob_size())
              for n in CHARS if n in SNES_SETS]
-    # A clip page is always DMAed as 2 KiB, so a 1 KiB page must not end a
-    # bank: keep that much slack while choosing the window.
-    items += [("gfx", label, size + 1024) for label, size in gfx_sizes]
-    # Small projectile atlases go first so they fill the short tails; the
-    # large metas then claim the big windows.
-    for kind, label, size in sorted(
-            items, key=lambda i: (i[0] != "gfx", -i[2], i[1])):
+    for kind, label, size in sorted(items, key=lambda i: (-i[2], i[1])):
         fit = ([w for w in free if w[2] - w[1] >= size]
                or [w for w in spare if w[2] - w[1] >= size])
         if not fit:
@@ -23439,9 +23484,8 @@ def snes_plan(proj_size, gfx_sizes, pool=(), proj_org=0, unused=()):
                              f"({size} bytes); extend snes_windows()")
         w = min(fit, key=lambda w: (pool_cost(w) > 0,
                                     w[2] - w[1], w[0]))
-        used = size - 1024 if kind == "gfx" else size
-        plan.append((kind, label, used, w[0], w[1]))
-        w[1] += used
+        plan.append((kind, label, size, w[0], w[1]))
+        w[1] += size
     return plan
 
 

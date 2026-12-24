@@ -1049,7 +1049,7 @@ MMD_out:
     rtl
 .ENDS
 
-.ORGA $5300                         ; gap after CloseNormalCode ($5249)
+.ORGA $52A0                         ; gap after CloseNormalCode ($5292)
 .SECTION "MrKarateProjectile" FORCE
 MkNativeProjSpawnFar:
     rep #$20
@@ -1198,10 +1198,10 @@ PS_kyo_primary:
     lda [sptr]
     sta.w SPARKS+SPK_ANIM,x
 PS_kyo_done:
-    ; Dr. Doom: per-sid clip table.  All four borrowed clips (John, Yuri,
-    ; Orochi Shermie, Terry's Power Geyser) already live in the shared
-    ; ProjFx bank, so only the 16-bit anim pointer changes.  Entry flags
-    ; bit0 = fire away from the caster (backwards projectile).
+    ; Per-sid clip tables: Dr. Doom's borrowed shots and Rugal's Kaiser
+    ; Wave.  Every clip lives in the shared ProjFx bank, so only the 16-bit
+    ; anim pointer changes.  Entry flags bit0 = fire away from the caster
+    ; (backwards projectile).
     sep #$20
     .ACCU 8
     stz scr5                            ; default: forward shot
@@ -1210,12 +1210,23 @@ PS_kyo_done:
     ldy fofs
     lda FP+F_CHAR,y
     cmp #CharDrdoom.w
+    beq PS_clip_doom
+    cmp #CharRugal.w
     bne PS_doomclip_done
-    lda #DrdoomProjClipTab.w
+    lda #rugalProjClipTab.w
     sta lptr
     sep #$20
     .ACCU 8
-    lda #:DrdoomProjClipTab.b
+    lda #:rugalProjClipTab.b
+    bra PS_clip_scan
+PS_clip_doom:
+    .ACCU 16
+    lda #drdoomProjClipTab.w
+    sta lptr
+    sep #$20
+    .ACCU 8
+    lda #:drdoomProjClipTab.b
+PS_clip_scan:
     sta lptr+2
     ldy fofs
     lda FP+F_STATE,y
@@ -1334,6 +1345,19 @@ PS_doomclip_vx:
     lda.w RT_PROJFX2
     and #$01.b
     beq +
+    rep #$20                            ; the alternates between these marks
+    .ACCU 16                            ;   travel and repeat (Haoh Shikou Ken)
+    lda.w SPARKS+SPK_ANIM,x
+    cmp #ProjFxLoopStart.w
+    bcc PS_oneshot
+    cmp #ProjFxSolidStart.w
+    bcs PS_oneshot
+    sep #$20
+    .ACCU 8
+    bra +
+PS_oneshot:
+    sep #$20
+    .ACCU 8
     lda.w SPARKS+SPK_ATTR,x
     ora #$08.b                          ; bit3 = one-shot clip (no loop)
     sta.w SPARKS+SPK_ATTR,x

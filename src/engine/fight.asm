@@ -593,7 +593,8 @@
 ; behind the portraits (BG2, priority bit set) and the rest of the HUD.
 .DEFINE OBJ_P1ATTR  $20
 .DEFINE OBJ_P2ATTR  $22
-.DEFINE PROJ_OBJATTR $38                ; projectile cells: prio 3, OBJ palette 4
+.DEFINE PROJ_OBJATTR $38                ; shot in slot 0: prio 3, OBJ palette 4
+.DEFINE PROJ_OBJATTR2 $3C               ; shot in slot 1: prio 3, OBJ palette 6
 .DEFINE PROJ_SOLIDATTR $34              ; solid objects (ball, fan...): palette 2,
                                         ;   which the PPU never colour-maths
                                         ;   (colour math skips palettes 0-3)
@@ -5227,12 +5228,12 @@ DataFighterX:
 
 ; Y = character descriptor field, X = destination 24-bit dp pointer.
 ; Descriptor bank is tblbank; the generated data bank comes from F_TBANK.
-; Upload the picked chars' OBJ palettes per side: P1 -> CGADD 128/176/208
-; (palette 0 base / 5 flash), P2 -> 144/224 (1/6).  Spark palette 2 and
+; Upload the picked chars' OBJ palettes per side: P1 -> CGADD 128/208
+; (palette 0 base / 5 flash), P2 -> 144/176 (1/3).  Spark palette 2 and
 ; wood palette 7 are shared and stay from boot.  The CharX descriptors carry
-; CH_PAL/CH_PALHI pointers for this.  The old dim ghost copies (3/4) are no
-; longer uploaded: the afterimages are gone, and palette 4 now belongs to the
-; translucent projectiles (ProjFxPalFar).
+; CH_PAL/CH_PALHI pointers for this.  The old dim ghost copies are no longer
+; uploaded: the afterimages are gone.  Palettes 4 and 6 belong to the
+; translucent shot of each spark slot (FxPrepareBoth).
 LoadCharPals:
     sep #$20
     .ACCU 8
@@ -5295,190 +5296,7 @@ ProjFxLoadBoth:
     rts
 
 
-; Each live spark slot owns one full 2 KiB OBJ page. Projectiles stream
-; their enlarged frame; ordinary effects restore the shared static page.
-; Upload only when a frame changes. Called under forced blank before OAM.
-FxPrepareBoth:
-    rep #$30
-    .ACCU 16
-    .INDEX 16
-    stz sidx
-    stz.w RT_FXUPLOAD
-FXP_slot:
-    lda sidx
-    beq +
-    lda #2.w
-+   sta gk
-    ldx sidx
-    lda.w SPARKS+SPK_ANIM,x
-    bne +
-    jmp FXP_next
-+   sta sptr
-    sep #$20
-    .ACCU 8
-    lda.w SPARKS+SPK_GRD,x
-    cmp #$FF.b
-    bne FXP_attr_projectile
-    lda.w SPARKS+SPK_GRD+1,x
-    cmp #$12.b
-    bcs FXP_projectile
-FXP_attr_projectile:
-    lda.w SPARKS+SPK_ATTR,x
-    bmi FXP_projectile
-    rep #$20
-    .ACCU 16
-    lda #$FFFF.w                        ; sentinel: hit/guard page (A)
-    sta scr6
-    lda #SparkChr.w
-    sta scr0
-    lda sptr                            ; anim record >= SparkMiscStart: page B
-    cmp #SparkMiscStart.w
-    bcc +
-    lda #$FFFE.w                        ; sentinel: explod page (B)
-    sta scr6
-    lda #SparkChrB.w
-    sta scr0
-    lda #(:SparkChrB & $FF).w
-    sta scr3
-    bra FXP_pgdone
-+   lda #(:SparkChr & $FF).w
-    sta scr3
-FXP_pgdone:
-    ldy gk
-    lda scr6
-    cmp.w FX_CACHE,y
-    bne +
-    lda.w FX_CACHEBANK,y
-    and #$00FF.w
-    cmp scr3
-    bne +
-    jmp FXP_next
-+   sep #$20
-    .ACCU 8
-    rep #$20
-    .ACCU 16
-    lda #2048.w
-    sta scr1                            ; full static spark page
-    sep #$20
-    .ACCU 8
-    bra FXP_upload
-FXP_projectile:
-    lda.w SPARKS+SPK_BANK,x
-    sta sptr+2
-    sta scr3
-    stz scr3+1
-    lda.w SPARKS+SPK_FIDX,x
-    rep #$20
-    .ACCU 16
-    and #$00FF.w
-    asl a
-    inc a
-    tay
-    lda [sptr],y                        ; current frame record
-    sta sptr
-    sta scr6
-    ldy #1
-    lda [sptr],y
-    and #$00FF.w
-    bne +
-    jmp FXP_next                        ; empty/missing projectile frame
-+
-    lda #2048.w
-    sta scr1                            ; full FX page
-    ldy gk
-    ldy #2
-    lda [sptr],y                        ; per-frame atlas pointer
-    sta scr0
-    ldy #4
-    lda [sptr],y
-    and #$00FF.w
-    sta scr3                            ; atlas ROM bank
-    ldy gk
-    lda scr6
-    cmp.w FX_CACHE,y
-    bne FXP_upload
-    lda.w FX_CACHEBANK,y
-    and #$00FF.w
-    cmp scr3
-    bne FXP_upload
-    jmp FXP_next
-FXP_upload:
-    rep #$20
-    .ACCU 16
-    lda.w RT_FXUPLOAD
-    beq FXP_do_upload
-    ; A flying projectile's page is never optional: DrawSparks emitted
-    ; cells from this exact frame and the same presentation shows them.
-    ; Cosmetic sparks keep the one-page budget, but a projectile may use
-    ; the second page (including two simultaneous projectiles).
-    lda.w SPARKS+SPK_ATTR,x
-    and #$0080.w
-    bne FXP_do_upload
-    sep #$20
-    .ACCU 8
-    lda.w SPARKS+SPK_GRD,x
-    cmp #$FF.b
-    bne FXP_next8
-    lda.w SPARKS+SPK_GRD+1,x
-    cmp #$12.b
-    bcc FXP_next8
-    rep #$20
-    .ACCU 16
-    bra FXP_do_upload
-FXP_next8:
-    rep #$20
-    .ACCU 16
-    jmp FXP_next
-FXP_do_upload:
-    inc.w RT_FXUPLOAD
-    ldy gk
-    lda scr6
-    sta.w FX_CACHE,y
-    lda scr3
-    and #$00FF.w
-    sta.w FX_CACHEBANK,y
-    lda #SPK1CHR.w
-    ldx sidx
-    beq +
-    lda #SPK2CHR.w
-+   sta.l VMADDL
-    sep #$20
-    .ACCU 8
-    lda #$80.b
-    sta.l VMAIN
-    lda #1.b                            ; DMA mode 1 -> $2118/9
-    sta.l $4360
-    lda #$18.b
-    sta.l $4361
-    rep #$20
-    .ACCU 16
-    lda scr0
-    sta.l $4362
-    sep #$20
-    .ACCU 8
-    lda scr3
-    sta.l $4364
-    rep #$20
-    .ACCU 16
-    lda scr1
-    sta.l $4365
-    sep #$20
-    .ACCU 8
-    lda #$40.b
-    sta.l MDMAEN
-FXP_next:
-    rep #$20
-    .ACCU 16
-    lda sidx
-    clc
-    adc #SPK_SIZE.w
-    sta sidx
-    cmp #SPK_SIZE*2
-    bcs +
-    jmp FXP_slot
-+   sep #$20
-    .ACCU 8
-    rts
+; FxPrepareBoth (effect pages and palettes) is in engine/fx_pages.asm.
 
 ; X = side (0/1).  cptr -> picked CharX descriptor (bank byte set).
 UpCharPals:
@@ -5492,10 +5310,13 @@ UpCharPals:
     ldy #CH_PAL
     lda #128.w
     jsr PalUpX
-    jsl ProjFxPalFar                    ; OBJ palette 4: translucent shots
     ldy #CH_PALHI
-    lda #208.w
-    jsr PalUpX
+    lda scr5                            ; flash copy: palette 5 (P1), 3 (P2)
+    beq +
+    lda #(176-16).w                     ; PalUpX adds the 16 of the side
+    bra ++
++   lda #208.w
+++  jsr PalUpX
     plx
     rts
 
@@ -14656,7 +14477,8 @@ DG_next:
 
 ; Emit OAM cells for active sparks before the fighters so the flash draws
 ; in front. Cells are 16x16 small OBJs with absolute tile indices and
-; shared OBJ palette 2 (CGADD 160) at priority 3; projectiles use palette 4.
+; shared OBJ palette 2 (CGADD 160) at priority 3; projectiles use palette 4
+; in slot 0 and 6 in slot 1.
 DrawSparks:
     rep #$20
     .ACCU 16
@@ -14691,12 +14513,16 @@ DS_global_bank:
     lda tblbank
 DS_bank_ready:
     sta sptr+2
-    lda.w SPARKS+6,x                    ; frame index
     rep #$20
     .ACCU 16
+    dec sptr                            ; the word before a spark/explod
+    dec sptr                            ;   record is its page (fx_pages.asm)
+    lda [sptr]
+    sta scr5
+    lda.w SPARKS+SPK_FIDX,x
     and #$00FF.w
     asl a
-    inc a                               ; anim + 1 + fidx*2
+    adc #3.w                            ; anim + 1 + fidx*2 (C clear)
     tay
     lda [sptr],y                        ; frame record ptr
     sta sptr
@@ -14717,28 +14543,10 @@ DS_attr_projectile:
     bmi DS_cache_projectile
     rep #$20
     .ACCU 16
-    lda #$FFFF.w                        ; page A (hit/guard)
-    sta scr5
-    lda.w SPARKS+SPK_ANIM,x
-    cmp #SparkMiscStart.w
-    bcc +
-    lda #$FFFE.w                        ; page B (explods)
-    sta scr5
-    lda #(:SparkChrB & $FF).w
-    sta scr3
-    bra DS_cache_check
-+   lda #(:SparkChr & $FF).w
-    sta scr3
     bra DS_cache_check
 DS_cache_projectile:
     rep #$20
     .ACCU 16
-    lda sptr
-    sta scr5
-    ldy #4
-    lda [sptr],y                        ; atlas bank stored in frame header
-    and #$00FF.w
-    sta scr3
     ; Do not gate projectile cells on FX_CACHE.  OAM is built at the end
     ; of a tick, but FxPrepareBoth streams the FX page at the following
     ; vblank, so the cache still points at the previous projectile frame.
@@ -14754,7 +14562,7 @@ DS_cache_check:
 +
     lda.w FX_CACHEBANK,y
     and #$00FF.w
-    cmp scr3
+    cmp #FX_STATICBANK.w
     beq +
     jmp DS_next
 +
@@ -14769,7 +14577,7 @@ DS_cells:
     lda.w SPARKS+SPK_ATTR,x             ; internal owner/projectile bits
     sta scr6+1                          ; retain projectile flag for header size
     bpl DS_palette_generic              ; ordinary sparks keep their palette
-    ; Projectiles use OBJ palette 4 with the normal OBJ priority: colour
+    ; Projectiles use OBJ palette 4 or 6 with the normal OBJ priority: colour
     ; math only reaches OBJ palettes 4-7, and SuperFxApply adds these cells
     ; to the stage while a shot is alive (translucent, see SFA_proj).
     ; The spark pass runs before the fighter bodies (lower OAM index), so a
@@ -14799,6 +14607,14 @@ DS_palette_generic:
 DS_palette_done:
     sep #$20
     .ACCU 8
+    lda scr6                            ; the shot of slot 1 has its own
+    cmp #PROJ_OBJATTR.b                 ;   colours (also Joe's cosmetic
+    bne +                               ;   tornado, whose attr says so)
+    lda sidx
+    beq +
+    lda #PROJ_OBJATTR2.b
+    sta scr6
++
     lda.w SPARKS+SPK_GRD,x
     cmp #$FF.b
     bne +
@@ -15054,9 +14870,12 @@ DrawFighter:
     ldx fofs
     jsl FlashPalFar                       ; PalFX: swap to the bright copy
     beq +
-    lda aofs
-    clc
-    adc #$0A.b                            ; palette +5 (OBJ pal 5/6)
+    lda #$0A.b                            ; P1: palette 0 -> 5
+    cpx #0.w
+    beq ++
+    lda #$04.b                            ; P2: palette 1 -> 3
+++  clc
+    adc aofs
     sta aofs
 +   lda [lptr]                          ; ncells
     sta scr4
@@ -15183,7 +15002,7 @@ FightPresent:
     sta.l INIDISP
 +
     jsl StagePresentFar                 ; the column the camera brings in
-    jsr FxPrepareBoth
+    jsl FxPrepareBoth
     ; Two short CPU CGRAM writes stay under a blank of their own: they must
     ; land even if the present reached the picture, and a dozen cycles of
     ; blank is invisible (unlike a blank that spans the sprite CHR DMAs).
@@ -15341,7 +15160,7 @@ FightVblank:
     inc vbusy
     lda #$8F.b
     sta.l INIDISP
-    jsr FxPrepareBoth
+    jsl FxPrepareBoth
 
     ; OAM shadow -> hardware OAM via GPDMA ch6
     jsl PushOamShadowFar
@@ -21428,8 +21247,9 @@ SBL_yes:
     rts
 
 ; X = fighter offset.  A8/Z = 1 when the body must use its bright PalFX copy.
-; That copy lives in OBJ palettes 5/6, which the blend reaches: while a
-; translucent shot is alive the body keeps its normal, opaque palette.
+; P1's copy lives in OBJ palette 5, which the blend reaches: while a
+; translucent shot is alive the body keeps its normal, opaque palette.  P2's
+; is in palette 3, out of reach, but both sides follow the same rule.
 ; DrawFighter and the OAM cache key (DfcTryFar) must agree, so both use this.
 FlashPalFar:
     lda FP+F_PFX,x
@@ -21440,28 +21260,6 @@ FlashPalFar:
     inc a
 +   rtl
 
-; OBJ palette 4 (CGRAM 192): SparkPal graded for the additive blend, bright
-; core kept and darker aura colours lowered (build_spark, tools/build_fight.py).
-; Called per side from UpCharPals.  Keeps Y, P and all DP scratch; clobbers
-; A/X.  Like CgDma it stops the gradient HDMA, which retargets CGADD.
-ProjFxPalFar:
-    php
-    sep #$20
-    rep #$10
-    .ACCU 8
-    lda #0.b
-    sta.l HDMAEN
-    lda #192.b
-    sta.l CGADD
-    ldx #0.w
--   lda.l ProjPal,x
-    sta.l CGDATA
-    inx
-    cpx #32.w
-    bne -
-    plp
-    rtl
-ProjPal:    .INCBIN "gen_fight/proj_pal.bin"
 .ENDS
 
 ; Mr. Big's round-1 intro girlfriend overlay lives outside the full Fight
@@ -24219,7 +24017,7 @@ CharTakuma:
     .db :TakumaPalHi, 0
     .dw takumaProjTab
     .db :takumaSprData, 0                    ; CH_MBANK
-    .dw yuriProjFxTab, yuriProjFxChr         ; shared six-cel Ko'ou Ken
+    .dw takumaProjFxTab, takumaProjFxChr
     .dw takumaCmdList
     .db 0, takumaMaxMask
     .dw takumaCancelRow
@@ -24327,7 +24125,7 @@ CharLeona:
     .db :LeonaPalHi, 0
     .dw leonaProjTab
     .db :leonaSprData, 0                    ; CH_MBANK
-    .dw terryProjFxTab, terryProjFxChr        ; shared ground-wave atlas
+    .dw leonaProjFxTab, leonaProjFxChr
     .dw leonaCmdList
     .db 0, leonaMaxMask
     .dw leonaCancelRow
@@ -24445,7 +24243,7 @@ CharBenimaru:
     .db :BenimaruPalHi, 0
     .dw benimaruProjTab
     .db :benimaruSprData, 0                    ; CH_MBANK
-    .dw athenaProjFxTab, athenaProjFxChr      ; shared orb atlas
+    .dw benimaruProjFxTab, benimaruProjFxChr
     .dw benimaruCmdList
     .db 0, benimaruMaxMask
     .dw benimaruCancelRow
@@ -24548,9 +24346,8 @@ OmegaRugalPal: .INCBIN "gen_fight/omegarugal_pal.bin"
 OmegaRugalPalDim: .INCBIN "gen_fight/omegarugal_pal_dim.bin"
 OmegaRugalPalHi: .INCBIN "gen_fight/omegarugal_pal_hi.bin"
 .ENDIF
-SparkChr:   .INCBIN "gen_fight/spark.chr"
 .IFNDEF PVSNESLIB
-SparkChrB:  .INCBIN "gen_fight/spark_b.chr"
+SparkChr:   .INCBIN "gen_fight/spark.chr"  ; PVSnesLib: see section SparkPages
 .ENDIF
 SparkPal:   .INCBIN "gen_fight/spark_pal.bin"
 WoodPal:    .INCBIN "gen_fight/wood_pal.bin"
@@ -24588,18 +24385,6 @@ UiSrc:      .db 16, 17, 18, 3           ; select, move, back (8 kHz), winner voi
 .INCLUDE "gen_fight/newchars_tabs.inc"
 .ENDS
 .BASE $C0
-.ENDIF
-
-; Explod page (B) of the static effect atlas.  Bank 126 has no room for a
-; second 2 KiB page, so it lives in FastROM bank 31 beside the fast paths.
-; FxPrepareBoth/DrawSparks carry its bank separately from SparkChr's.
-.IFDEF PVSNESLIB
-.BASE $C0
-.BANK 31 SLOT 0
-.ORG 0
-.SECTION "SparkPageB" FREE
-SparkChrB:  .INCBIN "gen_fight/spark_b.chr"
-.ENDS
 .ENDIF
 
 ; Localized fighter names (Vega/Japanese and Dr. Doom/Portuguese).  These
@@ -27335,9 +27120,9 @@ SlamBounceFar:
 .BANK 126 SLOT 0
 .ORGA $F3D0
 .SECTION "DoomSuperTabs" FORCE
-SuperClipTab:   .dw johnProjFxAnim, yuriProjFxAnim
-                .dw orochishermieProjFxAnim, terryProjFx2Anim
-                .dw terryProjFx2Anim, orochishermieProjFxAnim
+SuperClipTab:   .dw johnProjFxAnim, drdoomProjFx3Anim
+                .dw drdoomProjFx4Anim, terryProjFx2Anim
+                .dw terryProjFx2Anim, drdoomProjFx4Anim
                 .dw johnProjFxAnim
 SuperVXTab:     .dw $0580, $FA80, $0580, $FA80, $0000, $FA80, $0580
 SuperVYTab:     .dw $FC00, $FC00, $0400, $0400, $FA80, $0000, $0000

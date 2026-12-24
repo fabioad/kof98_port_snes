@@ -73,6 +73,7 @@ def main():
         vx = struct.unpack_from("<H", slot, 8)[0]
         struct.pack_into("<H", slot, 8, (-vx) & 0xFFFF)
         slot[15] |= 0x10                          # fired facing left
+        slot[7] = 30                              # hold the same frame
         slot[14] = 30
         core.ram[SPARKS:SPARKS + SPK] = slot
         core.step(2)

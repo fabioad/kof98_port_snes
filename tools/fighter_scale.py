@@ -454,9 +454,10 @@ def reduce_effect(frames, chr_data, pal, slots):
     ``frames`` is [(ticks, [(dx, dy, slot index)])], ``chr_data`` 2 KiB per
     frame.  Returns the same structure with at most as many cells per frame
     (the record layout must not change) and [bytes] of CHR per frame, 1 KiB
-    when only the page's first eight slots are used.
+    when only the page's first eight slots are used.  Consecutive frames
+    whose cells fit one page together share it.
     """
-    out_frames, out_chr = [], []
+    out_frames, reduced = [], []
     for fi, (ticks, cells) in enumerate(frames):
         page = chr_data[fi * 2048:fi * 2048 + 2048]
         canvas = np.zeros((512, 512), np.uint8)
@@ -466,7 +467,7 @@ def reduce_effect(frames, chr_data, pal, slots):
             r[...] = np.where(r == 0, q, r)
         if not canvas.any():
             out_frames.append((ticks, []))
-            out_chr.append(bytes(1024))
+            reduced.append(([], []))
             continue
         ys, xs = np.nonzero(canvas)
         y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
@@ -480,18 +481,34 @@ def reduce_effect(frames, chr_data, pal, slots):
             if not fit[0]:
                 break
         _bad, ax, ay, ox, oy, parts, blocks, alias = best
-        index = {b.tobytes(): i for i, b in enumerate(blocks)}
-        page = bytearray(2048)
-        for i, b in enumerate(blocks):
-            t4 = _tiles(b)
-            off = (slots[i] - 192) * 32
-            page[off:off + 64] = t4[0] + t4[1]
-            page[off + 512:off + 576] = t4[2] + t4[3]
         rec = []
         for cx, cy, b in parts:
             dx, dy = cx * 16 - ox - ax, cy * 16 - oy - ay
             if -128 <= dx <= 127 and -128 <= dy <= 127:
-                rec.append((dx, dy, index[alias[b.tobytes()]]))
+                rec.append((dx, dy, alias[b.tobytes()]))
         out_frames.append((ticks, rec))
-        out_chr.append(bytes(page[:1024] if len(blocks) <= 8 else page))
+        reduced.append((blocks, rec))
+
+    groups = []                         # [{block bytes: block}, frame count]
+    for blocks, _rec in reduced:
+        new = {b.tobytes(): b for b in blocks}
+        if groups and len(groups[-1][0] | new) <= len(slots):
+            groups[-1][0].update(new)
+            groups[-1][1] += 1
+        else:
+            groups.append([new, 1])
+    out_chr = []
+    for blocks, count in groups:
+        page = bytearray(2048)
+        for i, b in enumerate(blocks.values()):
+            t4 = _tiles(b)
+            off = (slots[i] - 192) * 32
+            page[off:off + 64] = t4[0] + t4[1]
+            page[off + 512:off + 576] = t4[2] + t4[3]
+        index = {b: i for i, b in enumerate(blocks)}
+        for _ in range(count):
+            ticks, rec = out_frames[len(out_chr)]
+            out_frames[len(out_chr)] = ticks, [(dx, dy, index[b])
+                                               for dx, dy, b in rec]
+            out_chr.append(bytes(page[:1024] if len(blocks) <= 8 else page))
     return out_frames, out_chr

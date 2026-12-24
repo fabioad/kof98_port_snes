@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Headless regression: the Kyokugen team shares Yuri's Ko'ou Ken effect.
+"""Headless regression: every Kyokugen fighter draws the arcade Ko'ou Ken.
 
-Ryo, Robert and Takuma used shorter/older projectile cels.  PROJECTILE_FX_ALIAS
-now points their descriptors at Yuri's six-cel animation, so every fireball
-must expose the same six frame indices and draw its palette-2 OAM cells.
+Each one has his own clip (the same tiles in his own colours), so every
+fireball must expose all of its frame indices and draw its OAM cells.
 
 Run after a PVSnesLib build:
 
@@ -20,7 +19,8 @@ from calibration.headless import Core                    # noqa: E402
 from test_counter_grab_headless import boot_select, enter_fight  # noqa: E402
 
 CORE = "/usr/lib/x86_64-linux-gnu/libretro/snes9x_libretro.so"
-ROM = ROOT / "kof98-snes.sfc"
+ROM = (Path(sys.argv[1]).resolve() if len(sys.argv) > 1
+       else ROOT / "kof98-snes.sfc")
 F_STATE = 0x4008
 SPARKS = 0x4200
 SPK_SIZE = 20
@@ -29,7 +29,6 @@ START, A, DOWN, LEFT, RIGHT, L = 3, 8, 5, 6, 7, 10
 # SNES Y = MUGEN x (weak punch); SNES X = MUGEN y (strong punch);
 # SNES L = MUGEN c (Andy's Hishou Ken command is QCF+c).
 WEAK, STRONG = 1, 9
-EXPECTED_FRAMES = set(range(6))
 
 # Yuri's Ko'ou Ken uses the weak button; the other three expose the shared
 # effect on the projectile rows reached by QCF+strong in this port.  Ryo and
@@ -58,6 +57,17 @@ def wait(core, pred, label, limit=8000):
     raise AssertionError(f"{label}: state={core.word(F_STATE)}")
 
 
+def frame_count(anim):
+    """Number of frames of a clip of the shared table (ProjFxGlobal)."""
+    for line in ROM.with_suffix(".sym").read_text().splitlines():
+        part = line.split()
+        if len(part) == 2 and part[1] == "ProjFxGlobal":
+            bank = int(part[0].replace(":", ""), 16) & 0xFF0000
+            at = bank | anim
+            return ROM.read_bytes()[at - 0xC00000 if at >= 0xC00000 else at]
+    raise AssertionError("ProjFxGlobal is not in the .sym file")
+
+
 def spark(core):
     raw = bytes(core.ram[SPARKS:SPARKS + SPK_SIZE])
     return {
@@ -67,9 +77,9 @@ def spark(core):
 
 
 def effect_cells(core):
-    """DrawSparks OAM cells: palette 2 (sparks) and 4 (projectiles)."""
+    """DrawSparks OAM cells: palette 2 (sparks) and 4/6 (projectiles)."""
     oam = bytes(core.ram[OAM:OAM + 512])
-    return sum(1 for i in range(128) if (oam[i * 4 + 3] & 0x0E) in (4, 8)
+    return sum(1 for i in range(128) if (oam[i * 4 + 3] & 0x0E) in (4, 8, 12)
                and oam[i * 4 + 1] < 0xF0)
 
 
@@ -86,6 +96,7 @@ def check_shot(core, button, sid, motion):
         step_buttons(core, direction)
     step_buttons(core, {button})
 
+    expected = None
     seen_frames = set()
     drawn_frames = set()
     cell_counts = {}
@@ -93,6 +104,8 @@ def check_shot(core, button, sid, motion):
         core.step()
         sp = spark(core)
         if sp["anim"] and core.ram[F_STATE] == sid:
+            # The impact spark takes the slot over: keep the shot's count.
+            expected = expected or set(range(frame_count(sp["anim"])))
             seen_frames.add(sp["fidx"])
             count = effect_cells(core)
             cell_counts[sp["fidx"]] = max(count,
@@ -101,9 +114,9 @@ def check_shot(core, button, sid, motion):
                 drawn_frames.add(sp["fidx"])
         if seen_frames and core.ram[F_STATE] == 0:
             break
-    assert seen_frames == EXPECTED_FRAMES, (sid, sorted(seen_frames),
+    assert expected and seen_frames == expected, (sid, sorted(seen_frames),
                                             "cells", cell_counts)
-    assert drawn_frames == EXPECTED_FRAMES, (sid, sorted(drawn_frames),
+    assert drawn_frames == expected, (sid, sorted(drawn_frames),
                                              "cells", cell_counts)
     print(f"OK sid {sid}: frames {sorted(seen_frames)}, "
           f"cells {cell_counts}")
@@ -120,7 +133,7 @@ def main():
             print(f"PASS {name}")
     finally:
         core.close()
-    print("PASS: Kyokugen/Andy projectiles share Yuri's six-cel animation")
+    print("PASS: every Kyokugen/Andy projectile frame is drawn")
 
 
 if __name__ == "__main__":

@@ -31,10 +31,12 @@ class ProjectileTranslucencyTests(unittest.TestCase):
         self.fight = (ENGINE / "fight.asm").read_text()
 
     def test_projectile_cells_use_a_colour_math_palette(self):
-        attr = int(re.search(r"\.DEFINE PROJ_OBJATTR \$([0-9A-F]{2})",
-                             self.fight).group(1), 16)
-        self.assertEqual((attr >> 1) & 7, 4)    # the PPU skips palettes 0-3
-        self.assertEqual((attr >> 4) & 3, 3)    # priority unchanged
+        # One palette per spark slot; the PPU skips palettes 0-3.
+        for name, palette in (("PROJ_OBJATTR", 4), ("PROJ_OBJATTR2", 6)):
+            attr = int(re.search(rf"\.DEFINE {name} \$([0-9A-F]{{2}})",
+                                 self.fight).group(1), 16)
+            self.assertEqual((attr >> 1) & 7, palette)
+            self.assertEqual((attr >> 4) & 3, 3)    # priority unchanged
         self.assertIn("lda #PROJ_OBJATTR.b\nDS_palette_set:", self.fight)
 
     def test_solid_clips_stay_opaque(self):
@@ -53,22 +55,31 @@ class ProjectileTranslucencyTests(unittest.TestCase):
             self.assertNotIn(name, solid)       # energy keeps the blend
 
     def test_flashing_body_is_never_blended(self):
-        # OBJ palettes 5/6 (PalFX) are colour-mathed: the draw and the OAM
+        # OBJ palette 5 (P1's PalFX) is colour-mathed: the draw and the OAM
         # cache key take the same decision while a shot is alive.
         fast = (ENGINE / "fast_paths.asm").read_text()
         self.assertEqual(self.fight.count("jsl FlashPalFar"), 1)
         self.assertEqual(fast.count("jsl FlashPalFar"), 1)
         self.assertIn("jsr ShotBlendLive",
-                      block(self.fight, "FlashPalFar", "ProjFxPalFar"))
+                      self.fight.split("\nFlashPalFar:\n")[1]
+                      .split(".ENDS")[0])
 
-    def test_nothing_overwrites_the_projectile_palette(self):
+    def test_nothing_overwrites_the_projectile_palettes(self):
+        # P1 flash = palette 5 (208), P2 flash = 3 (176): 4 and 6 are only
+        # written with the colours of the shot living in their slot.
         chars = block(self.fight, "UpCharPals", "PalUpX")
-        self.assertIn("jsl ProjFxPalFar", chars)
         self.assertNotIn("CH_PALDIM", chars)
-        self.assertNotIn("#192", (ENGINE / "alt_pals.asm").read_text())
-        upload = self.fight.split("\nProjFxPalFar:\n")[1]
-        self.assertIn("lda #192.b\n    sta.l CGADD",
-                      upload.split("\nProjPal:")[0])
+        self.assertIn("lda #(176-16).w", chars)
+        self.assertIn("lda #208.w", chars)
+        alt = (ENGINE / "alt_pals.asm").read_text()
+        self.assertIn("#176.w", alt)
+        for cgram in ("#192", "#224"):
+            self.assertNotIn(cgram, chars)
+            self.assertNotIn(cgram, alt)
+        pages = (ENGINE / "fx_pages.asm").read_text()
+        upload = pages.split("FXP_upload:")[1].split("FXP_page:")[0]
+        self.assertIn("lda #32.b\n+   clc\n    adc #192.b\n"
+                      "    sta.l CGADD", upload)
 
     def test_blend_adds_the_stage_to_sprites_only(self):
         body = block(self.fight, "SFA_proj", "SuperFxPresent")

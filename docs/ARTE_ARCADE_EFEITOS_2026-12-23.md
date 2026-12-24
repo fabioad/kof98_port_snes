@@ -1,0 +1,72 @@
+# Magias e faíscas com a arte do arcade (23/12/2026)
+
+As magias dos lutadores do KOF'98 e as faíscas de impacto usam agora os
+sprites extraídos do arcade, com tamanho, tempos e cores de lá. Antes vinham
+dos SFFs do MUGEN, reduzidas a uma paleta comum, e vários lutadores dividiam a
+mesma bola.
+
+Dano, caixas de golpe, velocidade e momento do disparo não mudaram.
+
+## De onde vem
+
+`tools/import_arcade_projectiles.py EXTRACTED_DIR` lê `projeteis/<char>/` e
+`sparks_genericos/` da extração (somente leitura) e grava em
+`assets/projectiles/arcade/` uma tira PNG por clipe e o `clips.json` (caixas,
+posições e tempos). A build só usa esses arquivos.
+
+`tools/calibration/arcade_fx.py` diz qual clipe cada golpe usa:
+
+- `ARCADE_FX`: clipe 1 = magia principal, 2 = alternativa (Haoh Shikou Ken,
+  Power Geyser, Ya Sakazuki), 3 em diante = clipes extras por golpe.
+- `ARCADE_CLIP_SIDS`: golpes que usam um clipe extra (Kaiser Wave do Rugal).
+- `ARCADE_SPARKS`: acerto, defesa, super e MAX.
+
+`tools/arcade_fx.py` compila os clipes em células de 16x16, no máximo 16 por
+página de 2 KiB. Quadros vizinhos que cabem juntos dividem a página.
+
+## No motor
+
+- **Uma paleta por magia.** Cada quadro tem antes dele uma palavra
+  `.dw ProjFxPalN`. `FxPrepareBoth` (`src/engine/fx_pages.asm`, chamada com
+  `jsl`) envia as cores e os tiles. Ver `PROJETEIS_TRANSLUCIDOS_2026-12-22.md`.
+- **Páginas de faísca.** Cada faísca tem a sua página; os explods, outra. A
+  palavra antes do rótulo da animação aponta para ela (seção `SparkPages`).
+- **Clipes que repetem.** As alternativas entre `ProjFxLoopStart` e
+  `ProjFxSolidStart` (Haoh Shikou Ken) repetem até o disparo acabar. As outras
+  tocam uma vez.
+- **Clipe por golpe.** `rugalProjClipTab` e `drdoomProjClipTab`.
+
+O Dr. Doom dispara em todas as direções, então a arte emprestada (Yuri e
+Shermie) é centrada no disparo: por isso o `height` negativo.
+
+O primeiro quadro da faísca de acerto é uma silhueta escura. É do arcade.
+
+## Quem não mudou
+
+Personagens sem arte na extração (Ryu, Chun-Li, Sakura, Krauser, Jason, Lucia,
+CJ, John, Mr. Big e outros convidados) mantêm os clipes antigos. O Geese usa o
+Reppuken do Rugal. O leque da Mai e a bola do Lucky são do arcade, mas ficam
+opacos, na paleta das faíscas.
+
+## Espaço na ROM
+
+As cópias para FIGHTER SCALE = SNES cresceram de 193 KB para 339 KB. Para
+caber:
+
+- os quadros reduzidos também dividem páginas (`reduce_effect`);
+- o empacotador ganhou os finais livres dos bancos 1, 23, 31 e 44
+  (`SNES_WINDOWS`);
+- ele enche primeiro os bancos que os cenários não podem usar (`stage_bank`).
+  Os cenários são encaixados pelo linker no que sobra dos outros; sem isso
+  faltavam 47 KB para eles.
+
+Sobram cerca de 80 KB nos bancos dos cenários. Se a ligação falhar com
+`No room for section "StgN..."`, o problema é esse espaço.
+
+## Validação
+
+- `tools/test_solid_projectile_headless.py ROM`: paletas e soma de cores.
+- `tools/test_kyokugen_projectile_anim_headless.py ROM`: todos os quadros.
+- `tools/test_doom_moves_headless.py`: clipe de cada golpe do Dr. Doom.
+- `tools/tests/test_projectile_translucency.py` e
+  `tools/tests/test_projectile_calibration.py`.

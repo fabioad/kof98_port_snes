@@ -64,8 +64,11 @@ def harness_rom(outdir, syms, original):
     code += struct.pack("<H", syms["TickSpark"] & 0xFFFF)
     code += bytes.fromhex("C2 30 9C F0 43 64 2A")
     for label in ("FxPrepareBoth", "DrawSparks"):
-        assert syms[label] >> 16 == syms["BuildOam"] >> 16
-        code += b"\x20" + struct.pack("<H", syms[label] & 0xFFFF)
+        if label == "FxPrepareBoth":        # far routine (fx_pages.asm)
+            code += b"\x22" + syms[label].to_bytes(3, "little")
+        else:
+            assert syms[label] >> 16 == syms["BuildOam"] >> 16
+            code += b"\x20" + struct.pack("<H", syms[label] & 0xFFFF)
         if label == "FxPrepareBoth":
             # Read both real PPU effect pages back into WRAM through $2139/A.
             # Each 2 KiB page holds sixteen unique 16x16 cells.
@@ -98,11 +101,16 @@ def harness_rom(outdir, syms, original):
 
 
 def verify_vram(ra, syms, rom, label, side, frame, projectile):
-    name = label.removesuffix("ProjFxAnim")
+    anim = rom_offset(syms[label])
     if projectile:
-        offset = rom_offset(syms[name + "ProjFxChr"]) + frame * 2048
+        # Frames may share a page: take it from the frame record.
+        record = (anim & ~0xFFFF) | struct.unpack_from(
+            "<H", rom, anim + 1 + frame * 2)[0]
+        offset = rom_offset(int.from_bytes(rom[record + 2:record + 5],
+                                           "little"))
     else:
-        offset = rom_offset(syms["SparkChr"])
+        page = struct.unpack_from("<H", rom, anim - 2)[0]
+        offset = rom_offset(syms["SparkChr"] & 0xFF0000 | page)
     dest = 0x5000 + side * 2048
     actual = b"".join(ra.read_ram(dest + i, 128) for i in range(0, 2048, 128))
     assert actual == rom[offset:offset + 2048], (label, side, frame, "VRAM mismatch")
@@ -147,9 +155,10 @@ def run(ra):
             dx, dy, tile = struct.unpack_from("<bbH", rom, record + (5 if projectile else 2) + i * 4)
             if side:
                 tile |= 0x100
-            # Priority 3: OBJ palette 4 for shots ($38, colour math), 2 for
-            # ordinary sparks ($34).
-            attr = (0x38 if projectile else 0x34) | (tile >> 8)
+            # Priority 2: OBJ palette 4 (slot 0) or 6 (slot 1) for shots,
+            # both with colour math, and 2 for ordinary sparks.
+            attr = ((0x2C if side else 0x28) if projectile else 0x24) \
+                | (tile >> 8)
             expected.append(bytes(((120 + dx) & 255, (100 + dy) & 255,
                                    tile & 255, attr)))
         # SPK_SIZE is 20: slot 1 starts at +20, not +18.

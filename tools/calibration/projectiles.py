@@ -266,60 +266,28 @@ PROJECTILE_ALT_EFFECTS = {
     # revision), so the beam clip above serves all of his projectiles.
 }
 
-# Characters that reuse another character's compiled projectile effect.  The
-# Kyokugen trio (Ryo, Robert and Takuma) shares Yuri's Ko'ou Ken, and her
-# six-cel dissolve is the most polished version, so point their ProjFx
-# descriptor at her table instead of drawing the shorter/older variants.
-# build_fight writes projfx_alias into each config, which also makes the
-# generated descriptor reference yuriProjFxTab/yuriProjFxChr directly.
-# Takuma is one of the fixed descriptors in fight.asm, so his row is updated
-# there as well.
+# Characters that reuse another character's projectile effect.  build_fight
+# writes projfx_alias into each config, which also makes the generated
+# descriptor reference the other fighter's ProjFxTab/ProjFxChr directly.
+# Fighters with arcade art of their own are in calibration/arcade_fx.py.
 PROJECTILE_FX_ALIAS = {
-    # Sakura's hadouken/super shots now use Ryu's compact fireball atlas.
-    # The old Sakura-specific atlas (the 64x54 alternate cel) overflowed the
-    # effect page and showed distorted tiles in the Shinkuu sequence.
+    # Sakura's hadouken/super shots use Ryu's compact fireball atlas.  The old
+    # Sakura-specific atlas (the 64x54 alternate cel) overflowed the effect
+    # page and showed distorted tiles in the Shinkuu sequence.
     "sakura": "ryu",
-    "ryo": "yuri",
-    "robert": "yuri",
-    "takuma": "yuri",
-    # Shingo's Orochinagi is a flame wave, but its AIR only carries the
-    # launch body.  Reuse Kyo's compiled flame clip instead of spawning an
-    # invisible shot.
+    # Kusanagi flames: the arcade draws all three with the same Yami Barai.
     "shingo": "kyo",
-    # Saisyu's fireball (Explod 1025) is a plain flame streak.  Point the
-    # runtime descriptor at Kyo's compiled Yami Barai clip so the shot reads
-    # as the same ground flame, and skip compiling Saisyu's duplicate atlas.
     "saisyu": "kyo",
-    # Eiji's 4-cel super shot is a plain energy orb; its own atlas does not
-    # fit the remaining bank windows.  Athena's compiled orb is the closest
-    # small effect and keeps the ROM linkable.
+    # Eiji's 4-cel super shot is a plain energy orb; Athena's is the closest.
     "eiji": "athena",
-    # The imported KOF98 packs store these shots as Explod/helper cels
-    # rather than standalone projectile AIR actions.  Their native atlases
-    # would duplicate an already-shared effect and exhaust the free ROM
-    # windows, so point them at the closest compiled clip.  The per-character
-    # PROJECTILE_ACTIONS rows above still document the source action.
-    "benimaru": "athena",   # electric orb
-    "andy": "yuri",         # Hishou Ken reuses the compiled Ko'ou Ken orb
-    # Geese keeps Terry's primary ground-wave clip for the Reppuken (the
-    # source action 1053 atlas would add another full page), but he compiles
-    # his own blue Raising Storm alternate clip below.
-    "geese": "terry",       # primary ground wave
-    "leona": "terry",       # ground wave
-    # Mr. Big's own Ground Blaster (action 1020) is a flame wave.  The old
-    # Heavy D beam alias was a streaky horizontal beam: shrunk into the
-    # 16-cell effect page its transparent gaps turned into coloured
-    # speckles ("chuviscos") over the white core.
+    "shermie": "athena",    # orb
     "daimon": "terry",      # ground shockwave
     "ralf": "terry",        # Galactica shockwave
-    "shermie": "athena",    # orb
-    "yamazaki": "kyo",      # flame shot
     # The remaining two Orochi forms ship no drawable projectile action:
     # Orochi's projanim rows (1120/1121/3120/1220/8000) are invisible helper
     # bodies, and Orochi Yashiro has no Projectile controller at all (his
-    # shots are Explod-only helpers).  Share Orochi Shermie's compiled action
-    # 1720 orb so their pooled shots draw a real projectile instead of the
-    # empty 1-frame clip the generator used to emit.
+    # shots are Explod-only helpers).  Share Orochi Shermie's orb so their
+    # pooled shots draw a real projectile.
     "orochi": "orochishermie",
     "orochiyashiro": "orochishermie",
 }
@@ -357,8 +325,8 @@ PROJECTILE_SOLID_CLIPS = {
 # Projectile effects drawn from external PNG art instead of the fighter's SFF
 # (see tools/extract_yamibarai_art.py).  Value: (ticks per frame, files in
 # assets/projectiles).  Two frames at most: the build shrinks them just
-# enough to fit the 16-cell effect page.  Kyo's clip also draws Saisyu,
-# Shingo and Yamazaki through PROJECTILE_FX_ALIAS; Saisyu is listed so its
+# enough to fit the 16-cell effect page.  Kyo's clip also draws Saisyu
+# and Shingo through PROJECTILE_FX_ALIAS; Saisyu is listed so its
 # old SFF flame stops contributing to the shared 15-colour projectile
 # palette.  Iori is the same burst in the purple ramp of his Yami Barai.
 PROJECTILE_EXTERNAL_ART = {
@@ -398,7 +366,7 @@ GROUND_PROJECTILES = {
     "terry", "kyo", "kyonests", "kyoash", "iori",
     # Restored shots that travel along the floor (or reuse a floor-wave
     # atlas): keep their spawn height at the feet so jumps can clear them.
-    "andy", "daimon", "geese", "leona", "mrbig", "ralf", "shingo",
+    "daimon", "geese", "leona", "mrbig", "ralf", "shingo", "yamazaki",
     # John's Flame Raid is a floor wave too.
     "john",
 }

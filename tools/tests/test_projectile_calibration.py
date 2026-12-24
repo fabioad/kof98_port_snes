@@ -33,8 +33,8 @@ class ProjectileCalibrationTests(unittest.TestCase):
         self.assertEqual(projectiles.PROJECTILE_ZOOM, 2)
         self.assertEqual(projectiles.GROUND_PROJECTILES,
                          {"terry", "kyo", "iori", "kyonests", "kyoash",
-                          "andy", "daimon", "geese", "leona", "mrbig",
-                          "ralf", "shingo"})
+                          "daimon", "geese", "leona", "mrbig",
+                          "ralf", "shingo", "yamazaki", "john"})
         self.assertEqual(projectiles.PROJECTILE_SOURCE_PALETTES["iori"], 4)
 
     def test_yuri_kouken_uses_source_explod_sequence(self):
@@ -127,21 +127,17 @@ class ProjectileCalibrationTests(unittest.TestCase):
         self.assertEqual(projectiles.PROJECTILE_CALIBRATION["andy"],
                          {52: (0x0000, 26), 53: (0x0000, 28),
                           58: (0x0400, 14)})
-        # The ROM budget keeps the compiled Ko'ou Ken orb; only the front
-        # shot's range/timing differ from the back projectile.
-        self.assertEqual(projectiles.PROJECTILE_FX_ALIAS["andy"], "yuri")
+        # He draws the arcade's Hishou Ken, not another fighter's orb.
+        self.assertNotIn("andy", projectiles.PROJECTILE_FX_ALIAS)
+        self.assertIn(1, build_fight.ARCADE_FX["andy"])
         spr = (Path(build_fight.ROOT) / "build/gen_fight/andy_spr.inc").read_text()
         self.assertIn("    .db $00,$00,26,5,$AA,41\n", spr)  # sid 52
         self.assertIn("    .db $00,$00,28,5,$AA,49\n", spr)  # sid 53
         self.assertIn("    .db $00,$04,14,5,$A0,33\n", spr)  # sid 58, release 3
 
-    def test_yuri_kouken_is_enlarged_to_kyo_size(self):
-        # The old 48x80 Ko'ou Ken looked half Kyo's size.  Yuri now uses the
-        # rational 3/2 resize and a per-frame atlas quantizer: the orb grows
-        # to 64x128 (frame 0) / 80x96 (frame 2) while still fitting 16 unique
-        # 16x16 cells per page.
-        self.assertEqual(projectiles.PROJECTILE_RESIZE["yuri"], (3, 2))
-        self.assertEqual(projectiles.PROJECTILE_ZOOM_BY_CHAR["yuri"], 1)
+    def test_yuri_kouken_keeps_the_arcade_cels(self):
+        # The six arcade cels at their own size: a tall 48x80 flash that
+        # closes into a 48x48 ball, on at most 16 unique cells per page.
         meta = (Path(build_fight.ROOT) /
                 "build/gen_fight/projectiles_meta.inc").read_text()
         lines = meta.splitlines()
@@ -178,12 +174,10 @@ class ProjectileCalibrationTests(unittest.TestCase):
             self.assertLessEqual(len(slots), 16, fi)
         w0 = max(x for x, _y in frames[0][2]) - min(x for x, _y in frames[0][2]) + 16
         h0 = max(y for _x, y in frames[0][2]) - min(y for _x, y in frames[0][2]) + 16
-        self.assertGreaterEqual(w0 * h0, 2 * 48 * 80)
-        self.assertGreaterEqual(w0, 64)
-        self.assertGreaterEqual(h0, 112)
-        w2 = max(x for x, _y in frames[2][2]) - min(x for x, _y in frames[2][2]) + 16
-        h2 = max(y for _x, y in frames[2][2]) - min(y for _x, y in frames[2][2]) + 16
-        self.assertEqual((w2, h2), (80, 96))     # Kyo's frame 0 bbox
+        self.assertEqual((w0, h0), (48, 80))
+        w5 = max(x for x, _y in frames[5][2]) - min(x for x, _y in frames[5][2]) + 16
+        h5 = max(y for _x, y in frames[5][2]) - min(y for _x, y in frames[5][2]) + 16
+        self.assertEqual((w5, h5), (48, 48))
 
     def test_kensou_projectile_has_athena_size(self):
         # Kensou's orb cels match Athena's dimensions.  Compiling all eight

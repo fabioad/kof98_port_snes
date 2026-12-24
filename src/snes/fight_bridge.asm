@@ -215,6 +215,7 @@ HitboxLog dsb $1C00
 .INCLUDE "engine/team_order.asm"
 .INCLUDE "engine/frame_present.asm"
 .INCLUDE "engine/fast_paths.asm"
+.INCLUDE "engine/fx_pages.asm"         ; effect-slot pages and palettes
 .INCLUDE "engine/fighter_scale.asm"     ; OPTIONS: FIGHTER SCALE + battery save
 .INCLUDE "engine/bar_stage.asm"         ; SNES scale: a whole pose per frame
 .IFNDEF KOF_TINY
