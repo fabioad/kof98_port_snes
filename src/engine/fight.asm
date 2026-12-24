@@ -28635,12 +28635,9 @@ JaQuotePrepareFar:
     lda scr2
     clc
     adc #120.w
-    sta qtab
+    sta qtab                         ; 16-bit: keeps the page carry
     sep #$20
     .ACCU 8
-    lda scr2+1
-    adc #0
-    sta.b qtab+1
     lda scr2+2
     sta.b qtab+2
     ldy #0
@@ -28654,10 +28651,14 @@ JaQuotePrepareFar:
     inc.b qtab+1
     bne +
     inc.b qtab+2
-+   lda #$80.b
-    sta.l INIDISP
-    lda #0
++   lda #0
     sta.l NMITIMEN
+    ; The letterbox HDMA (ch4) writes $0F to INIDISP at line 32, which ends
+    ; the forced blank and drops the rest of the glyph writes.  The NMI gate
+    ; arms it again in the next vblank.
+    sta.l HDMAEN
+    lda #$80.b
+    sta.l INIDISP
     stz.b scr5                       ; slot
 JQP_loop:
     ldy #0
@@ -28717,8 +28718,8 @@ JQP_tile:
     inc.b scr5
     dec.b scr4
     bne JQP_loop
-    lda #$0F.b
-    sta.l INIDISP
+    ; Stay blank: the bars and the HUD shift are off until that vblank, and
+    ; the next present (SuperFxPresent) turns the picture on.
     lda #$81.b
     sta.l NMITIMEN
     lda #1

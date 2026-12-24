@@ -3,10 +3,11 @@
 
 Checks the whole feature end-to-end on the real ROM:
   * plain Chun-Li selects id 46;
-  * L+R on the Chun-Li cell selects the hidden id 58;
+  * L+R on the Chun-Li cell selects the hidden id 59;
   * the fight loads CharLinfen, and the HUD portrait is Li-Fen's, not
     Chun-Li's (her group-9000 art is different);
-  * the Vega story quote renders in all five languages.
+  * the Vega story quote renders in all five languages;
+  * every Japanese glyph of the quote reaches VRAM, for Li-Fen and Kyo.
 
 Run: python3 tools/test_linfen_headless.py
 """
@@ -35,12 +36,14 @@ SCUR2 = 0xF053
 A, L, R, START = 8, 10, 11, 3
 FP1 = 0x4000
 FP2 = 0x4050
+FP1_HP = 0x4010
 F_CHAR = 44
 NEXTFLAG = 0x1084
-WINS1 = 0x1080
+WINS1, WINS2 = 0x1080, 0x1081
 Q_LANG = 0xF07F
 HUDMAP = 0x4700
-CHUNLI_ID, LINFEN_ID = 46, 58
+BG3CHR = 0x2000                           # VRAM word address
+CHUNLI_ID, LINFEN_ID = 46, 59
 
 
 def tap(core, button, port=0, hold=(), down=4, settle=8):
@@ -105,6 +108,22 @@ def decode_row(core, row, glyphs=None):
     return "".join(ch(i) for i in ids)
 
 
+def check_ja_vram(core, name, glyphs):
+    """The tilemap can be right while the glyph upload was cut short."""
+    size = core.lib.retro_get_memory_size(3)
+    vram = bytes((C.c_ubyte * size).from_address(
+        core.lib.retro_get_memory_data(3)))
+    font = (ROOT / "assets/fonts/kana8.chr").read_bytes()
+    bad = []
+    for slot, kana in enumerate(glyphs):
+        tile = (bf.KANA_SLOT_FREE_BASE + slot if slot < bf.KANA_SLOT_FREE
+                else bf.KANA_SLOT_LOW_BASE + slot - bf.KANA_SLOT_FREE)
+        at = (BG3CHR + tile * 8) * 2
+        if vram[at:at + 16] != font[kana * 16:kana * 16 + 16]:
+            bad.append(KANA[kana])
+    assert not bad, f"{name}: broken Japanese glyphs {''.join(bad)}"
+
+
 def expected_pairs(name, tag):
     out = []
     for quote in bf.load_quote_db()[tag][name]:
@@ -137,7 +156,7 @@ def main():
         assert core.ram[SEL1] == CHUNLI_ID and core.ram[LOCK1] == 1
         print(f"plain Chun-Li: id {core.ram[SEL1]} OK")
 
-        # L+R on the same cell selects the hidden id 58.
+        # L+R on the same cell selects the hidden id 59.
         core.load(base)
         core.ram[SCUR1] = 45
         tap(core, A, hold=(L, R))
@@ -175,7 +194,27 @@ def main():
             pair = (decode_row(core, 12, glyphs if tag == "ja" else None),
                     decode_row(core, 14, glyphs if tag == "ja" else None))
             assert pair in expected_pairs("linfen", tag), (tag, pair)
+            if tag == "ja":
+                check_ja_vram(core, "linfen", glyphs)
             print(f"quote {tag}: {pair!r} OK")
+
+        # The upload starts at any scanline, so try several frames.  Kyo's
+        # glyph list also sits across a page from his QuoteTab.
+        for name, wins, hp in (("linfen", WINS1, FP2), ("kyo", WINS2, FP1_HP)):
+            glyphs = ja_glyphs(name)
+            for delay in range(6):
+                core.load(fight_base)
+                core.step(delay)
+                core.ram[Q_LANG] = 4
+                core.ram[wins] = 1
+                core.ram[hp] = core.ram[hp + 1] = 0
+                wait(core, lambda: core.ram[NEXTFLAG] == 2, "match over")
+                core.step(30)
+                pair = (decode_row(core, 12, glyphs),
+                        decode_row(core, 14, glyphs))
+                assert pair == expected_pairs(name, "ja")[0], (name, pair)
+                check_ja_vram(core, name, glyphs)
+            print(f"Japanese glyphs in VRAM: {name} OK")
         print("Li-Fen: all checks passed")
     finally:
         core.close()
