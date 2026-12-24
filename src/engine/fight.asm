@@ -113,28 +113,16 @@
 .DEFINE STAGE_R     232
 .DEFINE BODY_SEP    $1800               ; 24 px (8.8): body pushbox width
 .DEFINE TEAM_SPAWN_SEP 96               ; newcomer gap on a team member swap
-.DEFINE WALKSPD     $0140
-.DEFINE RUNSPD      $04A0               ; kfm run.fwd = 4.6 px/tick
-.DEFINE DASHSPD     $0480               ; kfm run.back x = -4.5
-.DEFINE DASHVY      $FC33               ; kfm run.back y = -3.8 (hop)
-.DEFINE JUMPVY      $F79A               ; -8.4 px/tick (kfm velocity.jump.neu y)
-.DEFINE HOPVY       $F980               ; -6.5 px/tick for a tapped-up hop
-.DEFINE HYPERHOPVY  $F8B0               ; -7.3 px/tick: fast hyper hop
-.DEFINE HIGHJUMPVY  $F580               ; -10.5 px/tick for D,U or a run jump
-.DEFINE JUMPVXF     $0280               ;  2.5 px/tick (jump.fwd, facing-relative)
-.DEFINE JUMPVXB     $028D               ;  2.55 px/tick (jump.back, facing-relative)
-.DEFINE HYPERHOPVXF $0340               ; 3.25 px/tick: further than a hop
-.DEFINE HYPERHOPVXB $0348               ; 3.28 px/tick: further than a hop
-.DEFINE HIGHJUMPVXF $03C0               ; 1.5 * jump.fwd
-.DEFINE HIGHJUMPVXB $03D4               ; 1.5 * jump.back (rounded)
-.DEFINE GRAV        $0071               ;  0.44 px/tick^2 (kfm yaccel)
+.DEFINE KOVY        $FB00               ; -5.0 px/tick: lift of a scripted
+                                        ;   knockdown (projectile, super)
+                                        ; run, jump, backdash and knockdown
+                                        ;   speeds: engine/arcade_physics.asm
+.DEFINE GRAV        $0071               ;  0.44 px/tick^2: arcs of the scripted
+                                        ;   moves (the rest uses AP_GRAV)
 .DEFINE MAX_AIR_Y   112                 ; keep sprites inside the 224-line field
 .DEFINE MAX_LAUNCH_Y 150                ; hit/juggle ceiling: F_Y is 8.8 and
                                         ;   wraps at 256 px, teleporting the
                                         ;   victim to the floor
-.DEFINE VBOUNCEGRAV $005A               ;  0.35 px/tick^2 (state 1028)
-.DEFINE KOVY        $FB00               ; -5.0 px/tick: minimum KO upward launch
-.DEFINE KOVXMAX     $0400               ;  4.0 px/tick: cap on KO pushback
 .DEFINE DOWNFRI     $0020               ;  0.125 px/tick^2 slide friction on floor
 .DEFINE LIEDOWN     60                  ; ticks knocked down before get-up
 .DEFINE THROWDOWN   30                  ; ...but a thrown victim gets up in half that
@@ -403,8 +391,8 @@
 .DEFINE CH_CANCELROW 92                 ; 22 normal cancel opens (sids 5..26)
 .DEFINE CH_POSETAB  94                 ; held-victim pose anims (TargetPose op)
                                         ;   in the CancelData bank (.db each)
-.DEFINE CH_WALKF    96                 ; walk.fwd  (8.8 px/tick, facing-relative)
-.DEFINE CH_WALKB    98                 ; walk.back (8.8 px/tick, signed)
+.DEFINE CH_WALKF    96                 ; row in ArcTab (arcade_physics.asm)
+                                       ; 98: spare word
 .DEFINE CH_LOCKTAB  100                ; super lock rows, 2 bytes per sid:
                                        ;   b0 bit7 super chain, bit6 terminal,
                                        ;   bits0-5 last re-arm elem (63 = the
@@ -430,6 +418,27 @@
 .DEFINE HUDMAP      $0A00
 .ENDIF
 .DEFINE FP2OFS      $40
+; Arcade physics state (engine/arcade_physics.asm), indexed by fofs.
+.DEFINE AP_GRAV     $5300               ; gravity of this arc; 0 = GRAV
+.DEFINE AP_AIR      $5302               ; body was airborne: the floor bounces
+.DEFINE AP_BNC      $5304               ; 1 = in the floor bounce
+.DEFINE AP_CNT      $5306               ; ticks flat before the bounce
+.DEFINE AP_DEC      $5308               ; vx factor per tick (Q8), 0 = none
+.DEFINE AP_DECN     $530A               ; ...ticks left
+.DEFINE AP_APX      $530C               ; vx factor at the apex (Q8), 0 = none
+.DEFINE AP_FL       $530E               ; bit0 no double step, bit1 sweep curve
+.DEFINE AP_STEP     $5310               ; sweep table offset / backdash phase
+.DEFINE AP_BVX      $5312               ; floor bounce: speeds and gravity
+.DEFINE AP_BVY      $5314
+.DEFINE AP_BG       $5316
+.DEFINE AP_FEET     $5318               ; hit in the air by a normal: lands up
+.DEFINE AP_DX       $5380               ; scratch
+.DEFINE AP_OLD      $5382
+.DEFINE AP_SGN      $5384
+.DEFINE AP_M        $5386
+.DEFINE AP_T1       $5388
+.DEFINE AP_T2       $538A
+.INCLUDE "engine/arcade_physics_defs.inc"
 .IFDEF PVSNESLIB
 .DEFINE OAMC1       $3800
 .DEFINE OAMC2       $3A00
@@ -5612,7 +5621,7 @@ ES_valid:
     ldx fofs
     sta FP+F_STATE,x
 .IFDEF PVSNESLIB
-    jsl CloseNormalEnterFar
+    jsl ArcEnterFar                     ; gravity of the state, close normals
 .ENDIF
     jsl InputStateFar                   ; a normal uses up the waiting press
     jsr VoiceDropHuman                   ; pad side: stop previous move voice
@@ -7937,7 +7946,7 @@ StateTab:
     ;   like the other specials; the air phases need gravity + TransTab
     .dw StSpecial, StAirSpec, StSpecial, StAirSpec, StSpecial ; 60-64
     .dw StSpecial, StAirSpec, StSpecial, StAirSpec, StAirSpec ; 65-69
-    .dw StVictimShake, StVictimFly, StVictimWall, StVictimBounce ; 70-73
+    .dw StVictimShake, StVictimFly, StVictimFly, StVictimFly ; 70-73
     ; 74 throw attempt (physics S, hitbox owns the grab), 75 bind seq,
     ; 76 bound victim, 77 thrown victim flight
     .dw StSpecial, StThrow, StVictimHeld, StVictimThrow
@@ -8215,7 +8224,7 @@ VS_release:
 VS_anim:
     jmp AnimTick
 
-StVictimFly:                            ; 1026: launched until wall/floor
+StVictimFly:                            ; 1026: launched until the floor
     rep #$20
     .ACCU 16
     jsr Physics
@@ -8226,109 +8235,8 @@ StVictimFly:                            ; 1026: launched until wall/floor
     bmi VF_wall
     jmp VictimSelfDown
 VF_wall:
-    lda FP+F_Y,x
-    cmp #15<<8.w                        ; wall bounce only while clearly aloft
-    bcc VF_anim
-    lda FP+F_X,x
-    cmp #(STAGE_L+20)<<8.w
-    bcc VF_hitwall
-    cmp #(STAGE_R-20)<<8.w
-    bcs VF_hitwall
-VF_anim:
-    jsr AnimTick
-    jmp ClampX
-VF_hitwall:
-    stz FP+F_VX,x
-    stz FP+F_VY,x
-    lda #S_VWALL.w
-    jsr EnterState
-    jmp ClampX
-
-StVictimWall:                           ; 1027: PosFreeze + ChangeAnim2
-    rep #$20
-    .ACCU 16
-    ldx fofs
-    lda FP+F_STIME,x
-    cmp #1                                ; entry tick only
-    bne VW_move
-    lda FP+F_X,x                          ; mugen PosAdd x=15-BackEdgeBodyDist:
-    cmp #68<<8.w                         ;   snap the victim flush to the wall
-    bcs +
-    lda #(STAGE_L+15)<<8.w                ;   it just hit, 15px in
-    bra ++
-+   lda #(STAGE_R-15)<<8.w
-++  sta FP+F_X,x
-    cmp #68<<8.w                         ; mugen Turn: face back toward the
-    bcs +                                 ;   stage center to take the bounce
-    lda #1.w
-    bra ++
-+   lda #$FFFF.w
-++  sta FP+F_FACING,x
-    lda FP+F_X,x                          ; wall-impact spark at chest height
-    xba
-    and #$00FF.w
-    sta scr0
-    lda #(GROUND_Y-28).w
-    sta scr1
-    lda #0                                ; SparkHit
-    jsr SparkSpawnAt
-VW_move:
-    ldx fofs
-    stz FP+F_VX,x
-    stz FP+F_VY,x
-    jsr AnimTick                         ; its end is intercepted below
-    jmp ClampX
-
-VictimBounceEnter:                      ; 1027 AnimTime=0 -> 1028
-    rep #$20
-    .ACCU 16
-    ldx fofs
-    sep #$20
-    .ACCU 8
-    lda FP+F_GRAB,x
-    and #$01.b                           ; keep custom-state immunity, but
-    sta FP+F_GRAB,x                      ; ChangeAnim now uses victim sprites
-    rep #$20
-    .ACCU 16
-    lda FP+F_FACING,x                    ; VelSet x=1.6 before the wall Turn
-    bmi +
-    lda #$019A.w
-    bra ++
-+  lda #-$019A.w
-++ sta FP+F_VX,x
-    lda FP+F_FACING,x                    ; turn away from the wall after vx
-    eor #$FFFF.w
-    inc a
-    sta FP+F_FACING,x
-    lda #-$0600.w
-    sta FP+F_VY,x
-    lda #S_VBOUNCE.w
-    jmp EnterState
-
-StVictimBounce:                         ; 1028: own fall anim, 0.35 gravity
-    rep #$20
-    .ACCU 16
-    ldx fofs
-    lda FP+F_VY,x
-    clc
-    adc #VBOUNCEGRAV.w
-    sta FP+F_VY,x
-    lda FP+F_Y,x
-    sec
-    sbc FP+F_VY,x
-    bpl +
-    lda #0
-+   sta FP+F_Y,x
-    lda FP+F_VX,x
-    jsr AddXClamped
-    lda FP+F_Y,x
-    bne VB_anim
-    lda FP+F_VY,x
-    bmi VB_anim
-    jmp VictimSelfDown
-VB_anim:
-    jsr AnimTick
-    jmp ClampX
+    jsr AnimTick                          ; the screen edge only stops it: the
+    jmp ClampX                            ;   arcade has no wall bounce
 
 VictimSelfDown:                         ; SelfState 5100: return to own data
     rep #$20
@@ -8382,12 +8290,7 @@ RollRecover:                            ; tail call: fofs = victim, acc16
 ; the bound victim every tick from the generated BindTab windows; the
 ; elem-gated ActTab rows (turn/posadd/target facing+life+state) fire
 ; inside AnimSetFrame alongside the PosTab timeline.
-.DEFINE THROWGRAV   $0080               ;  0.5 px/tick^2 (Kyo 816 VelAdd y=.5)
-.DEFINE THROWPUSH   $0300               ; back throw: victim keeps 3 px/tick
-                                        ;   horizontally away from the thrower
-.DEFINE THROWLIFTV  $0680               ; -6.5 px/tick launch (Kyo 816 VelSet y)
 .DEFINE THROWDROPV  $0300               ; +3 px/tick initial drop from overhead
-.DEFINE THROWPUSHV  $0480               ; 4.5 px/tick away from the thrower
 .DEFINE THROWCORNER 16                  ; keep the lying body off the screen edge
 .DEFINE MINTHROWSEP 24                  ; wrong-side re-seat distance (px)
 .DEFINE ESCWIN      2                   ; throw-tech window: unpaused ticks
@@ -8660,23 +8563,10 @@ VH_plain:                               ; bind lost mid-throw (attacker hit):
     jsl BackThrowReleaseFar             ; ...so store the deferred seat now
     rts
 
-StVictimThrow:                          ; 821: thrown flight, VelAdd y=0.4
+StVictimThrow:                          ; 821: thrown flight, arcade arc
     rep #$20
     .ACCU 16
-    ldx fofs
-    lda FP+F_VY,x
-    clc
-    adc #THROWGRAV.w
-    sta FP+F_VY,x
-    lda FP+F_Y,x
-    sec
-    sbc FP+F_VY,x
-    bpl +
-    lda #0
-+   cmp #(MAX_AIR_Y<<8).w                ; Y is 8.8 fixed point; the old
-    bcc +                                ;   raw-byte compare clamped every
-    lda #(MAX_AIR_Y<<8).w                ;   throw to 0.4 px of height.
-+   sta FP+F_Y,x
+    jsr Physics
     jsr ThrowFlightMove
     lda FP+F_Y,x
     bne VT_anim
@@ -9296,7 +9186,7 @@ JumpTakeoff:
     sta FP+F_TFLAGS,x
     rep #$20
     .ACCU 16
-    lda #HIGHJUMPVY.w
+    lda #APF_JV.w
     bra JT_vy
 JT_hyper:
     sep #$20
@@ -9306,7 +9196,7 @@ JT_hyper:
     sta FP+F_TFLAGS,x
     rep #$20
     .ACCU 16
-    lda #HYPERHOPVY.w
+    lda #APF_HV.w
     bra JT_vy
 JT_normal:
     ; All takeoff branches arrive with byte A.  The preceding velocity
@@ -9322,7 +9212,7 @@ JT_normal:
     sta FP+F_TFLAGS,x
     rep #$20
     .ACCU 16
-    lda #JUMPVY.w
+    lda #APF_JV.w
     bra JT_vy
 JT_hop:
     sep #$20
@@ -9332,11 +9222,9 @@ JT_hop:
     sta FP+F_TFLAGS,x
     rep #$20
     .ACCU 16
-    lda #HOPVY.w
+    lda #APF_HV.w
 JT_vy:
-    sta FP+F_VY,x
-    lda #$0100.w                          ; leave the ground on this tick
-    sta FP+F_Y,x
+    jsl ArcJumpFar                        ; F_VY and the first frame's F_Y
     sep #$20
     .ACCU 8
     lda FP+F_SLIDE,x
@@ -9347,13 +9235,10 @@ JT_vy:
     lda FP+F_SLIDE+1,x
     and #$00FF.w
     tay
-    lda #JUMPVXF.w
+    lda #APF_JVX.w
     cpy #0
     beq JT_dir
-    lda #HIGHJUMPVXF.w
-    cpy #2
-    bne JT_dir
-    lda #RUNSPD.w
+    lda #APF_SVX.w                        ; super or running jump: 1.5x
     bra JT_dir
 JT_back:
     rep #$20
@@ -9361,11 +9246,12 @@ JT_back:
     lda FP+F_SLIDE+1,x
     and #$00FF.w
     tay
-    lda #JUMPVXB.w
+    lda #APF_JVX.w
     cpy #0
     beq JT_dir
-    lda #HIGHJUMPVXB.w
+    lda #APF_SVX.w
 JT_dir:                                   ; vx = magnitude * slide * facing:
+    jsl ArcFieldFar
     sta scr0                              ; back jumps negate when facing +
     sep #$20
     .ACCU 8
@@ -9600,40 +9486,22 @@ StRun:                                  ; run while forward is held (anim 100
 +   rep #$20
     .ACCU 16
     ldx fofs
-    lda FP+F_FACING,x
-    bmi +
-    lda #RUNSPD.w
-    sta FP+F_VX,x
-    jmp StateRet
-+   lda #-RUNSPD.w
-    sta FP+F_VX,x
+    lda #APF_RUN.w
+    jsl ArcFieldFar
+    bit FP+F_FACING,x
+    bpl +
+    eor #$FFFF.w
+    inc a
++   sta FP+F_VX,x
     jmp StateRet
 
 StBackD:                                ; hop back; lands -> stand
     rep #$20
     .ACCU 16
-    ldx fofs
-    lda FP+F_Y,x
-    bne ++                              ; already hopping
-    lda FP+F_VY,x                       ; on the floor: vy>0 means the hop
-    beq +                               ;   just landed (Physics clamps y)
-    bpl BD_land                         ;   -> exit instead of sitting out
-+   lda FP+F_FRAME,x                    ;   the anim's remaining tail frames
-    bne ++                              ; vy applied once, on the first frame
-    lda #DASHVY.w
-    sta FP+F_VY,x
-++  lda FP+F_FACING,x
-    bmi +
-    lda #-DASHSPD.w
-    sta FP+F_VX,x
+    jsl ArcBackDashFar                  ; 3 ticks down, the hop, 3 to land
+    bcs +
     jmp StateRet
-+   lda #DASHSPD.w
-    sta FP+F_VX,x
-    jmp StateRet
-BD_land:
-    stz FP+F_VX,x
-    stz FP+F_VY,x
-    lda #S_STAND
++   lda #S_STAND
     jmp SetState16
 
 StCharge:                               ; FUSION sid 97: Extra-mode manual
@@ -9789,7 +9657,7 @@ StHit:
     jmp RollRecover
 +   ; soft projectile knockdowns use a shorter lie (ProjLandDownFar);
     ; every other landing still lies for LIEDOWN.
-    jsl ProjLandDownFar
+    jsl ArcLandFar
     jmp StateRet
 SH_tmr:
     lda FP+F_HTIMER,x
@@ -9849,8 +9717,7 @@ StDown:
     sta FUS_JUGGLE,x
     ; on the floor: bleed the slide off with friction instead of
     ; stopping dead (the "recuo" carries across the ground)
-    jsl DownSlideFar
-    stz FP+F_VY,x
+    jsl ArcFloorFar                       ; stop, bounce once, slide marked ones
     ldy #CH_ANIMTAB
     ldx #lptr
     jsr CharPtr                           ; lptr -> victim AnimTab
@@ -10311,6 +10178,11 @@ PH_air:
     lda FP+F_NOGRAV,x                     ; physics=N (op26): the state's own
     and #$00FF.w                          ;   VelSet rows drive vy, no gravity
     bne PH_nograv
+    lda.w AP_GRAV,x
+    beq +
+    jsl ArcStepFar                        ; jump, hit or thrown: arcade arc
+    jmp AddXClamped
++
     lda FP+F_VY,x
     clc
     adc #GRAV.w
@@ -10394,15 +10266,6 @@ AT_nothit:
     .ACCU 8                               ; runtime acc is still 8-bit here;
     cmp #97.b                            ; keep the charge pose cycling until
     beq AT_vloop                         ; release/full meter in StCharge
-    cmp #S_VWALL
-    bne +
-    rep #$20
-    .ACCU 16
-    jmp VictimBounceEnter                 ; ChangeState 1027 -> 1028
-+   sep #$20                              ; prior branch skips the 16-bit path
-    .ACCU 8
-    cmp #S_VBOUNCE
-    beq AT_vloop
     cmp #S_VTHROW                         ; thrown flight: fall anim cycles
     beq AT_vloop
     cmp #S_VHELD                          ; held pose: finish once, then hold
@@ -11525,7 +11388,7 @@ HO_slide_store:
     sta FP+F_SLIDE,x
     ; Ground normals and the long, fast pushes of the specials get the
     ; arcade sliding friction (bank 64, super_lock.asm).
-    jsl SlideBrakeFar
+    jsl ArcAirHitFar
     jsr MeleeShoryuBurst
     jmp HO_done
 HO_kdown:
@@ -11550,20 +11413,14 @@ HO_kdown:
     ; knockdown followed by a pickup off the floor.  Every other knockdown
     ; keeps the standard LIEDOWN.  Helper lives in bank 122 (the Fight
     ; window has no slack); it returns the tick count in A.
-    jsl IoriLieDownFar
+    jsl ArcKnockdownFar                   ; arcade arc + lie-down ticks
     sta FP+F_HTIMER,x
     jsr MeleeShoryuBurst
     jmp HO_done
-HO_ko:                                    ; KO: boosted launch, stays down
+HO_ko:                                    ; KO: launch, stays down
     ldx vofs
     stx fofs
-    lda FP+F_VX,x
-    asl a                                 ; double the pushback...
-    sta FP+F_VX,x                         ;   (KO_ForceDown caps it)
-    lda FP+F_VY,x
-    asl a                                 ; double the launch...
-    sta FP+F_VY,x                         ;   (at least KOVY upward)
-    jsr KO_ForceDown
+    jsr KO_ForceDown                      ; arcade_physics.asm sets the arc
     jmp HO_done
 ; A(16) = S_AGUARD for an airborne victim, else S_GHIT.  fofs = victim.
 GuardState:
@@ -19078,30 +18935,24 @@ ThrowFlightMove:
     rep #$20
     .ACCU 16
     ldx fofs
-    lda FP+F_VX,x
-    jsr AddXClamped                     ; X is preserved by AddXClamped
     lda FP+F_X,x
     cmp #(STAGE_L+THROWCORNER)<<8.w
     bcs TFM_right
-    lda #(STAGE_L+THROWCORNER)<<8.w
+    lda FP+F_VX,x
+    beq +
+    bpl TFM_done                        ; already flying back into the stage
++   lda #(STAGE_L+THROWCORNER)<<8.w
     bra TFM_store
 TFM_right:
     cmp #(STAGE_R-THROWCORNER)<<8.w
     bcc TFM_done
+    lda FP+F_VX,x
+    bmi TFM_done
     lda #(STAGE_R-THROWCORNER)<<8.w
 TFM_store:
     sta FP+F_X,x
-TFM_bounce:
-    lda FP+F_VX,x                       ; only a wall-bound velocity can reach
-    eor #$FFFF.w                        ;   this path, so bounce at half speed
-    inc a
-    cmp #$8000.w                        ; arithmetic half: C feeds bit15, so a
-    ror a                               ;   negative bounce keeps its sign.  A
-    sta FP+F_VX,x                       ;   logical LSR dropped it and turned
-                                        ;   the right-wall bounce (which negates
-                                        ;   a *positive* vx) into a huge positive
-                                        ;   ($7DC0): the victim was shot to
-                                        ;   STAGE_R and lay half off-screen.
+    stz FP+F_VX,x                       ; the arcade body stops at the edge and
+                                        ;   falls straight down: no rebound
 TFM_done:
     rts
 
@@ -19408,46 +19259,16 @@ DFC_done:
     .ACCU 16
     rts
 
-; The MUGEN walk.fwd/walk.back tables run hot against the arcade: a 60 fps
-; capture of KOF'98 shows the walker covering ~2.0 px/tick while Kyo's table
-; says 2.80.  The walk animation (Kyo action 20: 6 poses x 6 ticks) already
-; matches the arcade cadence, so the displacement is what feels twitchy.
-; Scale |walk speed| by 11/16 for every character, forward and back.
-; A(16) = |walk speed| (8.8); returns 11/16 of it.
-WalkSpdScale:
-    rep #$20
-    .ACCU 16
-    lsr a                             ; x/2
-    sta scr3
-    lsr a                             ; x/4
-    lsr a                             ; x/8
-    sta scr4
-    lsr a                             ; x/16
-    clc
-    adc scr4                          ; x/16 + x/8
-    clc
-    adc scr3                          ; + x/2 = 11x/16
-    rts
-
 ; A(16) = |walk speed| from the character descriptor.  fofs = fighter.
 ; Same bank as Fight, outside the 32 KiB Fight window.
 WalkFwdSpd:
-    ldy #CH_WALKF
-    bra WalkSpd
+    lda #APF_WALKF.w
+    jsl ArcFieldFar
+    rts
 WalkBackSpd:
-    ldy #CH_WALKB
-WalkSpd:
-    rep #$20
-    .ACCU 16
-    phx
-    ldx #scr2
-    jsr CharPtr
-    lda scr2
-    bpl +                             ; walk.back is negative in the source
-    eor #$FFFF.w
-    inc a
-+   plx
-    jmp WalkSpdScale                  ; 11/16: match the arcade stride
+    lda #APF_WALKB.w
+    jsl ArcFieldFar
+    rts
 .ENDS
 .ENDIF
 
@@ -24106,7 +23927,7 @@ CharIori:
     .db 0, ioriMaxMask
     .dw ioriCancelRow
     .dw ioriPoseTab
-    .dw $02CD, $FD33                 ; walk.fwd / walk.back (8.8)
+    .dw APO_Iori, 0                  ; arcade_physics.asm row, spare
     .dw ioriLockTab                   ; +100 super lock rows
 CharKyo:
     .dw kyoSprOfs, kyoBoxTab, kyoAnimTab
@@ -24147,7 +23968,7 @@ CharKyo:
     .db 0, kyoMaxMask
     .dw kyoCancelRow
     .dw kyoPoseTab
-    .dw $02CD, $FD33                 ; walk.fwd / walk.back (8.8)
+    .dw APO_Kyo, 0                   ; arcade_physics.asm row, spare
     .dw kyoLockTab                   ; +100 super lock rows
 CharShingo:
     .dw shingoSprOfs, shingoBoxTab, shingoAnimTab
@@ -24188,7 +24009,7 @@ CharShingo:
     .db :shingoCmdList, shingoMaxMask
     .dw shingoCancelRow
     .dw shingoPoseTab
-    .dw $02CD, $FD33                 ; walk.fwd / walk.back (8.8)
+    .dw APO_Shingo, 0                ; arcade_physics.asm row, spare
     .dw shingoLockTab                   ; +100 super lock rows
 CharRugal:
     .dw rugalSprOfs, rugalBoxTab, rugalAnimTab
@@ -24224,7 +24045,7 @@ CharRugal:
     .db 0, rugalMaxMask
     .dw rugalCancelRow
     .dw rugalPoseTab
-    .dw $0233, $FDCD                 ; walk.fwd / walk.back (8.8)
+    .dw APO_Rugal, 0                 ; arcade_physics.asm row, spare
     .dw rugalLockTab                   ; +100 super lock rows
 CharOmegaRugal:
     .dw omegarugalSprOfs, omegarugalBoxTab, omegarugalAnimTab
@@ -24265,7 +24086,7 @@ CharOmegaRugal:
     .db 0, omegarugalMaxMask
     .dw omegarugalCancelRow
     .dw omegarugalPoseTab
-    .dw $0233, $FDCD                 ; walk.fwd / walk.back (8.8)
+    .dw APO_Omegarugal, 0            ; arcade_physics.asm row, spare
     .dw omegarugalLockTab                   ; +100 super lock rows
 
 .IFNDEF BASE4
@@ -24303,7 +24124,7 @@ CharSaisyu:
     .db 0, saisyuMaxMask
     .dw saisyuCancelRow
     .dw saisyuPoseTab
-    .dw $029A, $FD66                 ; walk.fwd / walk.back (8.8)
+    .dw APO_Saisyu, 0                ; arcade_physics.asm row, spare
     .dw saisyuLockTab                   ; +100 super lock rows
 CharHeidern:
     .dw heidernSprOfs, heidernBoxTab, heidernAnimTab
@@ -24339,7 +24160,7 @@ CharHeidern:
     .db 0, heidernMaxMask
     .dw heidernCancelRow
     .dw heidernPoseTab
-    .dw $02CD, $FD33                 ; walk.fwd / walk.back (8.8)
+    .dw APO_Heidern, 0               ; arcade_physics.asm row, spare
     .dw heidernLockTab                   ; +100 super lock rows
 CharTakuma:
     .dw takumaSprOfs, takumaBoxTab, takumaAnimTab
@@ -24375,7 +24196,7 @@ CharTakuma:
     .db 0, takumaMaxMask
     .dw takumaCancelRow
     .dw takumaPoseTab
-    .dw $029A, $FD66                 ; walk.fwd / walk.back (8.8)
+    .dw APO_Takuma, 0                ; arcade_physics.asm row, spare
     .dw takumaLockTab                   ; +100 super lock rows
 CharClark:
     .dw clarkSprOfs, clarkBoxTab, clarkAnimTab
@@ -24411,7 +24232,7 @@ CharClark:
     .db 0, clarkMaxMask
     .dw clarkCancelRow
     .dw clarkPoseTab
-    .dw $029A, $FD66                 ; walk.fwd / walk.back (8.8)
+    .dw APO_Clark, 0                 ; arcade_physics.asm row, spare
     .dw clarkLockTab                   ; +100 super lock rows
 CharRalf:
     .dw ralfSprOfs, ralfBoxTab, ralfAnimTab
@@ -24447,7 +24268,7 @@ CharRalf:
     .db 0, ralfMaxMask
     .dw ralfCancelRow
     .dw ralfPoseTab
-    .dw $0266, $FE33                 ; walk.fwd / walk.back (8.8)
+    .dw APO_Ralf, 0                  ; arcade_physics.asm row, spare
     .dw ralfLockTab                   ; +100 super lock rows
 CharLeona:
     .dw leonaSprOfs, leonaBoxTab, leonaAnimTab
@@ -24483,7 +24304,7 @@ CharLeona:
     .db 0, leonaMaxMask
     .dw leonaCancelRow
     .dw leonaPoseTab
-    .dw $0266, $FDCD                 ; walk.fwd / walk.back (8.8)
+    .dw APO_Leona, 0                 ; arcade_physics.asm row, spare
     .dw leonaLockTab                   ; +100 super lock rows
 CharMature:
     .dw matureSprOfs, matureBoxTab, matureAnimTab
@@ -24519,7 +24340,7 @@ CharMature:
     .db 0, matureMaxMask
     .dw matureCancelRow
     .dw maturePoseTab
-    .dw $0326, $FCDA                 ; walk.fwd / walk.back (8.8)
+    .dw APO_Mature, 0                ; arcade_physics.asm row, spare
     .dw matureLockTab                   ; +100 super lock rows
 CharVice:
     .dw viceSprOfs, viceBoxTab, viceAnimTab
@@ -24555,7 +24376,7 @@ CharVice:
     .db 0, viceMaxMask
     .dw viceCancelRow
     .dw vicePoseTab
-    .dw $02DA, $FD45                 ; walk.fwd / walk.back (8.8)
+    .dw APO_Vice, 0                  ; arcade_physics.asm row, spare
     .dw viceLockTab                   ; +100 super lock rows
 CharBenimaru:
     .dw benimaruSprOfs, benimaruBoxTab, benimaruAnimTab
@@ -24601,7 +24422,7 @@ CharBenimaru:
     .db 0, benimaruMaxMask
     .dw benimaruCancelRow
     .dw benimaruPoseTab
-    .dw $02CD, $FD33                 ; walk.fwd / walk.back (8.8)
+    .dw APO_Benimaru, 0              ; arcade_physics.asm row, spare
     .dw benimaruLockTab                   ; +100 super lock rows
 CharDaimon:
     .dw daimonSprOfs, daimonBoxTab, daimonAnimTab
@@ -24637,7 +24458,7 @@ CharDaimon:
     .db 0, daimonMaxMask
     .dw daimonCancelRow
     .dw daimonPoseTab
-    .dw $0266, $FD9A                 ; walk.fwd / walk.back (8.8)
+    .dw APO_Daimon, 0                ; arcade_physics.asm row, spare
     .dw daimonLockTab                   ; +100 super lock rows
 .ENDIF
 
@@ -26538,9 +26359,13 @@ BTR_launch:
     ldx fofs
     lda FP+F_FACING,y
     bmi +
-    lda #THROWPUSH.w
+    lda #APC_THX.w
+    jsl ArcComFar
     bra ++
-+   lda #-THROWPUSH.w
++   lda #APC_THX.w
+    jsl ArcComFar
+    eor #$FFFF.w
+    inc a
 ++  sta FP+F_VX,x
     sep #$20
     .ACCU 8

@@ -33,7 +33,6 @@ import fighter_scale
 import input_motions
 from kana_charset import KANA
 from runtime_abi import ABI as RUNTIME_ABI, emit as emit_runtime_abi
-from walk_speed import read_walk_speed
 from calibration.projectiles import (PROJECTILE_ACTIONS,
                                      PROJECTILE_ACTION_SEQUENCES,
                                      PROJECTILE_SOURCE_PALETTES,
@@ -22436,14 +22435,6 @@ def emit_newchars_inc(new_keys, msu_slices):
     for k in new_keys:
         C = cap(k)
         pfx = CHARS[k].get("projfx_alias", k)
-        # Per-character walk speed (walk.fwd/walk.back from the MUGEN source,
-        # 8.8 px/tick).  The engine used to share one WALKSPD for everyone.
-        ws = read_walk_speed(CHARS[k].get("cns", ""),
-                             CHARS[k].get("coord_scale", 1))
-        if ws is None:
-            print(f"walk_speed: {k}: [Velocity] not found, using 2.40/-2.20",
-                  file=sys.stderr)
-            ws = (0x0266, 0xFD9A)          # 2.40 / -2.20 px/tick
         if k in msu_slices:
             sl = msu_slices[k]
             chr_fields = [f"    .dw {sl >> 8}\n",
@@ -22491,7 +22482,7 @@ def emit_newchars_inc(new_keys, msu_slices):
               f"    .db :{k}CmdList, {MAX_MASKS.get(k, 0)}\n",
               f"    .dw {k}CancelRow\n",
               f"    .dw {k}PoseTab\n",
-              f"    .dw ${ws[0]:04X}, ${ws[1]:04X}\n",
+              f"    .dw APO_{k.capitalize()}, 0\n",
               f"    .dw {k}LockTab\n"]
     for k in new_keys:
         C = cap(k)

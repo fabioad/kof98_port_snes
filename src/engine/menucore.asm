@@ -3030,26 +3030,9 @@ KO_DownState:
 KO_ForceDown:
     rep #$20
     .ACCU 16
-    ldx fofs
-    lda FP+F_VY,x
-    cmp #KOVY.w
-    bmi +
-    lda #KOVY.w
-    sta FP+F_VY,x
-+   lda FP+F_VX,x
-    bmi KOFD_left
-    cmp #KOVXMAX.w
-    bcc KOFD_down
-    lda #KOVXMAX.w
-    bra KOFD_store
-KOFD_left:
-    cmp #-KOVXMAX.w
-    bpl KOFD_down
-    lda #-KOVXMAX.w
-KOFD_store:
-    sta FP+F_VX,x
-KOFD_down:
-    jmp KO_DownState
+    jsr KO_DownState
+    jsl ArcKoFar                          ; arcade launch of the last hit
+    rts
 
 ; X = fighter offset during the KO banner.  Safety net: any zero-HP fighter
 ; that is not already down (or owned by a scripted throw chain) is parked in
@@ -3078,7 +3061,7 @@ KHD_out:
 ; ---- throw release helpers (FightMenuTail: same bank, near calls) ----------
 ; A normal throw that ends naturally used to drop the victim straight into
 ; the neutral/lying path because the source 816 flight state is not a runtime
-; state.  LaunchVictim reproduces its VelSet (6.5 px/tick up, 0.5 gravity, 4.5 px/tick
+; state.  LaunchVictim reproduces its VelSet (6 px/tick up, 0.5 gravity, 4 px/tick
 ; away, thrower-facing relative) and ThrowRelease picks between that and the
 ; old plain drop when the thrower was interrupted.
 ThrowRelease:
@@ -3249,16 +3232,23 @@ LaunchVictim:
     lda #THROWDROPV.w                   ; and drop fast from the overhead hold
     sta FP+F_VY,x
     bra ++
-+   lda #-THROWLIFTV.w                  ; released low: arc up and away
++   lda #APC_THV.w                      ; released low: arc up and away
+    jsl ArcComFar
+    eor #$FFFF.w
+    inc a
     sta FP+F_VY,x
 ++  txa
     eor #FP2OFS.w
     tay
     lda FP+F_FACING,y
     bmi +
-    lda #THROWPUSHV.w
+    lda #APC_THX.w
+    jsl ArcComFar
     bra ++
-+   lda #-THROWPUSHV.w
++   lda #APC_THX.w
+    jsl ArcComFar
+    eor #$FFFF.w
+    inc a
 ++  sta FP+F_VX,x
     ; Throw impact: one shared hit spark at the victim's chest plus the slam
     ; SFX.  Source PlaySnd/Explod rows still fire as well; this guarantees

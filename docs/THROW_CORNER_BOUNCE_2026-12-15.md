@@ -1,5 +1,8 @@
 # Queda do adversário arremessado no canto — 15/12/2026
 
+> **Substituído em 23/12/2026:** o KOF'98 não tem quique na parede. A vítima agora para
+> no canto e cai reto. Ver `FISICA_ARCADE_2026-12-23.md`.
+
 ## Sintoma
 
 Arremesso normal (Eiji × Geese, mas o caminho vale para todo o elenco): a

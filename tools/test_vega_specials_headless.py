@@ -86,7 +86,11 @@ def check(core, select_state, label, seq, sid, damaging):
     core.put(F_POWER, 3000)
     core.step(20)
     hp0 = core.word(F_HP + FP2)
-    for buttons, ticks in seq:
+    for i, (buttons, ticks) in enumerate(seq):
+        if i == len(seq) - 1 and damaging:
+            # Holding back to charge walks Vega away at his own speed: bring
+            # the opponent back in range so the move itself is what is tested.
+            core.put(F_X + FP2, min(core.word(F_X) + (100 << 8), 230 << 8))
         core.buttons[0] = set(buttons)
         core.step(ticks)
     core.buttons[0] = set()

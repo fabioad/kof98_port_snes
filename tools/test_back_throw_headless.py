@@ -163,8 +163,8 @@ def check_char(core_path, rom, char):
         f"{char} back victim did not cross behind ({back})"
     assert back["vx_release"] < -0.1, \
         f"{char} back victim did not move away ({back})"
-    # A throw released near the wall now bounces instead of sticking, so
-    # require visible horizontal travel and a legal on-screen landing.
+    # Released in open stage, so the victim must travel; at the edge it would
+    # stop and fall straight down, as on the arcade (no wall rebound).
     assert abs(back["x_after"] - back["x_release"]) > 1.0, \
         f"{char} back victim did not slide horizontally ({back})"
     assert 24.0 <= back["x_screen"] <= 232.0, \

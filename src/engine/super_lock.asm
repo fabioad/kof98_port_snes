@@ -387,6 +387,7 @@ SLR_kdown:
     jsr LkLaunch
     bra SLR_lie
 SLR_lie:
+    jsl ArcScaleVyFar                    ; X = fofs
     jsl GroundSlideMarkFar               ; deferred push with no launch
     ldx fofs
     lda #LIEDOWN.w

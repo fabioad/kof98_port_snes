@@ -18,9 +18,11 @@
 .DEFINE AID_MIN     88                  ; px: closer than this the CPU walks
 .DEFINE AID_STRIKE  65                  ; px: let go of the run below this; the
                                         ;   run-out covers the last 14
-.DEFINE AID_JMIN    128                 ; px: gap that allows a dash jump plan
-.DEFINE AID_JFAR    151                 ; px: take off below this...
-.DEFINE AID_JNEAR   104                 ; px: ...but not here, it flies over
+                                        ; px, + the length of the CPU's own
+                                        ;   running hop (APF_TRAVEL):
+.DEFINE AID_JMIN    21                  ; gap that allows a dash jump plan
+.DEFINE AID_JFAR    44                  ; take off below this...
+.DEFINE AID_JNEAR   3                   ; ...but not (minus) here: flies over
 .DEFINE AID_TICKS   45                  ; longest run before giving up
 .DEFINE AID_RUNIN   3                   ; ticks of run shown before a jump
 .DEFINE AID_LEVELY  57                  ; px: falling below this = foe's level
@@ -86,8 +88,12 @@ ATD_go:
     sta AI_AIRT,x
     lda #AI_J_DASH.b
     sta AI_JUMP,x
+    jsr AID_Travel
+    clc
+    adc #AID_JMIN.b
+    sta AI_TMP
     lda AI_DIST
-    cmp #AID_JMIN.b
+    cmp AI_TMP
     bcc ATD_run
     lda AI_JUMPCD,x
     bne ATD_run
@@ -98,6 +104,16 @@ ATD_go:
 ATD_run:
     jsr AI_DirFwd                       ; StRun stops without forward held
     sec
+    rts
+
+; A8 = px covered by this fighter's running hop.  Keeps X.
+AID_Travel:
+    rep #$20
+    .ACCU 16
+    lda #APF_TRAVEL.w
+    jsl ArcFieldFar
+    sep #$20
+    .ACCU 8
     rts
 
 ; Every tick of S_RUNF.  AI_smart already cleared the pad, so returning
@@ -121,12 +137,18 @@ AI_DashRun:
     lda AI_JUMP,x
     and #AI_J_DJMP.b
     beq ADR_strike
+    jsr AID_Travel
+    clc
+    adc #AID_JFAR.b
+    sta AI_TMP
     lda AI_DIST
-    cmp #AID_JFAR.b
+    cmp AI_TMP
     bcs ADR_go
-    cmp #AID_JNEAR.b
+    adc #(AID_JFAR+AID_JNEAR).b         ; carry clear: gap >= travel-JNEAR?
+    bcs +
+    cmp AI_TMP
     bcc ADR_tostrike                    ; the foe came closer meanwhile
-    lda AI_AIRT,x
++   lda AI_AIRT,x
     cmp #(AID_TICKS-AID_RUNIN).b
     bcs ADR_go
     lda #(AI_J_FWD|AI_J_HOP).b

@@ -1102,8 +1102,11 @@ DownedGateFar:
     and #$00FF.w
     cmp #S_DOWN.w
     bne DG_getup
+    lda.w AP_BNC,x
+    bne DG_floor                          ; the floor bounce counts as lying
     lda FP+F_Y,x
     bne DG_down_air                       ; airborne: the normal juggle path
+DG_floor:
     ; Grounded downed victim (y=0): a true OTG.  Iori's rush (87) and the
     ; Saku Tsumakushi pickup (88) must reach a body lying on the floor, or
     ; the arcade sequence (knock down -> pick up -> launch) can never run:
