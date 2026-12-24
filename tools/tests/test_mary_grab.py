@@ -34,7 +34,7 @@ def db_block(text, label):
         if "$FF" in line:
             break
         rows.append([int(v.strip(), 0)
-                     for v in line.split(".db", 1)[1].split(",")])
+                     for v in line.split(".db", 1)[1].split(";")[0].split(",")])
     return rows
 
 
@@ -49,7 +49,7 @@ def anim_frames(text, label):
         data = lines[i + 1].strip()
         if not sprite.startswith(".dw") or not data.startswith(".db"):
             break
-        vals = [int(v.strip(), 0) for v in data.split(".db", 1)[1].split(",")]
+        vals = [int(v.strip(), 0) for v in data.split(".db", 1)[1].split(";")[0].split(",")]
         atk.append(vals[4])
         i += 2
     return atk
@@ -83,7 +83,7 @@ class MaryGrabTests(unittest.TestCase):
         def byte(v):
             v = v.strip()
             return int(v[1:], 16) if v.startswith("$") else int(v, 0)
-        target = [[byte(v) for v in row.split(".db", 1)[1].split(",")]
+        target = [[byte(v) for v in row.split(".db", 1)[1].split(";")[0].split(",")]
                   for row in rows]
         self.assertEqual(target[52][2], 0x6D)   # 1305 -> custom sid 109
         self.assertEqual(target[49][2], 0x6E)   # 1910 -> custom sid 110

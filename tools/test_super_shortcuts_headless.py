@@ -30,8 +30,8 @@ CASES = (
     # char, state, elements, label
     ("yuri", 500, QCB2_X, "HAOH SC"),
     ("yuri", 510, QCF2_A, "HIEN SC"),
-    ("yuri", 500, [[68, 0], [8, 0], [10, 0], [6, 0], [4, 0], [0, 1]],
-     "HAOH original"),
+    ("yuri", 500, [[68, 0], [8, 0], [10, 0], [2, 0], [6, 0], [4, 0],
+                   [0, 1]], "HAOH original"),
     ("geese", 3000, QCB2_X, "RAGING SC"),
     ("geese", 3250, QCF2_AB, "RASHOMON SC"),
     ("geese", 3250, [[72, 0], [2, 0], [4, 0], [0, 12]],
@@ -44,10 +44,16 @@ CASES = (
 
 
 def find_rule(info, state, elements):
+    """The rule that gives `state`, to be typed as `elements`: the generated
+    table leaves out the diagonals a player may skip, so its directions are
+    looked for, in order, among the typed ones."""
     for rule in info["rules"]:
-        if (info["metadata"][rule["sid"]]["state"] == state
-                and rule["elements"] == elements):
-            return rule
+        if (info["metadata"][rule["sid"]]["state"] != state
+                or rule["elements"][-1] != elements[-1]):
+            continue
+        typed = iter([d & 15 for d, _b in elements[:-1]])
+        if all((d & 15) in typed for d, _b in rule["elements"][:-1]):
+            return dict(rule, elements=elements)
     return None
 
 

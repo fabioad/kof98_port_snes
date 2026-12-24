@@ -30,14 +30,24 @@ GAP = 26                    # the distance the shortcuts were measured at
 TIMINGS = ((2, 2), (2, 3), (3, 2), (3, 3))
 
 
+WAIT = 40                   # a press is kept until the normal may be cancelled
+
+
 def play(f, steps, dt, gap):
-    """Load the setup, play the steps, return the state after each press."""
+    """Load the setup, play the steps, return the state after each press; the
+    last one gives the super if any comes out in the next WAIT frames."""
     f.c.load(f.root)
     right = cs.facing(f.c)
     states = []
     for text in steps:
         f.run(cs.Step(text).frames(right, dt, gap, set()))
         states.append(f.st())
+    for _ in range(WAIT):
+        if is_super(f, states[-1]):
+            break
+        f.run([set()])
+        if is_super(f, f.st()):
+            states[-1] = f.st()
     return states
 
 

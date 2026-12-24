@@ -5,8 +5,7 @@ Pedido: dar ao Choi os combos aéreos do vídeo de arcade
 investidas acertam a vítima no ar e o Tatsumaki ainda a pega caindo (4 + 3
 acertos).
 
-**Estado: código pronto, sem ROM montada.** A montagem foi dispensada no
-pedido, então nada disto foi visto rodando. Ver "Falta conferir".
+**Estado: na ROM.** Ver "Verificação".
 
 ## O que faltava
 
@@ -75,10 +74,9 @@ direção e sempre derrubando.
 - `tools/tests/test_choi_air_combo.py`: sids, velocidades e transições, sem
   precisar de ROM.
 - `choi_air.asm` montado sozinho, com símbolos falsos, fora do projeto.
+- Na ROM: `tools/test_choi_air_combo_headless.py` joga as duas forças, as oito
+  direções, o limite de três viradas e a investida em vítima de pé.
 
-## Falta conferir na próxima montagem
+## Falta conferir em jogo
 
-1. O link: o banco das tabelas do Choi cresceu com os clipes novos.
-2. `tools/test_choi_specials_headless.py`.
-3. Em jogo: as oito direções, o limite de três viradas, a investida em
-   vítima no ar e o Tatsumaki na sequência.
+- A investida em vítima no ar e o Tatsumaki na sequência.
