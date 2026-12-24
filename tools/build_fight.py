@@ -13449,6 +13449,66 @@ def limit_normal_pushback(rows, name=None):
         rows[sid] = row
 
 
+# The KOF '98 roster and its alternative bosses.  The guests keep the push of
+# their own MUGEN packages, like their physics (tools/gen_arcade_physics.py).
+KOF98_ROSTER = frozenset(json.load(open(os.path.join(
+    ROOT, "assets", "arcade_physics.json")))) | {
+    "omegarugal", "orochichris", "orochishermie", "orochiyashiro"}
+# Specials whose guarded contact pushes 29 px in the arcade instead of 63
+# (tools/neogeo/special_push.py).
+_UMFE_PUSH_FILE = os.path.join(ROOT, "tools", "umfe_special_push.json")
+UMFE_SPECIAL_LIGHT_PUSH = (json.load(open(_UMFE_PUSH_FILE))
+                           if os.path.isfile(_UMFE_PUSH_FILE) else {})
+# Guard push per contact of the moves that land so many full-length ones that
+# they still crossed the stage (Billy's strong staff spin: 5 x 63 px).
+SPECIAL_GUARD_MULTI_PUSH = {"billy": {59: 25}}
+# Specials whose launch crossed the stage: 220-450 px of flight, where an
+# arcade launch lands 125-143 px away (160-184 with the floor bounce).
+SPECIAL_LAUNCH_PUSH = 143
+SPECIAL_LAUNCH_LONG = {
+    "brian": (60, 62, 65),
+    "chin": (58,),
+    "chizuru": (52, 56),
+}
+FALL_GRAVITY = 0.44 * 256                       # 8.8 px/tick^2
+
+
+def limit_special_pushback(rows, name):
+    """Arcade guard push for the specials and supers of the KOF '98 roster.
+
+    StGHit slides the victim at a constant speed, but the source velocities
+    (10.5 px/tick for most heavy moves) count on MUGEN's stand friction: one
+    guarded special carried the victim 168 px, to the stage edge.  MAME
+    (work/neogeo/umfe/*_sp.log): 63 px, 29 px for the light ones.  Slower
+    pushes, those of the multi-hit moves, stay as authored.
+    """
+    if name not in KOF98_ROSTER:
+        return
+    light = UMFE_SPECIAL_LIGHT_PUSH.get(name, ())
+    for sid in range(48, len(rows)):
+        # No damage test: ranbu openers keep theirs in the per-hit tables.
+        if sid == CD_SID or not rows[sid].get("grvx"):
+            continue
+        row = dict(rows[sid])
+        guard = row.get("guardtime") or row.get("hittime", 0)
+        # HO_guard clips the window to the blockstun (-1 is a huge word); with
+        # no window at all StGHit never stops the slide.
+        window = row.get("slidetime", 0)
+        window = min(guard, window) if window > 0 else guard
+        if window > 1 and row["grvx"] > 0:
+            target = SPECIAL_GUARD_MULTI_PUSH.get(name, {}).get(
+                sid, NORMAL_LIGHT_PUSH if sid in light else NORMAL_HEAVY_PUSH)
+            row["grvx"] = min(row["grvx"],
+                              guard_slide_velocity(target, window))
+        if sid in SPECIAL_LAUNCH_LONG.get(name, ()):
+            for vx, vy in (("gvx", "gvy"), ("avx", "avy")):
+                if row.get(vy, 0) < 0:
+                    ticks = -2 * row[vy] / FALL_GRAVITY
+                    row[vx] = min(row[vx],
+                                  int(SPECIAL_LAUNCH_PUSH * 256 / ticks))
+        rows[sid] = row
+
+
 def guard_slide_velocity(target, window):
     """8.8 ground guard speed that slides the victim `target` px.
 
@@ -17898,6 +17958,7 @@ def build_char(name, cfg, global_pal=None):
     # every fighter -- Yuri included -- stays within the same screen budget.
     limit_normal_pushback(move_rows, name)
     apply_special_guard(move_rows, name, cfg)
+    limit_special_pushback(move_rows, name)
     with open(os.path.join(OUT, f"{name}_sprite_ids.json"), "w") as _mapfile:
         json.dump({f"{g},{n}": sid for (g, n), sid in spr_ids.items()},
                   _mapfile, sort_keys=True)

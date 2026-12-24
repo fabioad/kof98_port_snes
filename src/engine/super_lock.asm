@@ -638,7 +638,10 @@ CornerRecoilFar:
 ; F_SLIDE - 1 ticks (StGHit zeroes F_VX before Physics on the last tick),
 ; sized by the generator to 29 / 63 / 85 px, so their recoil is
 ; |F_VX| x (F_SLIDE - 1); the SNES layout's 27/32 is already in F_VX.
-; Specials, supers and the rest keep the old 6 ticks.
+; Specials and supers: the generator sizes the long pushes to 63 px (29 px for
+; the light ones, limit_special_pushback), and those recoil by the whole slide
+; too.  The slower pushes of the multi-hit moves keep the old 6 ticks, or the
+; attacker would be thrown out of his own string.
 ; In: scr2 = signed denied push velocity (8.8), aofs = attacker, vofs =
 ; victim with its final F_SLIDE.  Out: scr3 = signed recoil, away from the
 ; push.  Keeps X/Y.
@@ -662,7 +665,9 @@ GuardCornerRecoilFar:
     cmp #23.w
     bcc GCR_slide
     cmp #67.w                               ; CD blowback
-    bne GCR_ticks
+    beq GCR_slide
+    jsl GuardSlideSized
+    bcc GCR_ticks
 GCR_slide:
     ldx vofs
     lda FP+F_SLIDE,x
@@ -918,6 +923,64 @@ SCG_no:
 
 ; Same bank, own section: the linker places it in any free window.
 .DEFINE SAI_RISE    3                       ; AIR element 4: he takes off
+.SECTION "GuardSlide" FREE
+; C = 1 when the push in scr2 over the victim's F_SLIDE is one the generator
+; sized: 29 px (28.5-29.4: the layout scale rounds every tick) or 63 px (62.5
+; and up).  Out of range, so 6 ticks as before: 8 px/tick or more (a window of
+; 8 ticks at most, 6 ticks are close) and windows over 31 ticks, whose product
+; could overflow.
+; A16/X16, clobbers A and scr3, keeps X/Y.
+GuardSlideSized:
+    .ACCU 16
+    .INDEX 16
+    phx
+    phy
+    ldx vofs
+    lda FP+F_SLIDE,x
+    dec a
+    beq GSS_no
+    bmi GSS_no
+    cmp #31.w
+    bcs GSS_no
+    tay
+    lda scr2
+    bpl +
+    eor #$FFFF.w
+    inc a
++   cmp #$0800.w
+    bcs GSS_no
+    sta scr3
+    lda #0.w
+-   clc
+    adc scr3
+    dey
+    bne -
+    sta scr3                                ; whole slide, 8.8 px
+    lda #16000.w                            ; 62.5 px, in the layout's scale
+    jsl FscVelXFar
+    cmp scr3
+    bcc GSS_yes
+    lda #7296.w                             ; 28.5 px
+    jsl FscVelXFar
+    cmp scr3
+    beq GSS_yes
+    bcs GSS_no
+    lda #7526.w                             ; 29.4 px
+    jsl FscVelXFar
+    cmp scr3
+    bcs GSS_yes
+GSS_no:
+    ply
+    plx
+    clc
+    rtl
+GSS_yes:
+    ply
+    plx
+    sec
+    rtl
+.ENDS
+
 .SECTION "SlideBrake" FREE
 ; HitOne, victim left in S_HIT with its final F_VX and F_SLIDE: choose
 ; whether StHit brakes the push (NormalSlideFrictionFar).
