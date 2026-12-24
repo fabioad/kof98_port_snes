@@ -375,7 +375,7 @@ CHAR_SFFS := $(filter-out $(wildcard assets/characters/*/*\ *.sff),$(wildcard as
 
 $(FIGHT_GEN) &: $(wildcard tools/*.json tools/arcade_combat.py tools/calibration/*.py tools/calibration/*.json assets/calibration/*.json assets/characters/*/*_SNES.cns assets/characters/*/*_SNES.cmd assets/characters/*/*.air assets/data/quotes/*.json) \
 	$(CHAR_SFFS) \
-	tools/build_fight.py tools/fighter_scale.py tools/build_select.py tools/walk_speed.py tools/build_mrkarate_scene.py tools/normal_throws.py tools/throw_frames.py tools/close_normals.py tools/remaining_specials.py tools/runtime_abi.py assets/runtime_abi.json tools/newroster.py tools/build_spc_neogeo.py \
+	tools/build_fight.py tools/fighter_scale.py tools/build_select.py tools/walk_speed.py tools/build_mrkarate_scene.py tools/normal_throws.py tools/throw_frames.py tools/close_normals.py tools/remaining_specials.py tools/runtime_abi.py assets/runtime_abi.json tools/newroster.py tools/build_spc_neogeo.py tools/snes_audio.py \
 	$(wildcard assets/characters/cj/cj.cns assets/characters/cj/cj.def assets/characters/cj/pals/pl[123].act) src/engine/menucore.asm \
 	tools/extract_yamibarai_art.py $(wildcard assets/projectiles/*.png) \
 	Makefile.pvsnes $(wildcard Makefile.hi Makefile.old Makefile.mid) \
@@ -453,12 +453,13 @@ $(ROMNAME).sfc: $(PROFILE_OFILES)
 endif
 
 $(AUDIO_GEN) &: tools/build_audio.py tools/build_sfx_it.py \
-	tools/build_spc_neogeo.py $(AUDIO_SRC) $(ANNOUNCER_WAVS) \
+	tools/build_spc_neogeo.py tools/snes_audio.py $(AUDIO_SRC) $(ANNOUNCER_WAVS) \
 	assets/characters/Iori-KOF98/Iori.snd
 	python3 tools/build_audio.py
 	python3 tools/build_sfx_it.py
 
 assets/audio/esaka/sfx.it: tools/build_sfx_it.py tools/build_spc_neogeo.py \
+	tools/snes_audio.py assets/audio/guitarra/manifest.json \
 	assets/characters/Kyo-KOF98/Kyo.snd \
 	assets/characters/Iori-KOF98/Iori.snd $(ANNOUNCER_WAVS) \
 	$(wildcard assets/ui/*.wav)

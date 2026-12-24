@@ -630,7 +630,7 @@
 .DEFINE JOIN_SIDE   CL_VARS+$73         ; 0 = P1 joined, 1 = P2 joined
 .DEFINE CL_FROM_PAUSE CL_VARS+$74       ; command list was opened by PAUSE
 .DEFINE PZ_SIDE     CL_VARS+$75         ; pad that opened the pause menu
-.DEFINE UI_SLOT_SEL CL_VARS+$76         ; effect slots of the UI sounds
+.DEFINE UI_SLOT_SEL CL_VARS+$76         ; UI sounds: effect slot*16 + pitch
 .DEFINE UI_SLOT_MOVE CL_VARS+$77
 .DEFINE UI_SLOT_BACK CL_VARS+$78
 .DEFINE UI_SLOT_WIN CL_VARS+$79          ; winner-screen announcer
@@ -1258,11 +1258,11 @@ FightMain:
     inc.b audiordy                      ; BootAudio (C) already ran SNESMOD
     lda #1                              ; SAFE AUDIO: BootAudio loaded all
     sta.w UI_SFXLOAD                    ;   effects once; UI set is slots 5/6/7
-    lda #5
+    lda #$51                            ;   (slot*16 + pitch 1 = 4 kHz)
     sta.w UI_SLOT_SEL
-    lda #6
+    lda #$61
     sta.w UI_SLOT_MOVE
-    lda #7
+    lda #$71
     sta.w UI_SLOT_BACK
     jsr MsuScreenEnter                  ; one-time boot check, then intro
 OpnDone:
@@ -1702,7 +1702,7 @@ CgDma:                                  ; scr0 src, scr3 src bank, scr1 len
     rts
 
 ; A(8) = generated SFX id.  Routes through IkSfxMap to a SNESMOD soundbank
-; source and queues spcEffect(pitch=1, source, vol*16+8); the music commands
+; source and queues spcEffect(pitch, source, vol*16+8); the music commands
 ; map to spcPlay/spcStop.  Messages dispatch from the fifo in spcProcess,
 ; which FightTick pumps once per frame.
 SfxPlay:
@@ -1808,30 +1808,26 @@ SfxUiBack:
 SfxUiWin:
     lda.l $7E0000+UI_SLOT_WIN
 SfxUiUse:
-    and #$00FF.w
+    and #$00FF.w                        ; slot*16 + pitch, see FxDrainFar
     tay
     lda #$00F8.w                        ; volume 15, centre pan
     bra SfxEffect
 SfxMap:
     tya
-    ; id -> IkSfxMap[id*2]: .db source, .db volume nibble
+    ; id -> IkSfxMap[id*2]: .db slot*16+pitch, .db volume*16+pan
     asl a
     tax
     lda.l IkSfxMap,x
     and #$00FF.w
-    tay                             ; Y = preloaded effect-directory slot
+    tay                             ; Y = effect-directory slot and pitch
     lda.l IkSfxMap+1,x
-    and #$000F.w
-    asl a
-    asl a
-    asl a
-    asl a
-    ora #$0008.w                    ; volpan = vol*16 + center pan
+    and #$00FF.w                    ; volpan
 SfxEffect:
+    ; spcEffect sends (source << 4) | pitch.  The table already holds that
+    ; byte (pitch 1 = 4 kHz, 2 = 8 kHz), so it goes in the pitch argument.
     pha                             ; arg3
-    tya
-    phy                             ; arg2: source index
-    pea 1                           ; arg1: pitch 1 = 4 kHz
+    pea 0                           ; arg2: source index
+    phy                             ; arg1: slot*16 + pitch
     ; spcEffect shares the APU ports with the NMI-driven spcProcess.  An NMI
     ; between its handshake writes can drop the effect (the menu blips were
     ; the most visible loss).  Mask NMI for this short message.
@@ -23109,7 +23105,8 @@ SpcFlushSafe:
 ; from MainLoop with D=0 (snesmod zeropage): exactly one pending load drains
 ; per frame, right after spcProcess.  The slot returned by spcLoadEffect is
 ; authoritative -- the four UI effects do NOT always land in slots 0..3,
-; so UI_SLOT_SEL/MOVE/BACK/WIN record the real allocation.
+; so UI_SLOT_SEL/MOVE/BACK/WIN record the real allocation, together with the
+; playback pitch of the clip (the byte spcEffect sends to the driver).
 ; ---------------------------------------------------------------------------
 FxDrainFar:
     rep #$20
@@ -23177,18 +23174,24 @@ FD_load:
     rep #$30
     .ACCU 16
     .INDEX 16
+    asl a
+    asl a
+    asl a
+    asl a
+    ora #$0001.w                        ; slot*16 + pitch 1 (4 kHz)
     sta.l UI_SLOT_NEW
     pla
     plx
     lda.l $7E0000+UI_SFXLOAD            ; byte var: mask the high byte
     and #$00FF.w
     beq FD_rec_fight
-    lda.l UI_SLOT_NEW
-    pha
     lda.l UI_SLOT_ROW                   ; 0,1,2 -> UI_SLOT_SEL/MOVE/BACK
     tax
-    pla
-    sep #$20
+    cmp #3.w
+    lda.l UI_SLOT_NEW
+    bcs +                               ; the winner voice stays at 4 kHz
+    inc a                               ; frontend clips: pitch 2 = 8 kHz
++   sep #$20
     .ACCU 8
     sta.l $7E0000+UI_SLOT_SEL,x
     rep #$20
@@ -25076,7 +25079,7 @@ SongModTab: .db 11, 12, 13, 14, 15, 16, 17, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 ; swing/hit sources plus the FIGHT! and K.O. announcers only; slots 3/4 are
 ; reserved for the winner/select voices on UI modules.
 FightFxSrc: .db 0, 1, 2, 5, 6, 4, 13, 12 ; combat 0-4 + menu select/move/back
-UiSrc:      .db 16, 17, 18, 3           ; select, move, back (6 kHz), winner voice
+UiSrc:      .db 16, 17, 18, 3           ; select, move, back (8 kHz), winner voice
 .IFDEF PVSNESLIB
 .INCLUDE "gen_audio/sbkeep.inc"
 .ENDIF

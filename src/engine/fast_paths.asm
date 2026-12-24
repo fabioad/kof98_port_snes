@@ -2962,13 +2962,19 @@ RoundVoiceStreamFar:
     sta.w RV_TABLE+2
     lda #$7F.b
     sta.w RV_TABLE+7
+    rep #$20
+    .ACCU 16
     ldy #4.w
--   lda [lptr],y
+-   lda [lptr],y                        ; words: 15 cycles per byte, not 24
     sta.l $7F0000,x
     inx
+    inx
+    iny
     iny
     cpy.w RV_LEN
-    bne -
+    bcc -                               ; an odd length copies one byte more
+    sep #$20
+    .ACCU 8
     lda #ENGINE_DB.b
     sta.l $7E0052                       ; SoundTable = RV_TABLE
     rep #$20

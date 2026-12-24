@@ -9178,6 +9178,34 @@ VOICE_LOUDNESS_GAIN = {
 VOICE_SOFT_KNEE = 24000                 # compression starts at 80% full scale
 VOICE_CEILING = 30000                   # matches the existing peak target
 
+# Streamed voice format.  The queue copies one 512-byte .msu sector per frame
+# and only then starts the sample, so the sector count is the start delay.
+VOICE_SECTOR = 512                      # VOICE_CHUNK in assets/runtime_abi.json
+VOICE_BASE_RATE = 4000
+VOICE_HQ_RATE = 6000
+VOICE_MAX_BLOCKS = 512                  # spcAllocateSoundRegion(18) = 4608 B
+VOICE_MAX_SECONDS = 255 * 16 / VOICE_BASE_RATE
+
+
+def voice_rate(seconds):
+    """Highest sample rate that does not make the voice start later.
+
+    Voices used to be packed back to back, so a 4 kHz clip of n sectors could
+    straddle n + 1 of them.  They are sector-aligned now: the spare sector
+    pays for the 6 kHz data of every clip that fits, and the longer ones stay
+    at 4 kHz instead of being delayed.
+    """
+    def blocks(rate):
+        return math.ceil(seconds * rate / 16)
+
+    def sectors(rate):
+        return math.ceil(blocks(rate) * 9 / VOICE_SECTOR)
+
+    if (blocks(VOICE_HQ_RATE) <= VOICE_MAX_BLOCKS
+            and sectors(VOICE_HQ_RATE) <= sectors(VOICE_BASE_RATE) + 1):
+        return VOICE_HQ_RATE
+    return VOICE_BASE_RATE
+
 
 def voice_makeup(pcm, gain):
     """Raise a voice's average level without letting peaks clip."""
@@ -23509,9 +23537,20 @@ def emit_voices(msu, rom_voice_chars):
     streams from the .msu, so the same ROM is silent on voice callouts when
     no MSU-1 device is present while music and SPC sound effects keep working.
     """
-    from build_spc_neogeo import (encode_brr, load_mugen_snd,
-                                  load_wav_mono, load_wav_mono_bytes,
-                                  resample_mono)
+    from build_spc_neogeo import (load_mugen_snd, load_wav_mono,
+                                  load_wav_mono_bytes)
+    import snes_audio
+
+    def prepare(pcm, rate, out_rate, makeup=None):
+        """Resample, compensate the S-DSP treble loss, keep the loudness."""
+        flat = snes_audio.resample(pcm, rate, out_rate)
+        peak = max((abs(v) for v in flat), default=1) or 1
+        flat = flat * (VOICE_CEILING / peak)
+        if makeup:
+            flat = voice_makeup(flat, makeup)
+        return snes_audio.level(snes_audio.gauss_emphasis(flat),
+                                snes_audio.rms(flat), VOICE_CEILING)
+
     id_order = ["kyo", "iori", "shingo", "rugal", "saisyu", "heidern",
                 "takuma", "clark", "ralf", "leona", "mature", "vice",
                 "benimaru", "daimon", "omegarugal", *NEW_CHARS]
@@ -23520,9 +23559,10 @@ def emit_voices(msu, rom_voice_chars):
          f".DEFINE VOICE_CHAR_COUNT {len(id_order)}\n"]
     ptrs = {}
     cache = {}
+    clips = {}                          # name -> [(pcm, sample rate)]
 
     voice_banks = "SEMISUPERFREE BANKS 11-63"
-    total = 0
+    total = hq = 0
     missing = []
     for name in id_order:
         voices = CHAR_VOICES.get(name)
@@ -23548,55 +23588,49 @@ def emit_voices(msu, rom_voice_chars):
                 # Pre-mastered clip (intro music + speech).  Keep its full
                 # length: the 1.5 s voice cap would cut the theme, and the
                 # 6 KiB bank-$7F voice cache is checked by the runtime.
+                out_rate = VOICE_BASE_RATE
                 pcm, rate = load_wav_mono(Path(ROOT) / ext)
-                pcm = resample_mono(pcm, rate, 4000)
             else:
                 raw = cache[snd].get(pair)
                 if raw is None and fb_bank is not None:
                     raw = fb_bank.get(pair)
                 if raw is None:
                     missing.append((name, pair))
-                    items.append(encode_brr([0] * 16, loop=False))
+                    items.append(([0] * 16, VOICE_BASE_RATE))
                     continue
                 pcm, rate = load_wav_mono_bytes(raw)
-                pcm = resample_mono(pcm, rate, 4000)
-                while pcm and abs(pcm[0]) < 600:
-                    pcm.pop(0)
-                while pcm and abs(pcm[-1]) < 600:
-                    pcm.pop()
-                # The SNESMOD sample record stores the BRR block count in a
-                # single byte.  A longer voice (CJ's 344-block pistol shot)
-                # wrapped to 88 blocks and played as an inaudible fragment.
-                # 255 blocks is the longest sample the player can address.
-                pcm = pcm[:255 * 16]
-            peak = max((abs(v) for v in pcm), default=1) or 1
-            pcm = [int(v * 30000 / peak) for v in pcm]
-            gain = VOICE_LOUDNESS_GAIN.get(name)
-            if gain:
-                pcm = voice_makeup(pcm, gain)
-                peak = max((abs(v) for v in pcm), default=1) or 1
-                pcm = [int(v * 30000 / peak) for v in pcm]
+                # A longer callout would hold the single stream channel and
+                # push back whatever is queued behind it.
+                pcm = snes_audio.cut(snes_audio.trim(pcm),
+                                     int(VOICE_MAX_SECONDS * rate),
+                                     rate // 50)
+                out_rate = voice_rate(len(pcm) / rate)
+            pcm = prepare(pcm, rate, out_rate, VOICE_LOUDNESS_GAIN.get(name))
             if ext and pair in override_gains:
                 # Apply the mix gain last so peak normalization doesn't undo it.
-                pcm = [int(v * override_gains[pair]) for v in pcm]
-            items.append(encode_brr(pcm or [0] * 16, loop=False))
+                pcm = pcm * override_gains[pair]
+            items.append((pcm, out_rate))
         extras = VOICE_EXTRA.get(name) or ()
         if extras:
             extras_base = len(items)
             for ext in extras:
                 pcm, rate = load_wav_mono(Path(ROOT) / ext)
-                pcm = resample_mono(pcm, rate, 4000)
-                peak = max((abs(v) for v in pcm), default=1) or 1
-                pcm = [int(v * 30000 / peak) for v in pcm]
-                brr = encode_brr(pcm or [0] * 16, loop=False)
-                if len(brr) > 4608:
+                pcm = prepare(pcm, rate, VOICE_BASE_RATE)
+                if len(pcm) > VOICE_MAX_BLOCKS * 16:
                     raise SystemExit(
-                        f"{name}: voice extra {ext} is {len(brr)} BRR bytes "
-                        f"(stream region is 4608)")
-                items.append(brr)
+                        f"{name}: voice extra {ext} is {len(pcm)} samples "
+                        f"(stream region is {VOICE_MAX_BLOCKS} blocks)")
+                items.append((pcm, VOICE_BASE_RATE))
             L.append(f".DEFINE VOICE_{name.upper()}_EXTRA_BASE {extras_base}\n"
                      f".DEFINE VOICE_{name.upper()}_EXTRA_COUNT "
                      f"{len(extras)}\n")
+        clips[name] = items
+
+    # One pass over the whole cast: the encoder works on all clips at once.
+    encoded = iter(snes_audio.encode_brr_many(
+        [pcm for items in clips.values() for pcm, _rate in items]))
+    for name, clip_items in clips.items():
+        items = [(next(encoded), rate) for _pcm, rate in clip_items]
         tab_label = f"VoiceTab_{name}"
         ofs_label = f"VoiceOfs_{name}"
         # ROM-CHR fighters (RomFlags=1) are selectable with no .msu file,
@@ -23606,17 +23640,16 @@ def emit_voices(msu, rom_voice_chars):
         rom_voice = name in rom_voice_chars
         ptrs[name] = (tab_label, None if rom_voice else ofs_label)
         L.append(f'.SECTION "{tab_label}" {voice_banks}\n{tab_label}:\n')
-        for vid, brr in enumerate(items):
+        for vid, (brr, rate) in enumerate(items):
             # SNESMOD's spcPlaySoundV uses the table's PITCH field, where
-            # each step is 2 kHz. The BRR voices above are encoded from 4 kHz
-            # PCM, so pitch 2 preserves their intended duration and tone.
-            L.append(f"    .db 2,8,15\n    .dw {len(brr) // 9}\n"
+            # each step is 2 kHz; it also sets the per-frame copy rate.
+            L.append(f"    .db {rate // 2000},8,15\n    .dw {len(brr) // 9}\n"
                      + (f"    .dw V_{name}_{vid}\n"
                         f"    .db :V_{name}_{vid}\n" if rom_voice
                         else "    .dw (VOICE_BUF & $FFFF)\n    .db $7E\n"))
         L.append(".ENDS\n")
         if rom_voice:
-            for vid, brr in enumerate(items):
+            for vid, (brr, _rate) in enumerate(items):
                 label = f"V_{name}_{vid}"
                 path = os.path.join(OUT, "voice", label + ".brr")
                 os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -23627,15 +23660,17 @@ def emit_voices(msu, rom_voice_chars):
                          ".ENDS\n")
         else:
             L.append(f'.SECTION "{ofs_label}" {voice_banks}\n{ofs_label}:\n')
-            for brr in items:
+            for brr, _rate in items:
+                msu += b"\0" * (-len(msu) % VOICE_SECTOR)
                 off = len(msu)
                 b4 = ", ".join(str((off >> s) & 0xFF)
                                for s in (0, 8, 16, 24))
                 L.append(f"    .db {b4}\n")
                 msu += brr
             L.append(".ENDS\n")
-        for brr in items:
+        for brr, rate in items:
             total += len(brr)
+            hq += rate == VOICE_HQ_RATE
     # F_CHAR stores the 16-bit descriptor pointer, not the roster index, so
     # the runtime maps desc -> (voice table, offset table), 8 B/entry.
     L.append(f'.SECTION "VoicePtrs" {voice_banks}\nVoicePtrTab:\n')
@@ -23651,7 +23686,7 @@ def emit_voices(msu, rom_voice_chars):
     L.append(".ENDS\n")
     open(os.path.join(OUT, "voices.inc"), "w").write("".join(L))
     print(f"voices: {sum(len(v) for v in CHAR_VOICES.values())} samples, "
-          f"{total} bytes BRR (msu stream)")
+          f"{total} bytes BRR (msu stream), {hq} at {VOICE_HQ_RATE} Hz")
     if missing:
         print(f"voices: {len(missing)} missing .snd entries: {missing}")
     return msu

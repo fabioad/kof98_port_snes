@@ -45,7 +45,7 @@ def main():
     assert 'VoiceTab_king:' in generated
     king_tab = generated[generated.index("VoiceTab_king:"):]
     king_tab = king_tab[:king_tab.index(".ENDS")]
-    assert king_tab.count(".db 2,8,15") >= 10, "King voice table too small"
+    assert king_tab.count(",8,15\n") >= 10, "King voice table too small"
 
     core = Core(CORE, str(ROOT / "kof98-snes.sfc"))
     try:

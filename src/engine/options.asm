@@ -630,12 +630,13 @@ MPS_apu_idle:
     ; slots (including the winner announcer) stay selected.
     lda #0
     sta.w MUSIC_VALID
-    stz.w UI_SLOT_SEL
-    lda #1
+    lda #$02                            ; slot*16 + pitch (2 = 8 kHz clips)
+    sta.w UI_SLOT_SEL
+    lda #$12
     sta.w UI_SLOT_MOVE
-    lda #2
+    lda #$22
     sta.w UI_SLOT_BACK
-    lda #3
+    lda #$31                            ; winner voice: 4 kHz
     sta.w UI_SLOT_WIN
     pea 0
     jsl spcPlay
