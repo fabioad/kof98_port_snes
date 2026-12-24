@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Corner push of the ground normals: attacker recoil, on hit and on guard.
 
-The victim stands against a stage bound, so its pushback is denied and the
-engine moves the attacker back instead (HO_cp_recoil -> CornerRecoilFar on
-hit, HO_gcp -> GuardCornerRecoilFar on guard).  MAME (22/12/2026,
+The victim stands against a stage bound, so the slide it is denied goes to the
+attacker, tick by tick (WallPushFar).  MAME (22/12/2026,
 tools/neogeo/umfe_probe.lua with UMFE_X1=690, Kyo): the arcade recoils the
 attacker by the slide the victim was denied, the same on hit and on guard:
 28-29 px light, 63 px heavy, 72 px for a guarded CD (85 minus the CD's own

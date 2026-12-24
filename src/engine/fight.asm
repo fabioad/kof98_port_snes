@@ -10040,7 +10040,7 @@ PHY_store:
     sta FP+F_Y,x
 PH_x:
     ldx fofs
-    lda FP+F_VX,x
+    jsl WallPushFar                       ; A = F_VX; corner push
     jmp AddXClamped
 
 AnimTick:
@@ -10205,7 +10205,7 @@ AT_nodown:
     bne ++                                ;   yes: freeze the last frame
     lda #S_STAND
     jmp EnterState
-+   jmp EnterState
++   rts
 ++  sep #$20
     .ACCU 8
     jmp AT_stay
@@ -10969,36 +10969,8 @@ HO_push_left:
     lda scr1
     sta FP+F_VY,x
 ++  ldx vofs
-    ; cornerpush: a grounded victim already against the stage bound cannot
-    ; slide, so the knockback recoils onto the attacker -- breaks infinite
-    ; strings in the corner.  StAttack zeroes vx every tick, so the recoil
-    ; is applied as a direct ~6-tick displacement of the attacker's X.
-    lda FP+F_Y,x
-    bne HO_cp_done                          ; airborne victims still slide
-    lda FP+F_VX,x
-    sta scr2                                ; signed push velocity
-    bmi +
-    lda FP+F_X,x                            ; pushed right: at right bound?
-    cmp #(STAGE_R-1)<<8.w
-    bcc HO_cp_done
-    bra HO_cp_recoil
-+   lda FP+F_X,x                            ; pushed left: at left bound?
-    cmp #(STAGE_L+1)<<8.w
-    bcs HO_cp_done
-HO_cp_recoil:
-    jsl SuperLockSidFar                     ; a locking super keeps pressing
-    bcs HO_cp_done                          ;   the cornered victim: no recoil
-    ; D5 (MAME, 13/12/2026): the arcade recoils the attacker by the same
-    ; distance the victim would have slid -- 63 px for the heavy impulse
-    ; (3008) and 28 px for the light one (1472).  The old x6 of the denied
-    ; velocity gave 70.5 / 34.5 px, 12% and 23% too far.  The routine lives
-    ; in super_lock.asm (FREE section) because the Fight bank is full.
-    jsl CornerRecoilFar                     ; scr3 = signed recoil
-    ldx aofs
-    lda scr3
-    jsr AddXClamped
-    ldx vofs
-HO_cp_done:
+    ; (corner: WallPushFar hands the attacker what the wall denies, tick by
+    ; tick, once the victim starts to slide)
     stx fofs
     ; TargetState / p2stateno: switch to an attacker-owned victim state.
     ; The row also carries the victim side of HitDef pausetime.
@@ -11407,32 +11379,8 @@ HO_gdmg_done:
     bcs HO_gcp
     sta FP+F_SLIDE,x
 HO_gcp:
-    ; cornerpush on block too: a guarding victim pinned to the stage bound
-    ; cannot slide, so the denied pushback recoils onto the attacker --
-    ; otherwise blocked strings are still infinite pressure in the corner.
-    ; Checked once F_SLIDE is final: GuardCornerRecoilFar recoils a ground
-    ; normal or the CD by the whole slide the victim was denied (MAME: the
-    ; same 28 / 63 px as on hit).
-    ldx vofs
-    lda FP+F_Y,x
-    bne HO_gcp_done                         ; airborne victims still slide
-    lda FP+F_VX,x
-    sta scr2                                ; signed push velocity
-    bmi +
-    lda FP+F_X,x                            ; pushed right: at right bound?
-    cmp #(STAGE_R-1)<<8.w
-    bcc HO_gcp_done
-    bra HO_gcp_recoil
-+   lda FP+F_X,x                            ; pushed left: at left bound?
-    cmp #(STAGE_L+1)<<8.w
-    bcs HO_gcp_done
-HO_gcp_recoil:
-    jsl GuardCornerRecoilFar                ; scr3 = signed recoil
-    ldx aofs
-    lda scr3
-    jsr AddXClamped
-    ldx vofs
-HO_gcp_done:
+    jsl WallPushMarkFar                     ; corner: the attacker takes the
+                                            ;   slide the wall denies
     jmp HO_done
 HO_rev:                                 ; parry / counter-grab: spark + block
     ldx aofs

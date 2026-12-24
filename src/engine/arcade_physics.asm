@@ -181,6 +181,7 @@ ArcStepFar:
     ldx fofs
     stz.w AP_DX
 ASF_step:
+    jsl WallPushFar                       ; launched off the wall: first tick
     lda.w AP_DX
     clc
     adc FP+F_VX,x
@@ -450,6 +451,7 @@ ArcScaleVyFar:
 ArcKnockdownFar:
     php
     rep #$30
+    jsl WallPushHitFar
     .ACCU 16
     .INDEX 16
     phx

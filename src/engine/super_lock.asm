@@ -590,117 +590,6 @@ LKC_left:
 LKC_out:
     rts
 
-; D5: corner recoil distance.  The arcade moves the *attacker* back by the
-; distance the cornered victim would have slid: 63 px for the heavy impulse
-; (3008) and 28 px for the light one (1472), measured in MAME on 13/12/2026.
-; Input: scr2 = the denied push velocity (signed, 8.8).  Output: scr3 = the
-; signed recoil.  Kept here because the Fight bank is already full; the old
-; "x6 of the velocity" gave 70.5 / 34.5 px, 12% and 23% too far.
-; The class test runs on |velocity| (two's complement): the old "and #$7FFF"
-; turned every leftward push into a heavy one, so a light normal recoiled
-; 63 px in the left corner.  The SNES fighter scale stores the push at 27/32
-; (FscVelXFar), so the threshold and the recoil get the same 27/32: a heavy
-; normal (3050 -> 2573) is still heavy there, and the recoil keeps matching
-; the slide the victim would have had.
-CornerRecoilFar:
-    php
-    rep #$20
-    .ACCU 16
-    lda #3000.w
-    jsl FscVelXFar                          ; light/heavy threshold
-    sta scr3
-    lda scr2
-    bpl +
-    eor #$FFFF.w
-    inc a                                   ; |push velocity|
-+   cmp scr3
-    bcc +
-    lda #(63*256).w
-    bra ++
-+   lda #(28*256).w
-++  jsl FscVelXFar
-    sta scr3                                ; recoil distance
-    lda scr2
-    bmi +                                   ; pushed left -> recoil right;
-                                            ; pushed right -> recoil left
-    lda scr3
-    eor #$FFFF.w
-    inc a
-    sta scr3
-+   plp
-    rtl
-
-; Guard corner recoil (HO_gcp).  MAME (22/12/2026, umfe_probe.lua with
-; UMFE_X1 in the corner): a guarded normal recoils the attacker exactly as
-; on hit, 28 px light / 63 px heavy, and the CD 72 px (its 85 px push minus
-; its own advance).  The port used 6 ticks of the guard velocity (19 / 22 /
-; 43 px).  Ground normals and the CD slide at a constant speed for
-; F_SLIDE - 1 ticks (StGHit zeroes F_VX before Physics on the last tick),
-; sized by the generator to 29 / 63 / 85 px, so their recoil is
-; |F_VX| x (F_SLIDE - 1); the SNES layout's 27/32 is already in F_VX.
-; Specials and supers: the generator sizes the long pushes to 63 px (29 px for
-; the light ones, limit_special_pushback), and those recoil by the whole slide
-; too.  The slower pushes of the multi-hit moves keep the old 6 ticks, or the
-; attacker would be thrown out of his own string.
-; In: scr2 = signed denied push velocity (8.8), aofs = attacker, vofs =
-; victim with its final F_SLIDE.  Out: scr3 = signed recoil, away from the
-; push.  Keeps X/Y.
-GuardCornerRecoilFar:
-    php
-    rep #$30
-    .ACCU 16
-    .INDEX 16
-    phx
-    phy
-    ldy #6.w                                ; other moves: 6 ticks
-    ldx aofs
-    lda FP+F_STATE,x
-    and #$00FF.w
-    cmp #5.w                                ; S_PUNCH..S_SKICK: 5-8
-    bcc GCR_ticks
-    cmp #9.w
-    bcc GCR_slide
-    cmp #19.w                               ; S_CPUNCH..S_CSKICK: 19-22
-    bcc GCR_ticks
-    cmp #23.w
-    bcc GCR_slide
-    cmp #67.w                               ; CD blowback
-    beq GCR_slide
-    jsl GuardSlideSized
-    bcc GCR_ticks
-GCR_slide:
-    ldx vofs
-    lda FP+F_SLIDE,x
-    dec a                                   ; ticks Physics really moved
-    bpl +
-    lda #0.w
-+   tay
-GCR_ticks:
-    lda scr2
-    bpl +
-    eor #$FFFF.w
-    inc a
-+   sta scr3                                ; |v|
-    lda #0.w
-    cpy #0.w
-    beq GCR_sign
--   clc
-    adc scr3
-    dey
-    bne -
-GCR_sign:
-    sta scr3                                ; recoil distance
-    lda scr2
-    bmi +                                   ; pushed left -> recoil right
-    lda scr3
-    eor #$FFFF.w
-    inc a
-    sta scr3
-+   ply
-    plx
-    plp
-    rtl
-
 ; D8: per-shot victim reaction class.  The generator packs it into bits 6-7
 ; of the shot's hit-sound byte (ProjTab +3), so it survives both the native
 ; spawn and the queued Kyokugen launch without a new field.  Class 0 keeps
@@ -921,55 +810,97 @@ SCG_no:
 
 .ENDS
 
-; Same bank, own section: the linker places it in any free window.
+; Same bank, own sections: the linker places them in any free window.
 .DEFINE SAI_RISE    3                       ; AIR element 4: he takes off
-.SECTION "GuardSlide" FREE
-; C = 1 when the push in scr2 over the victim's F_SLIDE is one the generator
-; sized: 29 px (28.5-29.4: the layout scale rounds every tick) or 63 px (62.5
-; and up).  Out of range, so 6 ticks as before: 8 px/tick or more (a window of
-; 8 ticks at most, 6 ticks are close) and windows over 31 ticks, whose product
-; could overflow.
-; A16/X16, clobbers A and scr3, keeps X/Y.
-GuardSlideSized:
+.SECTION "WallPush" FREE
+; Corner push.  Arcade (MAME, 24/12/2026, umfe_probe.lua with the victim held
+; at the bound): on every tick the attacker takes exactly the part of the
+; victim's slide the wall denies, on hit and on guard, also when the victim
+; only reaches the wall halfway (30 px of room: 29 px he slides, 29 px the
+; attacker recoils).  Nothing moves during the hitstop, so a cancel starts at
+; the distance it has mid-stage.  The port used to throw the attacker the
+; whole 28 / 63 px back on the contact tick, and Kyo's strong punch into the
+; Oniyaki fell short in the corner only.  A body in the air is not pushed
+; back (a launch gives its first tick), nor is the owner of a projectile.
+;
+; HitOne: the victim (vofs) just entered its hit, guard or knockdown state,
+; which cleared the mark.  A super that locks the victim keeps its distance
+; on hit; on guard there is no lock.  Both keep A/X/Y and P.
+WallPushHitFar:
+    php
+    jsl SuperLockSidFar
+    bcs +
+    jsl WallPushMarkFar
++   plp
+    rtl
+WallPushMarkFar:
+    php
+    rep #$30
     .ACCU 16
     .INDEX 16
     phx
-    phy
+    pha
     ldx vofs
-    lda FP+F_SLIDE,x
-    dec a
-    beq GSS_no
-    bmi GSS_no
-    cmp #31.w
-    bcs GSS_no
-    tay
-    lda scr2
-    bpl +
+    lda #1.w
+    sta.w AP_WALL,x                         ; cleared by the next EnterState
+    plx
+    pla
+    plp
+    rtl
+
+; Before a body moves by its F_VX.  X = fofs, A16/X16.  Out: A = F_VX.  Keeps
+; X and Y.
+WallPushFar:
+    .ACCU 16
+    .INDEX 16
+    lda.w AP_WALL,x
+    beq WPF_out
+    lda FP+F_Y,x
+    bne WPF_out
+    phy
+    txa
+    eor #FP2OFS.w
+    tay                                     ; the attacker
+    lda FP+F_VX,x
+    bmi WPF_left
+    lda #STAGE_R<<8.w
+    sec
+    sbc FP+F_X,x                            ; room up to the wall
+    cmp FP+F_VX,x
+    bcs WPF_done
+    sec
+    sbc FP+F_VX,x                           ; minus what the wall denies
+    clc
+    adc FP+F_X,y
+    bcc WPF_low                             ; went past 0
+    cmp #STAGE_L<<8.w
+    bcs WPF_store
+WPF_low:
+    lda #STAGE_L<<8.w
+    bra WPF_store
+WPF_left:
     eor #$FFFF.w
     inc a
-+   cmp #$0800.w
-    bcs GSS_no
-    sta scr3
-    lda #0.w
--   clc
-    adc scr3
-    dey
-    bne -
-    sta scr3                                ; whole slide, 8.8 px
-    lda #16000.w                            ; 62.5 px, in the layout's scale
-    jsl FscVelXFar
-    cmp scr3
-    bcc GSS_yes
-    lda #7296.w                             ; 28.5 px
-    jsl FscVelXFar
-    cmp scr3
-    beq GSS_yes
-    bcs GSS_no
-    lda #7526.w                             ; 29.4 px
-    jsl FscVelXFar
-    cmp scr3
-    bcs GSS_yes
-GSS_no:
+    sta.w AP_T1
+    lda FP+F_X,x
+    sec
+    sbc #STAGE_L<<8.w
+    cmp.w AP_T1
+    bcs WPF_done
+    sta.w AP_T2
+    lda.w AP_T1
+    sec
+    sbc.w AP_T2
+    clc
+    adc FP+F_X,y
+    bcs WPF_high                            ; went past 255
+    cmp #STAGE_R<<8.w
+    bcc WPF_store
+WPF_high:
+    lda #STAGE_R<<8.w
+WPF_store:
+    sta FP+F_X,y
+WPF_done:
     ply
     plx
     clc
@@ -1048,6 +979,7 @@ SaisyuOniyaki:
     ldx aofs
     lda FP+F_CHAR,x
     cmp #CharSaisyu.w
+    jsl WallPushHitFar
     bne SON_no
     lda FP+F_STATE,x
     and #$00FF.w
