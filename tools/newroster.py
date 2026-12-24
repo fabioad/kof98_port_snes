@@ -1178,7 +1178,7 @@ NEW_CHARS = {
     },
     # Dr. Doom: hidden select (L+R on M. Bison/Vega), normal CPU foe
     'drdoom': {
-        'sff': 'assets/characters/Drdoom/Dr.Doom.sff',
+        'sff': 'assets/characters/Drdoom/Drdoom_SNES.sff',
         'air': 'assets/characters/Drdoom/Dr.Doom.air',
         'cns': 'assets/characters/Drdoom/Drdoom_SNES.cns',
         'cmd': 'assets/characters/Drdoom/Drdoom_SNES.cmd',
