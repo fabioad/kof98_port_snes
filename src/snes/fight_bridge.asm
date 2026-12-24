@@ -203,7 +203,7 @@ HitboxLog dsb $1C00
 
 .INCLUDE "engine/fight.asm"
 .INCLUDE "engine/cmd_match.asm"          ; arcade command-motion matcher (bank 44)
-.INCLUDE "engine/cmd_simple.asm"         ; long-motion matcher (FREE section)
+.INCLUDE "engine/input_motion.asm"       ; motions, press buffer, rule choice
 .IF MSU_VIDEO_FRAMES > 0
 .INCLUDE "engine/msu_intro.asm"         ; bank-126 video state + logo player
 .INCLUDE "engine/msu_opening.asm"       ; bank-64 opening packet player

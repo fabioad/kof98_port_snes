@@ -32,6 +32,7 @@ import json
 import sys
 sys.path.insert(0, str(ROOT / "tools"))
 import build_fight  # noqa: E402
+from input_motions import read_motions  # noqa: E402
 
 _PROFILE = GEN / "build_profile.json"
 if _PROFILE.exists():
@@ -83,13 +84,7 @@ class ClarkUltraArgentineTests(unittest.TestCase):
         # motion indices are not stable.  Find the two rows that enter the
         # Ultra Argentine starter (sid 85) and check their finishers are
         # the single-button x (1) and y (2).
-        mot = {}
-        for m in re.finditer(
-                r"clarkMot(\d+): \.db \d+,\d+\n"
-                r"((?:    \.db \d+,\d+\n)+)", self.text):
-            mot[int(m.group(1))] = [
-                (int(a), int(b)) for a, b in
-                re.findall(r"    \.db (\d+),(\d+)", m.group(2))]
+        mot = read_motions(self.text, "clark")
         buttons = {mot[r[0]][-1][1] for r in rows
                    if len(r) >= 7 and r[-1] == 85 and r[0] in mot}
         self.assertTrue({1, 2} <= buttons,

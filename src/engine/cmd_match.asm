@@ -1,7 +1,8 @@
 ; ---------------------------------------------------------------------------
-; Command-motion matcher (bank 44, FastROM).  CmdTry (fight.asm) walks the
-; character's CmdTab; for each rule whose gates pass, CmdMatchFar decides
-; whether the input ring completes that rule's motion.
+; Input-ring matcher (bank 44, FastROM).  Motions and buttons are read by
+; input_motion.asm; CmdMatchFar is left for the commands that are not a
+; motion plus a button -- run and backdash (FF/BB) and button mashing -- and
+; decides whether the input ring completes one of them.
 ;
 ; The rules follow the arcade, because its input shortcuts depend on them:
 ;
@@ -44,33 +45,6 @@
 ; Carry set = matched; ct_scan = ring slot to spend, ct_rel = charged slot
 ; with bit7 set (0 = none), ct_ts0 = tick of the button.
 CmdMatchFar:
-    ; Long motions (doubles and beyond) use the straight walker below.  The
-    ; arcade walker's diagonal double-consumption mis-aligns repeated
-    ; QCBx2/QCFx2, so the single QCB/QCF tail matches first.
-    sep #$20
-    .ACCU 8
-    ldy #0
-    lda [sptr],y
-    cmp #5.b
-    bcc CMF_complex
-    ; Only the 85-89 super slots use the straight walker; ordinary long
-    ; specials keep the arcade matcher.
-    rep #$20
-    .ACCU 16
-    lda ct_row
-    clc
-    adc #6
-    tay
-    sep #$20
-    .ACCU 8
-    lda [boxp],y
-    cmp #85.b
-    bcc CMF_complex
-    cmp #90.b
-    bcs CMF_complex
-    jsl SimpleMatchFar
-    rtl
-CMF_complex:
     rep #$20
     .ACCU 16
     lda ct_row
@@ -190,6 +164,13 @@ CMF_scan:
     lda ct_edir
     and #$0F.b
     and.w CB_T
+    cmp.w CB_T
+    beq +
+    jmp CMF_next
++   lda.w CB_STRICT                     ; run / backdash: two clean taps.  A
+    beq +                               ;   QCF ends in df,f and must not run
+    lda ct_edir
+    and #$0F.b
     cmp.w CB_T
     beq +
     jmp CMF_next

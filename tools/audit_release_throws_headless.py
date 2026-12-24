@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from calibration.headless import Core
+from input_motions import read_motions
 from test_counter_grab_headless import boot_select, enter_fight
 from test_roster import parse_tables
 from normal_throws import PLANS
@@ -33,6 +34,7 @@ def section(text, label):
 
 def throw_buttons(name, tables_dir):
     text = (tables_dir / f"{name}_spr.inc").read_text()
+    motions = read_motions(text, name)
     combos = []
     for line in section(text, name + "CmdTab").splitlines():
         if ".db" not in line:
@@ -41,11 +43,10 @@ def throw_buttons(name, tables_dir):
                   for v in line.split(".db", 1)[1].split(",")]
         if len(values) != 7 or values[-1] != 74:
             continue
-        motion = section(text, f"{name}Mot{values[0]}")
-        tokens = re.findall(r"\.db (\d+),(\d+)", motion)
-        if not tokens:
+        elements = motions.get(values[0])
+        if not elements:
             raise ValueError(f"{name}: throw motion has no elements")
-        mask = int(tokens[-1][1])
+        mask = elements[-1][1]
         buttons = frozenset(v for k, v in BUTTONS.items() if mask & k)
         if buttons not in combos:
             combos.append(buttons)

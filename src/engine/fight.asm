@@ -4544,6 +4544,10 @@ SF_full:
     stz FP+F_VMUL+FP2OFS
     stz FP+F_NOGRAV
     stz FP+F_NOGRAV+FP2OFS
+    ldx #0                              ; no motion and no press waiting
+    jsl InputResetFar
+    ldx #FP2OFS
+    jsl InputResetFar
     stz FP+F_HIST                       ; empty command rings
     stz FP+F_HIST+FP2OFS
     stz FP+F_LASTCT
@@ -5610,6 +5614,7 @@ ES_valid:
 .IFDEF PVSNESLIB
     jsl CloseNormalEnterFar
 .ENDIF
+    jsl InputStateFar                   ; a normal uses up the waiting press
     jsr VoiceDropHuman                   ; pad side: stop previous move voice
     stz FP+F_LASTSCAN,x
     stz FP+F_SFRZ,x                      ; (word: the spare byte 174 follows)
@@ -6875,7 +6880,7 @@ PHS_after:
     beq +                               ;   "R+YBX" (charge) differs from the
     lda #$20                            ;   plain YBX MAX burst
     tsb ct_tmp
-+
++   jsl InputTickFar                    ; motions and press buffer
     lda FP+F_HIST,x                     ; ring head (a cleared ring reads as
     dec a                               ;   one long neutral)
     and #$0F
@@ -7005,29 +7010,30 @@ CT_side:
     clc                               ;   right after the call
     rts
 CT_human_scan:
-    rep #$20
-    .ACCU 16
+    ; The motions and the waiting press live in input_motion.asm, and so does
+    ; the walk over the rules (CmdScanFar).  Nothing to do without a press,
+    ; except for the moves that read the ring: run, backdash and mashing.
+    sep #$20
+    .ACCU 8
     ldx fofs
-    lda FP+F_HOT,x                      ; no fresh buffered input -> nothing
-    and #$00FF.w                        ;   can complete: skip the whole scan
-    bne +
-    rts
-+   dec a
-    sep #$20                          ; F_HOT is a byte at offset 58; a 16-bit
-    .ACCU 8                           ;   store would overwrite F_MAX (59)
+    stz.w IS_RING
+    lda FP+F_HOT,x
+    beq CT_gate
+    dec a
     sta FP+F_HOT,x
-    rep #$20
-    .ACCU 16
-    lda ct_cancel
-    and #$00FF.w                        ; byte: ct_cut lives right after it
-    bne +
-    ldx fofs
     lda FP+F_HIST,x
     cmp FP+F_LASTSCAN,x
+    beq CT_gate
+    inc.w IS_RING
+CT_gate:
+    lda.w IS_RING
+    ora.w IB_BTN,x
     bne +
+    rep #$20
+    .ACCU 16
     rts
-+   ldx fofs
-    lda FP+F_HIST,x
+    .ACCU 8
++   lda FP+F_HIST,x
     sta FP+F_LASTSCAN,x
     jsl CmdPostureFar                   ; ct_post (bank 126: no room here)
     sep #$20
@@ -7053,409 +7059,42 @@ CT_human_scan:
     .ACCU 8
     lda #$7E
     sta histp+2
+    lda.w IS_RING
+    beq +
     jsl CmdMaskFar                    ; which buttons are waiting in the ring
-    rep #$20
-    .ACCU 16
-    stz ct_row
-CT_rule:
-    rep #$20                            ; ct_row is a word: tables outgrew
-    .ACCU 16                            ;   256 bytes with the super/block
-    lda ct_row                          ;   commands, so index them in full
-    tay
-    sep #$20
-    .ACCU 8
-    lda [boxp],y                      ; motion idx; $FF ends the table
-    cmp #$FF
-    bne +
++   jsl CmdScanFar                    ; carry: ct_tmp = the move, paid for
+    bcs CMC_take
     rep #$20
     .ACCU 16
     rts
-+   sta ct_tmp                        ; motion idx
-    iny
-    lda [boxp],y                      ; required held dirs
-    beq ++
-    sta ct_win
-    lda ct_dir
-    and ct_win
-    cmp ct_win
-    beq ++
-    jmp CT_next
-++  iny
-    lda [boxp],y                      ; forbidden held dirs
-    beq ++
-    and ct_dir
-    beq ++
-    jmp CT_next
-++  iny
-    lda [boxp],y                      ; posture mask
-    and ct_post
-    bne +
-    jsl CmdRiseOkFar                  ; rising: stand-only specials pass
-    bcs +
-    jmp CT_next
-+
-    ; row+4 proximity byte (bit7 = throwable, bit6 = command throw may
-    ; catch ordinary hitstun) and row+5
-    ; forbidden state -- generated from p2bodydist/p2statetype/p2movetype
-    ; and stateno != triggers (the throw command)
-    rep #$20
-    .ACCU 16
-    lda ct_row
-    clc
-    adc #4
-    tay
-    sep #$20
-    .ACCU 8
-    lda [boxp],y
-    bne +
-    jmp CT_ns                           ; no proximity gate
-+
-    sta ct_off
-    bpl CT_dist                         ; bit7 clear: distance only
-    ldx fofs                            ; throwable victim: grounded and
-    rep #$20                            ;   not in a hit state (hitflag M-).
-    .ACCU 16                            ;   16-bit: past the 36th rule B is
-    txa                                 ;   not 0 and an 8-bit tax drags it in
-    eor #FP2OFS.w
-    tax
-    sep #$20
-    .ACCU 8
-    lda FP+F_GRAB,x
-    beq +
-    jmp CT_fail
-+   lda FP+F_STATE,x
-    cmp #S_HIT.b
-    bne +
-    lda ct_off
-    and #$40.b                          ; only command throws, never sid 74
-    bne +
-    jmp CT_fail
-+   lda FP+F_STATE,x
-    cmp #S_DOWN.b
-    bne +
-    jmp CT_fail
-+   cmp #S_GETUP.b
-    bne +
-    jmp CT_fail
-+   cmp #S_GHIT.b
-    bne +
-    jmp CT_fail
-+   cmp #S_VSHAKE.b
-    bcc +
-    cmp #S_VTHROW+1.b
-    bcs +
-    jmp CT_fail
-+   rep #$20
-    .ACCU 16
-    lda FP+F_Y,x
-    beq +
-    jmp CT_fail16
-+   sep #$20
-    .ACCU 8
-CT_dist:
-    ldx fofs                            ; |victim.x - attacker.x| in px
-    rep #$20
-    .ACCU 16
-    txa
-    eor #FP2OFS.w
-    tax
-    lda FP+F_X,x
-    ldx fofs
-    sec
-    sbc FP+F_X,x
-    bpl +
-    eor #$FFFF.w
-    inc a
-+   xba
-    and #$00FF.w                        ; whole pixels
-    sta scr0
-    ; Distance-only rows can still use 64..127; bit6 is a marker only
-    ; in throwable (bit7) rows.
-    lda ct_off
-    and #$0080.w
-    beq CT_dist_plain
-    lda ct_off
-    and #$003F.w
-    bra CT_dist_scale
-CT_dist_plain:
-    lda ct_off
-    and #$007F.w
-CT_dist_scale:
-    jsl FscPxXFar
-    cmp scr0
-    bcs +
-    sep #$20
-    .ACCU 8
-    jmp CT_fail
-+   sep #$20
-    .ACCU 8
-CT_ns:
-    rep #$20                            ; forbidden-state gate (stateno !=)
-    .ACCU 16
-    lda ct_row
-    clc
-    adc #5
-    tay
-    sep #$20
-    .ACCU 8
-    lda [boxp],y
-    beq CT_gatesok
-    ldx fofs
-    cmp FP+F_STATE,x
-    bne +
-    jmp CT_fail
-+   sep #$20                          ; noop: stays acc8
-CT_gatesok:
-    rep #$20
-    .ACCU 16
-    lda ct_tmp
-    and #$00FF.w
-    asl a
-    tay
-    lda [lptr],y
-    sta sptr                          ; sptr -> motion record
-    sep #$20
-    .ACCU 8
-    ldx fofs
-    lda FP+F_TBANK,x
-    sta sptr+2                        ; [sptr] reads the char's data bank
-    jsl CmdMatchFar                   ; does the ring complete the motion?
-    bcs MM_matched                    ;   (bank 44, cmd_match.asm)
-    jmp CT_next
-MM_matched:
-    rep #$20                          ; power gate: a rule whose target state
-    .ACCU 16                          ;   carries a negative poweradd is a
-MM_pow:
-    lda ct_row                        ;   spend -- require F_POWER >= cost
-    clc                               ;   (the cmd's `power >= N` triggerall)
-    adc #6
-    tay
-    sep #$20
-    .ACCU 8
-    lda [boxp],y                      ; target sid
-    sta ct_tmp
-    sep #$20                          ; 85-89: the descriptor MAX mask
-    .ACCU 8                           ;   decides whether this slot needs
-    stz ct_win                        ;   the MAX window
-    lda ct_tmp
-    cmp #85.b
-    bcc MM_pow_cost
-    cmp #90.b
-    bcs MM_pow_cost
-    sec
-    sbc #85.b
-    tay
-    lda #1
-    cpy #0
-    beq +
--   asl a
-    dey
-    bne -
-+   sta ct_off
-    ldx #sptr
-    ldy #CH_MAXMASK
-    jsr CharPtr
-    sep #$20                          ; CharPtr leaves cptr = descriptor
-    .ACCU 8
-    lda [cptr],y                      ; scalar byte, not a table pointer
-    and ct_off
-    beq MM_pow_cost                   ; ordinary super
-    lda #1
-    sta ct_win
-    ldx fofs
-    lda FP+F_MAX,x
-    bne MM_pow_cost                   ; MAX active: pay the base cost
-    ; Quick SDM outside MAX: three stocks.  Pay all of it here and skip
-    ; the base cost check; EnterState clamps the base deduction to 0.
-    rep #$20
-    .ACCU 16
-    lda FP+F_POWER,x
-    cmp #3000.w
-    bcs +
-    jmp MM_rej                        ; out of 8-bit branch range
-+   sec
-    sbc #3000.w
-    sta FP+F_POWER,x
-    sep #$20
-    .ACCU 8
-    bra MM_powok
-MM_pow_cost:
-    rep #$20
-    .ACCU 16
-    ldy #CH_POWTAB
-    ldx #sptr                         ; sptr -> PowTab (motion record is dead
-    jsr CharPtr                       ;   past the match; lptr stays = MotTab)
-    lda ct_tmp
-    and #$00FF.w
-    asl a
-    tay
-    lda [sptr],y                      ; signed delta
-    bmi +
-    lda.w ct_super                    ; super-only scan: a free move is not a
-    and #$00FF.w                      ;   super and cannot take the press
-    beq MM_powok                      ; grants or free: no cost
-    jmp MM_rej
-+
-    eor #$FFFF.w
-    inc a                             ; cost magnitude
-    ldx fofs
-    cmp FP+F_POWER,x
-    beq MM_powok
-    bcc MM_powok
-    lda FP+F_MAX,x                    ; MAX mode: an SDM outside 85-89 goes
-    and #$00FF.w                      ;   off on a single stock as well
-    beq +
-    lda FP+F_POWER,x
-    cmp #1000.w
-    bcs MM_powok
-+
-    ; FUSION: Extra-mode critical-health free DM -- when the meter cannot
-    ; cover the cost, ordinary supers (sids 85-87) still fire if the
-    ; fighter's HP is under 25%
-    sep #$20
-    .ACCU 8
-    lda ct_tmp
-    cmp #85.b
-    bcc MM_rej2
-    cmp #90.b
-    bcs MM_rej2
-    lda ct_win
-    bne MM_rej2                       ; MAX/SDM is never free
-    lda FP+F_HP,x
-    cmp #50.b
-    bcc MM_powok
-MM_rej2:
-    jmp CT_next                       ; not enough meter: try the next rule
-MM_powok:
-    sep #$20
-    .ACCU 8
-    lda ct_cancel                      ; 2 = chain-target scan: only accept
-    cmp #2                             ;   the two target sids from the
-    bne MM_notchain                    ;   current CHAINTAB row.
-    lda ct_tmp
-    cmp.l CHAIN_LO
-    beq CMC_take
-    cmp.l CHAIN_HI
-    beq CMC_take
-    jmp MM_rej2
-MM_notchain:
-    lda ct_cancel                     ; hit-cancel scans only accept combo
-    beq CMC_take                      ;   routes: specials 48-66, supers
-    lda ct_tmp                        ;   ct_tmp = rule target sid (MM_pow)
-    cmp #69.b                         ; FUSION Attack Cancel Evade
-    beq CMC_roll
-    cmp #94.b                         ; FUSION Attack Cancel Roll back
-    beq CMC_roll
-    cmp #95.b                         ; FUSION Attack Cancel Roll fwd
-    beq CMC_roll
-    cmp #S_SPECIAL.b
-    bcc CMC_next                      ; normals/system are not cancels
-    lda.w CB_CMDN                     ; from a command normal, not into
-    beq +                             ;   another one
-    lda.w CB_NEL
-    cmp #2.b
-    bcc CMC_next
-+   lda ct_tmp
-    cmp #67.b                         ; 48..66 = specials (projectile,
-    bcc CMC_take                      ;   anti-air, rekka, command special)
-    cmp #S_SUPPER.b                   ; 67..84 = throw/victim/system slots
-    bcc CMC_next
-    cmp #90.b                         ; 85..89 = supers
-    bcc CMC_take
-    cmp #98.b                         ; 98+ = specials and supers that did
-    bcs CMC_take                      ;   not fit the first slots
-CMC_next:
-    jmp CT_next                       ; not a cancel target: keep scanning
-CMC_roll:
-    rep #$20                            ; F_POWER is a 16-bit meter: this
-    .ACCU 16                            ;   path arrives in 8-bit mode from
-    ldx fofs                            ;   the sid comparisons above.
-    lda FP+F_POWER,x
-    cmp #1000.w                       ; one stock, like arcade attack cancel
-    bcc CMC_next
-    sec
-    sbc #1000.w
-    sta FP+F_POWER,x
 CMC_take:
-    sep #$20                          ; a projectile cancel keeps the victim
-    .ACCU 8                           ;   in hitstun until the shot arrives
+    .ACCU 8
     lda ct_cancel
+    cmp #2                            ; chain scan: hand the target back to
+    beq CMC_chain                     ;   RekkaChainTry
     cmp #1
     bne +
-    jsr ProjComboStun
-    jsl SuperHoldFar                  ; a super keeps the victim held until it
-    sep #$20                          ;   connects (arcade super flash)
-    .ACCU 8
-+   lda ct_scan                       ; consume: flag the newest matched ring
-                                      ;   entry (bit7 of its dir byte).  Entries
-                                      ;   stay in the ring so a later press can
-CMC_mark:                             ;   still complete a command sharing the
-    sta ct_off                        ;   prefix (FF -> run, then FF+a); only
-    asl a                             ;   this press is spent -- the same trick
-    clc                               ;   an 8-bit tick diff tried and failed
-    adc ct_off                        ;   to do past frame 127.  Zero-extend:
-    rep #$30                          ;   16-bit tay would drag B along and
-    .ACCU 16                          ;   bury the flag in the wrong slot.
+    lda ct_tmp
+    pha
+    jsr ProjComboStun                 ; a projectile cancel keeps the victim
+    jsl SuperHoldFar                  ;   in hitstun until the shot arrives; a
+    sep #$20                          ;   super holds it until it connects
+    .ACCU 8                           ;   (arcade super flash)
+    pla
+    sta ct_tmp
++   rep #$20
+    .ACCU 16
+    lda ct_tmp
     and #$00FF.w
-    tay
-    sep #$20
+    ply                               ; drop CmdTry's return address: the
+    jmp SetState16                    ;   handler must not run its fallback
+CMC_chain:
     .ACCU 8
-    lda [histp],y
-    ora #$80
-    sta [histp],y
-    lda ct_rel                        ; charged command: mark the back/down
-    bpl CMC_norchg                    ;   entry too.  Clear the marker first,
-    stz ct_rel                        ;   then loop once for its ring slot.
-    and #$0F
-    bra CMC_mark
-CMC_norchg:
-    ldx fofs                          ; keep the debug stamp for test dumps
-    lda ct_ts0
-    sta FP+F_LASTCT,x
-    lda ct_cancel                     ; 2 = chain scan: hand the matched
-    cmp #2                            ;   target back to RekkaChainTry
-    bne +                             ;   instead of running the state here;
-    lda ct_tmp                        ;   CMC_mark already spent the press.
+    lda ct_tmp
     sta.l CHAIN_TGT
     rep #$20
     .ACCU 16
     rts
-+   rep #$20
-    .ACCU 16
-    lda ct_row
-    tay
-    sep #$20
-    .ACCU 8
-    iny
-    iny
-    iny
-    iny
-    iny
-    iny
-    lda [boxp],y                      ; rule target state
-    rep #$20
-    .ACCU 16
-    and #$00FF.w
-    ply                               ; drop CmdTry's return address: the
-    jmp SetState16                    ;   handler must not run its fallback
-CT_fail16:
-    rep #$20
-    .ACCU 16
-CT_fail:
-    jmp CT_next
-MM_rej:
-    jmp CT_next                       ; SDM gate reject (out of bra range)
-
-CT_next:
-    sep #$20                          ; normalize mode; may arrive from 16-bit
-    .ACCU 8
-    rep #$20
-    .ACCU 16
-    lda ct_row
-    clc
-    adc #7
-    sta ct_row
-    jmp CT_rule
 
 ; ---------------------------------------------------------------------------
 ; Pause menu: START during a fight freezes the match and offers
@@ -18925,6 +18564,7 @@ TeamMemberIn:
     stz FP+F_PFLAGS,x
     stz FP+F_HIST,x
     stz FP+F_LASTCT,x
+    jsl InputResetFar                   ; the outgoing member's motions
     rep #$20
     .ACCU 16
     cpx #0

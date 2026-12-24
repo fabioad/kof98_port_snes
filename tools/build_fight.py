@@ -30,6 +30,7 @@ from sff import Sff, Sprite, snes_pal, tiles4bpp
 import arcade_combat
 import close_normals
 import fighter_scale
+import input_motions
 from kana_charset import KANA
 from runtime_abi import ABI as RUNTIME_ABI, emit as emit_runtime_abi
 from walk_speed import read_walk_speed
@@ -11727,6 +11728,34 @@ def add_shortcut_rules(rules, cmddefs):
     return out
 
 
+def add_rolled_supers(rules, cmddefs):
+    """Read qcb,db,f (Power Geyser) as qcb,hcf as well, and its mirror.
+
+    The second half is often rolled through down, and the matcher takes a
+    direction that comes back to the first one as a new start.
+    """
+    rolled = {_PG: _QCBHCF, "264": _QCFHCB}
+    have = {(input_motions.normal_form(cmddefs[r["motion"]][1]),
+             cmddefs[r["motion"]][1][-1][1])
+            for r in rules if input_motions.is_motion(
+                (cmddefs.get(r["motion"]) or (0, ()))[1])}
+    out = []
+    for rule in rules:
+        out.append(rule)
+        held, elems, window = cmddefs.get(rule["motion"]) or (0, (), 0)
+        if not input_motions.is_motion(elems):
+            continue
+        full = rolled.get(input_motions.normal_form(elems))
+        button = elems[-1][1]
+        if full is None or (full, button) in have:
+            continue
+        key = rule["motion"] + "#HC"
+        cmddefs[key] = (held, [(_NUMPAD_DIRS[c], 0) for c in full]
+                        + [(0, button)], window)
+        out.append(dict(rule, motion=key, hidden=True))
+    return out
+
+
 def cmd_rules(path, cmddefs, wired, cmd_remap=None):
     """State -1 entries -> ordered matcher rules for wired states.
 
@@ -18268,7 +18297,13 @@ def build_char(name, cfg, global_pal=None):
                           # motion specials/supers so a QCF/DP ending in
                           # F+strong punch is not stolen by the throw.
                           "std_throw": True})
+    rules = add_rolled_supers(rules, cmddefs)
     rules.sort(key=lambda rule: motion_rank(rule, cmddefs), reverse=True)
+    # Two motions can end on the same direction (HCB and QCB, HCF and QCF):
+    # the longer one was the one asked for, two buttons before one.
+    rules.sort(key=lambda r: (
+        -input_motions.full_length(cmddefs[r["motion"]][1] or ()),
+        -motion_rank(r, cmddefs)[1]))
     # Explicit priority for commands whose motion is a subset of another
     # rule's tail (Lucky's SHOOT = DP+kick also completes the DP special).
     # Stable sort keeps the per-length order among the remaining rules.
@@ -18347,23 +18382,21 @@ def build_char(name, cfg, global_pal=None):
                 and r["posture"] & 1):
             if r["dist"]:
                 r["dist"] = 0xC0 | min(63, r["dist"] & 0x7F)
+    # Motions and buttons are followed by input_motion.asm; what is neither
+    # (FF/BB, mashing) keeps the ring matcher's records and window.
+    motions = input_motions.MotionTables(name)
     mot_ids = {}
     for r in rules:
-        if r["motion"] not in mot_ids:
-            mot_ids[r["motion"]] = len(mot_ids)
-    inc.append(f"{name}MotTab:\n")
-    for i in range(len(mot_ids)):
-        inc.append(f"    .dw {name}Mot{i}\n")
-    for cname, i in mot_ids.items():
+        cname = r["motion"]
+        if cname in mot_ids:
+            continue
         _held, elems, win = cmddefs[cname]
-        win = motion_window(elems, win, {r["state"] for r in rules
-                                         if r["motion"] == cname})
-        if win >= 48 and all(r["posture"] == 4 for r in rules
-                             if r["motion"] == cname):
-            win = max(win, 76)          # air super: the jump is inside it
-        inc.append(f"{name}Mot{i}: .db {len(elems)},{win}\n")
-        for d, b in elems:
-            inc.append(f"    .db {d},{b}\n")
+        users = [q for q in rules if q["motion"] == cname]
+        mot_ids[cname] = motions.add(
+            elems, motion_window(elems, win, {q["state"] for q in users}),
+            air=all(q["posture"] == 4 for q in users),
+            shortcut="#SC" in cname)
+    inc += motions.emit()
     inc.append(f"{name}CmdTab:\n")
     for r in rules:
         held = r["held"] | cmddefs[r["motion"]][0]

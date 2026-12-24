@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from calibration.headless import Core
 from test_counter_grab_headless import boot_select, enter_fight
+from input_motions import read_motions
 import build_fight as bf
 
 P1, P2 = 0x4000, 0x4040
@@ -41,10 +42,8 @@ def numbers(text, directive="db"):
 
 def character(name, tables):
     text = (tables / f"{name}_spr.inc").read_text()
-    motions = {}
-    for m in re.finditer(r"^" + name + r"Mot(\d+): \.db (\d+),(\d+)\n"
-                         r"((?:\s+\.db \d+,\d+\n)+)", text, re.M):
-        motions[int(m[1])] = {"elements": numbers(m[4]), "window": int(m[3])}
+    motions = {index: {"elements": [list(pair) for pair in elements]}
+               for index, elements in read_motions(text, name).items()}
     rules = []
     seen = set()
     for row in numbers(section(text, name + "CmdTab")):

@@ -4,11 +4,12 @@
 The build uses them (arcade_combat.SUPER_HOLD) to keep a victim in hitstun
 through the super it was cancelled into, as the arcade's super flash does.
 """
-import json, multiprocessing as mp, os, re, sys
+import json, multiprocessing as mp, os, sys
 from pathlib import Path
 ROOT = Path(os.environ.get("KOF_TREE", Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import combo_solver as cs                                        # noqa: E402
+from input_motions import read_motions                           # noqa: E402
 GEN = ROOT / "build/gen_fight"
 DIR = {1: "8", 2: "2", 4: "6", 8: "4", 5: "9", 6: "3", 9: "7", 10: "1"}
 BT = {1: "A", 2: "C", 4: "B", 8: "D", 16: "L", 32: "R"}
@@ -17,12 +18,7 @@ BT = {1: "A", 2: "C", 4: "B", 8: "D", 16: "L", 32: "R"}
 def rules(n):
     """(dirs, buttons, posture, sid) of every CmdTab row."""
     t = (GEN / f"{n}_spr.inc").read_text().splitlines()
-    mots = {}
-    for i, l in enumerate(t):
-        m = re.match(n + r"Mot(\d+): \.db (\d+),(\d+)", l)
-        if m:
-            mots[int(m[1])] = [tuple(map(int, t[i + 1 + j].split(".db ")[1].split(",")))
-                               for j in range(int(m[2]))]
+    mots = read_motions("\n".join(t), n)
     i = t.index(n + "CmdTab:") + 1
     while "$FF" not in t[i]:
         v = list(map(int, t[i].split(".db ")[1].split(",")))
