@@ -24,6 +24,15 @@ posições e tempos). A build só usa esses arquivos.
 `tools/arcade_fx.py` compila os clipes em células de 16x16, no máximo 16 por
 página de 2 KiB. Quadros vizinhos que cabem juntos dividem a página.
 
+## Direção
+
+No Neo Geo as magias estão guardadas voando para a **esquerda**, com a cauda à
+direita. O motor supõe o contrário e espelha as que vão para a esquerda, então
+na primeira versão todas saíam com a cauda na frente, dos dois lados.
+`compile_clip` espelha a arte uma vez, em torno da origem do disparo
+(24/12/2026). As faíscas não mudam. Teste:
+`tools/tests/test_arcade_fx_facing.py`.
+
 ## No motor
 
 - **Uma paleta por magia.** Cada quadro tem antes dele uma palavra

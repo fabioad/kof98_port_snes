@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+import arcade_fx
 import build_fight
 from build_fight import CHARS
 from calibration import projectiles
@@ -175,9 +176,15 @@ class ProjectileCalibrationTests(unittest.TestCase):
         w0 = max(x for x, _y in frames[0][2]) - min(x for x, _y in frames[0][2]) + 16
         h0 = max(y for _x, y in frames[0][2]) - min(y for _x, y in frames[0][2]) + 16
         self.assertEqual((w0, h0), (48, 80))
-        w5 = max(x for x, _y in frames[5][2]) - min(x for x, _y in frames[5][2]) + 16
-        h5 = max(y for _x, y in frames[5][2]) - min(y for _x, y in frames[5][2]) + 16
-        self.assertEqual((w5, h5), (48, 48))
+        # The ball by its pixels: the mirrored cut staggers its cell rows.
+        clip, _pal, _scale = arcade_fx.compile_clip("yuri", 1)
+        cell = arcade_fx.CELL
+        dots = [(x + i % cell, y + i // cell)
+                for x, y, block in clip[5][1]
+                for i, v in enumerate(block) if v]
+        w5 = max(x for x, _y in dots) - min(x for x, _y in dots) + 1
+        h5 = max(y for _x, y in dots) - min(y for _x, y in dots) + 1
+        self.assertEqual((w5, h5), (42, 33))
 
     def test_kensou_projectile_has_athena_size(self):
         # Kensou's orb cels match Athena's dimensions.  Compiling all eight

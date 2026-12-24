@@ -79,11 +79,12 @@ def cut(pix):
     return best[1]
 
 
-def _boxes(name, picks):
+def _boxes(name, picks, mirror=False):
     record, strip, _pal = load(name)
     for index in picks:
         cel = record["cels"][index]
-        yield index, cel, strip[:cel["h"], cel["left"]:cel["left"] + cel["w"]]
+        pix = strip[:cel["h"], cel["left"]:cel["left"] + cel["w"]]
+        yield index, cel, pix[:, ::-1] if mirror else pix
 
 
 def _fit(name, spec, picks, limit):
@@ -91,7 +92,7 @@ def _fit(name, spec, picks, limit):
     sizes = spec.get("size", {})
     out = {}
     for num in range(32, 7, -1):
-        for index, cel, pix in _boxes(name, picks):
+        for index, cel, pix in _boxes(name, picks, mirror=True):
             if index in sizes:
                 if index in out:
                     continue
@@ -113,7 +114,13 @@ def _fit(name, spec, picks, limit):
 
 
 def compile_clip(fighter, clip):
-    """([(ticks, [(dx, dy, block)])], palette, scale) of an ARCADE_FX clip."""
+    """([(ticks, [(dx, dy, block)])], palette, scale) of an ARCADE_FX clip.
+
+    The Neo Geo stores the shots flying left, tail to the right, and mirrors
+    them for a fighter who faces right.  The engine does the opposite
+    (DrawSparks mirrors the ones fired to the left), so the art is mirrored
+    here, about the object's origin.
+    """
     # The engine puts the shot on the floor or at torso height.
     origin = 0 if fighter in GROUND_PROJECTILES else TORSO
     spec = ARCADE_FX[fighter][clip]
@@ -133,7 +140,7 @@ def compile_clip(fighter, clip):
         cel = record["cels"][index]
         w, h, cells = fitted[index]
         left = (-(w // 2) if spec.get("center")
-                else round(cel["x"] * w / cel["w"]))
+                else round(-(cel["x"] + cel["w"]) * w / cel["w"]))
         if height is None:
             # Floor art keeps its height above the floor; a reduced cel
             # shrinks towards its own centre, or stays on the floor.
