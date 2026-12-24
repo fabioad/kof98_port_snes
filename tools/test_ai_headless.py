@@ -116,6 +116,8 @@ def run_level(level, p2=1, frames=3600, close=False):
             core.put(0x4040, 140 << 8)
             core.put(0x4004, 0)
             core.put(0x4044, 0)
+        # These two bytes hold leftovers from the load, not zero.
+        dash0, follow0 = core.ram[AI_DBG_DASH], core.ram[AI_DBG_FOLLOW]
         min_hp = 200
         for i in range(frames):
             core.step()
@@ -142,8 +144,8 @@ def run_level(level, p2=1, frames=3600, close=False):
             "aaf": core.ram[AI_DBG_AAF],
             "jump": core.ram[AI_DBG_JUMP],
             "combo": core.ram[AI_DBG_COMBO],
-            "dash": core.ram[AI_DBG_DASH],
-            "follow": core.ram[AI_DBG_FOLLOW],
+            "dash": (core.ram[AI_DBG_DASH] - dash0) & 0xFF,
+            "follow": (core.ram[AI_DBG_FOLLOW] - follow0) & 0xFF,
             "hp1": core.word(HP1),
             "hp2": core.word(HP2),
             "min_hp": min_hp,

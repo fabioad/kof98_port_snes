@@ -2055,6 +2055,7 @@ LoadStaticGfx:
     .ACCU 8
     lda #:HudChr2
     jsl VrDmaFar
+    jsl LevelTilesFar                   ; "LEVEL n", tiles 1004..1013
     rep #$20
     .ACCU 16
     ; The stage-animation pool is per stage and is uploaded by StagePick
@@ -5085,7 +5086,7 @@ DrawWins:                               ; fight.def [WinIcon], beneath names
     .ACCU 16
     rts
 
-; Small "LEVEL n" at the bottom centre of the fight HUD (BG3, row 27).
+; Small "LEVEL n" at the bottom centre of the fight HUD (BG3, row 25).
 ; DrawLevel moved to bank 117 to keep the Fight section under 32 KiB.
 WriteStrFar:
     jsr WriteStr
@@ -13113,7 +13114,7 @@ AI_Perceive:
     lda FP+F_X,y
     sec
     sbc FP+F_X,x
-    bpl +
+    bcs +                               ; unsigned: gaps of 128 px and more
     eor #$FFFF.w
     inc a
 +   xba
@@ -28426,34 +28427,82 @@ MkHudLevelFar:
 +   lda DIFFICULTY
     rtl
 
-DrawLevelFar:
+; "LEVEL n" sits between the power bars, whose gap is 8 cells (x=96..160).
+; The text is 7 cells wide, so its tiles are drawn 4 px off the grid
+; (tools/build_fight.py:level_tiles) to centre it.  They use the BG3 tiles
+; that only the Japanese win quote takes over (JaQuotePrepareFar).
+.DEFINE LEVEL_TILE  KANA_SLOT_FREE_BASE ; 6 LEVEL, 2 digit, 2 digit 8 (boss)
+
+; Forced blank, from LoadStaticGfx.  The level cannot change during a match.
+LevelTilesFar:
     rep #$20
     .ACCU 16
-    lda #((25*32+13)*2).w               ; between the power bars, x=104..159
+    lda #LevelChr.w
     sta scr0
-    lda #StrLevel.w
+    lda #(6*16).w
+    sta scr1
+    lda #(BG3CHR+LEVEL_TILE*8).w
     sta scr2
     sep #$20
     .ACCU 8
-    lda #:StrLevel
-    sta scr2+2
-    jsl WriteStrFar
-    jsl MkHudLevelFar                      ; boss Mr. Karate shows LEVEL 8
-    clc
-    adc #27                             ; charset: '0' is tile 27
-    pha
+    lda #:LevelChr
+    jsl VrDmaFar
+    lda DIFFICULTY
     rep #$20
     .ACCU 16
-    ldx #((25*32+19)*2).w               ; space at col 18, digit at col 19
+    and #$000F.w
+    asl a
+    asl a
+    asl a
+    asl a
+    asl a                               ; 2 tiles per digit, from 1
+    clc
+    adc #(LevelChr+4*16).w
+    sta scr0
+    lda #(2*16).w
+    sta scr1
+    lda #(BG3CHR+(LEVEL_TILE+6)*8).w
+    sta scr2
     sep #$20
     .ACCU 8
-    pla
-    sta HUDMAP,x
-    lda #ATT_TXT.b
-    sta HUDMAP+1,x
+    lda #:LevelChr
+    jsl VrDmaFar
     rep #$20
     .ACCU 16
+    lda #(LevelChr+20*16).w
+    sta scr0
+    lda #(BG3CHR+(LEVEL_TILE+8)*8).w
+    sta scr2
+    sep #$20
+    .ACCU 8
+    lda #:LevelChr
+    jsl VrDmaFar
     rtl
+
+DrawLevelFar:
+    jsl MkHudLevelFar                   ; boss Mr. Karate shows LEVEL 8
+    .ACCU 8
+    cmp DIFFICULTY
+    rep #$20                            ; keeps Z
+    .ACCU 16
+    beq +
+    lda #($2C00|(LEVEL_TILE+8)).w
+    bra ++
++   lda #($2C00|(LEVEL_TILE+6)).w
+++  sta HUDMAP+((25*32+18)*2)
+    inc a
+    sta HUDMAP+((25*32+19)*2)
+    ldx #0
+    lda #($2C00|LEVEL_TILE).w
+-   sta HUDMAP+((25*32+12)*2),x
+    inc a
+    inx
+    inx
+    cpx #12.w
+    bne -
+    rtl
+
+LevelChr:    .INCBIN "gen_fight/hudlevel.chr"
 
 
 .IFNDEF PVSNESLIB

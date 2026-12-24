@@ -7365,6 +7365,25 @@ CHARSET = ASCII_CHARSET + KANA
 KANA_CODE = {ch: KANA_CODE_BASE + i for i, ch in enumerate(KANA)}
 
 
+def level_tiles(font):
+    """"LEVEL n" of the fight HUD, 4 px right of the 8 px grid (2bpp).
+
+    The text takes 7 cells and the gap between the power bars 8, so on the
+    grid it always leaned to one side.  Six tiles for LEVEL, then two for each
+    digit 1..8; font = hud.chr, indexed by char_code.
+    """
+    def strip(text):
+        n = len(text) + 1
+        out = [bytearray(16) for _ in range(n)]
+        for b in range(16):                 # one byte = 8 px of one bitplane
+            bits = int.from_bytes(
+                bytes(font[char_code(c) * 16 + b] for c in text), "big") << 4
+            for i, v in enumerate(bits.to_bytes(n, "big")):
+                out[i][b] = v
+        return b"".join(bytes(t) for t in out)
+    return strip("LEVEL") + b"".join(strip(d) for d in "12345678")
+
+
 def char_code(ch):
     """Character -> byte stored in a length-prefixed HUD string.
 
@@ -21918,6 +21937,7 @@ def build_hud():
         raise ValueError(f"{kana_path}: expected {len(KANA) * 16} bytes, "
                          f"got {len(kana)}")
     open(os.path.join(OUT, "hudkana.chr"), "wb").write(kana)
+    open(os.path.join(OUT, "hudlevel.chr"), "wb").write(level_tiles(tiles))
 
     strs = {
         "StrTitle": "FIGHTING ENGINE",
