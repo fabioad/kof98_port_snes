@@ -93,6 +93,12 @@ class QuoteTests(unittest.TestCase):
         self.assertEqual(bf.KANA_SLOT_LOW_BASE, 41)
         for ch in KANA:
             self.assertEqual(ch, bf.code_char(bf.char_code(ch)))
+        # HA and HO used to be the same block; keep the family readable.
+        def body(ch):
+            at = KANA.index(ch) * 16
+            return int.from_bytes(font[at + 1:at + 16:2], "big")
+        for a, b in ("はほ", "ばぼ", "ぱぽ", "はば", "ほぼ"):
+            self.assertGreaterEqual(bin(body(a) ^ body(b)).count("1"), 3, a + b)
 
     def test_normalize_folds_accents_and_unsupported_punctuation(self):
         self.assertEqual("VOCE NAO E UM JOGUETE",

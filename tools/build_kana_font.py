@@ -23,8 +23,28 @@ OUT = os.path.join(ROOT, "assets", "fonts", "kana8.chr")
 FONT = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
 FONT_INDEX = 2          # Noto Sans CJK JP
 
+# At 7x7 the renderer closes the loops of this family: HA and HO came out as
+# the same solid block.  Drawn by hand, 8 columns x 7 rows, outline added below.
+HAND_DRAWN = {
+    "は": ("#...#...", "#.#####.", "#...#...", "#...#...",
+          "#.####..", "#.#.#.#.", "#.###..."),
+    "ほ": ("#.#####.", "#...#...", "#.#####.", "#...#...",
+          "#.####..", "#.#.#.#.", "#.###..."),
+    "ば": ("#...#.#.", "#.###..#", "#...#...", "#...#...",
+          "#.####..", "#.#.#.#.", "#.###..."),
+    "ぼ": ("#.###.#.", "#...#..#", "#.####..", "#...#...",
+          "#.####..", "#.#.#.#.", "#.###..."),
+    "ぱ": ("#...#.##", "#.###.##", "#...#...", "#...#...",
+          "#.####..", "#.#.#.#.", "#.###..."),
+    "ぽ": ("#.###.##", "#...#.##", "#.####..", "#...#...",
+          "#.####..", "#.#.#.#.", "#.###..."),
+}
 
-def _glyph(ch, size=9, threshold=105):
+
+def _body(ch, size, threshold):
+    if ch in HAND_DRAWN:
+        rows = HAND_DRAWN[ch] + ("." * 8,)
+        return [[3 if c == "#" else 0 for c in row] for row in rows]
     font = ImageFont.truetype(FONT, size, index=FONT_INDEX)
     canvas = Image.new("L", (24, 24), 0)
     ImageDraw.Draw(canvas).text((0, 0), ch, font=font, fill=255,
@@ -45,6 +65,11 @@ def _glyph(ch, size=9, threshold=105):
         for x in range(im.width):
             if im.getpixel((x, y)) >= threshold:
                 cell[oy + y][ox + x] = 3
+    return cell
+
+
+def _glyph(ch, size=9, threshold=105):
+    cell = _body(ch, size, threshold)
     out = [row[:] for row in cell]
     for y in range(8):
         for x in range(8):
