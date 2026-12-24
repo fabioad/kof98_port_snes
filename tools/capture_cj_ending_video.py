@@ -24,13 +24,15 @@ from PIL import Image
 from calibration.headless import Core
 from capture_bout_video import av_info
 from test_boss_intro_headless import CORE
-from test_cj_ending_headless import CJ, CJ_SCENE, GS, boss, single_char
+from test_cj_ending_headless import CJ_SCENE, GS, boss, single_char
+from test_roster import parse_tables
 
 ROOT = Path(__file__).resolve().parents[1]
 FRAME_W, FRAME_H = 256, 224
 # --char -> (roster entry, fighter descriptor)
-CHARS = {'cj': (CJ, 'CharCj'), 'jason': (54, 'CharJason'), 'lucia': (56, 'CharLucia'),
-        'chunli': (46, 'CharChunli'), 'linfen': (58, 'CharLinfen')}
+ROSTER = {row['name']: i for i, row in parse_tables().items()}
+CHARS = {name: (ROSTER[name], 'Char' + name.capitalize())
+         for name in ('cj', 'jason', 'lucia', 'chunli', 'linfen', 'drdoom')}
 # OPTIONS > LANGUAGE (Q_LANG, $F07F): the subtitles' language
 LANGS = {'en': 0, 'pt': 1, 'es': 2, 'fr': 3, 'ja': 4}
 Q_LANG = 0xF07F
