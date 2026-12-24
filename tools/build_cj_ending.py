@@ -87,6 +87,19 @@ LANGS = tuple(tag for _fname, tag in build_fight.QUOTE_LANGS)
 FILES = {tag: fname for fname, tag in build_fight.QUOTE_LANGS}
 
 
+def check_own_art():
+    """Chun-Li & Li-Fen's stills once got overwritten by copies of CJ's (they
+    sat in an ignored directory) and their ending showed him alone."""
+    seen = {}
+    for key, _p, _f, art_dir, pngs, _cues, _frames in VARIANTS:
+        for png in pngs:
+            pixels = Image.open(os.path.join(art_dir, png)).convert("RGB").tobytes()
+            if pixels in seen:
+                raise SystemExit(f"{key}: {png} is the same picture as "
+                                 f"{seen[pixels]}")
+            seen[pixels] = f"{key}'s {png}"
+
+
 def letterbox(path):
     im = Image.open(path).convert("RGB")
     w = WIDTH
@@ -249,6 +262,7 @@ def text_tables(prefix, cues, frames, lines, tile, sizes):
 def main():
     out_dir = sys.argv[1] if len(sys.argv) > 1 else GEN
     os.makedirs(out_dir, exist_ok=True)
+    check_own_art()
     all_lines = [load_lines(key, cues) for key, _p, _f, _d, _png, cues, _fr in VARIANTS]
     tile, nglyphs = build_font(all_lines, out_dir)
 

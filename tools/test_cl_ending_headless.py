@@ -21,10 +21,13 @@ from capture_pair_headless import wait, save_frame
 from test_boss_intro_headless import CORE, SEL1  # noqa: E402
 from test_cj_ending_headless import (CJ_CUE, CJ_DIRTY, CJ_FRAME, CJ_ISCJ,  # noqa: E402
                                      CJ_SCENE, E_SCR, GS, ROOT, boss, single_char)
+from test_roster import parse_tables  # noqa: E402
 
 OUT = ROOT / 'build/cl_ending_probe'
 Q_LANG = 0xF07F
-CHARS = {'chunli': (46, 'CharChunli', 0), 'linfen': (58, 'CharLinfen', 4)}
+ROSTER = {row['name']: i for i, row in parse_tables().items()}
+CHARS = {'chunli': (ROSTER['chunli'], 'CharChunli', 0),
+         'linfen': (ROSTER['linfen'], 'CharLinfen', 4)}
 FPS = 60
 S1_CUES = [6, 15, 24, 33]               # build_cj_ending.CL_CUES[1] starts (s)
 S2_LAST = 72                            # last line of scene 2 (s)
