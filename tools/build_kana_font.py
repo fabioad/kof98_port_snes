@@ -1,8 +1,9 @@
 """Build assets/fonts/kana8.chr: 8x8 2bpp kana tiles for the fight HUD.
 
 The Japanese option uses the same 3-colour 8x8 HUD font as the ASCII text.
-Kana are rendered from Noto Sans CJK JP Bold into a 7x7 body and get the same
-1-pixel dark outline as the ASCII glyphs, then packed as 2bpp SNES tiles in
+The kana are drawn by hand in tools/kana_glyphs.py; other punctuation is rendered
+from Noto Sans CJK JP Bold into a 7x7 body.  Both get the same 1-pixel dark
+outline as the ASCII glyphs, then packed as 2bpp SNES tiles in
 tools/kana_charset.KANA order.
 
 Run from the project root:
@@ -17,28 +18,12 @@ from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kana_charset import KANA
+from kana_glyphs import HAND_DRAWN
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets", "fonts", "kana8.chr")
 FONT = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
 FONT_INDEX = 2          # Noto Sans CJK JP
-
-# At 7x7 the renderer closes the loops of this family: HA and HO came out as
-# the same solid block.  Drawn by hand, 8 columns x 7 rows, outline added below.
-HAND_DRAWN = {
-    "は": ("#...#...", "#.#####.", "#...#...", "#...#...",
-          "#.####..", "#.#.#.#.", "#.###..."),
-    "ほ": ("#.#####.", "#...#...", "#.#####.", "#...#...",
-          "#.####..", "#.#.#.#.", "#.###..."),
-    "ば": ("#...#.#.", "#.###..#", "#...#...", "#...#...",
-          "#.####..", "#.#.#.#.", "#.###..."),
-    "ぼ": ("#.###.#.", "#...#..#", "#.####..", "#...#...",
-          "#.####..", "#.#.#.#.", "#.###..."),
-    "ぱ": ("#...#.##", "#.###.##", "#...#...", "#...#...",
-          "#.####..", "#.#.#.#.", "#.###..."),
-    "ぽ": ("#.###.##", "#...#.##", "#.####..", "#...#...",
-          "#.####..", "#.#.#.#.", "#.###..."),
-}
 
 
 def _body(ch, size, threshold):

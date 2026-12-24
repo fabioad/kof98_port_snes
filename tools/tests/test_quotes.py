@@ -93,12 +93,17 @@ class QuoteTests(unittest.TestCase):
         self.assertEqual(bf.KANA_SLOT_LOW_BASE, 41)
         for ch in KANA:
             self.assertEqual(ch, bf.code_char(bf.char_code(ch)))
-        # HA and HO used to be the same block; keep the family readable.
-        def body(ch):
+        # HA and HO used to be the same block: no two kana may look alike,
+        # except HE, which has the same shape in both scripts.
+        import build_kana_font as kf
+        for ch in kf.HAND_DRAWN:
             at = KANA.index(ch) * 16
-            return int.from_bytes(font[at + 1:at + 16:2], "big")
-        for a, b in ("はほ", "ばぼ", "ぱぽ", "はば", "ほぼ"):
-            self.assertGreaterEqual(bin(body(a) ^ body(b)).count("1"), 3, a + b)
+            self.assertEqual(kf.encode(kf._glyph(ch)), font[at:at + 16], ch)
+        seen = {}
+        for i, ch in enumerate(KANA):
+            seen.setdefault(font[i * 16:i * 16 + 16], []).append(ch)
+        self.assertEqual([["へ", "ヘ"], ["べ", "ベ"], ["ぺ", "ペ"]],
+                         [same for same in seen.values() if len(same) > 1])
 
     def test_normalize_folds_accents_and_unsupported_punctuation(self):
         self.assertEqual("VOCE NAO E UM JOGUETE",
