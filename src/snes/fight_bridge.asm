@@ -731,8 +731,20 @@ MsuChrPageClamp:
 .ORGA $6F00
 .SECTION "OrochiCampaignFar" FORCE
 
+; CampPickTeam2/CampPickSel2 come back with 8-bit X/Y; the trio code below is
+; assembled for 16 bits (its LDY #0 ran as LDY + BRK and picked garbage ids)
+; and TAX takes the hidden high byte of A.
 CampOrochiRouteFar:
+    php
+    sep #$20
+    .ACCU 8
+    rep #$10
+    .INDEX 16
+    lda #0
+    xba                                   ; B = 0 for every TAX below
     jsr CampOrochiRoute
+    plp
+    sep #$20                              ; the callers go on with 8-bit A
     rtl
 
 OrochiPickNearFar:
@@ -753,6 +765,8 @@ SurvOrochiInjectFar:
     beq SOI_out                           ; ARCADE: no extra CPU opponents
     lda.b msuok
     beq SOI_out
+    lda #0
+    xba                                   ; B = 0 for every TAX below
     lda.w SURV_COUNT
     cmp #4
     bcc SOI_out
