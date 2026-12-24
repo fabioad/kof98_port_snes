@@ -13487,11 +13487,6 @@ def limit_normal_pushback(rows, name=None):
         rows[sid] = row
 
 
-# The KOF '98 roster and its alternative bosses.  The guests keep the push of
-# their own MUGEN packages, like their physics (tools/gen_arcade_physics.py).
-KOF98_ROSTER = frozenset(json.load(open(os.path.join(
-    ROOT, "assets", "arcade_physics.json")))) | {
-    "omegarugal", "orochichris", "orochishermie", "orochiyashiro"}
 # Specials whose guarded contact pushes 29 px in the arcade instead of 63
 # (tools/neogeo/special_push.py).
 _UMFE_PUSH_FILE = os.path.join(ROOT, "tools", "umfe_special_push.json")
@@ -13507,21 +13502,22 @@ SPECIAL_LAUNCH_LONG = {
     "brian": (60, 62, 65),
     "chin": (58,),
     "chizuru": (52, 56),
+    "krauser": (48, 49),
+    "orochi": (52, 53),
 }
 FALL_GRAVITY = 0.44 * 256                       # 8.8 px/tick^2
 
 
 def limit_special_pushback(rows, name):
-    """Arcade guard push for the specials and supers of the KOF '98 roster.
+    """Arcade guard push for the specials and supers of every fighter.
 
     StGHit slides the victim at a constant speed, but the source velocities
     (10.5 px/tick for most heavy moves) count on MUGEN's stand friction: one
     guarded special carried the victim 168 px, to the stage edge.  MAME
     (work/neogeo/umfe/*_sp.log): 63 px, 29 px for the light ones.  Slower
-    pushes, those of the multi-hit moves, stay as authored.
+    pushes, those of the multi-hit moves, stay as authored.  The guests were
+    not in the arcade: theirs is the 63 px of an ordinary special.
     """
-    if name not in KOF98_ROSTER:
-        return
     light = UMFE_SPECIAL_LIGHT_PUSH.get(name, ())
     for sid in range(48, len(rows)):
         # No damage test: ranbu openers keep theirs in the per-hit tables.

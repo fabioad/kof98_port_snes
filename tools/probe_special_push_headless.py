@@ -36,15 +36,17 @@ S_HIT, S_DOWN = 9, 10
 GUARD_HIT = (29, 30)
 REACT = (S_HIT, S_DOWN, 18, *GUARD_HIT)
 DOWN, RIGHT = 5, 7
-LAUNCHES = {"brian": (50, 51, 52), "chin": (58,), "chizuru": (52, 56)}
+LAUNCHES = {"brian": (50, 51, 52), "chin": (58,), "chizuru": (52, 56),
+            "krauser": (48, 49)}
 CHECK = ("terry", "kyo", "ryo", "yashiro", "kim", "heidern", "athena",
-         *LAUNCHES)
+         "ryu", "ken", "geese", "eiji", "mrkarate", "kasumi", *LAUNCHES)
 GUARD_MAX, LAUNCH_MAX = 72, 190
 
 
 def roster():
-    return sorted(json.loads(
-        (ROOT / "assets/arcade_physics.json").read_text()))
+    """Everyone but Orochi, a boss whose moves the audit cannot type."""
+    from build_fight import CHARS
+    return sorted(set(CHARS) - {"orochi"})
 
 
 class Recorder(Core):

@@ -39,10 +39,11 @@ class SpecialPushbackTests(unittest.TestCase):
         bf.limit_special_pushback(got, "ryo")
         self.assertAlmostEqual(got[85]["grvx"] * 16 / 256, 63, delta=.1)
 
-    def test_guests_keep_their_package(self):
+    def test_guests_follow_the_same_limit(self):
         got = rows()
         bf.limit_special_pushback(got, "ryu")
-        self.assertEqual(got, rows())
+        self.assertAlmostEqual(slide(got[48]), 63, delta=.1)
+        self.assertEqual(got[48]["gvx"], 1152)
 
     def test_stage_long_launches_are_shortened(self):
         got = rows(gvx=1792, gvy=-2304, avx=1536, avy=-1792)
@@ -54,7 +55,7 @@ class SpecialPushbackTests(unittest.TestCase):
 
     def test_light_list_matches_the_roster(self):
         for name, sids in bf.UMFE_SPECIAL_LIGHT_PUSH.items():
-            self.assertIn(name, bf.KOF98_ROSTER)
+            self.assertIn(name, bf.CHARS)
             self.assertLessEqual(set(sids), set(bf.CHARS[name]["moves"]))
 
 
