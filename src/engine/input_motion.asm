@@ -590,6 +590,11 @@ InputStateFar:
     bcc +
     cmp #(S_ASKICK+1).w
     bcs +
+    cmp #S_CDOWN.w                      ; ducking, rising and the jump squat
+    bcc ISF_use                         ;   are no attacks: down + C (or the
+    cmp #(S_JSTART+1).w                 ;   end of 2~8 + B) on one frame is
+    bcc +                               ;   read there on the next tick
+ISF_use:
     sep #$20
     .ACCU 8
     stz.w IB_BTN,x
