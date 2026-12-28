@@ -89,7 +89,7 @@ inteiro, apaga os rabiscos pretos soltos do leque e só corta as pontas dele.
     python3 tools/capture_moves_video.py --ensaio       # lista dano e acertos, sem gravar
 
 `compare_port.py` executa cada golpe pelo estado, na ROM, e compara trajetória,
-instante e dano dos acertos com a tabela. Na última ROM, 869 de 916 golpes
+instante e dano dos acertos com a tabela. Em uma compilação anterior à final, 869 de 916 golpes
 batem. Os 47 restantes diferem em um acerto pequeno, no instante de um acerto
 ou na trajetória; nem todos foram investigados um a um. Alguns são só da
 medição: os aéreos que ela não encena e o Vertical Arrow (B) da Mary, com 1
