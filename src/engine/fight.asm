@@ -14215,17 +14215,17 @@ TS_loop_restart:
     stz.w SPARKS+SPK_FIDX,x
     bra TS_frame_load
 TS_anim_end:
-    cpx #SPK_SIZE                       ; multi-hit super: hold its last
-    bcs +                               ;   frame until the sequence ends
-    lda.w RT_PROJHITS
-    bne TS_multi_chk
-    bra ++
-+   lda.w RT_PROJHITS+1
-    bne TS_multi_chk
-    bra ++
-TS_multi_chk:
+    lda.w SPARKS+SPK_ATTR,x             ; only a live shot is held: the spark
+    bpl ++                              ;   that replaces a blocked or killing
+                                        ;   super inherits its counters and,
+                                        ;   with TTL 0, froze until next round
     lda.w RT_PROJHIT,x                  ; held only after a contact: a missed
-    bne TS_multi_hold                   ;   Power Geyser must end with its clip
+    beq ++                              ;   Power Geyser must end with its clip
+    cpx #SPK_SIZE                       ; multi-hit super: hold its last
+    lda.w RT_PROJHITS                   ;   frame until the sequence ends
+    bcc +                               ;   (LDA keeps the carry of CPX)
+    lda.w RT_PROJHITS+1
++   bne TS_multi_hold
 ++  jsr ProjFxDropIfProjectile          ; a dead shot's atlas must not be
     stz.w SPARKS+SPK_ANIM,x             ;   reused with the spark page cache
     stz.w SPARKS+SPK_ANIM+1,x
