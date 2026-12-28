@@ -1,5 +1,7 @@
 # M. Bison — Head Press e Devil Reverse (06/11/2026)
 
+> Substituído em 28/12/2026: ver `GOLPES_MUGEN_2026-12-28.md`.
+
 ROM verificada:
 `727f8a2bee3a2e866e195ef4d9ce79f958a52628671b43bef2e9fdf6a56fde84`.
 

@@ -1,4 +1,4 @@
-"""Golpes de Geese, Krauser, Mr. Big e Kasumi, tirados dos pacotes MUGEN."""
+"""Golpes de Geese, Krauser, Mr. Big, Kasumi e M. Bison, dos pacotes MUGEN."""
 import json
 import os
 import subprocess
@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import arcade_moves                                             # noqa: E402
 from calibration.arcade_fx import ARCADE_CLIP_SIDS, ARCADE_FX   # noqa: E402
 
-WHO = ("geese", "krauser", "mrbig", "kasumi")
+WHO = ("geese", "krauser", "mrbig", "kasumi", "vega")
 MOVES = json.loads((ROOT / "tools/mugen_moves.json").read_text())
 
 
@@ -30,7 +30,7 @@ class MugenMovesTests(unittest.TestCase):
                            check=True, stdout=subprocess.DEVNULL)
             self.assertEqual(json.loads(out.read_text()), MOVES)
 
-    def test_table_includes_the_four(self):
+    def test_table_includes_all(self):
         self.assertEqual(tuple(sorted(MOVES)), tuple(sorted(WHO)))
         for who in WHO:
             self.assertLessEqual(set(MOVES[who]),
@@ -59,6 +59,22 @@ class MugenMovesTests(unittest.TestCase):
             shots = [b for b in e["bola"] if b[5]]
             self.assertEqual([b[5] & 127 for b in shots], [dano])
             self.assertTrue(shots[0][7] & 2)        # cinco contatos
+
+    def test_bison_energy_only_follows_him(self):
+        for sid, e in MOVES["vega"].items():
+            glow = e.get("bola", [])
+            self.assertEqual(bool(glow), sid in ("48", "49", "85", "87"), sid)
+            for b in glow:
+                self.assertEqual((b[5], b[7]), (0, 16))
+        self.assertEqual(ARCADE_CLIP_SIDS["vega"][87], 3)
+
+    def test_bison_supers_hit_many_times(self):
+        for sid, n in (("85", 6), ("86", 8), ("87", 6), ("88", 9)):
+            self.assertEqual(len(MOVES["vega"][sid]["hit"]), n)
+
+    def test_final_psycho_crusher_is_never_vulnerable_in_flight(self):
+        e = MOVES["vega"]["87"]
+        self.assertTrue(all(not hurt for _t, atk, hurt in e["box"] if atk))
 
     def test_rashomon_has_no_shot(self):
         for sid in ("87", "109"):

@@ -18,6 +18,7 @@ CELL = 16
 PAGE_CELLS = 16             # unique 16x16 cells in a 2 KiB page
 TORSO = 40                  # FSC_TORSO: a standing shot's height above the floor
 MIRRORED = 64               # slot flag of the cells unfold() adds
+UPSIDE = 128                # ...and of the ones fold_down() adds
 MIN_TICKS = 2               # shorter holds expire before BuildOam draws them
 
 
@@ -151,7 +152,11 @@ def compile_clip(fighter, clip):
         left = (spec["mirror"] if "mirror" in spec
                 else -(w // 2) if spec.get("center")
                 else round(-(cel["x"] + cel["w"]) * w / cel["w"]))
-        if height is None:
+        if "vfold" in spec:
+            # Half an art, glued to the axis; the tip stays where it was.
+            left = -cel["x"] - w
+            top = spec["vfold"] - h + origin
+        elif height is None:
             # Floor art keeps its height above the floor; a reduced cel
             # shrinks towards its own centre, or stays on the floor.
             bottom = cel["y"] + cel["h"]
@@ -173,6 +178,17 @@ def compile_clip(fighter, clip):
 def unfold(frames, axis):
     """Add the left half of a ``mirror`` clip: slot + MIRRORED, flipped."""
     return [(ticks, [*cells, *((2 * axis - x - CELL, y, slot | MIRRORED)
+                               for x, y, slot in cells)])
+            for ticks, cells in frames]
+
+
+def fold_down(fighter, clip, frames):
+    """Add the lower half of a ``vfold`` clip: slot + UPSIDE, upside down."""
+    spec = ARCADE_FX[fighter][clip]
+    if "vfold" not in spec:
+        return frames
+    axis = spec["vfold"] + (0 if fighter in GROUND_PROJECTILES else TORSO)
+    return [(ticks, [*cells, *((x, 2 * axis - y - CELL, slot | UPSIDE)
                                for x, y, slot in cells)])
             for ticks, cells in frames]
 
@@ -242,11 +258,11 @@ def count_colours(frames, palette):
     return out
 
 
-def preview(path):
+def preview(path, only=()):
     """Contact sheet of every compiled clip, for a visual check."""
     rows = []
-    jobs = [(f, c) for f in ARCADE_FX for c in ARCADE_FX[f]]
-    jobs += [("spark", s) for s in ARCADE_SPARKS]
+    jobs = [(f, c) for f in only or ARCADE_FX for c in ARCADE_FX[f]]
+    jobs += [] if only else [("spark", s) for s in ARCADE_SPARKS]
     for fighter, clip in jobs:
         if fighter == "spark":
             frames, palette = compile_spark(clip)
@@ -265,6 +281,13 @@ def preview(path):
                 cells = [*cells, *(
                     (2 * half - x - CELL, y, np.frombuffer(b, np.uint8)
                      .reshape(CELL, CELL)[:, ::-1].tobytes())
+                    for x, y, b in cells)]
+            fold = ARCADE_FX.get(fighter, {}).get(clip, {}).get("vfold")
+            if fold is not None:
+                fold += 0 if fighter in GROUND_PROJECTILES else TORSO
+                cells = [*cells, *(
+                    (x, 2 * fold - y - CELL, np.frombuffer(b, np.uint8)
+                     .reshape(CELL, CELL)[::-1].tobytes())
                     for x, y, b in cells)]
             for dx, dy, block in cells:
                 a = np.frombuffer(block, np.uint8).reshape(CELL, CELL)
@@ -290,4 +313,4 @@ def preview(path):
 
 if __name__ == "__main__":
     import sys
-    preview(sys.argv[1])
+    preview(sys.argv[1], sys.argv[2:])

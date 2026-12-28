@@ -52,6 +52,9 @@
 
 .DEFINE AM_CLIP     $53BA               ; $80 while a script lets go its second
                                         ;   object (ProjClipTab row + 128)
+; $53BC = DOOM_CHAIN (super_lock.asm)
+.DEFINE AM_HOME     $53BE               ; stage x to come back to; $FFFF = the
+                                        ;   pad steers the leap instead
 
 .DEFINE AMO_VX      1                   ; .dw vx (forward +)
 .DEFINE AMO_VY      2                   ; .dw vy (+ = down), gravity
@@ -79,6 +82,9 @@
 .DEFINE AMO_SHADOW  27                  ; as 15, for a move powered by Shadow
 .DEFINE AMO_POWER   28                  ; .db n: the next n specials are powered
 .DEFINE AMO_GOTO    29                  ; .dw script: carry on over there
+.DEFINE AMO_HOME    30                  ; .db 0: to the edge behind us, 1: back
+.DEFINE AMO_FACE    31                  ; turns if the rival is behind
+.DEFINE AMO_STEER   32                  ; forward/back move the leap
 .DEFINE AMO_FREE    12                  ; ...until the end of this tick
 
 ; Follow-ups: `.db lo, hi` = command numbers (pseudo states 128 on, CmdTab rows
@@ -177,6 +183,7 @@ ArcScriptEnterFar:
     stz.w AM_RUN,x
     stz.w AM_PASS,x
     stz.w AM_RMASK,x
+    stz.w AM_HOME,x
     jsl ArcShadowFar
     lda.w AM_PREV,x
     pha
@@ -310,6 +317,7 @@ AmOps:
     .dw AmoListen, AmoShot, AmoCatch, AmoHold, AmoFree, AmoAim, AmoMul, AmoFromN
     .dw AmoTurn, AmoPass, AmoTech, AmoRev, AmoDaze, AmoPut, AmoGone, AmoFlash
     .dw AmoVx0, AmoVxB, AmoMax, AmoShadow, AmoPower, AmoGoto
+    .dw AmoHome, AmoFace, AmoSteer
 
 AmoGoto:                                  ; the rest is shared with another part
     plx
@@ -729,6 +737,7 @@ AST_jump:
     jsr AMF_run
 AST_out:
     jsr AmBind
+    jsr AmSteer
     lda.w AM_HON,y
     beq +
     jsr AmHeld
@@ -1015,7 +1024,9 @@ AmListen:
     bcs +
     sta.w AM_KT,y
 +   lda.w AM_KL,y
-    bne ALN_asked
+    beq ALN_new
+    jmp ALN_asked
+ALN_new:
     ; the CPU has no pad: it takes the first one once the move connects
     phy
     tyx
@@ -1032,8 +1043,13 @@ AmListen:
     beq ALN_none
     lda FP+F_HITDONE,y
     and #$00FF.w
-    beq ALN_none
-    lda.w AM_KPTR,y
+    bne +
+    lda FP+F_CHAR,y                       ; Bison punches on the way down
+    cmp #CharVega.w
+    bne ALN_none
+    lda FP+F_VY,y
+    bmi ALN_none
++   lda.w AM_KPTR,y
     inc a
     inc a
     sta.w AM_KL,y
@@ -1315,6 +1331,13 @@ LWF_out:
 SparkMoveFar:
     .ACCU 16
     .INDEX 16
+    lda.w SPARKS+SPK_ATTR-1,x             ; `bola` mode 16: goes with the body
+    bpl +                                 ;   as long as the move lasts
+    lda.w SPARKS+SPK_GRD,x
+    and #$FF00.w
+    cmp #$F000.w
+    beq SPMV_led
++
     phx
     lda.w SPARKS+SPK_TTL,x
     and #$000F.w
@@ -1371,6 +1394,29 @@ SPMV_done:
     ply
 SPMV_out:
     rtl
+SPMV_led:
+    phy
+    ldy #0.w
+    lda.w SPARKS+SPK_ATTR,x
+    and #$0040.w
+    beq +
+    ldy #FP2OFS.w
++   lda FP+F_X,y
+    xba
+    and #$00FF.w
+    sta.w SPARKS,x
+    lda FP+F_STATE,y
+    ply
+    and #$00FF.w
+    cmp #48.w
+    bcs +
+    sep #$20
+    .ACCU 8
+    lda #1.b                              ; he was hit: gone next tick
+    sta.w SPARKS+SPK_TTL,x
+    rep #$20
+    .ACCU 16
++   rtl
 SPMV_hit:
     plx
     ply
@@ -1831,6 +1877,21 @@ APU_have:
     rep #$20
     .ACCU 16
     plx
+    lda.l $C00004,x                       ; bit4: only drawn, on the body
+    and #$0010.w
+    beq APU_next
+    phx
+    ldx.w AP_T1
+    sep #$20
+    .ACCU 8
+    lda #$F0.b
+    sta.w SPARKS+SPK_GRD+1,x
+    lda.w SPARKS+SPK_ATTR,x               ; as a spent ball: no hit, clash or
+    ora #$02.b                            ;   reflection
+    sta.w SPARKS+SPK_ATTR,x
+    rep #$20
+    .ACCU 16
+    plx
 APU_next:
     txa
     clc
@@ -1855,6 +1916,149 @@ AmFace:                                   ; mirrored when Y faces left
     inc a
     rts
 +   pla
+    rts
+
+; Bison's flames start behind him, at the edge of the screen, and he comes
+; back where he was.  The camera may have moved in between.
+AmoHome:
+    plx
+    lda.l $C00002,x
+    and #$00FF.w
+    bne AHM_back
+    lda FP+F_X,y
+    xba
+    and #$00FF.w
+    clc
+    adc camx
+    sta.w AM_HOME,y
+    lda FP+F_FACING,y
+    bmi AHM_right
+AHM_left:
+    lda #STAGE_L<<8.w
+    bra AHM_set
+AHM_back:
+    lda.w AM_HOME,y
+    sec
+    sbc camx
+    bmi AHM_left
+    cmp #STAGE_L.w
+    bcc AHM_left
+    cmp #STAGE_R.w
+    bcs AHM_right
+    xba
+    and #$FF00.w
+    bra AHM_set
+AHM_right:
+    lda #STAGE_R<<8.w
+AHM_set:
+    sta FP+F_X,y
+    inx
+    inx
+    inx
+    jmp AmFetch
+
+AmoFace:
+    tya
+    eor #FP2OFS.w
+    tax
+    lda FP+F_X,x
+    cmp FP+F_X,y
+    lda FP+F_FACING,y
+    bcs AFC_right
+    bmi AFC_ok
+    bra AFC_turn
+AFC_right:
+    bpl AFC_ok
+AFC_turn:
+    eor #$FFFF.w
+    inc a
+    sta FP+F_FACING,y
+    lda FP+F_VX,y                         ; flies the other way too
+    eor #$FFFF.w
+    inc a
+    sta FP+F_VX,y
+AFC_ok:
+    plx
+    inx
+    inx
+    jmp AmFetch
+
+AmoSteer:
+    plx
+    lda #$FFFF.w
+    sta.w AM_HOME,y
+    inx
+    inx
+    jmp AmFetch
+
+; Every tick of a steered leap: .325 px faster forward or .09 back, up to 4.
+; The CPU goes after the rival.  Y = fighter, kept.
+AmSteer:
+    .ACCU 16
+    .INDEX 16
+    lda.w AM_HOME,y
+    bpl ASR_out
+    lda FP+F_Y,y
+    beq ASR_out
+    tya
+    bne +
+    lda cpu1
+    bra ++
++   lda cpu2
+++  and #$00FF.w
+    beq ASR_pad
+    tya
+    eor #FP2OFS.w
+    tax
+    lda FP+F_X,x
+    sec
+    sbc FP+F_X,y
+    ror a                                 ; bit 15 = the rival is to the right
+    eor FP+F_FACING,y
+    bmi ASR_fwd
+    bra ASR_back
+ASR_pad:
+    lda FP+F_FACING,y
+    bmi +
+    lda FP+F_JOY,y
+    bit #JOY_RT.w
+    bne ASR_fwd
+    bit #JOY_LF.w
+    bne ASR_back
+ASR_out:
+    rts
++   lda FP+F_JOY,y
+    bit #JOY_LF.w
+    bne ASR_fwd
+    bit #JOY_RT.w
+    beq ASR_out
+ASR_back:
+    lda #1024.w
+    jsr AmScale
+    sta.w AP_T1
+    lda FP+F_VX,y
+    jsr AmFace
+    clc
+    adc.w AP_T1
+    bmi ASR_out
+    lda #-23.w
+    bra ASR_add
+ASR_fwd:
+    lda #1024.w
+    jsr AmScale
+    sta.w AP_T1
+    lda FP+F_VX,y
+    jsr AmFace
+    sec
+    sbc.w AP_T1
+    bpl ASR_out
+    lda #83.w
+ASR_add:
+    jsr AmScale
+    jsr AmFace
+    clc
+    adc FP+F_VX,y
+    sta FP+F_VX,y
     rts
 
 ; HitOne, before the guard check: vofs is in a counter stance and the posture

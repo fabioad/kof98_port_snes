@@ -2407,8 +2407,10 @@ for _c, _cfg in NEW_CHARS.items():
         _drop = ()
     elif _c == "vega":
         # Final Psycho Crusher (3050) and MAX Knee Press Nightmare (3150)
-        # are part of Vega's move list; 89 is unused.
-        _drop = (89,)
+        # are part of Vega's move list; 89 is unused.  60-68 and 107/109
+        # were the second halves of moves that are now one script each
+        # (tools/mugen_moves.py).
+        _drop = (60, 61, 62, 63, 64, 66, 68, 89, 107, 109)
     elif _c in ("kasumi", "duckking", "yuki", "jason", "john", "lucia", "cj",
                 "drdoom"):
         # The 1.1.2 newcomers and the GTA trio keep their full super/MAX
@@ -6847,32 +6849,15 @@ if "chunli" in CHARS:
         10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40, 43, 46, 49, 52, 55, 58, 61]
     _chun.setdefault("slice_no_fall", []).append(60)
 
-# M. Bison: the down-up charge specials (1200/1300) inherited Loopstart=0, so
-# their four-frame startup looped forever and the 1201/1301 air follow-up was
-# never reached.  Force the startup clip one-shot.  The QCF/QCB teleports
-# only stepped back 8/16 px; restore a meaningful forward/back displacement.
+# M. Bison: the QCF/QCB teleports only stepped back 8/16 px; restore a
+# meaningful forward/back displacement.  His other specials are scripts taken
+# from the source package (tools/mugen_moves.py).
 if "vega" in CHARS:
     _vega = CHARS["vega"]
-    _vega.setdefault("loop_off", []).extend([52, 53, 54, 55])
     _vega.setdefault("posadd_extra", {}).update({
         1400: [(10, 64)], 1410: [(10, 64)],    # QCF : forward teleport
         1420: [(10, -64)], 1430: [(10, -64)],  # QCB : backward teleport
     })
-    # Head Press / Devil Reverse: the source VelSet uses
-    # `x = p2dist X/33, y = -12`, an expression the extractor normalises to
-    # zero.  The moves rose only because the follow-up clip changed state,
-    # so they never travelled toward the opponent.  Set a forward entry
-    # velocity and an ActTab op5 row (which also sets FlagsTab bit12, so
-    # PinVXUnlessVelSet keeps it).  The state entry vy keeps the source rise;
-    # Physics supplies the fall.
-    _vega.setdefault("state_vel", {}).update({
-        60: (2, -12),    # 1201 Devil Reverse rise
-        62: (4, -12),    # 1301 Head Press
-        68: (3, -6),     # 1205 Devil Reverse dive
-    })
-    # The rise velocities above put the sprite's top a few pixels above the
-    # 224-line screen; the OAM Y wraps and the character appears at the
-    # bottom.  Keep the jump inside the visible field and cap the rise.
     _vega_tw = POST_CAL_TWEAKS.setdefault("vega", {})
     # Vega's source run starts with two 304x224 crouch cels before the
     # Loopstart at element 3.  They cannot upload before the first run tick,
@@ -6880,54 +6865,6 @@ if "vega" in CHARS:
     # from the run loop onward and keep the real 105 backdash cels.
     _vega_tw.setdefault("slices", {})[45] = (100, 2, 8)
     _vega_tw.setdefault("tween_skip_sids", []).extend([45, 46])
-    _vega_tw.setdefault("state_vel", {}).update({
-        60: (2, -7), 62: (4, -7), 68: (3, -4)})
-    _vega_tw.setdefault("frame_cap", {})[62] = 2
-    # Head Press needs its descending attack phase; 1305 is a StAirSpec
-    # state (gravity + floor clamp) whereas 1301 is a plain StSpecial.
-    POST_CAL_REACTIVATED.setdefault("vega", []).append((65, 1305, 1305))
-    # 1301's source anim-end row goes straight to the 1202 landing pose,
-    # shadowing the new 1305 attack phase; drop it and chain to 1305.
-    _vega_tw.setdefault("trans_drop", []).append((62, 0))
-    _vega_tw.setdefault("extra_trans", []).append((62, 65, 0, 0))
-    # 1305 is the Head Press descending attack.  Its source box only covers
-    # the outstretched leg and often misses a standing victim; widen it and
-    # arm the first frame so the move lands once during the descent.
-    _vega_tw.setdefault("hitdef_override", {})[65] = {
-        "active": 1, "damage": 15, "gdamage": 1, "fall": 1,
-        "gvx": 0, "gvy": 0}
-    _vega_tw.setdefault("air_box_patch_frames", {})[1305] = {
-        f: [(-40, -110, 80, 10)] for f in range(0, 13)}
-    # The source's air complement rules re-enter 1205/1301 while the same
-    # charge command is still buffered, which made the move come out twice.
-    # Drop those two command rules; the rise->dive transitions stay.
-    _vega_tw["cmd_drop_states"] = {1205, 1301}
-    _vega.setdefault("act_override", {}).update({
-        1201: [(0, 5, 2, 0)],
-        1301: [(0, 5, 4, 0)],
-        1205: [(0, 5, 3, 0)],
-    })
-    # 1201's source has a Helper-var dive branch that the port cannot model;
-    # without it TransEnd picks the 1202 landing row before 1205.  Drop that
-    # row and go straight to the dive at animation end.
-    _vega.setdefault("trans_drop", []).append((60, 0))
-    _vega.setdefault("extra_trans", []).append((60, 68, 0, 0))
-    # The source leaves 1201 as soon as AnimElemTime(2) > 0.  The imported
-    # rise played the whole five-frame clip first, so it overshot the
-    # opponent before the dive even started.  Cap it at two frames.
-    _vega.setdefault("frame_cap", {})[60] = 2
-    # The source Turn at 1205 element 9 is conditional on the enemy being
-    # behind; the native op0 is unconditional and would flip the dive away.
-    _vega.setdefault("act_drop", {})[1205] = [0]
-    # The dive's HitDef originally lived on one source element and the
-    # imported row kept a single contact.  Keep it armed across the whole
-    # descending attack box window and widen that box so the dive connects
-    # as Bison flies through the opponent.
-    _vega.setdefault("hitdef_override", {})[68] = {
-        "active": 1, "damage": 18, "gdamage": 1, "fall": 1,
-        "gvx": 0, "gvy": 0}
-    _vega.setdefault("air_box_patch_frames", {})[1205] = {
-        f: [(-60, -120, 80, 20)] for f in range(0, 18)}
 
 if "sakura" in CHARS:
     POST_CAL_REACTIVATED.setdefault("sakura", []).extend([
@@ -8609,6 +8546,9 @@ _tweak("krauser", "air_box_patch_frames", {
 # Kaiser Wave is a travelling shot in the source; the helper body carries
 # the HitDef the native helper path cannot reach.  Spawn the compiled wave
 # so the move has a real projectile even if the dash whiffs point-blank.
+# M. Bison's energy: only drawn, led by the script (tools/mugen_moves.py).
+POST_CAL_PROJS.setdefault("vega", {}).update({
+    _s: (0x0100, 1, 0x0A) for _s in (48, 49, 85, 87)})
 POST_CAL_PROJS_FULL.setdefault("krauser", {}).update({
     51: (0x0500, 20, 4, 0x0A)})
 PROJECTILE_RELEASE.setdefault("krauser", {}).update({51: 2})
@@ -8655,8 +8595,6 @@ _tweak("rugal", "air_box_patch_frames", {
 _tweak("leona", "air_box_patch_frames", {
     _a: {_f: [(10, -130, 90, -20)] for _f in range(18, 24)}
     for _a in (1500, 1510)})
-_tweak("vega", "air_box_patch_frames", {
-    1205: {_f: [(-60, -120, 80, 20)] for _f in range(22)}})
 _tweak("heidern", "air_box_patch_frames", {
     1201: {_f: [(-20, -110, 60, 0)] for _f in range(5)}})
 _tweak("sakura", "slices", {89: (3100, 25, 29)})
@@ -23269,6 +23207,14 @@ def emit_newchars_inc(new_keys, msu_slices):
                     free.append([_b, _s[1], _lo - _s[1]])
                 if _end > _hi:
                     free.append([_b, _hi, _end - _hi])
+    if CHAR_SCALE_OVERRIDE is not None:
+        # Last tails that wlalink -v lists as free: after Mr. Karate's smoke,
+        # FramePresentFar, the French quotes, the stage sections of 109, 111
+        # and 112, and the endings' code.
+        free += [[84, 0xDD00, 0x0A00], [64, 0x4100, 0x0700],
+                 [59, 0xA700, 0x0900], [111, 0xF300, 0x0D00],
+                 [112, 0xF300, 0x0D00], [109, 0xF800, 0x0800],
+                 [85, 0xF800, 0x0800]]
     # Raw data sections need no alignment; leave a small readable map gap.
     pvs_guard = 16
     cancel_size = len(CANCEL_NORMAL_SIDS) * len(CANCEL_OPENS)
@@ -23936,6 +23882,7 @@ def projectile_clips():
                 else:
                     pal = src
                 frames, blocks = arcade_fx.share_pages(cels)
+                frames = arcade_fx.fold_down(k, clip, frames)
                 pages, page_of = [], []
                 for blk in blocks:
                     page = effect_page([
@@ -23988,9 +23935,11 @@ def unfolded(fx, frames, scale=1):
 
 
 def cell_word(slot):
-    """Tile word of a cell; bit 14 is the OAM X flip (DrawSparks)."""
+    """Tile word of a cell; bits 14 and 15 are the OAM flips (DrawSparks)."""
     flip = slot & arcade_fx.MIRRORED
-    return SPARK_SLOTS[slot - flip] | (0x4000 if flip else 0)
+    down = slot & arcade_fx.UPSIDE
+    return (SPARK_SLOTS[slot - flip - down] | (0x4000 if flip else 0)
+            | (0x8000 if down else 0))
 
 
 def effect_meta(proj_order, clips, art):
@@ -24064,7 +24013,8 @@ def effect_meta(proj_order, clips, art):
 # difference is small and a second copy of the art does not fit in the ROM.
 # None = every clip of the fighter.
 SNES_SHARED_FX = {"geese": None, "krauser": None, "mrbig": None,
-                  "kasumi": None, "mai": (3,), "chris": (3,), "lucky": (3,)}
+                  "kasumi": None, "vega": None, "mai": (3,), "chris": (3,),
+                  "lucky": (3,)}
 
 
 def moved_effect(fx):

@@ -1,6 +1,6 @@
-# Golpes de Krauser, Geese, Mr. Big e Kasumi (28/12/2026)
+# Golpes de Krauser, Geese, Mr. Big, Kasumi e M. Bison (28/12/2026)
 
-Os quatro não estão no KOF'98, então não há medida do arcade. Os golpes que
+Os cinco não estão no KOF'98, então não há medida do arcade. Os golpes que
 estavam incompletos, e alguns que faltavam, saem agora dos pacotes MUGEN em
 `assets/characters/`, tique a tique, pelos mesmos roteiros dos golpes do arcade
 (`MIGRACAO_GOLPES_ARCADE_2026-12-27.md`).
@@ -20,6 +20,7 @@ estavam incompletos, e alguns que faltavam, saem agora dos pacotes MUGEN em
 | Geese | Rashomon MAX (87), Raimei Gouha Nage (107), Shinkuu Nage (108) | Raging Storm MAX (88): 236236+A+C; Rashomon (109): 624624+D; Deadly Rave (110-112): 2363214+A, C ou A+C; Gedan Atemi Uchi (113): 426+B |
 | Mr. Big | Bou Dotsuki Spinning (85, 86, 89), Blaster Wave (87, 88, 110), Drum Shot (109) | nenhum |
 | Kasumi | Tatsumaki Souda (50), Kasane Ate (52, 53), Taikuu Kasane Ate (56, 57), Chou Kasane Ate (85-87) | Senkou Nagashi (60): 214+A/C até três vezes; Kasane Ate no ar (61): 236+A/C no ar |
+| M. Bison | Psycho Crusher (48, 49), Double Knee Press (50, 51), Devil Reverse (52), Head Press (54), Mega Psycho Crusher (85), Knee Press Nightmare (86), Final Psycho Crusher (87), Knee Press Nightmare MAX (88) | nenhum |
 
 ## Kaiser Wave
 
@@ -27,6 +28,20 @@ Krauser ergue os braços, carrega (segurando o botão) e solta a onda em
 meia-lua: azul no normal, vermelha no MAX. É a arte dele; não foi preciso usar
 a de Rugal, porque o desenho é um só e a versão vermelha só troca a paleta. O
 dano por contato continua 26, 30 e 34, com cinco contatos (130, 150 e 170).
+
+## M. Bison
+
+- A energia do Psycho Crusher é um projétil sem dano preso ao corpo (`bola`
+  com modo 16). Só a metade de cima está na ROM; a de baixo sai espelhada
+  (`vfold`). Nos supers ela tem 59% do tamanho da origem.
+- Devil Reverse e Head Press sobem na altura da origem e podem ser guiados no
+  ar (`dirige`). O soco dos dois só sai com A ou C no ar; a CPU o solta na
+  descida. Isto substitui `MBISON_HEAD_PRESS_2026-11-06.md`.
+- Final Psycho Crusher: some, entra pela borda de trás em chamas, cruza a tela
+  e volta ao lugar (`casa`). Vai para a borda 3 ticks antes de se mover, para
+  dar tempo de carregar o desenho.
+- Os dois Knee Press Nightmare só continuam se a última joelhada acerta. No
+  MAX o encontro no alto é a 112 px (160 na origem).
 
 ## Limites do motor
 
@@ -45,16 +60,19 @@ dano por contato continua 26, 30 e 34, com cinco contatos (130, 150 e 170).
 
 ## Espaço na ROM
 
-- Na opção FIGHTER SCALE = SNES, os projéteis dos quatro usam os desenhos
+- Na opção FIGHTER SCALE = SNES, os projéteis dos cinco usam os desenhos
   normais, só reposicionados (`SNES_SHARED_FX`).
 - O empacotador ganhou os finais livres dos bancos 23, 30, 45, 46 e 83. O banco
   122 parece livre, mas é onde o ligador põe a arte dos finais: deixe-o fora.
-- Folga: `PVS pool ... slack 19176`.
+- Também entraram os finais livres dos bancos 59, 64, 84, 85, 109, 111 e 112,
+  e saíram os estados do Bison que os roteiros substituem.
+- Folga: `PVS pool ... slack 19532`, maior buraco 2688 bytes.
 
 ## Fora desta rodada
 
 - Krauser: Kaiser Suplex (estado 1400) e os supers do modo alternativo
   (3000/3010/3020). Geese: versão alternativa do Double Reppuken (1060).
+- M. Bison: distância e comando dos teleportes, arremesso com D e CD aéreo.
 - Mai (58/59), Chris (111) e Lucky (88/89/103) têm clipe próprio na ROM que
   nunca aparece (`ARTE_ARCADE_EFEITOS_2026-12-23.md`).
 
@@ -66,4 +84,5 @@ dano por contato continua 26, 30 e 34, com cinco contatos (130, 150 e 170).
 - `tools/test_krauser_kaiser_wave_headless.py`,
   `tools/test_geese_projectiles_headless.py` e
   `tools/test_geese_raging_storm_headless.py`.
+- `tools/test_vega_specials_headless.py`: todos os comandos do M. Bison.
 - Não medidos: o golpe defendido, o uso pela CPU e os sons, de ouvido.

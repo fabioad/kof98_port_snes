@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Golpes de Krauser, Geese, Mr. Big e Kasumi na ROM (tools/mugen_moves.py).
+"""Golpes de Krauser, Geese, Mr. Big, Kasumi e M. Bison na ROM (tools/mugen_moves.py).
 
 Cada comando é feito no controle, a 30 px (e a 110 px quando o golpe viaja).
 Confere acertos, dano e se há ou não projétil.
@@ -46,6 +46,11 @@ CASES = {
                53: (BOTH, 1, 18, 18, None), 56: (BOTH, 1, 14, 14, None),
                60: (NEAR, 2, 10, 48, False), 61: (NEAR, 1, 14, 14, None),
                85: (BOTH, 5, 65, 80, True), 87: (BOTH, 5, 115, 130, True)},
+    # Carregar para trás afasta: quem entra colado chega aos supers a 180 px.
+    "vega": {48: (BOTH, 1, 34, 34, True), 49: (BOTH, 1, 42, 42, True),
+             54: (BOTH, 1, 28, 28, False), 85: (BOTH, 5, 60, 70, True),
+             86: (BOTH, 6, 50, 75, False), 87: (BOTH, 6, 95, 100, True),
+             88: (BOTH, 7, 90, 120, False)},
 }
 
 
@@ -148,7 +153,31 @@ def gedan_atemi(low):
     return bad
 
 
-EXTRA = {"kasumi": lambda: senkou_nagashi(),
+def bison(sid, wait, forward, expected):
+    """40 ticks embaixo, cima + botão; A no ar solta o soco."""
+    core = fight("vega", 80)
+    try:
+        core.buttons[0] = {5}
+        core.step(60)
+        core.buttons[0] = {4, 1 if sid == 52 else 0}
+        core.step(3)
+        core.buttons[0] = {7} if forward else set()
+        core.step(wait)
+        core.buttons[0] |= {1}
+        core.step(4)
+        core.buttons[0].discard(1)
+        core.step(120)
+        loss = 200 - core.word(audit.P2 + 16)
+    finally:
+        core.close()
+    bad = loss != expected
+    print(f"{'FALHA' if bad else 'OK   '} vega {sid} com A no ar: {loss} de "
+          f"dano, esperado {expected}")
+    return bad
+
+
+EXTRA = {"vega": lambda: bison(52, 28, False, 34) + bison(54, 64, True, 51),
+         "kasumi": lambda: senkou_nagashi(),
          "geese": lambda: gedan_atemi(True) + gedan_atemi(False)}
 
 

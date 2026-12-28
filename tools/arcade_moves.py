@@ -1023,6 +1023,10 @@ def script(name, cfg, scale):
         if e.get("vira") and "splash" in e["src"]:      # atravessa o rival
             ev.append((e["parts"][1][0], 0, ".db {w},17", 2))
         ev += [(t, 0, ".db {w},16", 2) for t in e.get("vira", ())]
+        ev += [(t, 0, ".db {w},17", 2) for t in e.get("passa", ())]
+        ev += [(t, 0, f".db {{w}},30,{k}", 3) for t, k in e.get("casa", ())]
+        ev += [(t, 0, ".db {w},31", 2) for t in e.get("encara", ())]
+        ev += [(t, 1.5, ".db {w},32", 2) for t in e.get("dirige", ())]
         walk = []
         for t, v in e["vx"]:
             lo = next(p[0] for p in e["parts"] if p[0] <= t < p[1] or p is e["parts"][-1])

@@ -19895,18 +19895,8 @@ ProjClash:
     beq PC_out
     lda.w SPARKS+SPK_ANIM+SPK_SIZE
     beq PC_out
-    sep #$20
-    .ACCU 8
-    lda.w SPARKS+SPK_ATTR
-    and.w SPARKS+SPK_ATTR+SPK_SIZE
-    and #$80.b                          ; both are hitbox projectiles
-    beq PC_out8
-    lda.w SPARKS+SPK_ATTR
-    eor.w SPARKS+SPK_ATTR+SPK_SIZE
-    and #$40.b                          ; and belong to opposite sides
-    beq PC_out8
-    rep #$20
-    .ACCU 16
+    jsr PC_pair
+    bcs PC_out
     lda.w SPARKS                        ; |dx| between the two centres
     sec
     sbc.w SPARKS+SPK_SIZE
@@ -19930,10 +19920,31 @@ ProjClash:
     jsr FxInvalidateLow                 ; both shot atlases leave the cache
     jsr PC_spark                        ; clash spark + guard cue
     rts
-PC_out8:
-    rep #$20
-    .ACCU 16
 PC_out:
+    rts
+.ENDS
+
+; Carry clear: the two sparks are live shots of opposite sides.
+.BANK 50 SLOT 0
+.ORGA $0B80
+.SECTION "ProjClashPair" FORCE
+PC_pair:
+    .ACCU 16
+    lda.w SPARKS+SPK_ATTR-1
+    and.w SPARKS+SPK_ATTR-1+SPK_SIZE
+    bpl PC_no                           ; both are hitbox projectiles
+    lda.w SPARKS+SPK_ATTR-1
+    ora.w SPARKS+SPK_ATTR-1+SPK_SIZE
+    bit #$0200.w                        ; one is spent or just a drawing
+    bne PC_no
+    lda.w SPARKS+SPK_ATTR-1
+    eor.w SPARKS+SPK_ATTR-1+SPK_SIZE
+    and #$4000.w                        ; and belong to opposite sides
+    beq PC_no
+    clc
+    rts
+PC_no:
+    sec
     rts
 .ENDS
 

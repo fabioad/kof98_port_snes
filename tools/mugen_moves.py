@@ -1,5 +1,5 @@
-"""Golpes de Geese, Krauser, Mr. Big e Kasumi refeitos em ticks a partir dos
-arquivos MUGEN deles (nenhum dos quatro está no arcade do KOF'98).
+"""Golpes de Geese, Krauser, Mr. Big, Kasumi e M. Bison refeitos em ticks a
+partir dos arquivos MUGEN deles (nenhum dos cinco está no arcade do KOF'98).
 
 Grava tools/mugen_moves.json no formato de tools/arcade_moves.json;
 arcade_moves.table() junta os dois.  `Mv.state` toca um estado do CNS e tira
@@ -23,7 +23,8 @@ OUT = os.environ.get("MUGEN_OUT") or os.path.join(ROOT, "tools", "mugen_moves.js
 FILES = {"krauser": ("Krauser-KOF98", "Krauser", "Krauser_SNES"),
          "geese": ("Geese-KOF98", "Geese", "Geese_SNES"),
          "mrbig": ("MrBig-KOF98", "Big", "Mrbig_SNES"),
-         "kasumi": ("Kasumi-KOF98", "Kasumi", "Kasumi_SNES")}
+         "kasumi": ("Kasumi-KOF98", "Kasumi", "Kasumi_SNES"),
+         "vega": ("Vega-KOF98", "Vega", "Vega_SNES")}
 LIFE = 200 / 104        # vida do port por ponto de dano da origem
 BIG = [-80, -140, 80, 8]        # caixa que sempre alcança o rival preso
 DM, SDM = -1000, -3000
@@ -80,6 +81,7 @@ class Mv(Reel):
             [], [], [], [], [], []
         self.y, self.x, self.vel = 0.0, 0.0, [0.0, 0.0]
         self.ys = {}
+        self.fresh = 0          # acertos antes do último VarSet de var(23)
 
     # -- expressões -------------------------------------------------------
     def _eval(self, src, env):
@@ -148,7 +150,7 @@ class Mv(Reel):
         env_v = dict(var or {})
         vx, vy = (None, None)
         if "velset" in head:
-            vx, vy = 0.0, 0.0
+            vx, vy = (float(v or 0) for v in (_split(head["velset"]) + ["0"])[:2])
         now = [self.vel[0] if vx is None else vx, self.vel[1] if vy is None else vy]
         fired, bind, look = set(), None, -1
         path = []
@@ -157,19 +159,19 @@ class Mv(Reel):
             env = dict(time=k, vely=now[1], posy=self.y, velx=now[0], vel=0,
                        AET=lambda e, u=u: u - at[e - 1] if e <= len(at) else -999,
                        # var(23): cada contato do golpe divide o dano do seguinte
-                       V=lambda i: 1 + len(self.hit) if i == 23 else env_v.get(i, 0),
+                       V=lambda i: 1 + len(self.hit) - self.fresh if i == 23 else env_v.get(i, 0),
                        FV=lambda i: {0: 1, 7: LIFE,
-                                     20: max(1, env_v.get("f20", 1) / (1 + len(self.hit)))}.get(i, 0),
+                                     20: max(1, env_v.get("f20", 1) / (1 + len(self.hit) - self.fresh))}.get(i, 0),
                        floor=math.floor, ifelse=lambda c, x, y: x if c else y,
                        movecontact=0, movehit=0, movereversed=0, moveguarded=0,
-                       numtarget=1, p2bodydistx=0, anim=a, animtime=u - t,
+                       numtarget=1, p2bodydistx=0, p2distx=66, anim=a, animtime=u - t,
                        roundstate=2, ishelper=0)
             el = max(i for i in range(len(at)) if at[i] <= u)
-            step, ground = 0.0, False
+            step, jump, ground = 0.0, 0.0, False
             for ci, c in enumerate(ctrls):
                 kind = c.get("type", "").lower()
                 if kind not in ("velset", "veladd", "velmul", "posadd", "posset",
-                                "targetbind", "playsnd", "hitdef"):
+                                "targetbind", "playsnd", "hitdef", "movehitreset"):
                     continue
                 if kind == "hitdef" and (not hits or ci in fired and
                                          "elemtime" in str(c["trig"]).lower()):
@@ -189,14 +191,19 @@ class Mv(Reel):
                     now[1] *= num("y", 1)
                 elif kind == "posadd":
                     step += num("x", 0)
-                    self.y += num("y", 0)
+                    jump += num("y", 0)
                 elif kind == "posset" and "y" in c:
-                    self.y, ground = 0.0, True
+                    if num("y"):
+                        jump = num("y") - self.y
+                    else:
+                        self.y, ground = 0.0, True
                 elif kind == "playsnd":
                     p = _split(c["value"].strip().lstrip("sS"))
                     g, i = (int(re.match(r"\s*(\d+)", v)[1]) for v in p[:2])
                     if not c["value"].strip().lower().startswith("f"):
                         self.snd.append([t0 + k, g, i])
+                elif kind == "movehitreset":        # o mesmo HitDef bate de novo
+                    fired.clear()
                 elif kind == "hitdef":
                     fired.add(ci)
                     self.hit.append([t0 + k, self._hitdef(c, env)])
@@ -206,8 +213,8 @@ class Mv(Reel):
             if ground:
                 now[1] = 0.0
                 self.land.append(t0 + k)
-            path.append((now[0] + step, now[1]))
-            self.y += now[1]
+            path.append((now[0] + step, now[1] + jump))
+            self.y += now[1] + jump
             self.x += now[0] + step
             self.ys[t0 + k] = self.y
             if bind:
@@ -273,6 +280,15 @@ class Mv(Reel):
             if t0 <= t < t1:
                 self.box += [[t, [BIG], body(t)], [t + 1, [], body(t)]]
         self.box = sorted({b[0]: b for b in self.box}.values(), key=lambda b: b[0])
+
+    def safe(self, t0, t1=1 << 30):
+        """Sem corpo para acertar de t0 a t1 (NotHitBy)."""
+        body = lambda t: next((b[2] for b in reversed(self.box) if b[0] <= t), [])
+        end = [] if t1 > self.t else [[t1, *next(b for b in reversed(self.box)
+                                                 if b[0] <= t1)[1:2], body(t1)]]
+        self.box = [[b[0], b[1], [] if t0 <= b[0] < t1 else b[2]]
+                    for b in self.box if not end or b[0] != t1] + end
+        self.box.sort(key=lambda b: b[0])
 
     def free(self, t):
         self.hold.append([t])
@@ -688,8 +704,156 @@ def kasumi(out):
     rows_of(out, 60, e, 54, ["214", "A", 0], "SENKOU NAGASHI")
 
 
+def vega(out):
+    new = lambda: Mv("vega")
+    LED = 16                                # modo de `bola`: a energia vai com o corpo
+    glow = lambda t, n: [t, 0, 40, 0, 0, 0, n, LED]
+    landed = lambda s: s.y >= 0 and s.vel[1] > 0
+
+    def flurry(m, t, dano, n, step=2, **stay):
+        """Mais n contatos de quem atravessa o rival: a origem rearma o golpe
+        a cada um e divide o dano pelo número dele.  O último derruba."""
+        h = m.hit[0][1]
+        for k in range(n):
+            last = k + 1 == n
+            m.hit.append([t + step * (k + 1), dict(
+                h if last else {**h, **stay}, dano=max(1, int(dano / (k + 2) * LIFE)))])
+
+    # Psycho Crusher: o voo com a energia em volta do corpo
+    for sid, st, src in ((48, 1000, "psycho_crusher/A"), (49, 1010, "psycho_crusher/C")):
+        m = new()
+        m.state(st)
+        t = m.state(st + 1)
+        n = m.t - t
+        m.state(1002)
+        out[sid] = m.done(src, 0, bola=[glow(t, n)], passa=[t])
+
+    # Double Knee Press: as duas joelhadas
+    for sid, st, src in ((50, 1100, "double_knee_press/B"), (51, 1110, "double_knee_press/D")):
+        m = new()
+        m.state(st)
+        out[sid] = m.done(src, 0)
+
+    # Devil Reverse: salta na direção do rival e, com A/C, desce de punho
+    for sid, src in ((52, "devil_reverse/A"), (53, "devil_reverse/C")):
+        m = new()
+        m.state(1200)
+        u = m.state(1201, 45, until=landed)
+        a = m.state(1202)
+        n = after(m)
+        m.y = -400.0
+        m.state(1205, 50)
+        r = m.state(1202)
+        out[sid] = m.done(src, 0, n=n, parts=[[0, n], [n, r], [r, m.t]], mira=1,
+                          arms=[[1, 0, "l", 2]], dirige=[n], encara=[n + 16],
+                          escuta=[[u + 8, a - 1, [["A/C", 0, 0, 1]]]])
+
+    # Head Press: pisa na cabeça, sobe e, com A/C, solta o Somersault Skull Diver
+    for sid, src in ((54, "head_press/B"), (55, "head_press/D")):
+        m = new()
+        m.state(1200)
+        u = m.state(1301, 45, until=landed)
+        m.state(1202)
+        n = after(m)
+        m.y = -400.0
+        m.state(1302, 60)
+        q = m.t
+        keep = [list(m.vx), list(m.vy)]
+        m.state(1305, 45)
+        m.vx, m.vy = keep                   # segue com a velocidade que tinha
+        r = m.state(1202)
+        out[sid] = m.done(src, 0, n=n, parts=[[0, n], [n, q], [q, r], [r, m.t]], mira=1,
+                          arms=[[0, u + 16, "c", 1], [1, 0, "l", 3], [2, 0, "l", 3]],
+                          dirige=[n + 11], escuta=[[n + 22, q - 1, [["A/C", 0, 0, 2]]]])
+
+    # Mega Psycho Crusher: atravessa o rival acertando várias vezes
+    m = new()
+    m.state(3000)
+    m.safe(0, 29)
+    a = m.state(3001)
+    n = after(m, 3002)
+    b = m.state(3001, 18, hits=False)
+    flurry(m, b, 15, 5)
+    c = m.state(3002)
+    out[85] = m.done("mega_psycho_crusher/DM", DM, n=n, parts=[[0, n], [n, m.t]],
+                     arms=[[0, a, "c", 1]], passa=[a],
+                     bola=[glow(a, 31), glow(b, c - b)])
+
+    # Final Psycho Crusher: some, cruza a tela em chamas e volta ao lugar
+    m = new()
+    m.state(3050)
+    a = m.state(3055, 20, hits=False)
+    # Vai para a borda 3 ticks antes: é o tempo de carregar o corpo em chamas;
+    # sem isso o último desenho do corpo antigo aparecia no lugar novo.
+    m.spr = [s for s in m.spr if not a - 5 <= s[0] < a]
+    fire = next(s for s in m.spr if s[0] == a)
+    m.spr += [[a - 5, -1, 0, 0, 0, 0], [a - 3, *fire[1:]]]
+    m.spr.remove(fire)
+    m.spr.sort(key=lambda s: s[0])
+    m.hit.append([a, line(int(21 * LIFE), 60, 1152, -1664, 1, 3)])
+    m.snd.append([a + 8, 10, 34])
+    x = m.state(3052)
+    m.safe(0, x + 10)
+    n = after(m)
+    b = m.state(3055, 13, hits=False)
+    flurry(m, b, 21, 5, vx=0, vy=0, fall=0)
+    y = m.state(3052)
+    m.safe(b, y + 10)
+    m.hit[0][1].update(vx=0, vy=0, fall=0)
+    out[87] = m.done("final_psycho_crusher/SDM", DM, n=n, parts=[[0, n], [n, m.t]],
+                     arms=[[0, a, "c", 1]], passa=[a - 3], casa=[[a - 3, 0], [x, 1], [y, 1]],
+                     bola=[glow(a, 20), glow(b, 13)])
+
+    # Knee Press Nightmare: se a última joelhada pega, pisoteia o rival
+    m = new()
+    m.state(3100)
+    m.safe(0, 31)
+    last = m.hit[-1][0]
+    m.hit[-1][1].update(vx=0, slide=0)
+    n = after(m)
+    m.fresh = len(m.hit)
+    m.state(3101, 110, until=landed)
+    for _t, h in m.hit[m.fresh:-1]:
+        h.update(vx=0, vy=0, fall=0, st=60)
+    m.safe(n, m.t)
+    m.state(3102)
+    out[86] = m.done("knee_press_nightmare/DM", DM, n=n, parts=[[0, n], [n, m.t]],
+                     arms=[[0, last, "g", 1]])
+
+    # MAX: chute que ergue, some, reaparece no alto e desce com o rival.  Na
+    # origem o encontro é a 160 px; aqui a 112, para não sair da tela.
+    TOP = 112
+    m = new()
+    m.state(3150)
+    m.safe(0, 31)
+    last = m.hit[-1][0]
+    m.hit[-1][1].update(vx=0, slide=0)
+    n = after(m)
+    m.fresh = len(m.hit)
+    m.state(3151)
+    m.hit[-1][1].update(vx=0, vy=0, fall=0, st=60)
+    k = m.t                                 # um tick antes: já vai para o alto
+    arc(m, n + 14, k, 30, 24, 34 / 32, -6, .2, 40)
+    m.vx.append([k - 1, 64 * 256])
+    m.vy.append([k - 1, -TOP * 256, 0])
+    m.hold.append([k, 0, TOP, 40])
+    m.y, m.vel = -float(TOP), [0.0, 0.0]
+    m.state(3152, 80, until=landed, pose={1: 40})
+    t = m.state(3153, 90, until=landed, pose={1: 41})
+    m.hold = [r for r in m.hold if r[0] < t + 27]
+    m.free(t + 27)
+    m.hit.append([t, line(int(23 / 2 * LIFE), 60, stop=8)])
+    m.hit.append([t + 27, line(1, 80, 256, -1400, 1)])
+    m.arm(n)
+    m.safe(n, m.t)
+    m.state(1202)
+    out[88] = m.done("knee_press_nightmare/SDM", DM, n=n, parts=[[0, n], [n, m.t]],
+                     arms=[[0, last, "g", 1]])
+
+
 MAX_SUPER = 120             # 90% dos SDM do KOF'98 ficam até 124 (de 200)
-BUILD = {"krauser": krauser, "geese": geese, "mrbig": mrbig, "kasumi": kasumi}
+BUILD = {"krauser": krauser, "geese": geese, "mrbig": mrbig, "kasumi": kasumi,
+         "vega": vega}
 
 
 def main():

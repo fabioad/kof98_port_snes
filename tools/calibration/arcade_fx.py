@@ -24,6 +24,9 @@ ARCADE_FX[character][clip]:
     mirror       symmetric art: only its right half is stored and the engine
                  draws it twice, folded at this x from the object.  ``size``
                  is then the size of the half
+    vfold        symmetric art stored as its upper half; the other one is drawn
+                 upside down below this y (from the floor).  The tip of the
+                 art keeps its place when the cel is reduced
     sids         ProjTab rows drawn with clip 2
     release      launch frame of those rows (0-based), when nothing else
                  already defines it
@@ -165,6 +168,14 @@ ARCADE_FX = {
         3: {"char": "kasumi", "anim": "3060", **_CHOU_KASANE},      # ...MAX
         4: {"char": "kasumi", "anim": "1510", "center": True,       # Shoulder
             "cels": (0, 3, 6), "ticks": {0: 3, 3: 6, 6: 6}}},
+    # The energy around Bison's body; it is led by the script (`bola`, mode 16).
+    "vega": {
+        1: {"char": "vega", "anim": "1001", "vfold": -55,       # Psycho Crusher
+            "cels": (0, 3, 5), "ticks": {0: 6, 3: 6, 5: 6}},
+        2: {"char": "vega", "anim": "3001", "vfold": -56,       # Mega
+            "cels": (0, 1, 3), "ticks": {0: 4, 1: 4, 3: 4}, "sids": (85,)},
+        3: {"char": "vega", "anim": "3052", "vfold": -90,       # Final
+            "cels": (0, 1, 3), "ticks": {0: 4, 1: 4, 3: 4}}},
     "yamazaki": {1: {"char": "yamazaki", "anim": "091"}},
     "lucky": {1: {"char": "lucky", "anim": "098", "height": 40},
               3: {"char": "lucky", "anim": "0b5",           # Hell Bound
@@ -197,7 +208,8 @@ ARCADE_LOOP_CLIPS = {"ryo": (2,), "robert": (2,), "yuri": (2,), "takuma": (2,),
                      "ryu": (2,), "sakura": (2,), "chunli": (2,),
                      "linfen": (2,),
                      # Kaiser Wave and Blitz Ball, Blaster Wave, Reppuken
-                     "krauser": (2, 3, 4), "mrbig": (2, 3), "geese": (3, 4)}
+                     "krauser": (2, 3, 4), "mrbig": (2, 3), "geese": (3, 4),
+                     "vega": (2, 3)}
 
 # Extra clips picked by move: {fighter: {ProjTab row: clip}}.  Dr. Doom's are
 # in DOOM_PROJ_CLIPS (tools/build_fight.py), which also carries flags.
@@ -209,7 +221,7 @@ ARCADE_CLIP_SIDS = {
     "leona": {48: 3, 49: 3, 58: 4, 68: 4, 68 + 128: 5, 108: 6, 109: 6, 52: 6,
               53: 6, 54: 7, 55: 7, 85: 8, 86: 8, 87: 9, 88: 9},
     "krauser": {56: 4, 57: 4, 88: 3}, "geese": {58: 4, 65: 3},
-    "mrbig": {110: 3}, "kasumi": {56: 4, 57: 4, 87: 3}}
+    "mrbig": {110: 3}, "kasumi": {56: 4, 57: 4, 87: 3}, "vega": {87: 3}}
 
 # Hit sparks, one 16-cell page each (SPARK_ANIMS order).  ``cels`` lists
 # (source cel, ticks); a cel needs two ticks to be drawn at all.

@@ -1239,6 +1239,8 @@ PS_ClipChars:                           ; fighters with a clip per move
     .db :mrbigProjClipTab
     .dw CharKasumi, kasumiProjClipTab
     .db :kasumiProjClipTab
+    .dw CharVega, vegaProjClipTab
+    .db :vegaProjClipTab
 PS_ClipChars_End:
 PS_clip_have:
     lda.l PS_ClipChars+2,x
@@ -1310,13 +1312,9 @@ PS_doomclip_backleft:
     adc scr2
     sta.w SPARKS,x
 PS_doomclip_fwd16:
-    rep #$20
-    .ACCU 16
-    bra PS_doomclip_vx
 PS_doomclip_fwd:
     rep #$20
     .ACCU 16
-PS_doomclip_vx:
     lda scr0                            ; vx magnitude -> signed by facing
     ldy fofs
     lda FP+F_FACING,y
@@ -1361,8 +1359,6 @@ PS_doomclip_vx:
     bne +
     ora #$40.b                          ; owner = P2
 +   sta.w SPARKS+SPK_ATTR,x
-    sep #$20
-    .ACCU 8
     lda.w RT_PROJFX2
     and #$01.b
     beq +

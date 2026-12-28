@@ -96,7 +96,9 @@ def check(core, select_state, label, seq, sid, damaging):
     core.buttons[0] = set()
 
     seen = set()
-    for _ in range(200):
+    for tick in range(200):
+        if sid == REVERSE_W:            # the punch is a second press, in the air
+            core.buttons[0] = {WP} if 28 <= tick < 32 else set()
         state = core.ram[F_STATE]
         if state:
             seen.add(state)
