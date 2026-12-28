@@ -379,6 +379,7 @@ $(FIGHT_GEN) &: $(wildcard tools/*.json tools/arcade_combat.py tools/calibration
 	$(wildcard assets/characters/cj/cj.cns assets/characters/cj/cj.def assets/characters/cj/pals/pl[123].act) src/engine/menucore.asm \
 	tools/extract_yamibarai_art.py $(wildcard assets/projectiles/*.png) \
 	tools/arcade_fx.py $(wildcard assets/projectiles/arcade/*) \
+	$(wildcard assets/projectiles/svc/*/*.png assets/projectiles/svc/*/clips.json) \
 	Makefile.pvsnes $(wildcard Makefile.hi Makefile.old Makefile.mid) \
 	tools/build_stages.py tools/stage_n64_quant.py tools/stage_requant.py tools/build_hud_arcade.py tools/sff.py tools/build_endings.py \
 	tools/kana_charset.py tools/build_kana_font.py assets/fonts/kana8.chr \

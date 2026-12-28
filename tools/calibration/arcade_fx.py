@@ -9,6 +9,8 @@ ARCADE_FX[character][clip]:
     ``ProjFx4Anim``...) picked by ARCADE_CLIP_SIDS or DOOM_PROJ_CLIPS.
 
     char, anim   clip in assets/projectiles/arcade/clips.json
+    char, svc    clip in assets/projectiles/svc/<char>/clips.json (SVC Chaos).
+                 Its art is centred on the shot, so it needs a ``height``
     cels         source cels to keep (default: each one, in playing order)
     ticks        hold every cel this long instead of the arcade's timing
     size         {cel: (w, h)} forced size, for art taller than the 128 px a
@@ -24,7 +26,34 @@ ARCADE_FX[character][clip]:
                  already defines it
 """
 
+# SVC Chaos.  Ken's Hadouken is Ryu's, cel for cel and colour for colour, so
+# he is a PROJECTILE_FX_ALIAS.  Sakura and Li-Fen are shorter: they get their
+# own copy of the clips, at the height of their hands, over the same pages.
+# The Hadouken stores every cel twice (1 tick each).  The others drop cels
+# and hold the rest longer, with the arcade's cycle, to save ROM.
+def _hadouken(height, sids):
+    return {
+        1: {"char": "ryu", "svc": "hadouken", "height": height,
+            "cels": tuple(range(0, 16, 2)),
+            "ticks": dict.fromkeys(range(0, 16, 2), 2)},
+        2: {"char": "ryu", "svc": "shinkuu_hadouken", "height": height,
+            "cels": (0, 4), "ticks": {0: 4, 4: 4}, "sids": sids}}
+
+
+def _kikouken(height):
+    return {
+        1: {"char": "chunli", "svc": "kikouken", "height": height,
+            "cels": (0, 2, 4, 6), "ticks": dict.fromkeys((0, 2, 4, 6), 6)},
+        # Kikoushou: the 106x136 sphere is reduced to what a page holds.
+        2: {"char": "chunli", "svc": "kikoushou", "height": height,
+            "cels": (4, 7, 10), "ticks": {4: 6, 7: 6, 10: 6}, "sids": (85,)}}
+
+
 ARCADE_FX = {
+    "ryu": _hadouken(68, (85, 86, 88)),
+    "sakura": _hadouken(48, (85, 86, 87)),
+    "chunli": _kikouken(63),
+    "linfen": _kikouken(57),
     # 108 Shiki Yami Barai: the same flame in each palette.
     "kyo": {1: {"char": "kyo", "anim": "1e2"}},
     "iori": {
@@ -95,7 +124,9 @@ ARCADE_ALIAS_ALT_SIDS = {"mrkarate": (109, 110, 111)}
 
 # Alternate clips that repeat until the shot ends (a travelling Haoh Shikou
 # Ken).  The others play once and take the shot with them (the geysers).
-ARCADE_LOOP_CLIPS = {"ryo": (2,), "robert": (2,), "yuri": (2,), "takuma": (2,)}
+ARCADE_LOOP_CLIPS = {"ryo": (2,), "robert": (2,), "yuri": (2,), "takuma": (2,),
+                     "ryu": (2,), "sakura": (2,), "chunli": (2,),
+                     "linfen": (2,)}
 
 # Extra clips picked by move: {fighter: {ProjTab row: clip}}.  Dr. Doom's are
 # in DOOM_PROJ_CLIPS (tools/build_fight.py), which also carries flags.

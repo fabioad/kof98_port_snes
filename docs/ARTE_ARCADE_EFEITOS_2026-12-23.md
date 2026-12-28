@@ -52,8 +52,9 @@ O primeiro quadro da faísca de acerto é uma silhueta escura. É do arcade.
 
 ## Quem não mudou
 
-Personagens sem arte na extração (Ryu, Chun-Li, Sakura, Krauser, Jason, Lucia,
-CJ, John, Mr. Big e outros convidados) mantêm os clipes antigos. O Geese usa o
+Personagens sem arte na extração (Krauser, Jason, Lucia, CJ, John, Mr. Big e
+outros convidados) mantêm os clipes antigos. Ryu, Ken, Sakura, Chun-Li e Li-Fen
+usam a arte de SVC Chaos: ver `PROJETEIS_SVC_2026-12-28.md`. O Geese usa o
 Reppuken do Rugal. O leque da Mai e a bola do Lucky são do arcade, mas ficam
 opacos, na paleta das faíscas.
 

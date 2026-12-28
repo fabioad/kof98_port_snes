@@ -6936,11 +6936,9 @@ if "sakura" in CHARS:
     # Shinkuu Hadouken: the source super fires its shot from helpers 3005
     # (3000/3010) and 3055 (3050).  Those helpers are not runtime states in
     # the port, so the super had no projectile.  ProjTrySpawn reads the
-    # active sid's ProjTab row; use the compact 1020 fireball (the same art
-    # as the normal Hadouken helper) and launch it from the thrust cel.
+    # active sid's ProjTab row; the art is the Shinkuu clip of ARCADE_FX.
     _sak.setdefault("projs", {}).update({
-        # 8 contacts x 9 HP = 72.  The projectile art is Ryu's fireball
-        # (PROJECTILE_FX_ALIAS); the Shinkuu is faster and lands more hits
+        # 8 contacts x 9 HP = 72.  The Shinkuu is faster and lands more hits
         # than the normal hadouken, which is what makes it a super.
         85: (0x0C00, 9, 4),           # 3000: Shinkuu Hadouken (x)
         86: (0x0E00, 9, 4),           # 3010: Shinkuu Hadouken (y)
@@ -8677,13 +8675,14 @@ if "sakuraclassic" in NEW_CHARS and "sakura" in CHARS:
         "sff": NEW_CHARS["sakuraclassic"]["sff"],
         "display": NEW_CHARS["sakuraclassic"]["display"],
         "hidden": True,
-        # Same Ryu fireball clip as the SFV Sakura: share the generated
-        # ProjFx atlas instead of spending another ROM window on it.
+        # Same fireball clips as the SFV Sakura: share her generated ProjFx
+        # table (ARCADE_FX is not mirrored below for the same reason).
         "projfx_alias": CHARS["sakura"].get("projfx_alias", "sakura"),
     })
     CHARS["sakuraclassic"] = _sc
     for _gname, _tbl in list(globals().items()):
-        if _gname.startswith("__") or _tbl is CHARS or _tbl is NEW_CHARS:
+        if _gname.startswith("__") or any(
+                _tbl is _t for _t in (CHARS, NEW_CHARS, ARCADE_FX)):
             continue
         if isinstance(_tbl, dict) and "sakura" in _tbl \
                 and "sakuraclassic" not in _tbl:
@@ -23520,8 +23519,13 @@ def snes_effect_gfx(proj_order, clips):
     art, gfx, done = {}, {}, {}
     for (k, clip), fx in clips.items():
         blob = b"".join(fx["pages"][n] for n in fx["page_of"])
-        # Recoloured copies reduce to the same tiles: store them once.
-        key = repr(fx["frames"]), blob
+        # Recoloured copies reduce to the same tiles: store them once.  So
+        # do copies drawn at another height (Sakura's Hadouken): reuse the
+        # cells and move them, the reducer would sample other rows.
+        top = min((dy for _t, cells in fx["frames"] for _x, dy, _s in cells),
+                  default=0)
+        key = repr([(t, [(dx, dy - top, s) for dx, dy, s in cells])
+                    for t, cells in fx["frames"]]), blob
         if key not in done:
             pal = list(fx["pal"] or PROJECTILE_PALETTE)
             pal += [(0, 0, 0)] * (16 - len(pal))
@@ -23537,8 +23541,11 @@ def snes_effect_gfx(proj_order, clips):
                     at[page] = len(data)
                     data += page
             gfx[label] = data
-            done[key] = small, [(label, at[page]) for page in chrs]
-        art[k, clip] = done[key]
+            done[key] = small, [(label, at[page]) for page in chrs], top
+        small, chrs, ref = done[key]
+        shift = round((top - ref) * fighter_scale.SCALE_Y)
+        art[k, clip] = ([(t, [(dx, dy + shift, s) for dx, dy, s in cells])
+                         for t, cells in small], chrs)
     return [text for _label, text in effect_meta(proj_order, clips, art)], gfx
 
 

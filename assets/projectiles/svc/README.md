@@ -18,6 +18,9 @@ das tabelas da ROM.
 leitor de animação. O Hadouken de Ryu e o de Ken usam a mesma rotina de voo e a
 mesma arte.
 
+O port usa `hadouken`, `shinkuu_hadouken`, `kikouken` e `kikoushou`; ver
+`docs/PROJETEIS_SVC_2026-12-28.md`. Os outros clipes ficam só como referência.
+
 ## Arquivos de cada pasta
 
 - `<clipe>.png`: tira com os quadros lado a lado, PNG indexado na ordem da

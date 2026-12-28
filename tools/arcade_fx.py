@@ -21,17 +21,22 @@ MIN_TICKS = 2               # shorter holds expire before BuildOam draws them
 
 
 @lru_cache(maxsize=None)
-def _clips():
-    return json.loads((ART / "clips.json").read_text())
+def _clips(folder=ART):
+    return json.loads((folder / "clips.json").read_text())
 
 
 @lru_cache(maxsize=None)
 def load(name):
-    """(clip record, index strip, [(r, g, b)] with entry 0 transparent)."""
-    image = Image.open(ART / f"{name}.png")
+    """(clip record, index strip, [(r, g, b)] with entry 0 transparent).
+
+    ``name`` is a clip of assets/projectiles/arcade, or svc/<char>/<clip>.
+    """
+    folder, name = ((ART.parent / name).parent, Path(name).name) \
+        if "/" in name else (ART, name)
+    image = Image.open(folder / f"{name}.png")
     strip = np.array(image)
     raw = image.getpalette()[:(int(strip.max()) + 1) * 3]
-    return (_clips()[name], strip,
+    return (_clips(folder)[name], strip,
             [tuple(raw[i:i + 3]) for i in range(0, len(raw), 3)])
 
 
@@ -124,7 +129,8 @@ def compile_clip(fighter, clip):
     # The engine puts the shot on the floor or at torso height.
     origin = 0 if fighter in GROUND_PROJECTILES else TORSO
     spec = ARCADE_FX[fighter][clip]
-    name = f"{spec['char']}_{spec['anim']}"
+    name = (f"svc/{spec['char']}/{spec['svc']}" if "svc" in spec
+            else f"{spec['char']}_{spec['anim']}")
     record, _strip, palette = load(name)
     picks, hold = [], {}
     for index, ticks in record["sequence"]:

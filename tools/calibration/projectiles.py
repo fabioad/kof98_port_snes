@@ -17,8 +17,8 @@ PROJECTILE_ACTIONS = {
     # Kyo's EX variants share the base Kyo flame clip.
     "kyonests": 1005, "kyoash": 1005,
     # Sakura's QCF+P helper (state 1020) carries the fireball in AIR 1020,
-    # but the port now draws the shot with Ryu's compact fireball clip
-    # (PROJECTILE_FX_ALIAS below) and uses this action only as the source
+    # but the port now draws the shot with Ryu's SVC Chaos clip
+    # (calibration/arcade_fx.py) and uses this action only as the source
     # reference.  The old 13000/alternate 64x54 atlas distorted tiles.
     "sakura": 1021,
     # Rugal: the AIR was stripped to the firing actions (1000/1010); the
@@ -271,10 +271,8 @@ PROJECTILE_ALT_EFFECTS = {
 # descriptor reference the other fighter's ProjFxTab/ProjFxChr directly.
 # Fighters with arcade art of their own are in calibration/arcade_fx.py.
 PROJECTILE_FX_ALIAS = {
-    # Sakura's hadouken/super shots use Ryu's compact fireball atlas.  The old
-    # Sakura-specific atlas (the 64x54 alternate cel) overflowed the effect
-    # page and showed distorted tiles in the Shinkuu sequence.
-    "sakura": "ryu",
+    # SVC Chaos draws both Hadoukens with the same art and colours.
+    "ken": "ryu",
     # Kusanagi flames: the arcade draws all three with the same Yami Barai.
     "shingo": "kyo",
     "saisyu": "kyo",
@@ -444,7 +442,13 @@ PROJECTILE_X_OFFSET = {
     # centre the burst 80 px in front of Andy.
     "andy": {52: 80, 53: 80},
     # Kikouken leaves the hands ~37 px ahead of Chun-Li.
-    "chunli": {48: 40},
+    "chunli": {48: 40, 85: 40, 107: 40},
+    "linfen": {48: 40, 85: 40, 107: 40},
+    # Hadouken: the source spawns it 56 px ahead, but a shot born more than
+    # 47 px away misses an opponent at point-blank (BODY_SEP 24 + radius 24).
+    "ryu": dict.fromkeys((48, 49, 52, 53, 85, 86, 88), 40),
+    "ken": {54: 40, 55: 40},
+    "sakura": dict.fromkeys((52, 53, 85, 86, 87), 40),
     # Terry's Power Geyser must erupt in front of his ground-punch sprite;
     # the engine default (14 px) hides the short pillar behind his body.
     "terry": {85: 48, 86: 48, 87: 48},
