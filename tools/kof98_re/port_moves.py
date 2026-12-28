@@ -1301,6 +1301,7 @@ def main():
         if c in port_only.EXTRA:
             port_only.EXTRA[c](out, an, sp[c], gs)
         port_only.scenery(base, out, gs)
+        port_only.sounds(c, out)
         res[c] = out
         print(c, len(out), "golpes", flush=True)
     throws = {}                             # dano do arremesso C, em 200 de vida

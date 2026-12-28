@@ -135,8 +135,16 @@ casamento entre golpe do port e do arcade, em `FIX`, `NEW` e `LATE` de
 `tools/arcade_sounds.py` junta os códigos de som que o arcade dispara em cada
 golpe, e os clipes ficam em `assets/audio/kof98_moves/`. Golpes só do port usam
 a tabela `PORT`. Os normais sem som ganharam o balanço genérico.
-Seguem sem som: Andy 107-109, Orochi Chris 89, Billy 48, Heidern 55/56,
-Leona 52/53 e Mai 108.
+A sonda não gravou alguns golpes, e os sons deles foram postos à mão (`SOM` em
+`port_only.py`):
+
+- **Do arcade**: Billy 48 e Heidern 55/56. No arcade eles são mudos quando
+  ninguém os acerta; o som só sai quando o contra-ataque pega.
+- **Adaptados**, porque o golpe só existe no port: Leona 52/53, Mai 108 e a
+  preparação do Dan Da Dan do Andy (107-109), com sons deles mesmos.
+- **Orochi Chris 89**: como ele se transforma no Orochi, usa "Saa", o estrondo
+  e "Mu ni kaerou" do Marokare (`F001.wav` a `F003.wav`, tirados do `.snd` do
+  Orochi do port).
 
 ## Limites conhecidos
 

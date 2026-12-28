@@ -1276,6 +1276,23 @@ def orochiyashiro(out, an, spr, _tl):
         out[sid]["liga"].pop("cmd", None)
 
 
+# Sons que a sonda não gravou: [parte, tick, código].  Billy 48 e Heidern 55/56
+# são do arcade e só soam quando o contra-ataque pega; o X-Calibur no ar da Leona
+# e o Toki Tsubute da Mai são do port, com os sons de golpes parecidos delas.
+KILLING = [[1, 15, 0], [1, 25, 0x1D8D], [1, 62, 0x1D1C]]
+SOM = {("billy", "48"): [[1, 0, 0x1EF7], [1, 0, 0x1A72]],
+       ("heidern", "55"): KILLING, ("heidern", "56"): KILLING,
+       ("leona", "52"): [[0, 0, 0x1AC6], [0, 11, 0x1A53]],
+       ("leona", "53"): [[0, 0, 0x1AC6], [0, 17, 0x1A53]],
+       ("mai", "108"): [[0, 0, 0x1A80], [1, 0, 0x1A25], [2, 0, 0x1B1C], [3, 0, 0x1A92]]}
+
+
+def sounds(c, out):
+    for (who, sid), rows in SOM.items():
+        if who == c:
+            out[sid]["som"] = copy.deepcopy(rows)
+
+
 EXTRA = {"orochichris": orochichris, "orochishermie": orochishermie,
          "orochiyashiro": orochiyashiro, "rugal": rugal, "yamazaki": yamazaki, "yashiro": yashiro, "shermie": shermie, "robert": robert, "ralf": ralf, "leona": leona, "mary": mary, "mai": mai, "king": king, "joe": joe, "iori": iori, "heavyd": heavyd, "choi": choi, "chris": chris, "brian": brian, "benimaru": benimaru, "billy": billy, "athena": athena,
          "chin": chin, "chizuru": chizuru}

@@ -16,13 +16,20 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLIPS = os.path.join(ROOT, "assets", "audio", "kof98_moves")
 FPS = 60
 SPAN = 78                       # ticks de um clipe (1,3 s)
+LONG = {0x1EF7: 100}            # fala que não termina em SPAN
 STEP = 30                       # sons até aqui do começo entram no mesmo clipe
 MIN = 5                         # sobra mais curta que isto não vale um clipe
 SFX = 16                        # códigos abaixo disto são SFX do SPC
 
 # Golpes que só o port tem e que estavam mudos: a voz e o clarão de um golpe
-# parecido do mesmo personagem.
-PORT = {("athena", 86): [[0, 0x1685], [1, 0x1A3A], [63, 0x1AAB]],
+# parecido do mesmo personagem.  0xF001 a 0xF003 não são códigos do arcade: são
+# "Saa", o estrondo e "Mu ni kaerou" do Marokare, tirados do .snd do Orochi do
+# port, em quem o Orochi Chris se transforma no 89.
+PORT = {("andy", 107): [[0, 0x1C70], [1, 0x1A3A]],
+        ("andy", 108): [[0, 0x1C70], [1, 0x1A3A]],
+        ("andy", 109): [[0, 0x1C70], [1, 0x1A3A]],
+        ("orochichris", 89): [[0, 0xF001], [6, 0xF002], [32, 0xF003]],
+        ("athena", 86): [[0, 0x1685], [1, 0x1A3A], [63, 0x1AAB]],
         ("chin", 48): [[0, 0x1E59], [1, 0x1A3A]],
         ("chang", 87): [[0, 0x1E8B], [1, 0x1A3A], [15, 0x1A7A]],
         ("leona", 89): [[1, 0x1A3A], [38, 0x1D11]],
@@ -63,16 +70,17 @@ def part_rows(rows, stops, size, first):
         while i < len(news) and real(news[i]) - real(t0) <= STEP:
             i += 1
         stop = real(news[i]) + 6 if i < len(news) else 1 << 20
+        span = max([SPAN] + [LONG.get(k, 0) for t, k in own if t == t0])
         mix, end = [], real(t0)
         for t, k in own:
             a, b = real(t), real(t) + ticks(k)
-            if t < t0 and b - real(t0) < MIN or a >= min(stop, real(t0) + SPAN):
+            if t < t0 and b - real(t0) < MIN or a >= min(stop, real(t0) + span):
                 continue
             if t > t0 and i < len(news) and t >= news[i]:
                 continue
             mix.append(((a - real(t0)) // 2 * 2, k))
             end = max(end, b)
-        n = min(end, stop, real(t0) + SPAN) - real(t0)
+        n = min(end, stop, real(t0) + span) - real(t0)
         n = -(-n // 4) * 4
         at = max(0, t0 - lead(n))
         if not first and at < 1:
