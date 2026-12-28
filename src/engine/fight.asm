@@ -211,7 +211,7 @@
 .DEFINE S_REVACT    103                 ;   follow-ups (Yamazaki, Kyo,
 .DEFINE S_REVACT_LAST 106               ;   Shingo, Billy); dispatched as
                                         ;   ordinary ground specials
-.DEFINE S_EXT_LAST 121                  ; 107+ = imported extended
+.DEFINE S_EXT_LAST 125                  ; 107+ = imported extended
                                         ;   follow-ups (Blue Mary/Clark);
                                         ;   treated as specials by
                                         ;   HitOne/AI/survivor
@@ -291,7 +291,9 @@
 .DEFINE F_HITVX     54                  ; HitVelSet velocity saved at impact
 .DEFINE F_HITVY     56
 .DEFINE F_HOT       58                  ; ticks of live command input: PushHist
-.DEFINE F_MAX       59                  ; FUSION: MAX-mode timer (ticks left)
+.DEFINE F_MAX       59                  ; FUSION: MAX-mode timer (x4 ticks left)
+.DEFINE MAX_SUB     $5394               ; ...its divider, indexed by fofs
+.DEFINE HP_CRIT     33                  ; arcade: life < $11 of 103 (motor $024D80)
                                         ;   re-arms on an edge/press; CmdTry
                                         ;   early-outs at 0 (no scan while a
                                         ;   direction is just held)
@@ -434,6 +436,9 @@
 .DEFINE AP_FEET     $5318               ; hit in the air by a normal: lands up
 .DEFINE AP_WALL     $531A               ; hit body to body: the wall pushes back
 .DEFINE AP_FALL     $531C               ; special over in the air: just falls
+.DEFINE AM_RUN      $53A6               ; this move has connected and goes on:
+                                    ;   see HitBoxTest, DownedGateFar and
+                                    ;   HitModifiers
 .DEFINE AP_DX       $5380               ; scratch
 .DEFINE AP_OLD      $5382
 .DEFINE AP_SGN      $5384
@@ -768,8 +773,6 @@
 .DEFINE movehits    $5070              ; per-side same-move hit count
 .DEFINE lastsid     $50B2              ; per-side last runtime move sid
 .DEFINE ACHAIN      $50B8              ; per-side CJ air-chain hits left
-.DEFINE andykuuha   $5060              ; word: 0/1/2 Kuuha Dan hit state
-.DEFINE andykuut    $5064              ; word: state time of its first hit
 .DEFINE sdmaside    COMBO_BASE+$80    ; sprite-DMA arbiter for the current
                                         ;   vblank: 0 = free, 1 = only P1,
                                         ;   2 = only P2 (set when both sides
@@ -4914,12 +4917,12 @@ DrawBars:
     sta scr5
     sep #$20
     .ACCU 8
-    lda FP+F_HP                         ; green >50%, yellow >25%, else red
-    ldy #ATT_GRN.w
+    lda FP+F_HP                         ; green >50%, yellow, red = the DMs
+    ldy #ATT_GRN.w                      ;   are free (CG2_spend)
     cmp #101.b
     bcs +
     ldy #ATT_YEL.w
-    cmp #51.b
+    cmp #HP_CRIT.b
     bcs +
     ldy #ATT_RED.w
 +   sty scr6
@@ -4942,7 +4945,7 @@ DrawBars:
     cmp #101.b
     bcs +
     ldy #ATT_YEL.w
-    cmp #51.b
+    cmp #HP_CRIT.b
     bcs +
     ldy #ATT_RED.w
 +   tya
@@ -5530,10 +5533,10 @@ CDJ_keep:
 ++  sta FP+F_POWER,x
     sep #$20                            ; FUSION: entering the MAX burst state
     .ACCU 8                             ;   (sid 96) arms the MAX window:
-    lda FP+F_STATE,x                    ;   arcade 4 s = 240 quadros a 60 Hz
+    lda FP+F_STATE,x                    ;   arcade $4000 / $10 = 1024 ticks
     cmp #96.b
     bne +
-    lda #240.b
+    lda #255.b
     sta FP+F_MAX,x
 +   rep #$20
     .ACCU 16
@@ -6361,9 +6364,9 @@ AO_tstat_enter:
     beq +
 AO_tstat_launch:
     jsl SlamBounceFar                     ; X = victim, A16
-+   lda scr5
-    eor #FP2OFS.w                         ; back to the attacker
-    sta fofs
++   lda fofs                              ; (EnterState scratches scr5: the rest
+    eor #FP2OFS.w                         ;   of the frame's ops then ran on the
+    sta fofs                              ;   victim, with its Explod table)
 AO_out16:
     sep #$20
     .ACCU 8
@@ -6806,13 +6809,10 @@ CmdTryCancelCN:                         ; same, out of a command normal
     sep #$20
     .ACCU 8
     lda #1
-    bra CTC_set
-CmdTryCancel:                           ; X=fofs, F_HITDONE already checked
+    sta.w CB_CMDN
+CmdTryCancel:                           ; X=fofs, CancelGate set CB_CMDN
     sep #$20
     .ACCU 8
-    lda #0
-CTC_set:
-    sta.w CB_CMDN
     lda #1
     sta ct_cancel
     stz ct_super
@@ -7608,7 +7608,7 @@ TickFighter:
    rep #$20
     .ACCU 16
 .IFDEF PVSNESLIB
-    jsl CloseNormalTickFar
+    jsl ArcScriptTickFar
 .ENDIF
     rep #$20
     .ACCU 16
@@ -7639,6 +7639,11 @@ TickFighter:
     sta FP+F_PFX,x
 +   lda FP+F_MAX,x                        ; FUSION: MAX-mode window ticks down
     beq +
+    inc.w MAX_SUB,x
+    lda.w MAX_SUB,x
+    and #$03.b
+    bne +
+    lda FP+F_MAX,x
     dec a
     sta FP+F_MAX,x
     beq +
@@ -7810,6 +7815,7 @@ StateTab:
     ;   both fly under Physics and land through their TransTab rules.
     .dw StAirSpec, StAirSpec
     .dw StSpecial, StThrow, StSpecial      ; 119-121 CJ chainsaw phases
+    .dw StSpecial, StSpecial, StSpecial, StSpecial ; 122-125 Kyo, Choi
 
 StateRet:
     rep #$20
@@ -7839,9 +7845,8 @@ StateRet:
 BodySep:
     rep #$20
     .ACCU 16
-    lda FP+F_Y.w
-    ora FP+F_Y+FP2OFS.w
-    bne BS_exit                           ; airborne pass-through
+    jsl BodyAirFar                        ; airborne pass-through, but for the
+    bcs BS_exit                           ;   low hops of arcade moves
     lda FP+F_GRAB.w
     ora FP+F_GRAB+FP2OFS.w
     bne BS_exit                           ; throw/victim overlap is scripted
@@ -9158,7 +9163,8 @@ SJ_air:
     ; in the low-bank gap; no new AIR/CHR set and no MSU layout change.
     jmp AirBlowTry
 SJ_air_notblow:
-    ldx fofs
+    jsr CmdTry                            ; air commands (posture-A rows) and
+    ldx fofs                              ;   the fighter's own air throw
     lda FP+F_JOYPR,x
     and #(JOY_A|JOY_X).w                  ; strong punch/kick air throw, like
                                           ; the ground throw; weak remains a
@@ -9167,7 +9173,7 @@ SJ_air_notblow:
     jsr AirThrowTry
     bcc +
     jmp StateRet
-+   jsr CmdTry                            ; air commands (posture-A rows)
++
     ldx fofs
     lda FP+F_JOYPR,x
     and #(JOY_B|JOY_Y|JOY_A|JOY_X).w
@@ -9336,7 +9342,7 @@ StBackD:                                ; hop back; lands -> stand
 
 StCharge:                               ; FUSION sid 97: Extra-mode manual
     rep #$20                            ;   charge -- R+Y+B+X held fills the
-    .ACCU 16                            ;   meter ~5/tick; release or full
+    .ACCU 16                            ;   meter 8/tick; release or full
     ldx fofs                            ;   meter drops back to stand
     lda FP+F_JOY,x
     and #(JOY_R|JOY_Y|JOY_B|JOY_X).w
@@ -9344,7 +9350,7 @@ StCharge:                               ; FUSION sid 97: Extra-mode manual
     bne StChargeOut
     lda FP+F_POWER,x
     clc
-    adc #5
+    adc #8                              ; arcade: 1/128 of a stock per tick
     cmp #3000.w
     bcc +
     lda #3000.w
@@ -9376,23 +9382,13 @@ StSpecial:                              ; taunt + scripted specials (47-55):
     bra +
 SUPCANB:
     jsr CmdTrySuperCancel
-+   ldx fofs
-    lda FP+F_STATE,x                    ; FUSION: Extra dodge counter-attack
-    and #$00FF.w                        ;   -- pressing X (strong punch) while
-    cmp #95.w                           ;   sid 95 is live cancels into the
-    bne +                               ;   stand strong punch
-    lda FP+F_JOYPR,x
-    and #(JOY_X).w
-    beq +
-    lda #6
-    jmp SetState16
-+   ldx fofs
++   ldx fofs                            ; (the dodge attack is a follow-up of
+                                        ;   sid 69 in arc_script.asm)
     lda FP+F_STATE,x                    ; Yuri's forward roll (sid 95) applies
     and #$00FF.w                        ;   timed velocity through ActTab.
     cmp #95.w                           ; Preserve it until its time=23 stop.
     beq +
     jsr PinVXUnlessVelSet                ; VelSet-driven specials (ActTab op5)
-    jsr AirBlitzDive                     ; Ralf sid 54: source dive velocity
     jmp StateRet                        ;   own their F_VX too: Physics
 +   jmp StateRet                        ;   integrates it (FlagsTab bit12).
 
@@ -9587,28 +9583,13 @@ SD_stay:
 StWin:
     jmp StateRet
 
-GCancelTry:                             ; FUSION guard cancels: Y+B edge
+GCancelTry:                             ; FUSION guard cancels: Y+B or L
     rep #$20                            ;   -> guard-roll (back 94 / fwd 95),
-    .ACCU 16                            ;   X+A edge -> guard-blowback (67);
+    .ACCU 16                            ;   X+A or R -> guard-blowback (67);
     ldx fofs                            ;   both spend one full stock.
-    lda FP+F_JOYPR,x                    ;   Returns via EnterState+StateRet
-    and #(JOY_Y|JOY_B).w                ;   when it fires.
-    cmp #(JOY_Y|JOY_B).w
-    bne +
-    jsr HoldsBack                       ; holding back -> back roll
-    beq GC_fwd
-    lda #94
-    bra GCancelGo
-GC_fwd:
-    lda #95                             ; neutral/forward -> forward roll
-    bra GCancelGo
-+   lda FP+F_JOYPR,x
-    and #(JOY_X|JOY_A).w
-    cmp #(JOY_X|JOY_A).w
-    bne +
-    lda #67
-    bra GCancelGo
-+   rts                                 ; nothing held: caller continues
+    jsl GCancelAskFar                   ;   Returns via EnterState+StateRet
+    bne GCancelGo                       ;   when it fires.
+    rts
 GCancelGo:
     pha                                 ; target sid survives EnterState
     ldx fofs
@@ -9624,17 +9605,7 @@ GCancelGo:
     rep #$20                            ; EnterState returns with A=8; this
     .ACCU 16                            ;   path pushes/pops a 16-bit sid
     pla                                 ; A = target sid
-    cmp #94.w
-    bcc GC_done                         ; 67: blowback
-    cmp #96.w
-    bcs GC_done
-    ldx fofs
-    lda #14.w                           ; GC roll: no vulnerable startup
-    sta FP+F_INVUL,x
-    lda #4.w
-    sta FP+F_PFX,x
-    bra GC_done
-GC_done:
+    jsl ArcGuardCancelFar
     pla                               ; drop GCancelTry's return address --
     jmp StateRet                      ;   the state changed under the caller
 GC_fail:
@@ -9784,6 +9755,9 @@ DizzyBump:                              ; X = victim offset
     and #$00FF.w
     cmp #S_DIZZY.w
     beq DB_done
+    lda scr0
+    cmp #4.w                              ; the small hits of a long super
+    bcc DB_done                           ;   do not stun (arcade: 0)
     sep #$20
     .ACCU 8
     stz FUS_DIZZYT,x                      ; a hit ends the previous stun
@@ -10552,6 +10526,12 @@ HitOne:                                 ; X=attacker, Y=victim
     bcc HO_chksp
     cmp #39.b                             ; 99-60
     bcc HO_atkst
+    cmp #43.b                             ; 99-102: only a scripted move
+    bcs HO_chksp
+    lda.w $532E,x                         ;   (AM_PTR, AM_LINE)
+    ora.w $532F,x
+    ora.w $5332,x
+    bne HO_atkst
 HO_chksp:
     lda FP+F_STATE,x
     sec
@@ -10715,10 +10695,8 @@ HO_nochain:
 ++  rep #$20
     .ACCU 16
 +
-    lda FP+F_STATE,x
-    and #$00FF.w
-    asl a
-    sta scr4
+    jsl ArcLineFar                        ; x2: the state, or the contact's
+    sta scr4                              ;   own line (arc_script.asm)
     ; attack flags word: bit0 knockdown, bit1 low hit, b4-7 guard H/M/L/A,
     ; b8-10 animtype
     ldy #CH_FLAGS
@@ -10754,7 +10732,10 @@ HO_nochain:
 HO_twhiff:
     jmp HO_nohit
 HO_chkgrd:
-    jsr RevCheck                          ; armed parry takes priority over
+    jsl ArcRevFar                         ; arcade counter stance
+    bcc +
+        jmp HO_done
++   jsr RevCheck                          ; armed parry takes priority over
     beq +                                 ;   the regular guard check
         jmp HO_rev
 +   jsr GuardCheck
@@ -10835,8 +10816,7 @@ HO_apply:
     ldy #CH_DAMAGE
     ldx #boxp
     jsr CharPtr
-    ldy scr4
-    lda [boxp],y
+    jsl ArcDmgFar                         ; the line's, or the move's first
     sta scr0
     ; --- FUSION damage modifiers -----------------------------------------
     sep #$20
@@ -10912,8 +10892,7 @@ HM_dmg_done:
     ldx vofs
     jsr DizzyBump
 HO_dmg_done:
-    lda #75.w                            ; one award per contact (HitDone
-    ldx aofs                             ; prevents repeat hits in a state)
+    jsl ArcGainFar                       ; one award per contact
     jsr AddPower
     lda #38.w
     ldx vofs
@@ -10924,10 +10903,8 @@ HO_dmg_done:
     pla
     sta scr5
     ldx aofs                              ; ComboDraw's WriteStr clobbers scr4:
-    lda FP+F_STATE,x                      ;   rebuild the sid index from the
-    and #$00FF.w                          ;   attacker's state before the tables
-    asl a
-    sta scr4
+    jsl ArcLineFar                        ;   rebuild the HitDef line before
+    sta scr4                              ;   the tables
     ; knockback: HitVel records are 8 bytes/state = ground vx,vy + air vx,vy.
     ; x is a magnitude pushed away from the attacker; y keeps screen sign.
     ldy #CH_HITVEL
@@ -10958,7 +10935,10 @@ HO_dmg_done:
     sta scr0
     lda scr3
     sta scr1
-+   ldx vofs
++   ldx aofs
+    lda.w $5332,x                       ; AM_LINE: arcade moves push the way
+    bne HO_push_face                    ;   the attacker faces (back throws)
+    ldx vofs
     lda FP+F_X,x                        ; push away from the attacker's
     ldx aofs                            ;   position, not its facing: a
     cmp FP+F_X,x                        ;   crossup can leave the facing
@@ -11298,8 +11278,7 @@ HO_guard:                               ; blocked hit: chip, pushback, stun
     lda #1
     ++  sta FP+F_HP,x
 HO_gdmg_done:
-    lda #31.w
-    ldx aofs
+    jsl ArcGainFar
     jsr AddPower
     lda #19.w
     ldx vofs
@@ -12696,6 +12675,8 @@ AI_scan_throw:
     and #AI_F_THROW
     beq AI_scan_next
 AI_scan_range:
+    jsl AiProjBusyFar                   ; its last shot is still flying
+    bcs AI_scan_next
     lda AI_DIST
     cmp scr4
     bcc AI_scan_next
@@ -13802,8 +13783,8 @@ PH_gdmg_done:
     lda #19.w
     ldx scr6
     jsr AddPower
-    lda #31.w
     ldx scr2
+    jsl ArcGainMoveFar
     jsr AddPower
     ; pushback away along the shot's heading, like a light hit.  scr5 holds
     ; ATTR bit4 (firing facing), not VX: a pinned shot has VX zeroed.
@@ -14123,24 +14104,7 @@ TS_slot:
     jmp TS_next8
 +   rep #$20
     .ACCU 16
-    lda.w SPARKS+SPK_VX,x               ; px += vx>>8 (signed 8.8)
-    xba
-    and #$00FF.w
-    bit #$0080.w
-    beq +
-    ora #$FF00.w
-+   clc
-    adc.w SPARKS,x
-    sta.w SPARKS,x
-    lda.w SPARKS+SPK_VY,x               ; py += vy>>8 ; vy += ay
-    xba
-    and #$00FF.w
-    bit #$0080.w
-    beq +
-    ora #$FF00.w
-+   clc
-    adc.w SPARKS+2,x
-    sta.w SPARKS+2,x
+    jsl SparkMoveFar                    ; px += vx, py += vy (8.8)
     jsl SparkGravity                    ; explod gravity / ballistic projectile
 TS_no_gravity:
     sep #$20                            ; FUSION: projectile flag -> range
@@ -19091,44 +19055,9 @@ VoiceQueueReset:
 .ENDIF
 .ORGA $0D00
 .SECTION "TransDistGate" FORCE
-TransDistGate:
-    cmp #5.w                              ; A = kind (4 or 5)
-    bne TDG_dist
-    ldy #3
-    lda [sptr],y                          ; kind 5: pad mask that must be up
-    and FP+F_JOY,x
-    bne +
-    sec                                   ; released: fire the row
-    rts
-+   clc                                   ; still held: keep charging
-    rts
-TDG_dist:
-    ldy #3
-    lda [sptr],y                          ; arg = (first frame << 8) | dist
-    sta scr2
-    xba
-    and #$00FF.w
-    sta scr3                              ; first animation frame
-    lda FP+F_FRAME,x
-    cmp scr3
-    bcs +
-    clc
-    rts                                   ; still in the run startup
-+   lda fofs                              ; |opponent.x - self.x| in px
-    eor #FP2OFS.w
-    tax
-    lda FP+F_X,x
-    ldx fofs
-    sec
-    sbc FP+F_X,x
-    bpl +
-    eor #$FFFF.w
-    inc a
-+   xba
-    and #$00FF.w
-    sta scr3
-    jsl FscTransDistFar
-    rts                                   ; C=1: close enough to grab
+TransDistGate:                            ; bank 117 (arc_script.asm)
+    jsl ArcTransGateFar
+    rts                                   ; C=1: fire the row
 .ENDS
 
 ; CmdTryChain: same command matcher, but only accept the two follow-up sids
@@ -19169,6 +19098,9 @@ CTCH_no:
     .ACCU 16
     clc
     rts
+ArcChainFar:                            ; arc_script.asm listens for follow-ups
+    jsr CmdTryChain
+    rtl
 .ENDS
 
 ; TransLive: A(16) != 0 when the current state still has a live (kind 1-4)
@@ -19620,8 +19552,7 @@ PTS_first:
     lda FP+F_STATE,x
     and #$00FF.w
     sta scr2
-    asl a
-    clc
+    asl a                                 ; carry clear: sid < 128
     adc scr2
     asl a
     tay
@@ -19654,19 +19585,21 @@ PTS_first:
     lda #1.w
     sta.w RT_PROJFX2
 +   lda scr4
-    and #$F8.w
-    beq +
     lsr a
     lsr a
     lsr a
     sta.w RT_PROJREL
-+   lda scr3
+    lda scr3
     and #$00FF.w
     sta scr3
     lda scr5
     bne PTS_fire
     lda.w RT_PROJREL
+    beq +
+    cmp #31.w
     bne PTS_rel_have
+    rts                                   ; its script lets it go (AMO_SHOT)
++
     lda FP+F_NFR,x
     and #$00FF.w
     cmp #3.w
@@ -19755,6 +19688,15 @@ StAirSpecTail:
     jmp ClampX
 .ENDS
 
+; Object of a follow-up, for arc_script.asm.
+.BANK 50 SLOT 0
+.ORGA $0AD0
+.SECTION "ArcShotLow" FORCE
+ArcShotFar:
+    jsr ProjRepeat
+    rtl
+.ENDS
+
 ; Projectile hit pushback.  A tall/stationary pillar (Terry's Power
 ; Geyser, Geese's Raging Storm) holds the victim in place; the ordinary
 ; shot pushes 6 px/tick along its heading.  X = spark slot, Y = victim
@@ -19784,38 +19726,6 @@ PPH_zero:
     lda #0
     sta FP+F_VX,y
     rts
-.ENDS
-
-; Ralf's Air Blitz (sid 54): the source does VelSet x=10, y=15 on the dive
-; element (AnimElem 4, frame index 3).  The generic ActTab element row did
-; not survive into the runtime table, so the dive fell under gravity alone
-; (~0.44 px/tick) and looked far too slow.  Apply the source velocity once
-; the dive frame is on screen.  Lives in the free low-bank gap.
-.BANK 50 SLOT 0
-.ORGA $0FC8
-.SECTION "AirBlitzDive" FORCE
-AirBlitzDive:
-    rep #$20
-    .ACCU 16
-    ldx fofs
-    ; sid 54 is a shared special slot: Clark uses it for the Super
-    ; Argentine run, only Ralf has the Air Blitz (MUGEN state 455).
-    lda FP+F_CHAR,x
-    cmp #CharRalf.w
-    bne +
-    lda FP+F_STATE,x
-    and #$00FF.w
-    cmp #54.w
-    bne +
-    lda FP+F_FRAME,x
-    and #$00FF.w
-    cmp #3.w
-    bcc +
-    lda #$0A00.w                        ; x = 10 px/tick
-    sta FP+F_VX,x
-    lda #$0F00.w                        ; y = 15 px/tick
-    sta FP+F_VY,x
-+   rts
 .ENDS
 
 ; R in the air (air blowback).  Reuses sid 24's imported strong-air
@@ -20388,6 +20298,7 @@ DVF_done:
     ; ProjSpawn stores the guard mask before this call, so the launch tier
     ; (super/MAX) can be ORed in without being wiped.  The main Fight
     ; section is full, so both helpers live in this bank.
+    jsl LuckyWaveFar
     jsl ProjSparkTier
     rtl
 .ENDS
@@ -21294,118 +21205,6 @@ UploadIntroGirls:
 ; A close attack must face the opponent during its first few ticks.  A
 ; trade or a pinned overlap can leave a fighter turned away; idle turning
 ; ignores attack states, so the jab then swings through the opponent.
-; Andy's Kuuha Dan (runtime 48 weak / 49 strong) is a close-range two-hit
-; attack.  The first contact keeps the victim in hitstun and the second one
-; knocks down; a far first contact remains a single knockdown.  The source
-; resets MoveHit between active elements, which the native hit path cannot
-; express directly, so this routine clears F_HITDONE for the close case and
-; zeroes the first hit's pushback.  Called from HO_normalhit after the hit
-; velocity has been applied.
-AndyKuuhaHit:
-    rep #$20
-    .ACCU 16
-    ldx aofs
-    lda FP+F_CHAR,x
-    cmp #CharAndy.w
-    beq +
-    jmp AKH_clear
-+   lda FP+F_STATE,x
-    and #$00FF.w
-    cmp #48.w
-    beq AKH_state_ok
-    cmp #49.w
-    beq AKH_state_ok
-    jmp AKH_clear
-AKH_state_ok:
-    lda aofs                            ; 0/$40 -> word index 0/2
-    lsr a
-    lsr a
-    lsr a
-    lsr a
-    lsr a
-    sta scr1
-    ldy aofs
-    lda FP+F_STIME,y
-    sta scr0                            ; state time of this contact
-    ldx scr1
-    lda andykuuha,x
-    beq AKH_first
-    lda scr1
-    tax
-    lda andykuut,x
-    sta scr2                            ; stored first-hit time
-    lda scr0
-    sec
-    sbc scr2
-    cmp #9.w                            ; same move only within a few ticks
-    bcs AKH_first
-    ldx scr1
-    lda andykuuha,x
-    cmp #1.w
-    bne AKH_third
-    lda #2                              ; second contact: knockdown
-    sta andykuuha,x
-    lda scr5
-    ora #$0001.w
-    sta scr5
-    bra AKH_done
-AKH_third:
-    lda scr5                            ; already past the second: stay down
-    ora #$0001.w
-    sta scr5
-    bra AKH_done
-AKH_first:
-    lda #2                              ; default: single knockdown
-    sta andykuuha,x
-    lda scr1
-    tax
-    lda scr0
-    sta andykuut,x
-    lda scr5
-    ora #$0001.w
-    sta scr5
-    ldy vofs                            ; close?  <= 40 px between origins
-    lda FP+F_X,y
-    ldy aofs
-    sec
-    sbc FP+F_X,y
-    bpl +
-    eor #$FFFF.w
-    inc a
-+   cmp.w FSC_ANDY
-    bcs AKH_done
-    ldx scr1                            ; close: first hit does not down
-    lda #1
-    sta andykuuha,x
-    lda scr5
-    and #$FFFE.w
-    sta scr5
-    ldy vofs
-    lda #0
-    sta FP+F_VX,y                       ; keep the victim in the second box
-    ldx aofs
-    sep #$20
-    .ACCU 8
-    lda #0
-    sta FP+F_HITDONE,x                  ; MoveHitReset: allow the next contact
-    rep #$20
-    .ACCU 16
-    bra AKH_done
-AKH_clear:
-    lda aofs
-    lsr a
-    lsr a
-    lsr a
-    lsr a
-    lsr a
-    tax
-    lda #0
-    sta andykuuha,x
-AKH_done:
-    rep #$20
-    .ACCU 16
-    rts
-
 ; A special or super that lands five hits of the *same* move must knock
 ; the victim down on the fifth contact.  The count is keyed by the runtime
 ; state id and reset when a fresh combo starts or the move changes, so a
@@ -21474,7 +21273,6 @@ MHF_out8:
     rep #$20
     .ACCU 16
 MHF_done:
-    jsr AndyKuuhaHit
     rtl
 
 DrawIntroGirls:
@@ -24982,6 +24780,7 @@ OrderPortraits_End:
 ; (F_TBANK-addressed), so each gets a full window at ORGA $0000 in a bank
 ; whose low half is free, or a $8000 half-bank when the data fits in 32K.
 .IFDEF PVSNESLIB
+.BASE $C0                              ; banks < 64 are only whole there
 .BANK 1 SLOT 0
 .ORGA $8000
 .SECTION "SaisyuData" FORCE
@@ -25000,18 +24799,9 @@ OrderPortraits_End:
 .SECTION "TakumaData" FORCE
 .INCLUDE "gen_fight/takuma_spr.inc"
 .ENDS
-; Mature's second super makes the table larger than a 32 KiB half-bank.
-; It used to sit in the sound bank's tail (bank 55), but the full 8-voice
-; FFG HQ soundbank (2026-11-12) now fills bank 55 up to ~$E900.  Take
-; the tail of bank 59 instead: HeidernData and the ES quote strings grow
-; up from $0000 and may reach $B000 (tools/build_fight.py asserts both
-; sides).  .BASE $C0 makes the full 64 KiB file bank reachable at CPU $FB.
-.BASE $C0
-.BANK 59 SLOT 0
-.ORGA $B000                          ; = build_fight.MATURE_ORG
-.SECTION "MatureData" FORCE
-.INCLUDE "gen_fight/mature_spr.inc"
-.ENDS
+; MatureData travels in the packed pool (gen_fight/newchars_banks.inc);
+; HeidernData and the ES quote strings own bank 59 up to $B000
+; (build_fight.MATURE_ORG).
 .BASE $C0
 .BANK 25 SLOT 0
 .ORGA $8000

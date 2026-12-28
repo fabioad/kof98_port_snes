@@ -349,6 +349,9 @@ CMF_adv:
     lda ct_edir                         ; button and direction on the same
     and #$40.b                          ;   tick: the entry supplies both
     beq +
+    dey                                 ; ...but one press is not two of them
+    lda [sptr],y                        ;   (mashing: every element a button)
+    bne +
     dec ct_ei
     dec ct_ei
     jmp CMF_scan
@@ -442,12 +445,18 @@ SuperHoldFar:
     .ACCU 8
     lda #:CancelTab.b
     sta.b boxp+2
-    ldy #22.w
+    ldy #CT_TAIL.w
 SHF_l1:
     lda [boxp],y                        ; skip the command normals
-    iny
     cmp #$FF.b
-    bne SHF_l1
+    beq +
+    iny
+    iny
+    iny
+    iny
+    iny
+    bra SHF_l1
++   iny
 SHF_l2:
     lda [boxp],y                        ; skip the super-cancelable specials
     iny
@@ -501,6 +510,7 @@ TargetLifeFar:
     bit #$0080.w
     beq TLF_out
     ldx fofs
+    jsl ArcGrabMulFar
     lda FP+F_STATE,x
     and #$00FF.w
     cmp #S_SPECIAL.w

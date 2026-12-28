@@ -47,8 +47,10 @@ def character(name, tables):
     rules = []
     seen = set()
     for row in numbers(section(text, name + "CmdTab")):
-        if len(row) != 7 or row[-1] < 48 or row[-1] in SYSTEM:
+        # 128 on: follow-ups of a running move (arc_script.asm), not states
+        if len(row) != 7 or not 48 <= row[-1] < 128 or row[-1] in SYSTEM:
             continue
+        row = [*row[:3], row[3] & 0x7F, *row[4:]]   # bit7: one shot on the screen
         motion, held, forbidden, posture, distance, nstate, sid = row
         key = (sid, tuple(map(tuple, motions[motion]["elements"])), held, forbidden, posture)
         if key in seen:

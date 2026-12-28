@@ -42,10 +42,10 @@ class RalfVoiceRowsTests(unittest.TestCase):
         # shift when the parser discovers another sample, so only require the
         # op7 trigger at the original tick and a streamed-voice argument.
         expected = {
-            "ralfAct54": 0x80 | 7,    # Air Blitz
+            "ralfAct54": 0,           # Air Blitz (arcade timeline)
             "ralfAct75": 0x80 | 29,   # basic throw
-            "ralfAct85": 51,          # Galactica Phantom weak
-            "ralfAct86": 0x80 | 123,  # Galactica Phantom strong
+            "ralfAct85": 0x80 | 31,          # Galactica Phantom weak (arcade timeline)
+            "ralfAct86": 0x80 | 32,          # Galactica Phantom strong (arcade timeline)
             "ralfAct90": 0x80 | 100,  # win pose
         }
         for label, frame in expected.items():

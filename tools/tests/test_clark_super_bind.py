@@ -21,10 +21,14 @@ Run after a PVSnesLib build:
     python3 -m unittest tools.tests.test_clark_super_bind
 """
 import re
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from measured import measured  # noqa: E402
+
 GEN = ROOT / "build" / "gen_fight"
 CMD = ROOT / "assets" / "characters" / "Clark-KOF98" / "Clark_SNES.cmd"
 
@@ -77,6 +81,7 @@ class ClarkUltraArgentineTests(unittest.TestCase):
         self.assertIsNotNone(m, "strong Ultra Argentine rule not found")
         self.assertEqual(m.group(1), "3000")
 
+    @measured(("clark", 85))
     def test_generated_command_table_targets_starter(self):
         rows = rows_of(self.text, "clarkCmdTab")
         self.assertTrue(rows, "clarkCmdTab missing")

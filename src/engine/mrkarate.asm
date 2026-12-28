@@ -1036,9 +1036,6 @@ LightChainBufferFar:
     .ACCU 16
     .INDEX 16
     ldx fofs
-    lda FP+F_HITDONE,x
-    and #$00FF.w
-    beq LCB_out
     lda FP+F_STATE,x
     and #$00FF.w
     cmp #S_PUNCH.w
@@ -1093,9 +1090,8 @@ LCB_out:
     plp
     rtl
 
-; Hit-confirmed light chain: press after the hit (or during its hitstop),
-; never on whiff, and start no earlier than the arcade's ~17/19 frame gap.
-; F_STIME excludes hitstop; 6 is about 2 live frames after contact.
+; Light chain: a light normal may start another inside its arcade window,
+; on hit, on guard or on whiff.
 ; A16 = target normal sid, or 0; the caller enters it with SetState16.
 LightChainTryFar:
     php
@@ -1103,31 +1099,10 @@ LightChainTryFar:
     .ACCU 16
     .INDEX 16
     jsl LightChainBufferFar
+    jsl LightRowFar                     ; the arcade's own window ($7C bit 5)
     ldx fofs
-    lda FP+F_HITDONE,x
-    and #$00FF.w
+    cmp #0.w
     beq LCT_no
-    lda FP+F_STATE,x
-    and #$00FF.w
-    cmp #S_PUNCH.w
-    beq LCT_time
-    cmp #S_KICK.w
-    beq LCT_time
-    cmp #S_CPUNCH.w
-    beq LCT_time
-    cmp #S_CKICK.w
-    bne LCT_no
-LCT_time:
-    lda FP+F_STIME,x
-    cmp #6.w
-    bcc LCT_no
-    lda FP+F_CHAINAT,x
-    and #$00FF.w
-    beq LCT_ready
-    lda FP+F_STIME,x
-    cmp #9.w                            ; hitstop-buffered press: late end
-    bcs LCT_no
-LCT_ready:
     lda FP+F_CHAINP,x
     and #$00FF.w
     beq LCT_no
@@ -1239,12 +1214,16 @@ DownedGateFar:
 +   lda FP+F_STATE,x
     and #$00FF.w
     cmp #S_DOWN.w
-    bne DG_getup
-    lda.w AP_BNC,x
+    beq +
+    jmp DG_getup
++   lda.w AP_BNC,x
     bne DG_floor                          ; the floor bounce counts as lying
     lda FP+F_Y,x
     bne DG_down_air                       ; airborne: the normal juggle path
 DG_floor:
+    ldx aofs                              ; floored by this same move
+    lda.w AM_RUN,x
+    bne DG_otg_allow
     ; Grounded downed victim (y=0): a true OTG.  Iori's rush (87) and the
     ; Saku Tsumakushi pickup (88) must reach a body lying on the floor, or
     ; the arcade sequence (knock down -> pick up -> launch) can never run:
@@ -1275,6 +1254,8 @@ DG_otg_block:                             ; short branches past +127 bytes
     jmp DG_block
 DG_down_air:
     ldx aofs
+    lda.w AM_RUN,x
+    bne DG_otg_allow
     lda FP+F_CHAR,x
     cmp #CharCj.w
     bne DG_iori

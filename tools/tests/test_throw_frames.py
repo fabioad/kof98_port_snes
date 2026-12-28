@@ -181,8 +181,10 @@ class ReducedSetPlanTests(unittest.TestCase):
 
     def test_mature_starts_where_the_engine_puts_her(self):
         asm = (ROOT / "src/engine/fight.asm").read_text(errors="replace")
-        self.assertIn(f".ORGA ${bf.MATURE_ORG:04X}", next(
-            line for line in asm.splitlines() if "MATURE_ORG" in line))
+        self.assertNotIn(f".ORGA ${bf.MATURE_ORG:04X}", asm)   # packed pool now
+        pool = ROOT / "build/gen_fight/newchars_banks.inc"
+        if pool.exists():
+            self.assertEqual(1, pool.read_text().count('.SECTION "MatureData"'))
 
 
 if __name__ == "__main__":

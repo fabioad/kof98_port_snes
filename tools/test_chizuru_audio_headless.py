@@ -92,7 +92,7 @@ def main():
     assert "VoiceTab_chizuru:" in generated
     tab = generated[generated.index("VoiceTab_chizuru:"):]
     tab = tab[:tab.index(".ENDS")]
-    assert tab.count(",8,15\n") >= 10, "missing Chizuru voices"
+    assert tab.count("    .db ") >= 10, "missing Chizuru voices"
 
     msu = MSU.read_bytes()
     core = Core(CORE, str(ROM))

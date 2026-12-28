@@ -10,6 +10,10 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from measured import measured  # noqa: E402
+
 INC = ROOT / "build/gen_fight/billy_spr.inc"
 
 
@@ -58,6 +62,7 @@ class BillyMoveTests(unittest.TestCase):
             raise unittest.SkipTest("run tools/build_fight.py first")
         cls.text = INC.read_text()
 
+    @measured(("billy", 52))
     def test_kyoushuu_hishou_states(self):
         active = dw_table(self.text, "billyActiveTab")
         damage = dw_table(self.text, "billyDamageTab")
@@ -72,6 +77,7 @@ class BillyMoveTests(unittest.TestCase):
         self.assertEqual(flags[58] & 1, 0)
         self.assertEqual(flags[63] & 1, 0)
 
+    @measured(("billy", 52))
     def test_kyoushuu_hishou_chain(self):
         self.assertIn((61, 0, 0), trans_rows(self.text, 52))
         self.assertIn((61, 0, 0), trans_rows(self.text, 58))
@@ -82,6 +88,7 @@ class BillyMoveTests(unittest.TestCase):
         pos = db_block(self.text, "billyPos63")
         self.assertIn([0, 100], pos)
 
+    @measured(("billy", 54))
     def test_senpuu_kon_multi_hit(self):
         active = dw_table(self.text, "billyActiveTab")
         damage = dw_table(self.text, "billyDamageTab")
@@ -102,6 +109,7 @@ class BillyMoveTests(unittest.TestCase):
         self.assertIn((0, 0, 0), trans_rows(self.text, 54))
         self.assertIn((0, 0, 0), trans_rows(self.text, 59))
 
+    @measured(("billy", 50), ("billy", 51))
     def test_sansetsu_chuudan_follow_up(self):
         active = dw_table(self.text, "billyActiveTab")
         damage = dw_table(self.text, "billyDamageTab")

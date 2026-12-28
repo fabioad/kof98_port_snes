@@ -10,6 +10,10 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from measured import measured  # noqa: E402
+
 INC = ROOT / "build/gen_fight/mary_spr.inc"
 
 
@@ -62,6 +66,7 @@ class MaryGrabTests(unittest.TestCase):
             raise unittest.SkipTest("run tools/build_fight.py first")
         cls.text = INC.read_text()
 
+    @measured(("mary", 52))
     def test_goodnight_lunge_and_grab_window(self):
         pos = db_block(self.text, "maryPos52")
         self.assertIn([0, 10], pos)
@@ -76,6 +81,7 @@ class MaryGrabTests(unittest.TestCase):
         self.assertIn([0, 8], pos)
         self.assertIn([1, 8], pos)
 
+    @measured(("mary", 49), ("mary", 52))
     def test_grab_success_chains(self):
         start = self.text.index("maryTargetTab:")
         rows = [line.strip() for line in self.text[start:].splitlines()[1:]

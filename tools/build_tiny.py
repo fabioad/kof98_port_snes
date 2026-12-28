@@ -187,7 +187,7 @@ def pvs_slots() -> list[list[int]]:
     slots += [[b, 0, 0x8000] for b in range(27, 43)]
     slots += [[56, 0, 0x8000],
               [63, inc("daimon_spr.inc"), 65536 - inc("daimon_spr.inc")]]
-    slots += [[118, 0x6B86, 0x8000 - 0x6B86],
+    slots += [[118, 0x6E00, 0x8000 - 0x6E00],
               [120, 0x0E20, 0x71E0], [122, 0, 0x8000]]
     omega = (inc("omegarugal_meta.inc") + 0x1FF) & ~0xFF
     end01 = ((end_size("end01.chr") + 0xFF) & ~0xFF) + 0x100
@@ -730,22 +730,15 @@ def write_tiny_reflect() -> None:
 
 
 def write_tiny_voices() -> None:
-    """Add ROM voice entries for the 0.50 descriptors used without the .msu.
+    """Voice entries for the 0.50 descriptors.
 
-    Terry always runs his 0.50 copy, so his entry is repointed at that
-    descriptor and uses the ROM voice table (offset 0) in both modes.  The
-    other eight keep their 0.88 entries for the .msu path and gain a ROM
-    fallback entry for the 0.50 descriptors.
+    Every voice streams from the .msu, so a 0.50 descriptor shares the table
+    of its 0.88 copy (silent when the .msu is missing).  Terry always runs
+    his 0.50 copy: his entry is repointed.
     """
     text = (TRAD / "voices.inc").read_text()
-    old = ("    .dw CharTerry, VoiceTab_terry\n"
-           "    .db :VoiceTab_terry\n"
-           "    .dw VoiceOfs_terry\n"
-           "    .db :VoiceOfs_terry\n")
-    new = ("    .dw CharTerryTiny05, VoiceTab_terry\n"
-           "    .db :VoiceTab_terry\n"
-           "    .dw 0\n"
-           "    .db 0\n")
+    old = "    .dw CharTerry, VoiceTab_terry\n"
+    new = "    .dw CharTerryTiny05, VoiceTab_terry\n"
     if old not in text:
         raise ValueError("Terry voice entry not found")
     text = text.replace(old, new, 1)
@@ -755,8 +748,8 @@ def write_tiny_voices() -> None:
             continue
         extra.append(f"    .dw {LABEL[n]}Tiny05, VoiceTab_{n}\n"
                      f"    .db :VoiceTab_{n}\n"
-                     "    .dw 0\n"
-                     "    .db 0\n")
+                     f"    .dw VoiceTab_{n}\n"
+                     f"    .db :VoiceTab_{n}\n")
     term = "    .dw 0\n.ENDS"
     if term not in text:
         raise ValueError("VoicePtrTab terminator not found")

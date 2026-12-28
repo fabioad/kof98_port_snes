@@ -16,6 +16,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 import build_fight  # noqa: E402
 
 ROOT = Path(build_fight.ROOT)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from measured import measured  # noqa: E402
+
 SPR = ROOT / "build/gen_fight/mary_spr.inc"
 FIGHT = ROOT / "src/engine/fight.asm"
 
@@ -60,6 +63,7 @@ class MaryRecoveryTests(unittest.TestCase):
         self.assertEqual(self.cfg["state_vel"][107], (3.6, -5.4))
         self.assertEqual(self.cfg["state_vel"][108], (4.7, -7.5))
 
+    @measured(("mary", 54))
     def test_generated_transtab_has_the_recovery_rows(self):
         if not self.text:
             self.skipTest("generated tables not built")

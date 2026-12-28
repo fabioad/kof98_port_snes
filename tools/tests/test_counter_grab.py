@@ -10,6 +10,7 @@ import build_fight  # noqa: E402
 from build_fight import (CHARS, COUNTER_GRAB_POST_CAL, ROOT as ROOT_STR,
                          parse_cns, wire_counter_grabs)  # noqa: E402
 from calibration import projectiles  # noqa: E402
+from measured import measured  # noqa: E402
 
 # Characters whose ReversalDef has a p2stateno: a hit becomes a counter-grab.
 ROOT = Path(ROOT_STR)
@@ -159,6 +160,7 @@ class CounterGrabTests(unittest.TestCase):
         self.assertIn("sta scr0", body)
         self.assertIn("dec scr0", body)
 
+    @measured(("yamazaki", 48), ("kyo", 52), ("shingo", 54), ("billy", 48))
     def test_generated_revtab_rows_point_at_counter_slots(self):
         expected = {"yamazaki": 48, "kyo": 52, "shingo": 54, "billy": 48}
         for key, sid in expected.items():

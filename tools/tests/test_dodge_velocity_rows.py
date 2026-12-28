@@ -3,6 +3,10 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from measured import measured  # noqa: E402
+
 CHARS = ("clark", "andy", "benimaru", "daimon", "ralf")
 
 
@@ -23,6 +27,7 @@ def rows(path, label):
 
 
 class DodgeVelocityRowsTests(unittest.TestCase):
+    @measured(("clark", 94))
     def test_forward_and_back_rolls_move(self):
         for name in CHARS:
             path = os.path.join(ROOT, "build", "gen_fight",

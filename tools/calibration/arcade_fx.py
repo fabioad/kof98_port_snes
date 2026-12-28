@@ -26,6 +26,10 @@ ARCADE_FX[character][clip]:
                  already defines it
 """
 
+_SCREW = {"cels": (0, 2) * 4 + (4, 5, 6) * 6,
+          "ticks": {0: 3, 2: 3, 4: 4, 5: 4, 6: 4},
+          "size": {n: (52, 128) for n in (4, 5, 6)}, "center": True}
+
 # SVC Chaos.  Ken's Hadouken is Ryu's, cel for cel and colour for colour, so
 # he is a PROJECTILE_FX_ALIAS.  Sakura and Li-Fen are shorter: they get their
 # own copy of the clips, at the height of their hands, over the same pages.
@@ -65,14 +69,21 @@ ARCADE_FX = {
             "center": True, "sids": (106, 107, 108), "release": 1}},
     "terry": {
         1: {"char": "terry", "anim": "1e2"},
-        # Power Geyser: the rise, two cels of the full column, its break-up.
+        # Power Geyser and High Angle Geyser, the same pillar: the rise, two
+        # cels of the full column, its break-up.
         2: {"char": "terry", "anim": "0a7", "cels": (2, 3, 5, 8, 10, 12),
             "ticks": {2: 2, 3: 2, 5: 5, 8: 5, 10: 4, 12: 3},
             "size": {2: (72, 42), 3: (48, 84), 5: (44, 112), 8: (44, 112),
                      10: (46, 112), 12: (46, 112)},
-            "center": True, "sids": (85, 86, 87), "release": 6}},
+            "center": True, "sids": (85, 86, 87, 105, 111), "release": 6}},
     "andy": {1: {"char": "andy", "anim": "1e2"}},
-    "joe": {1: {"char": "joe", "anim": "082"}},
+    # Screw Upper: the small cyclone, then the 94x227 tornado reduced to what a
+    # page and a cell offset can hold.  Lilac in the DM, orange in the MAX
+    # (tools/import_joe_tornado.py).
+    "joe": {
+        1: {"char": "joe", "anim": "082"},
+        2: {"char": "joe", "anim": "0b8", **_SCREW, "sids": (106, 107)},
+        3: {"char": "joe", "anim": "0c0", **_SCREW}},
     # Ko'ou Ken and Haoh Shikou Ken, one palette per Kyokugen fighter.
     "ryo": {
         1: {"char": "ryo", "anim": "1e2"},
@@ -90,16 +101,35 @@ ARCADE_FX = {
     "kensou": {1: {"char": "kensou", "anim": "082"}},
     "chin": {1: {"char": "chin", "anim": "0a6", "height": 52}},
     "king": {1: {"char": "king", "anim": "084", "height": 56}},
-    "mai": {1: {"char": "mai", "anim": "082", "height": 56}},
-    "leona": {1: {"char": "leona", "anim": "09c", "height": 52}},
+    "mai": {1: {"char": "mai", "anim": "082", "height": 56},
+            3: {"char": "mai", "anim": "086", "cels": (1, 2, 4),    # Ryuuen Bu
+                "ticks": {1: 8, 2: 10, 4: 12}}},
+    "chris": {3: {"char": "chris", "anim": "1e2",           # Taiyou o Iru Honoo
+                  "cels": (3, 4, 5, 6, 7, 8), "height": 48}},
+    "leona": {
+        1: {"char": "leona", "anim": "09c", "height": 52},
+        3: {"char": "leona", "anim": "0ff"},            # Moon Slasher
+        4: {"char": "leona", "anim": "089"},            # Ground Saber
+        5: {"char": "leona", "anim": "0fe"},            # ...its second blade
+        6: {"char": "leona", "anim": "097"},            # X-Calibur
+        7: {"char": "leona", "anim": "0dc"},            # I-Slasher
+        8: {"char": "leona", "anim": "0fa"},            # V-Slasher
+        9: {"char": "leona", "anim": "0f7"}},           # Rebel Spark
     "heidern": {1: {"char": "heidern", "anim": "082"}},
     "rugal": {
         1: {"char": "rugal", "anim": "082"},            # Reppuken
-        3: {"char": "rugal", "anim": "089"}},           # Kaiser Wave
+        3: {"char": "rugal", "anim": "089"},            # Kaiser Wave
+        4: {"char": "rugal", "anim": "09c"},            # Dark Barrier
+        5: {"char": "rugal", "anim": "1f0"},            # Gravity Smash, charging
+        6: {"char": "rugal", "anim": "1f2"},            # ...and flying
+        7: {"char": "rugal", "anim": "1704"}},          # Eye Beam
     # Geese is not in KOF'98, but his Reppuken is the one Rugal copied.
     "geese": {1: {"char": "rugal", "anim": "082"}},
     "yamazaki": {1: {"char": "yamazaki", "anim": "091"}},
-    "lucky": {1: {"char": "lucky", "anim": "098", "height": 40}},
+    "lucky": {1: {"char": "lucky", "anim": "098", "height": 40},
+              3: {"char": "lucky", "anim": "0b5",           # Hell Bound
+                  "cels": (0, 1, 3), "ticks": {0: 14, 1: 10, 3: 8},
+                  "size": {0: (64, 120)}}},
     "heavyd": {1: {"char": "heavyd", "anim": "1e4",
                    "cels": (0, 1, 2, 3, 4, 5, 6), "center": True,
                    "height": 62}},
@@ -129,7 +159,13 @@ ARCADE_LOOP_CLIPS = {"ryo": (2,), "robert": (2,), "yuri": (2,), "takuma": (2,),
 
 # Extra clips picked by move: {fighter: {ProjTab row: clip}}.  Dr. Doom's are
 # in DOOM_PROJ_CLIPS (tools/build_fight.py), which also carries flags.
-ARCADE_CLIP_SIDS = {"rugal": {64: 3, 65: 3}}
+# Row + 128: the clip of a shot let go with mode bit 2 (`bola`, arc_script).
+ARCADE_CLIP_SIDS = {
+    "mai": {58: 3, 59: 3}, "chris": {111: 3}, "lucky": {88: 3, 89: 3, 103: 3},
+    "joe": {105: 3}, "rugal": {64: 3, 65: 3, 54: 4, 55: 4, 60: 5, 60 + 128: 6,
+                               61: 5, 61 + 128: 6, 82: 7},
+    "leona": {48: 3, 49: 3, 58: 4, 68: 4, 68 + 128: 5, 108: 6, 109: 6, 52: 6,
+              53: 6, 54: 7, 55: 7, 85: 8, 86: 8, 87: 9, 88: 9}}
 
 # Hit sparks, one 16-cell page each (SPARK_ANIMS order).  ``cels`` lists
 # (source cel, ticks); a cel needs two ticks to be drawn at all.

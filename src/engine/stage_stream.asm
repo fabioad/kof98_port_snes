@@ -109,9 +109,9 @@ StageLoadFar:
     sta.w SW_RR                         ; every pose is loaded below
     lda.l StageTab+10,x
     sta.w SW_PER
-    lda.l StageTab+14,x                 ; ROM banks 64-125 show whole at
-    and #$003F.w                        ;   $40-$7D, whichever half the
-    ora #$0040.w                        ;   linker picked
+    lda.l StageTab+14,x                 ; $40-$7D = ROM banks 64-125,
+    and #$00FF.w                        ;   $C0-$FF = 0-63: both show whole
+    ora #$0040.w                        ;   (build_stages.place fixes them)
     sta.w SW_BANK
     ; BG palettes 2-4 and 7
     sta.l $004364

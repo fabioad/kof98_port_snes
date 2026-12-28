@@ -29,6 +29,8 @@ from asset_paths import resolve as resolve_asset
 from sff import Sff, Sprite, snes_pal, tiles4bpp
 import arcade_combat
 import arcade_fx
+import arcade_moves
+import arcade_sounds
 import close_normals
 import fighter_scale
 import input_motions
@@ -2132,8 +2134,7 @@ POST_CAL_REACTIVATED = {
     # Clark's command grabs: 1205/1305 are the close-range attempts, while
     # 1210/1310/1420/1510 are the bind/life-add follow-ups.  The follow-ups
     # live in 98..111 so StVictimHeld/ThrowBind keep the victim attached.
-    "clark":    [(53, 1205, 1200), (55, 1305, 1200),
-                 (58, 1500, 1500), (99, 1210, 1210),
+    "clark":    [(58, 1500, 1500), (99, 1210, 1210),
                  (101, 1310, 1310), (107, 1420, 3011),
                  (108, 1510, 1510)],
     "leona":    [(58, 3250, 4020), (87, 3100, 3100),
@@ -3285,7 +3286,7 @@ if "kyo" in CHARS:
     _kyo.setdefault("act_extra", {})[1631] = [(4, 4, 816, 0)]
     _kyo["explod_override"] = dict(_kyo.get("explod_override", {}))
     _kyo["explod_override"][1631] = [
-        (3, "MagicBurst", 55, -90, 20, 0x2A),
+        (3, "MagicBurst", 55, -90, 20, 0x34),
         (3, "FlameRise", 45, -70, 18, 0x3E),
     ]
 
@@ -3958,6 +3959,9 @@ if "terry" in CHARS:
         # MAX Power Geyser keeps the stationary geyser clip; the native
         # super-projectile path gives it the five sequential contacts.
         87: (0x0000, 10, 0x02),
+        # High Angle Geyser ends on the same standing pillar (arcade object
+        # 185, box for box the Power Geyser's 167), not on a Power Wave.
+        105: (0x0000, 10, 0x02), 111: (0x0000, 10, 0x02),
         # Power Wave EX travels with the source helper 1070 speed (4 px).
         60: (0x0400, 14, 0x0A),
     })
@@ -4102,7 +4106,8 @@ if "andy" in CHARS:
             60: {"p1mugen": 1710},
         },
         "target_life_fix": {1715: -22},
-        "extra_trans": [
+        # One chain in the arcade tables (kof98_re/port_moves.py, ura).
+        "extra_trans": [] if arcade_moves.table("andy").get(57) else [
             (57, 103, 0, 0),
             (103, 104, 0, 0),
         ],
@@ -4695,6 +4700,8 @@ if "takuma" in CHARS:
     # The source helper 3005/3055 blast is attributed to every run/rush
     # root by projectile_rules; only the finisher sids (68/103) may fire it.
     _tak.setdefault("projs_drop", []).extend([58, 66, 88, 89, 98])
+    # Koho S: the fireball stayed behind the uppercut and crossed the rival.
+    _tak["projs_drop"].append(108)
     # The MAX finisher fires THREE Haoh Shikouken blasts (3023 spawns helper
     # 3055 on elements 3, 8 and 14).  The source projectile is a ground High
     # hit (ground.velocity 0, ground.hittime 17): only an AIRBORNE victim
@@ -5705,6 +5712,9 @@ if "orochishermie" in CHARS:
     _osh.setdefault("velset_sids", []).extend([50, 51])
     _osh.setdefault("act_extra", {}).update({
         1801: [(0, 26, 0, 0)], 1851: [(0, 26, 0, 0)],
+        # the three grabs only the port has took no life at all
+        1300: [(128 + 1, 3, -31, 0)], 3010: [(128 + 1, 3, -60, 0)],
+        3100: [(128 + 88, 3, -95, 0)],
     })
     # Stand y/a/b and air y/a/b in the package point at the wrong normal
     # animations; remap them to the physical-button states.
@@ -6010,7 +6020,10 @@ if "choi" in CHARS:
              "gvx": 11 * 256, "gvy": 0, "avx": 4 * 256, "avy": -9 * 256,
              "grvx": 11 * 256}
         for _s in _CHOI_DARTS})
-    _choi["slice_damage"].update({_s: 10 for _s in _CHOI_DARTS})
+    # 10 of 103 for the first dart, 9 for the ones after a turn.
+    for _s in _CHOI_DARTS:
+        _choi["slice_damage"][_s] = 19 if _s == 109 else 17
+        _choi["hitdef_override"][_s]["damage"] = _choi["slice_damage"][_s]
     # The hook rewrites these speeds; the rows keep StSpecial from pinning
     # F_VX and source_motion_rows from guessing at the source's ramps.
     _choi["state_vel"][109] = (9, -4)
@@ -7214,6 +7227,7 @@ if "benimaru" in CHARS:
         # ChangeState(AnimTime=0) row now has a runtime target.
         (58, 1501, 1501),
         (59, 1511, 1501),
+        (106, 1610, 1610),     # Benimaru Coleda: holds him up and shocks him
     ])
     _ben = POST_CAL_TWEAKS.setdefault("benimaru", {})
     # Enter 1501/1511 directly: the 1500/1510 intro is a forward hop that
@@ -7734,9 +7748,10 @@ _CATEGORY_A_FOLLOWUPS = {
     # 103-105 are the Snake Arms follow-ups and 106 must stay free for
     # the reversal counter slot, so keep the MAX Drill grab on 111.
     "yamazaki": [(111, 3151, 3151)],
-    # Mary: 3060 launcher -> 3065 multi-hit throw; 4000 air grab -> 4011
-    # slam (4010 is already wired at sid 111 by the reversal slots).
-    "mary":     [(104, 3065, 3061), (105, 4011, 4011)],
+    # Mary: 4000 air grab -> 4011 slam (4010 is already wired at sid 111 by
+    # the reversal slots).  3060 -> 3065 -> 3066 is one arcade-style script
+    # (tools/kof98_re/port_only.py).
+    "mary":     [(105, 4011, 4011)],
     # Geese MAX Rashomon: 3250 grab -> 3260 -> 3261 finisher.
     "geese":    [(103, 3260, 3260), (104, 3261, 3261)],
     # Krauser MAX Gigantic Cyclone: 3220 grab -> 3221 -> 3222.
@@ -7784,22 +7799,13 @@ if "yamazaki" in CHARS:
 
 if "mary" in CHARS:
     _mary = CHARS["mary"]
-    # 3060 is a launcher, not a throw in the source (no p2stateno), but the
-    # follow-up 3065 is a TargetBind/TargetLifeAdd multi-hit throw.  Bind the
-    # victim from the root so those rows have a target.
+    # 3060 -> 3065 -> 3066 runs as one script (tools/kof98_re/port_only.py);
+    # the rows on 87, 3060 and 3065 only keep the calibration profile valid.
     _mary.setdefault("hitdef_override", {})[87] = {
         "p2state": 76, "throw": 1, "damage": 0, "gdamage": 0}
     _mary.setdefault("target_life_fix", {})[3065] = -8   # four -50 hits
     _mary.setdefault("target_life_fix", {})[4011] = -30  # source -80/1500
-    # 3060's `animelemtime(6) > 0 && Vel Y + Pos Y >= 0` whiff exit is parsed
-    # as a landing row; the engine's screen Y is always >= 0, so it fired on
-    # entry and the launcher never reached its frame-8 attack box.  Let the
-    # clip play and recover through the default anim-end exit instead.
     _mary.setdefault("trans_drop", []).append((87, 1))
-    # The source's 10 px/tick dash starts at element 6 but the first Clsn1
-    # box only appears at element 9; at 10 px/tick Mary is already past the
-    # opponent by then.  Slow it to 2 px/tick so the launcher meets the
-    # victim at both point-blank and mid range.
     _mary.setdefault("act_override", {})[3060] = [(5, 5, 2, 0)]
     # 4010 falls back to 4011 through a `Pos Y > 20` trigger the generic
     # landing parser does not recognize; exit on the animation end instead.
@@ -8058,28 +8064,41 @@ if "clark" in CHARS:
         (87, 3050, 3000),             # Ultra Argentine MAX root
         (88, 3100, 3100),             # Running Three weak root
         (66, 3110, 3110),             # Running Three throw animation
-        (62, 3105, 3105),             # Running Three grab attempt
-        (64, 3155, 3105),             # MAX Running Three grab attempt
+        (64, 3160, 3110),             # MAX Running Three, 1st slam run
+        (62, 3161, 3161),             # ...2nd
+        (65, 3162, 3161),             # ...3rd
         (60, 3111, 3111),             # Running Three finisher
         (112, 1600, 1600),            # Flashing Elbow run
         (113, 1605, 1605),            # Flashing Elbow attack
         (114, 1606, 1606),            # Flashing Elbow recovery
+        (118, 1511, 1511),            # Super Argentine: caught on the shoulders
+        (119, 1512, 1512),            # ...and thrown down
+        (120, 1311, 1311),            # Arabian Backbreaker: last roll
     ])
     _clark.setdefault("hitdef_override", {})
     # MAX Ultra Argentine: reuse the already-ported 3010-3016 Ultra
     # Argentine chain instead of adding the eight-state 3060-3067 copy.
     _clark["hitdef_override"][87] = {"p1mugen": 3010}
     _clark.setdefault("slice_damage", {}).update({56: 30, 57: 30})
-    # MAX Running Three: 3155's grab redirects to the same 3110 throw used
-    # by the weak/strong versions, avoiding the 3160-3163 duplicate chain.
-    _clark["hitdef_override"][64] = {"p1mugen": 3110}
-    # The source's strong Running Three command points at the throw
-    # animation 3110 (no HitDef).  Route it through the 3105 grab attempt.
-    _clark["cmd_remap"] = {3110: 3105}
+    # The proximity states 3100/3150 grab by themselves: going through the
+    # 3105/3155 attempts replayed the startup and charged a second stock.
+    for _s, _p in ((88, 3110), (86, 3160)):
+        _clark["hitdef_override"][_s] = {
+            "p1mugen": _p, "p2state": 76, "throw": 1, "active": 1}
+    _clark["cmd_remap"] = {3110: 3100, 3105: 3100, 3155: 3150}
+    _clark.setdefault("trans_drop", []).extend([(88, 4), (86, 4)])
     # The source's SUPER_X (double-HCB + x) is identical to the Ultra
     # Argentine weak command.  Give the Running Three MAX its own input
     # (double-HCF + C) so both supers remain selectable.
     _clark["cmd_disable"] = {"SUPER_X"}
+    # Flashing Elbow: 236 + punch while the grab ends, as in the arcade.  The
+    # victim stays bound until the elbow lands (TransTab kind 5, low nibble
+    # set: first frame that listens in the high byte).
+    _clark["grab_follow"] = "236+A/C"
+    POST_CAL_TWEAKS.setdefault("clark", {}).setdefault("anims", {})[107] = 1420
+    _clark.setdefault("act_extra", {}).update({
+        1420: [(8, 4, 77, 0)], 1512: [(3, 4, 77, 0)], 1112: [(3, 4, 77, 0)],
+        1311: [(2, 4, 77, 0)], 1605: [(9, 3, -8, 0)], 1606: [(0, 4, 77, 0)]})
     _clark["cmd_extra"] = [{
         "name": "MAX_RUN3",
         "label": "RUNNING THREE MAX",
@@ -8088,23 +8107,14 @@ if "clark" in CHARS:
         "time": 25,
         "elems": [(8, 0), (10, 0), (2, 0), (6, 0), (4, 0),
                   (8, 0), (10, 0), (2, 0), (6, 0), (4, 0), (0, 16)],
-    }, {
-        # The source only reaches 1600 as an optional follow-up, which
-        # whiffs after a knockdown (the 1605 HitDef refuses a lying victim).
-        # Give it a direct QCF+C input so the elbow is usable and testable.
-        "name": "FLASH_ELBOW",
-        "label": "FLASHING ELBOW",
-        "state": 1600,
-        "posture": 3,
-        "time": 18,
-        "elems": [(2, 0), (6, 0), (4, 0), (0, 16)],
     }]
     # 3110 exits on `Vel Y > 0 && Pos Y >= 0`, which the landing parser
     # does not represent; hand the throw to the 3111 finisher on anim end.
-    # 1420 (Frankensteiner) and 1510 (Napalm Stretch) lead into the source's
-    # Flashing Elbow follow-up; 1512 is not wired, so start it on 1510 end.
     _clark.setdefault("extra_trans", []).extend([
-        (66, 60, 0, 0), (107, 112, 0, 0), (108, 112, 0, 0)])
+        (66, 60, 0, 0), (108, 118, 0, 0), (118, 119, 0, 0), (101, 120, 0, 0),
+        (107, 112, 5, 0x0701), (119, 112, 5, 0x0201), (63, 112, 5, 0x0101),
+        (120, 112, 5, 0x0101),
+        (64, 62, 0, 0), (62, 65, 0, 0), (65, 60, 0, 0), (65, 60, 1, 0)])
     # Running Three lifts the bound victim with Clark's own -8 px/tick
     # jump; the victim then rides the TargetBind above the 224-line field
     # and its OAM Y wraps.  Keep a small hop but cap it at -2 px/tick.
@@ -8114,7 +8124,11 @@ if "clark" in CHARS:
         # The finisher 3111/3161 repeats the -8 px/tick launch at element
         # 24; only the vertical row is replaced so the source x dashes stay.
         3111: [(23, 15, (-8) & 0xFF, 0)],
-        3161: [(23, 15, (-8) & 0xFF, 0)],
+        # 3171 is another fighter's thrown pose: here he is still held.
+        3161: [(0, 4, 76, 0), (23, 15, (-8) & 0xFF, 0)],
+        3162: [(0, 4, 76, 0), (23, 15, (-8) & 0xFF, 0)],
+        1510: [], 1511: [(0, 3, -20, 0)], 1512: [(2, 3, -20, 0)],
+        1311: [(0, 3, -20, 0)],
     })
 
 # ---------------------------------------------------------------------------
@@ -8349,6 +8363,24 @@ _late_life("clark", {1111: -24})
 # 103..111 held window).
 _tweak("clark", "hitdef_override", {
     50: {"active": 1, "p2state": 76, "throw": 1, "p1mugen": 1111}})
+
+
+def _grab_direct(name, rows):
+    """{sid: attacker state}: the arcade tries the grab once.  The source
+    goes through a second attempt state, which replayed the whole startup."""
+    _tweak(name, "hitdef_override", {
+        s: {"active": 1, "p2state": 76, "throw": 1, "p1mugen": p}
+        for s, p in rows.items()})
+    if name in CHARS:
+        _tw = POST_CAL_TWEAKS.setdefault(name, {})
+        _tw["trans_drop"] = list(_tw.get("trans_drop", ())) + [(s, 4) for s in rows]
+
+
+# Clark, by what the arcade plays: Arabian Backbreaker = the rolling cradle
+# (1310), Super Argentine = 1510, Napalm Stretch = the 1111 slam.
+_grab_direct("clark", {52: 1310, 53: 1510, 54: 1510, 58: 1111})
+_grab_direct("takuma", {54: 1320, 55: 1320})
+_grab_direct("mary", {52: 3005})        # Back Drop, not the M. Typhoon entry
 _tweak("clark", "air_box_patch_frames", {
     1100: {f: [(0, -112, 70, 0)] for f in range(5)}})
 
@@ -9178,19 +9210,6 @@ if "kensou" in CHARS:
     _ken.setdefault("extra_trans", []).extend([
         (58, 104, 0, 0), (104, 17, 1, 0),
         (59, 105, 0, 0), (105, 17, 1, 0),
-    ])
-
-if "king" in CHARS:
-    POST_CAL_REACTIVATED.setdefault("king", []).extend([
-        (118, 3510, 3510),     # Illusion Dance: final jump kick
-    ])
-    _king2 = POST_CAL_TWEAKS.setdefault("king", {})
-    # The source 3510 HitDef is `damage = 0, 0` with `fall = 1`: the DM's
-    # damage is all in the 3500 flurry (5 x 14), the finisher only knocks
-    # down.  Keep DamageTab 0 (source) and let the fall flag ride.
-    _king2.setdefault("velset_sids", []).extend([118])
-    _king2.setdefault("extra_trans", []).extend([
-        (87, 118, 0, 0), (118, 17, 1, 0),
     ])
 
 # --- Jason / Lucia / John: projectiles leave at arm height -----------------
@@ -10746,6 +10765,11 @@ def parse_cns(path, coord_scale=1, damage_scale=1, char=None, char_scale=1.0,
                         # streamed voice id instead of dropping it
                         snds.setdefault(state, []).append((trig, pair))
             elif ctype == "palfx":
+                # `PrevStateNo >= 1000`: the package flashes only on a super
+                # cancel, which the row cannot test (King's supers).
+                if arcade_moves.table(char) and any(
+                        "prevstateno" in x.lower() for x in trig):
+                    continue
                 # color flash on the fast/EX moves: op8 arg = flash ticks
                 tparam = ctrl.get("time", "20").split(",")[0]
                 acts.setdefault(state, []).append(
@@ -10835,6 +10859,9 @@ def parse_cns(path, coord_scale=1, damage_scale=1, char=None, char_scale=1.0,
                 if label is None:
                     label = EXPLOD_ANIM.get(int(m.group(2)))
                 if label is None:
+                    continue
+                # The burst is a flat grey disc and the arcade has none.
+                if label == "MagicBurst" and arcade_moves.table(char):
                     continue
 
                 def pair(key, scale=1.0):
@@ -11526,7 +11553,7 @@ ARCADE_COMMANDS = {
     "daimon": [(_HCB2, _p(85, 85, 87)), (_HCF2, _k(89, 89, 88))],
     "terry": [(_QCF2, _k(105))],
     "andy": [(_PG, _k(64, 65, 66))],
-    "joe": [(_QCFHCB, _p(108, 108, 87)), (_QCF2, _p(107, 107, 112)),
+    "joe": [(_QCFHCB, _p(108, 108, 87)), (_QCF2, _p(107, 107, 105)),
             (_QCF2, _k(110))],
     "ryo": [(_QCFHCB, _p(88, 88, 111)), (_QCF2, _p(103))],
     "robert": [(_FHCF, _p(109, 110, 111))],
@@ -11535,7 +11562,7 @@ ARCADE_COMMANDS = {
     "leona": [(_QCFHCB, _p(85, 86), 4), (_QCF2, _p(59)),
               (_QCBHCF, _k(87, 88))],
     "ralf": [(_QCFHCB, _p(85, 86, 59)), (_QCF2, _p(89, 58, 60))],
-    "clark": [(_HCF2, _k(88, 62, 86))],
+    "clark": [(_HCF2, _k(88, 88, 86))],
     "athena": [(_HCB2, _p(85, 85, 88)),
                (_QCF2, _k(87), 4)],     # air Phoenix Fang Arrow (B/D)
     "kensou": [(_QCF2, _p(110, 110, 50)), (_QCB2, _p(109, 109, 48))],
@@ -12479,6 +12506,12 @@ def build_command_list(name, cfg, button_rows, rules, cmddefs, max_sids=()):
             }
             label = fallback.get(sid, CMD_CATEGORIES[cat][1])
         label = cfg.get("cmd_labels", {}).get(sid, label)
+        if sid >= 48 and sid not in (67, 69, 74, 94, 95, 96, 97):
+            label = arcade_moves.title(name, sid) or label
+            cat = {"max": CMD_CAT_MAX, "super": CMD_CAT_SUPER,
+                   "throw": CMD_CAT_THROW, "command": CMD_CAT_COMMAND,
+                   "special": CMD_CAT_SPECIAL}.get(
+                       arcade_moves.kind(name, sid), cat)
         # CPU-only helper commands ("AI Zoning", "AI Max Super", ...) are
         # duplicates of real moves for the bot; keep them out of the player
         # command list.
@@ -14291,7 +14324,46 @@ def _shift_palette(pal, degrees=140):
     return out
 
 
-def _oam_cap_cells(name, key, cells, tiles, max_cells=64):
+# Poses whose effect alone fills the OBJ page: {char: groups}.  The body is
+# kept whole and only the effect gives way.
+BODY_FIRST = {"billy": {2500}}          # Dai Senpuu, the fan of staffs
+
+
+def body_first(sprite, pal):
+    """Mask of the body pixels (neither red staff nor black outline).
+
+    Also clears the outline strokes that surround no drawn pixel: the source
+    fan leaves a tangle of them that costs a cell each.
+    """
+    w, h, pix = sprite.w, sprite.h, bytearray(sprite.pix)
+    black = [max(c[:3]) < 20 for c in pal]
+    red = [not k and c[0] > 3.5 * c[1] and c[0] > 2 * c[2]
+           for c, k in zip(pal, black)]
+    solid = bytearray(1 if c and not black[c] else 0 for c in pix)
+    for y in range(h):
+        for x in range(w):
+            i = y * w + x
+            if pix[i] and black[pix[i]] and not any(
+                    any(solid[yy * w + max(0, x - 1):yy * w + min(w, x + 2)])
+                    for yy in range(max(0, y - 1), min(h, y + 2))):
+                pix[i] = 0
+    sprite.pix = bytes(pix)
+    return bytes(1 if c and not black[c] and not red[c] else 0 for c in pix)
+
+
+def _opaque(t):
+    """Opaque pixels of planar 4bpp tile data.  Counting non-zero bytes
+    instead made flat colours (one bitplane set) look almost empty, so the
+    page limits threw away the solid core of flashes and clothes first."""
+    n = 0
+    for o in range(0, len(t), 32):
+        a = int.from_bytes(t[o:o + 16], "little")
+        a |= int.from_bytes(t[o + 16:o + 32], "little")
+        n += ((a | a >> 8) & 0x00FF00FF00FF00FF00FF00FF00FF00FF).bit_count()
+    return n
+
+
+def _oam_cap_cells(name, key, cells, tiles, max_cells=64, first=()):
     """Keep at most max_cells OAM cells (64 normally; whole-region poses
     may use a few more of the 128 hardware sprite entries)."""
     if len(cells) <= max_cells:
@@ -14299,7 +14371,9 @@ def _oam_cap_cells(name, key, cells, tiles, max_cells=64):
     if os.environ.get("KOF_OAM_TRUNCATE") != "1":
         raise SystemExit(
             f"{name} {key}: {len(cells)} OBJ cells exceed {max_cells}")
-    coverage = [sum(1 for b in t if b) for t in tiles]
+    coverage = [_opaque(t) + 1000 * any(
+                    t[q * 32:(q + 1) * 32] in first for q in range(4))
+                for t in tiles]
     keep = sorted(sorted(range(len(cells)),
                          key=lambda i: (-coverage[i], i))[:max_cells])
     ART_LOSS.append({'character': name, 'sprite': list(key),
@@ -14827,6 +14901,23 @@ def build_char(name, cfg, global_pal=None):
     if bank_map:
         for sprite in sff.sprites:
             sprite.palidx = bank_map.get(sprite.palidx, sprite.palidx)
+    if name == "takuma":
+        # The Tengu-mask cels (Kyokugen Koho) were drawn for the Mr. Karate
+        # palette, whose gi ramp sits two entries further (10-14 instead of
+        # 8-12): on Takuma's own bank the shadows came out orange.
+        _gi = bytes.maketrans(bytes(range(8, 15)),
+                              bytes([8, 8, 8, 9, 10, 11, 12]))
+        for sprite in sff.sprites:
+            if ((sprite.group == 3300 and sprite.number >= 4)
+                    or sprite.group in (1600, 3350)) and sprite.pix:
+                sprite.pix = bytes(sprite.pix).translate(_gi)
+    if name == "leona":
+        # The arcade's somersault and landing cels only exist in the sheet
+        # as Orochi Leona, whose red hair sits at 29-31 instead of 13-15.
+        _hair = bytes.maketrans(bytes((29, 30, 31)), bytes((13, 14, 15)))
+        for sprite in sff.sprites:
+            if sprite.group == 3153 and sprite.number in (9, 11, 12, 13):
+                sprite.pix = bytes(sprite.pix).translate(_hair)
     air = parse_air(asset_path(cfg["air"]))
     if name == "yuri":
         # A few imported cels carry one-pixel detached specks (seen on the
@@ -15237,6 +15328,12 @@ def build_char(name, cfg, global_pal=None):
         else:
             cfg[_key] = _value
 
+    # Arcade moves the package never had (tools/arcade_moves.py).
+    arcade_moves.wire(name, cfg, anims, (
+        PROJECTILE_ALT_SIDS, PROJECTILE_TORSO_SIDS, PROJECTILE_X_OFFSET,
+        PROJECTILE_STUN, PROJECTILE_KNOCKDOWN, PROJECTILE_RELEASE,
+        UMFE_SPECIAL_GUARD, UMFE_SPECIAL_LIGHT_PUSH, SPECIAL_LAUNCH_LONG))
+
     # Late grab/state tables for the follow-ups reactivated above.  The first
     # pass ran before POST_CAL_TWEAKS, so re-apply the entries that were
     # collected through _late_life/_late_act.
@@ -15503,6 +15600,7 @@ def build_char(name, cfg, global_pal=None):
     for _x in MAX_SIDS_EXTRA.get(name, ()):
         if _x in cfg.get("moves", {}):
             _max_sids.add(_x)
+    _max_sids = arcade_moves.max_sids(name, _max_sids)
     cfg["_max_sids"] = _max_sids
     MAX_MASKS[name] = max_sid_mask(_max_sids)
 
@@ -15753,6 +15851,11 @@ def build_char(name, cfg, global_pal=None):
             air[_danim] = donor_air[_danim]
             anims[_sid] = _danim
             donor_keys.update((g, n) for g, n, *_ in donor_air[_danim][0])
+
+    # Specials measured in the arcade ROM play their own timeline
+    # (tools/arcade_moves.py, src/engine/arc_script.asm).
+    arcade_moves.inject(name, cfg, air, anims, cfg.setdefault("slices", {}),
+                        projs)
 
     wanted = set()
     anim_tables = {}
@@ -16785,6 +16888,15 @@ def build_char(name, cfg, global_pal=None):
                                    (global_pal[j][ch] - color[ch]) ** 2
                                    for ch in range(3)))
         final_remap[key] = remap
+        body = None
+        body_tiles = set()      # 8x8 tiles that hold part of the body
+        if key[0] in BODY_FIRST.get(name, ()) and len(srcpal) > 1 \
+                and key not in synthetic and key not in baked_cels:
+            body = body_first(s, srcpal)
+
+        def weight(qt):
+            return _opaque(qt) + 1000 * (qt in body_tiles)
+
         # 16x16 cells; emit 4 tiles per non-empty cell
         cols = (s.w + CELL - 1) // CELL
         rows = (s.h + CELL - 1) // CELL
@@ -16813,6 +16925,12 @@ def build_char(name, cfg, global_pal=None):
                         if sx < s.w:
                             block[yy * CELL + xx] = remap[s.pix[sy * s.w + sx]]
                 t, _, _ = tiles4bpp(block, CELL, CELL)
+                for q in range(4) if body else ():
+                    x0, y0 = cx * CELL + q % 2 * 8, cy * CELL + q // 2 * 8
+                    if sum(sum(body[yy * s.w + x0:
+                                    yy * s.w + max(x0, min(x0 + 8, s.w))])
+                           for yy in range(y0, min(y0 + 8, s.h))) > 1:
+                        body_tiles.add(t[q * 32:(q + 1) * 32])
                 cells.append((cx * CELL - s.ax, cy * CELL - s.ay, 0))
                 cell_tiles.append(t)
         # Cell dx/dy are signed bytes and dy+15 must also fit; sprites whose
@@ -16833,14 +16951,16 @@ def build_char(name, cfg, global_pal=None):
                 cells = [(dx + sx, dy + sy, 0) for dx, dy, _ in cells]
             spr_shift[key] = (sx, sy)
         cells, cell_tiles = _oam_cap_cells(
-            name, key, cells, cell_tiles, 96 if _big_page else 64)
+            name, key, cells, cell_tiles, 96 if _big_page else 64,
+            body_tiles)
         # Dedup identical 16x16 cells. A ping-pong OBJ page is 96 tiles:
         # each unique 16x16 cell costs a fixed 4-tile quad slot (24 slots),
         # while 8x8 sub-cells cost a single tile in any free slot. Sprites
         # needing more than 24 unique big cells split their least-covered
         # cells into non-empty 8x8 quadrants until the page fits; the meta
         # tile word's bit15 marks an 8x8 cell.
-        cov = [sum(1 for b in t if b) for t in cell_tiles]
+        cov = [sum(weight(t[q * 32:(q + 1) * 32]) for q in range(4))
+               for t in cell_tiles]
         if _big_page:
             # 256-tile page = 64 aligned 16x16 quads.  The flag is set only
             # for poses whose cell grid fits 64 cells and needs no splitting.
@@ -16875,7 +16995,7 @@ def build_char(name, cfg, global_pal=None):
                 if cand and nc <= 64:
                     big[min(cand, key=lambda i: (cov[i], i))] = False
                     continue
-                parts = [(i, q, sum(1 for b in qt if b))
+                parts = [(i, q, weight(qt))
                          for i in range(len(cells))
                          for q, qt in quad_parts(i)]
                 if not parts:
@@ -16892,7 +17012,7 @@ def build_char(name, cfg, global_pal=None):
                 cost, nb, nc = footprint()
                 if cost <= 96:
                     break
-                parts = [(i, q, sum(1 for b in qt if b))
+                parts = [(i, q, weight(qt))
                          for i in range(len(cells))
                          for q, qt in quad_parts(i)]
                 if not parts:
@@ -16941,7 +17061,7 @@ def build_char(name, cfg, global_pal=None):
                 # No promotion fits: free a tile by dropping the least
                 # covered quadrant, then retry (the cell cap still needs to
                 # be met, so dropping one cell is unavoidable here).
-                parts = [(i, q, sum(1 for b in qt if b))
+                parts = [(i, q, weight(qt))
                          for i in range(len(cells))
                          for q, qt in quad_parts(i)]
                 if parts:
@@ -17056,7 +17176,7 @@ def build_char(name, cfg, global_pal=None):
                 if not b:
                     for _, qt in quad_parts(i):
                         small_cov[qt] = max(
-                            small_cov.get(qt, 0), sum(1 for x in qt if x))
+                            small_cov.get(qt, 0), _opaque(qt))
             for qt, _ in sorted(small_cov.items(),
                                 key=lambda kv: (-kv[1], kv[0])):
                 small_idx[qt] = next(free_it)
@@ -17125,9 +17245,8 @@ def build_char(name, cfg, global_pal=None):
                 base = ti & 0x7fff
                 return ((base,) if ti & 0x8000 else
                         (base, base + 1, base + 16, base + 17))
-            coverage = [sum(1 for ti in _span(c[2])
-                            for b in packed[ti * 32:(ti + 1) * 32] if b)
-                        for c in cells]
+            coverage = [sum(_opaque(packed[ti * 32:(ti + 1) * 32])
+                            for ti in _span(c[2])) for c in cells]
             keep = sorted(sorted(range(len(cells)),
                                  key=lambda i: (-coverage[i], i))[:64])
             ART_LOSS.append({'character': name, 'sprite': list(key),
@@ -17475,6 +17594,13 @@ def build_char(name, cfg, global_pal=None):
             ticks = max(frame[4], need)
             adjusted.append((*frame[:4], min(255, ticks), *frame[5:]))
         anim_tables[sid] = (adjusted, loopstart)
+    arcade_moves.rebuild(
+        cfg, anim_tables, spr_ids, spr_upload_bytes, upload_budget,
+        lambda fr: scale_air_frames_xy(scale_air_frames(fr, coord_scale),
+                                       char_scale_x, char_scale_y))
+    release_override.update(arcade_moves.releases(cfg, projs))
+    arcade_moves.tune_projs(name, cfg, projs)
+    cfg["_arc_projs"] = set(projs)
 
     # Victim poses of every state that holds one, on the final ticks.
     held_poses = {}                 # sid -> [(tick, element, offset, cel)]
@@ -17743,12 +17869,30 @@ def build_char(name, cfg, global_pal=None):
         proj_chr = bytes([0])
         proj_frames = [(1, [])]
     inc.append(f"{name}SprOfs:\n")
-    ofs = 0
-    for meta in spr_meta:
-        inc.append(f"    .dw {name}SprData+{ofs}\n")
-        ofs += len(meta)
+    # Cels with the same cells and the same tiles share one record; ids nothing
+    # draws (their clip never had the ticks to show them) take the first one.
+    _used = {(f[0], f[1]) for t in (
+        *(t[0] for t in anim_tables.values()),
+        *(t[0] for t in close_tables.values()), *victim_poses.values())
+        for f in t}
+    ofs, _where, _records = 0, {}, []
+    for _k, _i in sorted(spr_ids.items(), key=lambda kv: kv[1]):
+        meta = spr_meta[_i]
+        _t0, _tn = struct.unpack_from("<HH", meta, 1)
+        _same = (meta[:1] + meta[3:],
+                 bytes(tiles[_t0 * 32:_t0 * 32 + _tn]))
+        if _k not in _used and _records:
+            inc.append(f"    .dw {name}SprData\n")
+            continue
+        if _same not in _where:
+            _where[_same] = ofs
+            _records.append(meta)
+            ofs += len(meta)
+        inc.append(f"    .dw {name}SprData+{_where[_same]}\n")
+    print(f"{name}: {len(spr_meta)} cels in {len(_records)} records, "
+          f"{sum(map(len, spr_meta)) - ofs} bytes shared")
     inc.append(f"{name}SprData:\n")
-    for meta in spr_meta:
+    for meta in _records:
         inc.append("    .db " + ",".join(f"${b:02X}" for b in meta) + "\n")
     if not cfg.get("projfx_alias") and 1 not in arcade_clips:
         PROJECTILE_BLOBS[name] = proj_chr
@@ -18093,6 +18237,7 @@ def build_char(name, cfg, global_pal=None):
                            move_rows, limit_normal_pushback,
                            cns_headers, cns_statedefs,
                            anims=close_anim_labels, clips=close_clips)
+    arcade_moves.hit_rows(cfg, move_rows, nsid, 1 / coord_scale)
     # first-wins: one mugen state mapped to several sids (slices) resolves
     # to the first slice for command/state lookups
     state_to_sid = {}
@@ -18103,6 +18248,8 @@ def build_char(name, cfg, global_pal=None):
                        ("SlideTab", "slidetime"),
                        ("GDmgTab", "gdamage")):
         inc.append(f"{name}{label}:\n")
+        if key == "damage":
+            _damage_at = len(inc)
         for move in move_rows:
             if key == "hittime":
                 inc.append(f"    .dw ${pack_hittime(move):04X}\n")
@@ -18177,7 +18324,8 @@ def build_char(name, cfg, global_pal=None):
         # The flags byte is normally the throw flag (own victim sprites).  A
         # normal hit can also claim the victim via p2state/p1mugen; allow it
         # to request own sprites without taking the throw gate.
-        target_flags = move.get("target_flags", move['throw'])
+        target_flags = move.get("target_flags",
+                                1 if move["p2state"] == 76 else move['throw'])
         inc.append(f"    .db ${move['p2state']:02X},{move['p2pause']},"
                    f"${p1:02X},{target_flags}\n")
     inc.append(f"{name}ButtonTab:\n")
@@ -18306,6 +18454,8 @@ def build_char(name, cfg, global_pal=None):
             _rule = dict(_rule, motion=_key)
         _kept.append(_rule)
     rules[:] = _kept
+    arcade_moves.commands(name, cfg, rules, cmddefs, display_defs, move_ids,
+                          add_shortcut_rules)
     for _sid, _state, _anim, _dir, _btn, _air, _lab in \
             cfg.get("_command_normals", ()):
         _key = f"CMDN{_dir}{_btn}{_air}"
@@ -18340,7 +18490,9 @@ def build_char(name, cfg, global_pal=None):
         if _new_sid is None:
             continue
         for _rule in rules:
-            if _rule.get("mstate") == _old_state:
+            # an arcade rule already names its own sid
+            if _rule.get("mstate") == _old_state and \
+                    not _rule["motion"].startswith("ARC"):
                 _rule["state"] = _new_sid
                 _rule["mstate"] = _new_state
     # SF2-style back throw: every normal throw must also accept holdback +
@@ -18434,6 +18586,10 @@ def build_char(name, cfg, global_pal=None):
     # The arcade super motions end in special motions, so they go first.
     rules.sort(key=lambda r: not (r["motion"].startswith("ARC") and
                                   len(cmddefs[r["motion"]][1]) >= 5))
+    # A super on two buttons steals nothing from those on one of them.
+    rules.sort(key=lambda r: not (
+        len(cmddefs[r["motion"]][1] or ()) >= 5 and
+        bin(cmddefs[r["motion"]][1][-1][1]).count("1") == 2))
     # System slots are wired explicitly per character.  When a source state
     # is shared with a normal/air move (e.g. Billy's CD state 240 is also
     # his stand strong kick), state->sid first-wins maps the command to the
@@ -18484,12 +18640,15 @@ def build_char(name, cfg, global_pal=None):
             # A command special always beats the throw, as in the arcade;
             # only a throw that is itself a motion keeps the first slot.
             return 0 if elems > 2 else 2
+        if rule.get("arremesso"):
+            return 2
         if elems > 1:
             return 1
         if rule["held"] and rule["state"] >= 48:
             return 2.5                  # command normal, before plain normals
         return 3
     rules.sort(key=_throw_order)
+    arcade_moves.promote(name, rules, cmddefs)
     # CmdTab distance bit6 marks a command/super throw that may catch a
     # grounded victim in ordinary hitstun.  The bit only exists inside a
     # throwable row (bit7); a lone 0x40 would be read as a 64 px range.
@@ -18499,7 +18658,7 @@ def build_char(name, cfg, global_pal=None):
     # in from ~70 px even though the source CMD omits p2bodydist).
     for r in rules:
         sid = r["state"]
-        if (sid != 74 and sid < len(move_rows)
+        if (sid != 74 and not r.get("arremesso") and sid < len(move_rows)
                 and move_rows[sid].get("throw")
                 and r["posture"] & 1):
             if r["dist"]:
@@ -18508,7 +18667,8 @@ def build_char(name, cfg, global_pal=None):
     # (FF/BB, mashing) keeps the ring matcher's records and window.
     motions = input_motions.MotionTables(name)
     mot_ids = {}
-    for r in rules:
+    chained = arcade_moves.chain_rules(name, cfg, cmddefs)
+    for r in rules + chained:
         cname = r["motion"]
         if cname in mot_ids:
             continue
@@ -18520,10 +18680,13 @@ def build_char(name, cfg, global_pal=None):
             shortcut="#SC" in cname)
     inc += motions.emit()
     inc.append(f"{name}CmdTab:\n")
-    for r in rules:
+    # Posture bit7: refused while the fighter's own shot is on the screen.
+    one_shot = arcade_moves.one_shot(name, cfg, projs)
+    for r in rules + chained:
         held = r["held"] | cmddefs[r["motion"]][0]
+        post = r["posture"] | (0x80 if r["state"] in one_shot else 0)
         inc.append(f"    .db {mot_ids[r['motion']]},{held},"
-                   f"{r['nheld']},{r['posture']},{r['dist']},"
+                   f"{r['nheld']},{post},{r['dist']},"
                    f"{r['nstate']},{r['state']}\n")
     inc.append("    .db $FF\n")
 
@@ -18549,12 +18712,11 @@ def build_char(name, cfg, global_pal=None):
     # character's 22 normal opens (sids 5..26).  CancelGate additionally
     # requires F_HITDONE, so the window opens on contact after the first
     # third of whichever normal connected.
-    CANCEL_OPENS[name] = [
-        (_s, 0xFF if _s in arcade_combat.NO_SPECIAL_CANCEL.get(name, ())
-         else _o) for _s, _o in cancel_windows(frames_by_sid)]
-    CANCEL_EXTRA[name] = (
+    CANCEL_OPENS[name] = arcade_moves.cancel_row(
+        name, cfg, frames_by_sid, arcade_combat.NO_SPECIAL_CANCEL.get(name, ()),
         tuple(r[0] for r in cfg.get("_command_normals", ()))
-        + arcade_combat.WIRED_COMMAND_NORMALS.get(name, ()),
+        + arcade_combat.WIRED_COMMAND_NORMALS.get(name, ()))
+    CANCEL_EXTRA[name] = (
         arcade_combat.SUPER_CANCEL.get(name, ()),
         tuple(sorted((int(_s), _t) for _s, _t in
                      arcade_combat.SUPER_HOLD.get(name, {}).items())))
@@ -18567,6 +18729,7 @@ def build_char(name, cfg, global_pal=None):
     pow_ovr = {**cfg.get("pow_override", {}), **ARCADE_COSTS.get(name, {})}
     max_sids = cfg.get("_max_sids", set())
     pow_costs = {}
+    arc_costs = arcade_moves.costs(cfg)
     cmd_sids = {r["state"] for r in rules}
     for sid in range(nsid):
         _state = move_ids.get(sid, -1)
@@ -18597,6 +18760,7 @@ def build_char(name, cfg, global_pal=None):
             first = min(same, key=lambda s: slices.get(s, (state, 0, 0))[1])
             if sid != first:
                 d = 0
+        d = arc_costs.get(sid, d)
         pow_costs[sid] = d
         inc.append(f"    .dw {d}\n")
 
@@ -18611,10 +18775,11 @@ def build_char(name, cfg, global_pal=None):
     for sid in range(nsid):
         vx, dmg, _anim, guard = projs.get(sid, (0, 0, 0, 0))
         _lock_f = SUPER_LOCK_DAMAGE.get(name, {}).get(str(sid))
-        if _lock_f is not None and dmg:
+        if _lock_f is not None and dmg and sid not in cfg["_arc"]:
             dmg = max(1, int(round(dmg * _lock_f)))
-        dmg = super_floor_scale(name, sid, dmg, 127)   # bit7 = trip marker
-        dmg = arcade_super_scale(name, sid, dmg, 127)
+        if sid not in cfg["_arc"]:              # those are measured already
+            dmg = super_floor_scale(name, sid, dmg, 127)   # bit7 = trip marker
+            dmg = arcade_super_scale(name, sid, dmg, 127)
         # Tripping shots mark the damage byte with bit7 (damage is never
         # >= 128).  ProjHit reads it to apply the sweep/trip knockdown.
         if sid in PROJECTILE_KNOCKDOWN.get(name, ()):
@@ -18627,6 +18792,12 @@ def build_char(name, cfg, global_pal=None):
         # the engine clears them before playing SfxPlay.  Sound ids are all
         # below 64, so the two ranges never collide.
         _stun = PROJECTILE_STUN.get(name, {}).get(sid, 0) & 3
+        # Measured in the arcade: class 3 launches; with bit7 of the damage
+        # it takes five contacts and only the last one does.
+        _launch = getattr(cfg["_arc"].get(sid), "launch", 0) if sid in projs else 0
+        if _launch:
+            _stun = 3
+            dmg = dmg & 0x7F | (0x80 if _launch == 5 else 0)
         if _stun and hit_sfx >= 0x40:
             raise SystemExit(
                 f"{name} sid {sid}: hit sound {hit_sfx} would clash with the "
@@ -18727,12 +18898,44 @@ def build_char(name, cfg, global_pal=None):
     # TransEnd returns the FIRST kind-0 row for a from_sid, so the generic
     # "anim end -> stand" recovery row must sort after real chain targets
     # (else 53->0 shadows 53->60 and a follow-up never fires).
+    trows = arcade_moves.trans_rows(cfg, trows)
     trows.sort(key=lambda r: (r[0], r[1] == 0, r[1], r[2], r[3]))
     inc.append(f"{name}TransTab:\n")
     for fsid, tsid, kind, arg in trows:
         inc.append(f"    .db {fsid},{tsid},{kind}\n")
         inc.append(f"    .dw ${arg & 0xFFFF:04X}\n")
     inc.append("    .db $FF\n")
+
+    # KOF_MOVE_DUMP=<dir>: the compiled moves of this fighter as JSON, for the
+    # comparison with the arcade (tools/arcade_moves_diff.py).
+    _dump_dir = os.environ.get("KOF_MOVE_DUMP")
+    if _dump_dir:
+        os.makedirs(_dump_dir, exist_ok=True)
+        _dump = {"char": name, "display": cfg.get("display"), "sids": {},
+                 "rules": [dict(r, elems=cmddefs[r["motion"]][1],
+                                held_def=cmddefs[r["motion"]][0])
+                           for r in rules],
+                 "trans": [list(r) for r in trows],
+                 "rekka": [list(r) for r in cfg.get("rekka", ())],
+                 "projs": {str(k): list(v) for k, v in projs.items()},
+                 "pow": {str(k): v for k, v in pow_costs.items()},
+                 "max_sids": sorted(cfg.get("_max_sids", ())),
+                 "slices": {str(k): list(v) for k, v in slices.items()}}
+        for _sid in range(nsid):
+            _fr, _lp = anim_tables.get(_sid, ((), -1))
+            _dump["sids"][_sid] = {
+                "state": move_ids.get(_sid), "anim": anims.get(_sid),
+                "loop": _lp,
+                "frames": [{"g": f[0], "n": f[1], "t": f[4],
+                            "atk": [list(b) for b in f[6] or ()],
+                            "hurt": [list(b) for b in f[7] or ()]}
+                           for f in _fr],
+                "move": {k: v for k, v in move_rows[_sid].items()
+                         if isinstance(v, (int, float, str))},
+                "acts": [list(r) for r in
+                         cns_acts.get(move_ids.get(_sid, -1), ())]}
+        with open(os.path.join(_dump_dir, f"{name}.json"), "w") as _f:
+            json.dump(_dump, _f, default=str)
 
     # EVelTab: sparse statedef `velset` applied on state entry, 5-byte rows
     # (.db sid, .dw vx, vy; vx is facing-relative).  vy is screen-space
@@ -18742,6 +18945,8 @@ def build_char(name, cfg, global_pal=None):
     inc.append(f"{name}EVelTab:\n")
     state_vel = cfg.get("state_vel", {})
     for sid in range(nsid):
+        if sid in cfg["_arc"]:
+            continue
         if sid in state_vel:
             vx, vy = state_vel[sid]
             vx = int(round(vx / coord_scale * 256))
@@ -18772,6 +18977,8 @@ def build_char(name, cfg, global_pal=None):
         # State 0 (idle) is not in the move map, but port-side Explod rows
         # are authored there (Orochi Chris' hand fire, Orochi Shermie's
         # crackle).  Without this the rows were silently dropped.
+        if sid in cfg["_arc"] and d is cns_posadds:
+            return ()                   # its script moves the body
         _state = 0 if (sid == 0 and 0 in d) else move_ids.get(sid, -1)
         rows = d.get(_state, ())
         if sid in slices:
@@ -19134,8 +19341,49 @@ def build_char(name, cfg, global_pal=None):
                 print(f"{name}: normal throw releases the victim at sid {sid} "
                       + (f"time {_trig & 0x7F}" if _trig & 0x80
                          else f"elem {_trig}"))
+        def _voice_id(key):
+            bank = CHAR_VOICES.setdefault(name, {})
+            return VOICE_BASE + bank.setdefault(key, len(bank))
+        if (name, sid) in arcade_sounds.PORT and \
+                not any(r[1] == 7 for r in out):
+            out = arcade_sounds.port_rows(name, sid, _voice_id) + out
+        if sid in cfg["_arc"]:
+            out = arcade_moves.act_rows(cfg, sid, out, _voice_id)
+        elif sid == 75:
+            out = arcade_moves.throw_rows(name, out)
+        elif sid in (*range(5, 9), *range(19, 27), 46) and not any(
+                r[1] == 7 and r[2] < VOICE_BASE for r in out):
+            # Normals and backdash the package left without the common swing
+            # (dash) effect: it starts with the arm, two ticks before contact.
+            _at = 0
+            for f in anim_tables[sid][0] if sid != 46 else ():
+                if f[6]:
+                    break
+                _at += max(1, min(int(f[4]), 60))
+            else:
+                _at = 2
+            out = sorted([*out, (0x80 | min(126, max(0, _at - 2)), 7,
+                                 16 if sid == 46 else 0, 0)],
+                         key=lambda r: r[0])
         act_sids[sid] = out
         inc.append(f"    .dw {name}Act{sid}\n" if out else "    .dw 0\n")
+    for _sid in arcade_moves.grab_damage(name, cfg, act_sids, move_rows, trows,
+                                         state_to_sid):
+        inc[_damage_at + _sid] = f"    .dw {move_rows[_sid]['damage']}\n"
+    # Voices no row plays any more (replaced by the arcade ones) leave the bank.
+    _bank = CHAR_VOICES.get(name)
+    if _bank:
+        _used = sorted({r[2] - VOICE_BASE for rows in act_sids.values()
+                        for r in rows or () if r[1] == 7 and r[2] >= VOICE_BASE})
+        _new = {v: i for i, v in enumerate(_used)}
+        if len(_new) > 256 - VOICE_BASE:
+            raise ValueError(f"{name}: {len(_new)} voices do not fit op 7")
+        CHAR_VOICES[name] = {k: _new[v] for k, v in _bank.items() if v in _new}
+        for sid, rows in act_sids.items():
+            act_sids[sid] = [
+                (f, op, VOICE_BASE + _new[arg - VOICE_BASE]
+                 if op == 7 and arg >= VOICE_BASE else arg, cond)
+                for f, op, arg, cond in rows or ()]
     for sid in range(nsid):
         if act_sids[sid]:
             inc.append(f"{name}Act{sid}:\n")
@@ -19165,6 +19413,9 @@ def build_char(name, cfg, global_pal=None):
         json.dump(SUPER_LOCK_REPORT[name], _lf, indent=1, sort_keys=True)
         _lf.write("\n")
 
+    # arcade speeds, even for the fighters whose art is drawn smaller
+    arcade_moves.save(name, cfg, OUT, 1)
+
     # Per-state HitDef hitsound: byte = runtime sfx id, $FF = silent.
     inc.append(f"{name}HitSndTab:\n")
     for sid in range(nsid):
@@ -19181,26 +19432,29 @@ def build_char(name, cfg, global_pal=None):
     # the global freeze on contact.  guard.pausetime folds into pausetime --
     # the sources are within ~2 ticks of each other on every HitDef here.
     inc.append(f"{name}PauseTab:\n")
-    for sid in range(nsid):
+    for sid in range(len(move_rows)):
         # normal throw: short stop on the grab frame (SNK style)
         inc.append("    .db %d\n" % move_pause(move_rows[sid], sid, cfg))
 
     # Per-state HitDef envshake byte ((ampl<<5)|ticks, 0 = none); the engine
     # starts a screen shake when the state's HitDef connects.
     inc.append(f"{name}ShakeTab:\n")
-    for sid in range(nsid):
+    for sid in range(len(move_rows)):
         inc.append("    .db $%02X\n" % move_rows[sid].get("eshake", 0))
 
     # Reversal windows (Kung Fu Blocking parry / counter-grab):
     # RevTab[sid] -> 4-byte row {window.b, blocked sid.b, posture mask.b,
     # victim sid.b (0xFF = parry only)} or 0.  The mask uses ct_post bits
     # (S=1 C=2 A=4) for allowed attacker postures.
+    # Stances measured in the arcade catch by script (ArcRevFar).
+    _revs = {sid: None if sid in cfg.get("_arc", ()) else
+             cns_reversals.get(move_ids.get(sid, -1)) for sid in range(nsid)}
     inc.append(f"{name}RevTab:\n")
     for sid in range(nsid):
-        rev = cns_reversals.get(move_ids.get(sid, -1))
+        rev = _revs[sid]
         inc.append(f"    .dw {name}Rev{sid}\n" if rev else "    .dw 0\n")
     for sid in range(nsid):
-        rev = cns_reversals.get(move_ids.get(sid, -1))
+        rev = _revs[sid]
         if rev:
             win, bmugen, cls, vmugen = rev
             bsid = state_to_sid.get(bmugen, 0xFF)
@@ -22285,6 +22539,118 @@ def _inc_size(fname):
     return total
 
 
+# Fighters that are almost the same one: a single copy of what they share.
+TWIN_TABLES = {"kyoash": "kyonests", "sakuraclassic": "sakura"}
+TWIN_METAS = {"sakuraclassic": "sakura"}
+_SHARE = re.compile(r"(Anim|AnimC|AnimCN|Act|Pose|Box|Rev|Exp|Trans)\d+$|"
+                    r"(SprOfs|Box|Anim|Pose|Active|Damage|HitTime|Slide|GDmg|"
+                    r"HitVel|GVel|Flags|Target|Cmd|Pow|Proj|Trans|EVel|Pos|"
+                    r"Bind|Act|HitSnd|Pause|Shake|Rev|Exp)(Tab)?$")
+
+
+def share_metas(a, b):
+    """<a>_metapack.inc: the metasprites of ``a`` plus the ones only ``b``
+    has, both labels on the same blob.  Returns b's new sprite offsets."""
+    def load(k):
+        head, blob, on = [], [], False
+        for line in open(os.path.join(OUT, k + "_meta.inc")):
+            if line.startswith(k + "SprData:"):
+                on = True
+            elif ".db" in line:
+                (blob if on else head).extend(
+                    int(v.strip().replace("$", "0x"), 0) & 255
+                    for v in line.split(".db")[1].split(";")[0].split(","))
+        ofs = [int(v) for v in re.findall(
+            r"\.dw " + k + r"SprData\+(\d+)",
+            open(os.path.join(OUT, k + "_spr.inc")).read())]
+        cut = sorted(set(ofs)) + [len(blob)]
+        return head, bytes(blob), ofs, dict(zip(cut, cut[1:]))
+    head, blob, ofs, end = load(a)
+    _h, blob2, ofs2, end2 = load(b)
+    at = {blob[o:end[o]]: o for o in ofs}
+    out = bytearray(blob)
+    new = {}
+    for o in ofs2:
+        rec = blob2[o:end2[o]]
+        if rec not in at:
+            at[rec] = len(out)
+            out += rec
+        new[o] = at[rec]
+    if len(head) + len(out) > 65520:
+        raise ValueError(f"{a}+{b}: shared metasprites do not fit a bank")
+    with open(os.path.join(OUT, a + "_metapack.inc"), "w") as f:
+        f.write("; generated by tools/build_fight.py -- shared metasprites\n")
+        for lab, data in ((None, head), (f"{a}SprData:\n{b}SprData:\n", out)):
+            f.write(lab or "")
+            for i in range(0, len(data), 64):
+                f.write("    .db " + ",".join(f"${v:02X}" for v in data[i:i + 64])
+                        + "\n")
+    return new
+
+
+def share_tables(keys, moved):
+    """<first>_pack.inc: the state tables of ``keys`` in one section, every
+    repeated record written once (the other labels point at it)."""
+    # The three words in front of a close normal's body (its ActiveTab, PosTab
+    # and ActTab entries) belong to the body: it shares only with one that has
+    # the same three.
+    blocks, head = [], []           # [labels, lines, shareable, words before]
+    for k in keys:
+        first = True
+        for line in open(os.path.join(OUT, k + "_spr.inc")):
+            line = line.split(";")[0].strip()
+            if not line:
+                continue
+            m = re.match(r"([A-Za-z_]\w*):\s*(.*)$", line)
+            if m:
+                near = re.fullmatch(r"AnimCN\d+", m[1][len(k):])
+                if first or blocks[-1][1] or near:
+                    before = [blocks[-1][1].pop()] if near else []
+                    blocks.append([[], [], True, before])
+                first = False
+                blocks[-1][0].append(m[1])
+                blocks[-1][2] &= bool(_SHARE.fullmatch(m[1][len(k):]))
+                line = m[2]
+            if not line:
+                continue
+            if first:
+                head.append(line)
+                continue
+            if k in moved:
+                line = re.sub(k + r"SprData\+(\d+)",
+                              lambda r: f"{k}SprData+{moved[k][int(r[1])]}", line)
+                line = line.replace(k + "SprData", keys[0] + "SprData")
+            blocks[-1][1].append(line)
+    rep = {}
+    while True:
+        seen, keep, n = {}, [], len(blocks)
+        for labels, lines, ok, before in blocks:
+            text = tuple(re.sub(r"[A-Za-z_]\w*", lambda r: rep.get(r[0], r[0]), v)
+                         for v in before + [":"] + lines)
+            if ok and lines and text in seen:
+                old = seen[text]
+                rep.update({v: old[0][0] for v in labels})
+                old[0].extend(labels)
+                continue
+            keep.append([labels, lines, ok, before])
+            if ok:
+                seen[text] = keep[-1]
+        for k2, v in list(rep.items()):
+            while v in rep:
+                v = rep[v]
+            rep[k2] = v
+        blocks = keep
+        if len(blocks) == n:
+            break
+    with open(os.path.join(OUT, keys[0] + "_pack.inc"), "w") as f:
+        f.write("; generated by tools/build_fight.py -- " + " + ".join(keys) + "\n")
+        f.writelines(v + "\n" for v in head)
+        for labels, lines, _ok, before in blocks:
+            f.writelines("    " + v + "\n" for v in before)
+            f.writelines(v + ":\n" for v in labels)
+            f.writelines("    " + v + "\n" for v in lines)
+
+
 def emit_newchars_inc(new_keys, msu_slices):
     close_normals.emit(OUT, CHARS)
     """Emit newchars_{tabs,desc,banks}.inc consumed by fight.asm for the
@@ -22488,10 +22854,8 @@ def emit_newchars_inc(new_keys, msu_slices):
         rows = CANCEL_OPENS.get(k)
         if not rows:
             continue
-        opens = dict(rows)
-        vals = tuple(opens[sid] for sid in CANCEL_NORMAL_SIDS)
-        _cn, _sc, _sh = CANCEL_EXTRA.get(k, ((), (), ()))
-        vals += tuple(_cn) + (0xFF,) + tuple(_sc) + (0xFF,)
+        _sc, _sh = CANCEL_EXTRA.get(k, ((), ()))
+        vals = tuple(rows) + tuple(_sc) + (0xFF,)
         for _sid, _hold in _sh:
             vals += (_sid, _hold)
         vals += (0xFF,)
@@ -22698,21 +23062,16 @@ def emit_newchars_inc(new_keys, msu_slices):
     # and Chris' generated tables used to land in that hole).  The ending
     # banks below still have usable ROM windows once their fixed stills are
     # placed; keep these ranges in sync with the map from wlalink -v.
-    # Bank 118's $401A-$6B85 area is occupied by Omega's generated tables;
+    # Bank 118's $401A-$6DFF area is occupied by Omega's generated tables;
     # only the tail after the packed projectile atlases is really free.
-    PVS_SLOTS += [(118, 0x6B86, 0x8000 - 0x6B86),
-                  (120, 0x0E20, 0x71E0)]
+    PVS_SLOTS += [(118, 0x6E00, 0x10000 - 0x6E00),
+                  (120, 0x0E20, 0x10000 - 0x0E20)]
     # Other low halves are fixed ending stills, but their tails are ROM.
     # Exposing them keeps the character packer from fragmenting the last
     # ~10 KiB windows when a new move adds a few metasprite descriptors.
     omega_meta_end = (_inc_size("omegarugal_meta.inc") + 0x1FF) & ~0xFF
-    end01_end = ((os.path.getsize(os.path.join(
-        ROOT, "src/gen_menu/end/end01.chr")) + 0xFF) & ~0xFF) + 0x100
-    end22_end = ((os.path.getsize(os.path.join(
-        ROOT, "src/gen_menu/end/end22.chr")) + 0xFF) & ~0xFF) + 0x100
     PVS_SLOTS += [(119, omega_meta_end, 0x8000 - omega_meta_end),
-                  (121, end22_end, 0x8000 - end22_end),
-                  (123, end01_end, 0x8000 - end01_end)]
+                  (121, 0, 0x10000), (123, 0, 0x10000)]     # ENDING_MSU
     # High-half tails after the fixed ending stills.  These banks already
     # carry EndData9/10/7 in their upper half; exposing the tail after each
     # fixed block gives the packer three more ~13-18 KiB windows instead of
@@ -22722,18 +23081,13 @@ def emit_newchars_inc(new_keys, msu_slices):
             ROOT, "src/gen_menu/end", asset)) + 0xFF) & ~0xFF) + 0x100
         return start + size, 0x10000 - (start + size)
 
-    for _bank, _asset in ((118, "end04.chr"), (119, "end05.chr"),
-                          (120, "end06.chr"), (121, "end07.chr"),
-                          (122, "end08.chr"), (123, "end09.chr"),
+    for _bank, _asset in ((119, "end05.chr"), (122, "end08.chr"),
                           (124, "end10.chr")):
         _offset, _size = _ending_tail(_asset, 0x8000)
         if _size > 0:
             PVS_SLOTS += [(_bank, _offset, _size)]
-    # Bank 125's low half carries EndData3 and its high half EndDataMP;
-    # both fixed blocks leave usable tails.
-    _e3_end = ((os.path.getsize(os.path.join(
-        ROOT, "src/gen_menu/end/end03.chr")) + 0xFF) & ~0xFF) + 0x100
-    PVS_SLOTS += [(125, _e3_end, 0x8000 - _e3_end)]
+    # Bank 125's high half carries EndDataMP, which leaves a usable tail.
+    PVS_SLOTS += [(125, 0, 0x8000)]
     _mp_sz = sum(os.path.getsize(os.path.join(
         ROOT, "src/gen_menu/end", f"end{i:02d}.{ext}"))
         for i in range(11) for ext in ("map", "pal"))
@@ -22781,6 +23135,13 @@ def emit_newchars_inc(new_keys, msu_slices):
         PVS_SLOTS[:] = [s for s in PVS_SLOTS if s[0] != 50]
         # $6C00-$7023 holds AiDashLow (src/engine/ai_dash.asm).
         PVS_SLOTS += [(50, 0, 0x6C00)]
+        # Tails behind fixed sections that nothing else claims (wlalink -v
+        # lists them as free after every other section found its place).
+        # They take the spark and projectile pages, 1-2 KiB each.
+        PVS_SLOTS += [(119, 0x0700, 0x1100), (119, 0xE900, 0x1700),
+                      (58, 0xE800, 0x1800), (58, 0xB600, 0x0A00),
+                      (46, 0x0000, 0x1000), (44, 0x7000, 0x1000),
+                      (46, 0xB000, 0x1000), (46, 0x9B00, 0x0C00)]
 
     def pvs_bank(bank):
         if bank in (126, 127):
@@ -22836,13 +23197,33 @@ def emit_newchars_inc(new_keys, msu_slices):
         old_split = [k for k in CHARS
                      if k not in new_keys and k != "rugal"]
     meta_sz.update({k: _inc_size(k + "_meta.inc") for k in old_split})
-    tab_sz = {k: _inc_size(k + "_spr.inc") for k in new_keys}
+    twins = {k: v for k, v in TWIN_TABLES.items()
+             if k in new_keys and v in new_keys}
+    twin_metas = {k: v for k, v in TWIN_METAS.items() if k in twins}
+    meta_inc = {k: k + "_meta.inc" for k in meta_sz}
+    moved = {}
+    for k, v in twin_metas.items():
+        moved[k] = share_metas(v, k)
+        meta_inc[v] = v + "_metapack.inc"
+        meta_sz[v] = _inc_size(meta_inc[v])
+        del meta_sz[k]
+    # Mature outgrew the tail of bank 59 and travels with the pool.
+    tab_keys = list(new_keys) + ["mature"]
+    for k in tab_keys:
+        if k not in twins:
+            share_tables([k] + [t for t in twins if twins[t] == k], moved)
+    tab_sz = {k: _inc_size(k + "_pack.inc") for k in tab_keys if k not in twins}
+    print(f"shared tables: {sum(_inc_size(k + '_spr.inc') for k in tab_keys)}"
+          f" -> {sum(tab_sz.values())} bytes", flush=True)
     free = [[s[0], s[1], s[2]] for s in PVS_SLOTS]
+    free.append([59, MATURE_ORG, 0x10000 - MATURE_ORG])
     # The FIGHTER SCALE = SNES tables own the tails listed in SNES_WINDOWS,
     # and these are fixed sections of src/ that sit inside a packer window.
-    _fixed_rom = [(56, 0, 0x8000), (84, 0x8000, 0x10000), (85, 0, 0x500)] + \
+    # Bank 84: MrKarateSmoke at $8000 and select_far.asm at $E700, no more.
+    _fixed_rom = [(56, 0, 0x8000), (84, 0x8000, 0xE800), (85, 0, 0x500)] + \
                  [(85, 0x8000, 0x10000), (86, 0x8000, 0x10000),
-                  (87, 0x8000, 0x10000), (117, 0, 0x10000),
+                  (87, 0x8000, 0x10000), (117, 0, 0xBA00),
+                  (117, 0xD800, 0xE980),
                   (125, 0x6F00, 0x8000),
                   # 16 KiB holes in 64-125 for build_stages.py's
                   # stage sections; each bank keeps 48 KiB.
@@ -22894,6 +23275,90 @@ def emit_newchars_inc(new_keys, msu_slices):
             slot[2] -= sz_map[k] + guard
         return alloc, state
 
+    def _fill(sz_map, base, guard, nodes=20000, lead=True, stop=16):
+        """Window by window, smallest first: each takes its largest block
+        plus the set of others that leaves the least room behind."""
+        state = [[s[0], s[1], s[2]] for s in base]
+        left = sorted(sz_map, key=lambda k: -sz_map[k])
+        alloc = {}
+        for slot in sorted(state, key=lambda s: s[2]):
+            cap = slot[2]
+            fit = [k for k in left if sz_map[k] + guard <= cap]
+            if not fit:
+                continue
+            best, seen = [[], -1], [0]
+
+            def go(i, room, chosen):
+                if cap - room > best[1]:
+                    best[:] = [chosen, cap - room]
+                seen[0] += 1
+                prev = None
+                while (i < len(fit) and seen[0] <= nodes
+                       and cap - best[1] >= max(guard, stop)):
+                    size = sz_map[fit[i]] + guard
+                    if size <= room and size != prev:
+                        prev = size
+                        go(i + 1, room - size, chosen + [fit[i]])
+                    i += 1
+
+            if lead:
+                go(1, cap - sz_map[fit[0]] - guard, [fit[0]])
+            else:
+                go(0, cap, [])
+            for k in best[0]:
+                alloc[k] = (slot[0], slot[1])
+                slot[1] += sz_map[k] + guard
+                slot[2] -= sz_map[k] + guard
+                left.remove(k)
+        return (None, None) if left else (alloc, state)
+
+    def _two_step(sz_map, base, guard, rng):
+        """Large blocks best-fit first, then the small ones window by window.
+
+        The small blocks (projectile pages) are what closes the gaps, so none
+        is spent while a large one is still homeless.  They are whole 64-byte
+        multiples: large blocks of different windows trade places until the
+        room left over in each one is close to such a multiple too.
+        """
+        def weight(k):
+            return sz_map[k] * (1 + rng.uniform(-.1, .1))
+        size = {k: v + guard for k, v in sz_map.items()}
+        room = [s[2] for s in base]
+        held = [[] for _ in base]
+        for k in sorted((k for k in sz_map if sz_map[k] > 4096),
+                        key=lambda k: -weight(k)):
+            fit = sorted((i for i in range(len(base)) if room[i] >= size[k]),
+                         key=lambda i: (room[i], stage_bank(base[i][0])))
+            if not fit:
+                return None, None
+            i = fit[0] if rng.random() < .7 or len(fit) < 2 else fit[1]
+            room[i] -= size[k]
+            held[i].append(k)
+        used = [i for i in range(len(base)) if held[i]]
+        for _ in range(60000 if len(used) > 1 else 0):
+            i, j = rng.sample(used, 2)
+            m, n = rng.randrange(len(held[i])), rng.randrange(len(held[j]))
+            d = size[held[i][m]] - size[held[j][n]]
+            a, b = room[i] + d, room[j] - d
+            if a < 0 or b < 0:
+                continue
+            gain = room[i] % 64 + room[j] % 64 - a % 64 - b % 64
+            if gain > 0 or not gain and rng.random() < .1:
+                room[i], room[j] = a, b
+                held[i][m], held[j][n] = held[j][n], held[i][m]
+        alloc, state = {}, []
+        for slot, blocks in zip(base, held):
+            org = slot[1]
+            for k in blocks:
+                alloc[k] = (slot[0], org)
+                org += size[k]
+            state.append([slot[0], org, slot[1] + slot[2] - org])
+        rest, state = _fill({k: v for k, v in sz_map.items() if v <= 4096},
+                            state, guard, 4000, lead=False, stop=8)
+        if rest is None:
+            return None, None
+        return {**alloc, **rest}, state
+
     def grab(sz_map, guard=None, prefer_max_slot=None, defer_no_fit=False,
              pack_small=False, tries=1, reserve=()):
         """Place sections into the free PVS windows.
@@ -22922,8 +23387,13 @@ def emit_newchars_inc(new_keys, msu_slices):
                 rng.shuffle(order)
             else:
                 order = items
-            alloc, state = _pack(sz_map, base, guard, order, pack_small,
-                                 rng if attempt else None)
+            if attempt == 1:
+                alloc, state = _fill(sz_map, base, guard)
+            elif 2 <= attempt < 100 and len(items) > 200:
+                alloc, state = _two_step(sz_map, base, guard, rng)
+            else:
+                alloc, state = _pack(sz_map, base, guard, order, pack_small,
+                                     rng if attempt else None)
             if alloc is None:
                 # Locate the first item that failed, for the error message.
                 last = order[-1], sz_map[order[-1]]
@@ -22968,19 +23438,24 @@ def emit_newchars_inc(new_keys, msu_slices):
     proj_parts = {k: [] for k in proj_order}    # [(offset, length, labels)]
     stored = {}
     for (k, clip), fx in clips.items():
-        blob = b"".join(fx["pages"])
-        label = f"{k}ProjFx{clip_tag(clip)}Chr"
-        if blob in stored:
-            stored[blob].append(label)
-            continue
-        stored[blob] = [label]
-        proj_parts[k].append((len(proj_blob), len(blob), stored[blob]))
-        proj_lengths[k] = proj_lengths.get(k, 0) + len(blob)
-        proj_blob += blob
+        # One page at a time: every frame carries its own CHR address, and
+        # small blocks close the last gaps of the ROM.
+        whole = b"".join(fx["pages"])
+        for ofs in range(0, max(1, len(whole)), PROJ_CHUNK):
+            blob = trim_page(whole[ofs:ofs + PROJ_CHUNK])
+            label = proj_chunk(f"{k}ProjFx{clip_tag(clip)}Chr", ofs)[0]
+            if blob in stored:
+                stored[blob].append(label)
+                continue
+            stored[blob] = [label]
+            proj_parts[k].append((len(proj_blob), len(blob), stored[blob]))
+            proj_lengths[k, len(proj_parts[k]) - 1] = len(blob)
+            proj_blob += blob
     open(os.path.join(OUT, "projectiles.bin"), "wb").write(proj_blob)
     rows = effect_meta(proj_order, clips, {
-        key: (fx["frames"], [(f"{key[0]}ProjFx{clip_tag(key[1])}Chr", n * 2048)
-                             for n in fx["page_of"]])
+        key: (fx["frames"], [
+            proj_chunk(f"{key[0]}ProjFx{clip_tag(key[1])}Chr", n * 2048)
+            for n in fx["page_of"]])
         for key, fx in clips.items()})
     open(os.path.join(OUT, "projectiles_meta.inc"), "w").write(
         "".join((f"{label}:" if label else "") + text
@@ -23098,11 +23573,11 @@ def emit_newchars_inc(new_keys, msu_slices):
     # after the fact; once the roster grew, random restarts kept producing
     # layouts where a 4 KiB atlas no longer had a contiguous hole.  Packing
     # everything in one pass makes the atlas placement part of the same
-    # search, and the 16-byte guard is folded into each atlas item.
+    # search.  No gaps in between: 330 pages of them would cost 10 KiB.
     ai_sz = _inc_size("ai_tables.inc")
     all_sizes = {("meta", k): size for k, size in meta_sz.items()}
     all_sizes.update({("table", k): size for k, size in tab_sz.items()})
-    all_sizes.update({("proj", k): size + 16
+    all_sizes.update({("proj", k): size
                       for k, size in proj_lengths.items()})
     all_sizes[("ai",)] = ai_sz
     # The reduced projectile tiles are small and may go anywhere.  A page is
@@ -23111,7 +23586,20 @@ def emit_newchars_inc(new_keys, msu_slices):
     all_sizes.update({("snesfx", label): len(data)
                       for label, data in snes_gfx.items()})
     all_sizes[("sparkchr",)] = os.path.getsize(
-        os.path.join(OUT, "spark.chr")) + 16
+        os.path.join(OUT, "spark.chr"))
+    import build_stages
+    all_sizes.update({("stage", k): v
+                      for k, v in build_stages.table_sizes().items()})
+    if CHAR_SCALE_OVERRIDE is not None:
+        all_sizes[("qstr", "en")] = _inc_size(dict(qstr_files)["en"])
+    # The reduced ProjFxSnes table reuses the 16-bit offsets of the shared
+    # projectile descriptors, so both start at $0000: claim the smallest
+    # window there before the pool is packed.
+    proj_slot = min((s for s in free if s[1] == 0
+                     and proj_size + pvs_guard <= s[2]), key=lambda s: s[2])
+    pvs_proj = (proj_slot[0], 0)
+    proj_slot[1] += proj_size + pvs_guard
+    proj_slot[2] -= proj_size + pvs_guard
     _need, _have = sum(all_sizes.values()), sum(s[2] for s in free)
     print(f"PVS pool: need {_need}, free {_have}, slack {_have - _need}",
           flush=True)
@@ -23134,27 +23622,19 @@ def emit_newchars_inc(new_keys, msu_slices):
             raise ValueError(f"{_k}: {_v} bytes do not fit one 64 KiB bank")
     if _need > _have:
         raise ValueError(f"ROM is full: {_need - _have} bytes over")
-    combined_alloc = grab(all_sizes, tries=int(
-        os.environ.get("KOF_PACK_TRIES", "2000000")))
+    combined_alloc = grab(all_sizes, guard=0, tries=int(
+        os.environ.get("KOF_PACK_TRIES", "3000")))
+    print(f"PVS pool packed, largest hole "
+          f"{max(slot[2] for slot in free)} bytes", flush=True)
     pvs_meta = {k: combined_alloc[("meta", k)] for k in meta_sz}
     pvs_tab = {k: combined_alloc[("table", k)] for k in tab_sz}
     pvs_projgfx = {k: combined_alloc[("proj", k)]
                    for k in proj_lengths}
     pvs_ai = combined_alloc[("ai",)]
+    build_stages.place({k[1]: v for k, v in combined_alloc.items()
+                        if k[0] == "stage"})
     snes_rom += [("gfx", label, len(data), *combined_alloc["snesfx", label])
                  for label, data in snes_gfx.items()]
-    # The shared projectile descriptor table is small; allocate it after the
-    # 64 KiB Chang meta section has claimed the full-window slot.
-    _proj_cand = [slot for slot in free
-                  if proj_size <= slot[2] - pvs_guard]
-    # The reduced ProjFxSnes table reuses the global 16-bit descriptor
-    # offsets, so both tables must start at the same org.  Prefer a window
-    # at $0000; nearly every 64 KiB slot qualifies.
-    _proj_zero = [slot for slot in _proj_cand if slot[1] == 0]
-    proj_slot = max(_proj_zero or _proj_cand, key=lambda slot: slot[2])
-    pvs_proj = (proj_slot[0], proj_slot[1])
-    proj_slot[1] += proj_size + pvs_guard
-    proj_slot[2] -= proj_size + pvs_guard
     # Quote strings live in fixed readable tails of the already-occupied
     # banks: Rugal's low half (bank 44) carries EN, Iori's bank 58 carries PT
     # and Heidern's bank 59 carries ES+FR.  The French block moved there when
@@ -23174,7 +23654,6 @@ def emit_newchars_inc(new_keys, msu_slices):
             "kyo_spr.inc": 0x9000,
             "shingo_spr.inc": 0x10000,
             "vice_spr.inc": 0x7000,
-            "mature_spr.inc": 0x10000 - MATURE_ORG,
             "takuma_spr.inc": 0x8000,
             "saisyu_spr.inc": 0x8000,
             "clark_spr.inc": 0x8000,
@@ -23191,15 +23670,15 @@ def emit_newchars_inc(new_keys, msu_slices):
             if size > limit:
                 _over.append((fname, size, limit))
         assert not _over, _over
-        en_off = (_inc_size("rugal_spr.inc") + 0xFF) & ~0xFF
-        assert en_off + qstr_sz["en"] <= 0x8000
+        assert _inc_size("rugal_spr.inc") <= 0x8000
         pt_off = max(0x9000,
                      (_inc_size("iori_spr.inc") + 0xFF) & ~0xFF)
         assert pt_off + qstr_sz["pt"] <= 0xC000
         es_off = (_inc_size("heidern_spr.inc") + 0xFF) & ~0xFF
         fr_off = (es_off + qstr_sz["es"] + 0xFF) & ~0xFF
         assert fr_off + qstr_sz["fr"] <= MATURE_ORG   # MatureData above
-        pvs_qstr = {"en": (44, en_off), "fr": (59, fr_off),
+        # Rugal's table no longer leaves room for EN in bank 44.
+        pvs_qstr = {"en": combined_alloc[("qstr", "en")], "fr": (59, fr_off),
                     "pt": (58, pt_off), "es": (59, es_off),
                     "ja": (117, 0x0000)}
     else:
@@ -23230,9 +23709,10 @@ def emit_newchars_inc(new_keys, msu_slices):
     gfx_inc = ["; per-frame 2x projectile atlases\n.IFDEF PVSNESLIB\n"]
     for k in proj_lengths:
         bk, org = pvs_projgfx[k]
+        k, part = k
         gfx_inc += [pvs_bank(bk), f".ORGA ${org:04X}\n",
-                    f'.SECTION "{k}ProjGfx" FORCE\n']
-        for ofs, length, labels in proj_parts[k]:
+                    f'.SECTION "{k}ProjGfx{part}" FORCE\n']
+        for ofs, length, labels in proj_parts[k][part:part + 1]:
             gfx_inc += [f"{label}:\n" for label in labels]
             gfx_inc.append(f'    .INCBIN "gen_fight/projectiles.bin" '
                            f'SKIP {ofs} READ {length}\n')
@@ -23254,14 +23734,16 @@ def emit_newchars_inc(new_keys, msu_slices):
          "; with SprData cells in a separate section (CH_MBANK-resolved);\n",
          "; the standalone map gives each char two banks (128+)\n",
          ".IFDEF PVSNESLIB\n"]
-    for k in new_keys:
+    for k in tab_keys:
         C = cap(k)
         for suffix, alloc in (("Data", pvs_tab), ("Meta", pvs_meta)):
+            if k not in alloc or (k in old_split and suffix == "Meta"):
+                continue                          # lives with its twin
             bk, org = alloc[k]
-            inc = "_spr.inc" if suffix == "Data" else "_meta.inc"
+            inc = k + "_pack.inc" if suffix == "Data" else meta_inc[k]
             b += [pvs_bank(bk), f".ORGA ${org:04X}\n",
                   f".SECTION \"{C}{suffix}\" FORCE\n",
-                  f".INCLUDE \"gen_fight/{k}{inc}\"\n", ".ENDS\n"]
+                  f".INCLUDE \"gen_fight/{inc}\"\n", ".ENDS\n"]
     # Restored-frame metas for the old-roster fighters.  Their descriptors
     # already point CH_MBANK at <name>SprData, so moving that label into a
     # packed bank only changes the bank byte.
@@ -23448,6 +23930,30 @@ def projectile_clips():
     return out
 
 
+PROJ_CHUNK = 2048
+
+
+def trim_page(page):
+    """A projectile page without the empty cells at its end.
+
+    The engine always DMAs 2 KiB; whatever follows the page in ROM lands in
+    slots that no cell of the frame uses.
+    """
+    page = bytes(page)
+    end = 32
+    for slot in SPARK_SLOTS:
+        base = (slot - 192) * 32
+        if any(page[base:base + 64]) or any(page[base + 512:base + 576]):
+            end = max(end, base + 576)
+    return page[:end]
+
+
+def proj_chunk(label, ofs):
+    """(label, offset) of a projectile page inside its own ROM block."""
+    n = ofs // PROJ_CHUNK
+    return (f"{label}P{n}" if n else label), ofs % PROJ_CHUNK
+
+
 def effect_meta(proj_order, clips, art):
     """[(label, text)] of the projectile clip table (ProjFxGlobal).
 
@@ -23521,7 +24027,7 @@ def snes_effect_gfx(proj_order, clips):
     1 KiB or 2 KiB depending on how many cells it needs -- only the real
     output tells the reservation the truth.
     """
-    art, gfx, done = {}, {}, {}
+    art, gfx, done, at = {}, {}, {}, {}
     for (k, clip), fx in clips.items():
         blob = b"".join(fx["pages"][n] for n in fx["page_of"])
         # Recoloured copies reduce to the same tiles: store them once.  So
@@ -23540,17 +24046,18 @@ def snes_effect_gfx(proj_order, clips):
             else:
                 small, chrs = fx["frames"], [b"\0" * 32] * len(fx["frames"])
             label = f"{k}SnesFx{clip_tag(clip)}Chr"
-            data, at = b"", {}
-            for page in chrs:
+            gfx[label] = b""
+            for page in map(trim_page, chrs):
                 if page not in at:
-                    at[page] = len(data)
-                    data += page
-            gfx[label] = data
-            done[key] = small, [(label, at[page]) for page in chrs], top
+                    part = f"{label}P{len(gfx)}" if gfx[label] else label
+                    at[page] = part, 0
+                    gfx[part] = page
+            done[key] = small, [at[trim_page(page)] for page in chrs], top
         small, chrs, ref = done[key]
         shift = round((top - ref) * fighter_scale.SCALE_Y)
         art[k, clip] = ([(t, [(dx, dy + shift, s) for dx, dy, s in cells])
                          for t, cells in small], chrs)
+    gfx = {label: data for label, data in gfx.items() if data}
     return [text for _label, text in effect_meta(proj_order, clips, art)], gfx
 
 
@@ -23780,6 +24287,11 @@ def emit_voices(msu, rom_voice_chars):
             fb_bank = cache[fb_path]
         items = []
         for pair, vid in sorted(voices.items(), key=lambda kv: kv[1]):
+            if pair[0] == "som":            # arcade sounds of a measured move
+                pcm, rate, gain = arcade_sounds.render(pair)
+                out_rate = voice_rate(len(pcm) / rate)
+                items.append((prepare(pcm, rate, out_rate) * gain, out_rate))
+                continue
             ext = overrides.get(pair)
             if ext:
                 # Pre-mastered clip (intro music + speech).  Keep its full
@@ -23836,42 +24348,46 @@ def emit_voices(msu, rom_voice_chars):
     for name, clip_items in clips.items():
         items = [(next(encoded), rate) for _pcm, rate in clip_items]
         tab_label = f"VoiceTab_{name}"
-        ofs_label = f"VoiceOfs_{name}"
         # ROM-CHR fighters (RomFlags=1) are selectable with no .msu file,
         # so their samples must not be MSU-only: link them into the ROM.
         # Terry is already in this set and also benefits from skipping the
         # MSU-to-WRAM copy during a fight.
         rom_voice = name in rom_voice_chars
-        ptrs[name] = (tab_label, None if rom_voice else ofs_label)
+        ptrs[name] = (tab_label, None)
         L.append(f'.SECTION "{tab_label}" {voice_banks}\n{tab_label}:\n')
+        if not rom_voice:
+            # Streamed clip, 5 bytes: .msu sector (24 bits), then the BRR
+            # blocks with bit 15 = 6 kHz.  voice_queue.asm rebuilds the
+            # SNESMOD record.
+            ptrs[name] = (tab_label, tab_label)
+            for brr, rate in items:
+                msu += b"\0" * (-len(msu) % VOICE_SECTOR)
+                sec = len(msu) // VOICE_SECTOR
+                word = len(brr) // 9 | (rate == VOICE_HQ_RATE) << 15
+                L.append(f"    .dw {sec & 0xFFFF}\n    .db {sec >> 16}\n"
+                         f"    .dw {word}\n")
+                msu += brr
+            L.append(".ENDS\n")
+            for brr, rate in items:
+                total += len(brr)
+                hq += rate == VOICE_HQ_RATE
+            continue
         for vid, (brr, rate) in enumerate(items):
             # SNESMOD's spcPlaySoundV uses the table's PITCH field, where
             # each step is 2 kHz; it also sets the per-frame copy rate.
             L.append(f"    .db {rate // 2000},8,15\n    .dw {len(brr) // 9}\n"
-                     + (f"    .dw V_{name}_{vid}\n"
-                        f"    .db :V_{name}_{vid}\n" if rom_voice
-                        else "    .dw (VOICE_BUF & $FFFF)\n    .db $7E\n"))
+                     f"    .dw V_{name}_{vid}\n"
+                     f"    .db :V_{name}_{vid}\n")
         L.append(".ENDS\n")
-        if rom_voice:
-            for vid, (brr, _rate) in enumerate(items):
-                label = f"V_{name}_{vid}"
-                path = os.path.join(OUT, "voice", label + ".brr")
-                os.makedirs(os.path.dirname(path), exist_ok=True)
-                with open(path, "wb") as output:
-                    output.write(brr)
-                L.append(f'.SECTION "{label}" {voice_banks}\n'
-                         f'{label}: .INCBIN "gen_fight/voice/{label}.brr"\n'
-                         ".ENDS\n")
-        else:
-            L.append(f'.SECTION "{ofs_label}" {voice_banks}\n{ofs_label}:\n')
-            for brr, _rate in items:
-                msu += b"\0" * (-len(msu) % VOICE_SECTOR)
-                off = len(msu)
-                b4 = ", ".join(str((off >> s) & 0xFF)
-                               for s in (0, 8, 16, 24))
-                L.append(f"    .db {b4}\n")
-                msu += brr
-            L.append(".ENDS\n")
+        for vid, (brr, _rate) in enumerate(items):
+            label = f"V_{name}_{vid}"
+            path = os.path.join(OUT, "voice", label + ".brr")
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as output:
+                output.write(brr)
+            L.append(f'.SECTION "{label}" {voice_banks}\n'
+                     f'{label}: .INCBIN "gen_fight/voice/{label}.brr"\n'
+                     ".ENDS\n")
         for brr, rate in items:
             total += len(brr)
             hq += rate == VOICE_HQ_RATE
@@ -23893,6 +24409,29 @@ def emit_voices(msu, rom_voice_chars):
           f"{total} bytes BRR (msu stream), {hq} at {VOICE_HQ_RATE} Hz")
     if missing:
         print(f"voices: {len(missing)} missing .snd entries: {missing}")
+    return msu
+
+
+# Screens of the two endings whose CHR streams from the MSU-1 file.
+ENDING_MSU = (1, 3, 4, 6, 7, 9, 22)
+
+
+def emit_ending_msu(msu):
+    """32 KiB blocks: words to copy, CHR.  EndMsuTab holds their offsets."""
+    rows = ["EndMsuTab:\n"]
+    for i in range(23):
+        ofs = 0
+        if i in ENDING_MSU:
+            data = open(os.path.join(ROOT, f"src/gen_menu/end/end{i:02d}.chr"),
+                        "rb").read()
+            assert len(data) % 2 == 0 and len(data) + 2 <= 32768
+            msu += b"\0" * ((-len(msu)) % 32768)
+            ofs = len(msu)
+            msu += (struct.pack("<H", len(data) // 2) + data).ljust(32768, b"\0")
+        rows.append("    .db " + ",".join(map(str, ofs.to_bytes(4, "little")))
+                    + "\n")
+    with open(os.path.join(OUT, "survival_msu.inc"), "a") as f:
+        f.write("".join(rows))
     return msu
 
 
@@ -24056,10 +24595,13 @@ def build_chars():
         results = []
         for log, error, delta in pool.imap(_build_char_job, list(CHARS),
                                            chunksize=1):
-            print(log, end="", flush=True)
             results.append((log, error, delta))
         pool.close()
         pool.join()
+        # Print only now: a replacement worker forked in the middle of a
+        # print() would inherit a locked stdout and hang the whole build.
+        for log, _error, _delta in results:
+            print(log, end="", flush=True)
     for name, cfg in CHARS.items():
         error = None
         if jobs > 1:
@@ -24132,6 +24674,12 @@ if __name__ == "__main__":
     build_spark()
     skipped = build_chars()
     emit_super_lock_tabs(CHARS)
+    room = {b: 0x10000 - 0x100 - lo - _inc_size(f"{n}_spr.inc")
+            for b, lo, n in ((25, 0x8000, "clark"), (1, 0x8000, "saisyu"),
+                             (56, 0x8000, "ralf"), (60, 0x9000, "vice"))}
+    room[0] = arcade_moves.emit(OUT)
+    print("low bank holes:", room)
+    build_stages.low_banks(room)
     build_intro_girls()
     # A skipped character can still have a good CHR blob from the previous
     # build (only the tables failed to regenerate).  Streamed characters reuse
@@ -24196,6 +24744,7 @@ if __name__ == "__main__":
     # the same path as everyone else instead of carrying ROM BRR data.
     msu = emit_voices(msu, set())
     msu, sv_count = emit_survival_ending(msu)
+    msu = emit_ending_msu(msu)
     # FIGHTER SCALE = SNES: the reduced CHR streams go last, so every arcade
     # slice, voice and ending keeps the offset it always had.
     if build_snes_set():

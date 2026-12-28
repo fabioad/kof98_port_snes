@@ -127,42 +127,35 @@ VQTF_take:
     sta lptr+2
     rep #$20
     .ACCU 16
-    lda.w VQ_INDEX
+    lda.w VQ_INDEX                      ; 5-byte record: .msu sector (24 bits),
+    asl a                               ;   BRR blocks with bit 15 = 6 kHz
     asl a
-    asl a
+    clc
+    adc.w VQ_INDEX
     tay
-    lda [lptr],y
+    lda [lptr],y                        ; sector * 512 = file offset
+    and #$007F.w
+    xba
+    asl a
     sta.w VQ_MSUOFS
-    iny
+    lda [lptr],y
+    and #$0080.w
+    cmp #$0080.w                        ; carry = bit 7 of the sector
     iny
     lda [lptr],y
+    rol a
     sta.w VQ_MSUOFS+2
-    ldx.w VQ_PTRIDX
-    lda.l VoicePtrTab+2,x
-    sta lptr
-    sep #$20
-    .ACCU 8
-    lda.l VoicePtrTab+4,x
-    sta lptr+2
-    rep #$20
-    .ACCU 16
-    lda.w VQ_INDEX
-    asl a
-    asl a
-    asl a
-    tay
-    ldx #0
-VQTF_meta:
-    sep #$20
-    .ACCU 8
-    lda [lptr],y
-    sta.w VQ_TABLE,x
-    rep #$20
-    .ACCU 16
     iny
-    inx
-    cpx #5.w
-    bne VQTF_meta
+    iny
+    ldx #$0802.w                        ; pitch 2 (4 kHz), channel record 8,15
+    lda [lptr],y
+    bpl +
+    ldx #$0803.w                        ; pitch 3 (6 kHz)
++   and #$7FFF.w
+    sta.w VQ_TABLE+3
+    stx.w VQ_TABLE
+    lda #$0F08.w
+    sta.w VQ_TABLE+1
     lda.w VQ_TABLE+3
     sta scr6
     asl a

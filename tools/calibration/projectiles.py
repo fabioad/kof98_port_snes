@@ -451,7 +451,7 @@ PROJECTILE_X_OFFSET = {
     "sakura": dict.fromkeys((52, 53, 85, 86, 87), 40),
     # Terry's Power Geyser must erupt in front of his ground-punch sprite;
     # the engine default (14 px) hides the short pillar behind his body.
-    "terry": {85: 48, 86: 48, 87: 48},
+    "terry": {85: 48, 86: 48, 87: 48, 105: 48, 111: 48},
     # Kasumi's Kasane Ate helper paints the wave at its own origin but moves
     # the Clsn1 from x=60 to x=131 (source AIR 1020).  Centering the native
     # shot at 40 px with the ordinary 24 px radius only covered 16..64, so

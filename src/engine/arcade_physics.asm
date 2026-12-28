@@ -68,6 +68,38 @@ ArcFieldFar:
     plx
     rtl
 
+; -> A16 = byte offset of the row of fofs' fighter (52 bytes a fighter).
+; Keeps X/Y.
+ArcRowFar:
+    .ACCU 16
+    .INDEX 16
+    phx
+    phy
+    lda cptr
+    pha
+    lda cptr+1
+    pha
+    ldx fofs
+    lda FP+F_CHAR,x
+    sta cptr
+    sep #$20
+    .ACCU 8
+    lda tblbank
+    sta cptr+2
+    rep #$20
+    .ACCU 16
+    ldy #CH_WALKF.w
+    lda [cptr],y
+    tax
+    pla
+    sta cptr+1
+    pla
+    sta cptr
+    txa
+    ply
+    plx
+    rtl
+
 ; A16 = APC_* -> A16 = shared reaction value in the scale in use.  Keeps X/Y.
 ArcComFar:
     .ACCU 16
@@ -109,6 +141,10 @@ ArcMul:
     eor #$FFFF.w
     inc a
 +   rts
+
+ArcMulFar:
+    jsr ArcMul
+    rtl
 
 ; EnterState, right after F_STATE is written (tail-calls the hook that lived
 ; there).  Keeps A/X/Y/P.
@@ -173,7 +209,7 @@ AE_out:
     plx
     pla
     plp
-    jml CloseNormalEnterFar
+    jml ArcScriptEnterFar                 ; ...and the arcade move script
 
 ; One tick of an arcade arc: move by the current speed, then add gravity.
 ; Out: A16 = horizontal displacement for AddXClamped, X = fofs.

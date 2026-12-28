@@ -1,10 +1,11 @@
 """Static regressions for the magic bursts and Chin's drink bottle.
 
-Athena/Kensou's big Explod bursts and Chin's Zake Attack were not wired, so
-the moves played without the visible magic/gourd.  Athena and Kensou share a
-2x2 burst clip; Chin's bottle is painted into the 350/850 sprite frames and
+The burst clip is a flat 2x2 disc that the arcade does not have, and it came
+out grey over Athena, Kensou, Mature and Ralf: characters on the arcade move
+tables must not spawn it.  Chin's bottle is painted into the 350/850 sprite frames and
 his drink throw also emits the 861 spray at each sip.
 """
+import json
 import re
 import unittest
 from pathlib import Path
@@ -99,27 +100,16 @@ class MagicEffectTests(unittest.TestCase):
         self.assertEqual(int(m.group(2)), 4)
 
     def test_explod_rows_use_the_new_clips(self):
-        burst = self.index_of("MagicBurst")
         bottle = self.index_of("Bottle")
-        self.assertTrue(any(row[0] == burst
-                            for row in exp_rows(self.athena, "athenaExpTab")))
-        self.assertTrue(any(row[0] == burst
-                            for row in exp_rows(self.kensou, "kensouExpTab")))
         self.assertTrue(any(row[0] == bottle
                             for row in exp_rows(self.chin, "chinExpTab")))
 
-    def test_athena_and_kensou_acts_emit_the_effect(self):
+    def test_arcade_characters_never_stamp_the_grey_disc(self):
         burst = self.index_of("MagicBurst")
-        # The Psycho Sword (Athena 1020/1030) is deliberately excluded: its
-        # source reuses anims 1022-1024 for the sword aura and stamping this
-        # 2x2 burst there produced the pale square with a transparent circle.
-        for text, name, sid in ((self.athena, "athena", 85),
-                                (self.kensou, "kensou", 48),
-                                (self.kensou, "kensou", 85)):
-            rows = db_rows(text, f"{name}Act{sid}")
-            valid = exp_indexes(text, f"{name}ExpTab", burst)
-            self.assertTrue(any(row[1] == 14 and row[2] in valid
-                                for row in rows), (sid, rows))
+        for name in ("athena", "kensou", "mature", "ralf", "chizuru"):
+            text = read(f"{name}_spr.inc")
+            self.assertEqual(exp_indexes(text, f"{name}ExpTab", burst),
+                             set(), name)
 
     def test_psycho_sword_never_stamps_the_burst(self):
         # Regression: Athena's DP+P (states 1020/1030) must not spawn the
@@ -144,7 +134,9 @@ class MagicEffectTests(unittest.TestCase):
                         sip_times)
         drain = [row for row in rows if row[1] == 3]
         self.assertEqual(len(drain), 8, drain)
-        self.assertEqual(drain[0][2], 0xF8)       # -8 life
+        with open(ROOT / "tools/arcade_throws.json") as fh:
+            total = json.load(fh)["chin"]         # arcade damage, grab takes 1
+        self.assertEqual(sum(256 - row[2] for row in drain), total - 1)
 
     def test_chin_zake_attack_plays_the_gourd_frames(self):
         # QCB+x/y reach states 1000/1100, whose first frames carry the

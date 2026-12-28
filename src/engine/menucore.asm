@@ -2354,6 +2354,8 @@ EndLoad:
     sta.b I_EA
     asl a
     sta.w I_EC
+    jsl EndMsuChr                         ; the MSU has this one?
+    bcs EL_map
     sep #$20
     .ACCU 8
     ldx.b I_EA                            ; chr far pointer
@@ -2368,6 +2370,7 @@ EndLoad:
     sta.b I_LEN
     ldx #$2000.w
     jsr InVCopy
+EL_map:
     sep #$20                              ; map, 2048B
     .ACCU 8
     ldx.b I_EA

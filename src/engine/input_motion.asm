@@ -1059,6 +1059,13 @@ CS_SetBest:
 ; Carry set = it may come out; IS_PAY = what it costs.  A8.
 CS_Gates:
     stz.w IS_PAY
+    lda.w IS_SID                        ; 128 on: a follow-up of a running move
+    bpl +                               ;   (arc_script.asm), no state at all
+    lda ct_cancel
+    cmp #2.b
+    beq +
+    jmp CG2_no
++
     ldy ct_row
     iny
     lda [boxp],y                        ; required held directions
@@ -1083,6 +1090,15 @@ CS_Gates:
     bne +
     jsl CmdRiseOkFar                    ; rising: stand-only specials pass
     bcs +
+    jmp CG2_no
++   ldy ct_row                          ; posture bit7: one shot on the screen
+    iny
+    iny
+    iny
+    lda [boxp],y
+    bpl +
+    jsl ProjBusyFar
+    bcc +
     jmp CG2_no
 +   rep #$20
     .ACCU 16
@@ -1128,9 +1144,37 @@ CS_Gates:
     bcc +
     cmp #(S_VTHROW+1).b
     bcc CG2_far
-+   lda FP+F_Y,x
++   dey
+    lda [boxp],y                        ; an air throw wants it off the floor
+    cmp #4.b
+    beq +
+    lda FP+F_Y,x
     ora FP+F_Y+1,x
     beq CG2_dist
+    bra CG2_far
++   rep #$20                            ; both up, 32 px at least, and level
+    .ACCU 16
+    lda FP+F_Y,x
+    beq CG2_flo
+    phx
+    ldx fofs
+    sec
+    sbc FP+F_Y,x
+    bpl +
+    eor #$FFFF.w
+    inc a
++   cmp #(40<<8).w
+    bcs +
+    lda #$1FFF.w
+    cmp FP+F_Y,x                        ; carry set: too low
++   plx
+    bcs CG2_flo
+    sep #$20
+    .ACCU 8
+    bra CG2_dist
+CG2_flo:
+    sep #$20
+    .ACCU 8
 CG2_far:
     jmp CG2_no
 CG2_dist:
@@ -1231,6 +1275,7 @@ CG2_meter:
     ; 85-89: the descriptor's MAX mask says which are MAX supers.
     stz ct_win
     lda.w IS_SID
+    bmi CG2_yes                         ; follow-ups pay in arc_script.asm
     cmp #85.b
     bcc CG2_cost
     cmp #90.b
@@ -1293,7 +1338,8 @@ CG2_cost:
     .ACCU 8
     lda ct_super                        ; a free move is not a super
     bne CG2_no
-    bra CG2_yes
+    sec
+    rts
 CG2_spend:
     .ACCU 16
     eor #$FFFF.w
@@ -1309,16 +1355,18 @@ CG2_spend:
     cmp #1000.w
     bcs CG2_paid
 +   sep #$20                            ; critical health: a plain DM is free
-    .ACCU 8
-    lda.w IS_SID
-    cmp #85.b
+    .ACCU 8                             ;   (an SDM too, in MAX mode)
+    lda scr0+1
+    cmp #(1000>>8).b
     bcc CG2_poor
-    cmp #90.b
-    bcs CG2_poor
+    cmp #(3000>>8).b
+    bcs +
     lda ct_win
-    bne CG2_poor
-    lda FP+F_HP,x
-    cmp #50.b
+    beq ++
++   lda FP+F_MAX,x
+    beq CG2_poor
+++  lda FP+F_HP,x
+    cmp #HP_CRIT.b
     bcc CG2_paid
 CG2_poor:
     clc

@@ -37,7 +37,7 @@ direção e sempre derrubando.
   no ar e então sai a nova investida.
 - A virada vale nos primeiros 12 quadros, mesmo sem acertar, e de novo logo
   depois de um contato. Direção sem botão ou botão sem direção não fazem nada.
-- Dano de 8 a 10 em 103. Congelamento de 11 quadros.
+- Dano de 8 a 10 em 103 (no port, 19 na primeira e 17 depois de virar). Congelamento de 11 quadros.
 - Vítima em pé só recua. Vítima no ar sai com o arco do CD e pode ser
   acertada outra vez antes de cair.
 

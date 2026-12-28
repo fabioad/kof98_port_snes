@@ -647,6 +647,12 @@ TechGrabDmgFar:
     lda.b scr0
     sta.w TECHDMG,x
 +   plx
+    phx
+    lda.w AM_GC,x                         ; a guard-cancel blow barely hurts
+    beq +
+    lda #12.w                             ;   (arcade: 6 of 103)
+    sta.b scr0
++   plx
     pla
     plp
     rtl

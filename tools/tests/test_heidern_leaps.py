@@ -11,6 +11,10 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from measured import measured  # noqa: E402
+
 TABLES = ROOT / "build" / "gen_fight" / "heidern_spr.inc"
 
 # sids whose generated clip is the leap: Neck Rolling weak/strong and Final
@@ -44,6 +48,7 @@ class HeidernLeapTests(unittest.TestCase):
     def setUpClass(cls):
         cls.lines = TABLES.read_text().splitlines()
 
+    @measured(("heidern", 52))
     def test_leap_states_rise(self):
         act = body(self.lines, "heidernActTab")
         rising = set()
@@ -61,6 +66,7 @@ class HeidernLeapTests(unittest.TestCase):
                         rising.add(sid)
         self.assertEqual([s for s in LEAP_SIDS if s not in rising], [])
 
+    @measured(("heidern", 52))
     def test_leap_states_have_landing_rows(self):
         trans = body(self.lines, "heidernTransTab")
         landing = set()
@@ -74,6 +80,7 @@ class HeidernLeapTests(unittest.TestCase):
             i += 2
         self.assertEqual([s for s in LEAP_SIDS if (s, 1) not in landing], [])
 
+    @measured(("heidern", 52))
     def test_leap_clips_hold_until_landing(self):
         anim_tab = body(self.lines, "heidernAnimTab")
         labels = {}
@@ -93,6 +100,7 @@ class HeidernLeapTests(unittest.TestCase):
             last_ticks[sid] = ticks[-1] if ticks else None
         self.assertEqual({s: t for s, t in last_ticks.items() if t != 255}, {})
 
+    @measured(("heidern", 50))
     def test_moon_slasher_keeps_three_forward_steps(self):
         pos = body(self.lines, "heidernPosTab")
         for sid, count in MOON_SLASHER_POS.items():

@@ -47,8 +47,8 @@ def normal_form(elems):
     dirs = dirs_of(elems)
     if dirs.startswith("c"):
         return dirs
-    if len(dirs) == 2 and dirs[0] == dirs[1]:
-        return f"{dirs[0]}5{dirs[1]}"           # let go between the two taps
+    if len(dirs) > 1 and len(set(dirs)) == 1:
+        return "5".join(dirs)                   # let go between the taps
     for full, short in _SHORT:
         dirs = dirs.replace(full, short)
     return dirs

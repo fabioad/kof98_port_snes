@@ -14,6 +14,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import build_fight as bf  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from measured import measured  # noqa: E402
+
 
 
 def _cfg(name):
@@ -249,6 +252,7 @@ class ShadowStrongTests(unittest.TestCase):
         self.assertEqual(cfg["hitdef_override"][59]["gvx"], 0)
         self.assertEqual(cfg["hitdef_override"][59]["gvy"], 0)
 
+    @measured(("heavyd", 59))
     def test_tables_expose_four_pins_and_one_knockdown(self):
         text = _table_text("heavyd")
         active = _words(text, "heavydActiveTab")
@@ -267,6 +271,7 @@ class ShadowStrongTests(unittest.TestCase):
         self.assertEqual(vel[62 * 4 + 1] & 0xFFFF,
                          (-1741) & 0xFFFF)
 
+    @measured(("heavyd", 59))
     def test_act_rows_rearm_each_pin_and_chain_the_launcher(self):
         text = _table_text("heavyd")
         rows = _db_rows(text, "heavydAct59")

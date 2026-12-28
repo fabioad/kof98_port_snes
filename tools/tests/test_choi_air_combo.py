@@ -58,7 +58,7 @@ class ChoiAirComboTests(unittest.TestCase):
         rows = tweak("hitdef_override")
         for sid in DARTS:
             self.assertEqual((rows[sid]["fall"], rows[sid]["damage"]),
-                             (0, 10))
+                             (0, 19 if sid == SID["CA_FWD"] else 17))
 
     def test_only_the_floor_ends_a_dart(self):
         drop = set(tweak_list("trans_drop"))

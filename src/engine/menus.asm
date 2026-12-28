@@ -229,6 +229,8 @@ im7p_14: .incbin "gen_menu/intro/intro14.m7pal"
 .ENDS
 
 ; ---- ending screens: Mode-1 BG2 art, 4 banded palettes like intro15.
+; The CHR of screens 1, 3, 4, 6, 7, 9 and 22 streams from the MSU-1 file
+; (EndMsuTab, build_fight.ENDING_MSU): their banks belong to the fighters.
 ; end00-04 = ending1 (Rugal defeat), end05-10 = ending2 (cast/credits).
 ; Raw ExHiROM bank bytes can only reach $8000-$FFFF for banks 64-127, but
 ; the PVSnesLib low-half windows are CPU-mapped ($54-$7D).  EndData21/22
@@ -246,34 +248,11 @@ e0_chr_end:
 .ENDS
 
 .BASE $00
-.BANK 123 SLOT 0
-.ORGA $0000
-.SECTION "EndData1" FORCE
-e1_chr: .incbin "gen_menu/end/end01.chr"
-e1_chr_end:
-.ENDS
-
-.BASE $00
 .BANK 124 SLOT 0
 .ORGA $0000
 .SECTION "EndData2" FORCE
 e2_chr: .incbin "gen_menu/end/end02.chr"
 e2_chr_end:
-.ENDS
-
-.BASE $00
-.BANK 125 SLOT 0
-.ORGA $0000
-.SECTION "EndData3" FORCE
-e3_chr: .incbin "gen_menu/end/end03.chr"
-e3_chr_end:
-.ENDS
-
-.BANK 118 SLOT 0
-.ORGA $8000
-.SECTION "EndData4" FORCE
-e4_chr: .incbin "gen_menu/end/end04.chr"
-e4_chr_end:
 .ENDS
 
 .BANK 119 SLOT 0
@@ -283,32 +262,11 @@ e5_chr: .incbin "gen_menu/end/end05.chr"
 e5_chr_end:
 .ENDS
 
-.BANK 120 SLOT 0
-.ORGA $8000
-.SECTION "EndData6" FORCE
-e6_chr: .incbin "gen_menu/end/end06.chr"
-e6_chr_end:
-.ENDS
-
-.BANK 121 SLOT 0
-.ORGA $8000
-.SECTION "EndData7" FORCE
-e7_chr: .incbin "gen_menu/end/end07.chr"
-e7_chr_end:
-.ENDS
-
 .BANK 122 SLOT 0
 .ORGA $8000
 .SECTION "EndData8" FORCE
 e8_chr: .incbin "gen_menu/end/end08.chr"
 e8_chr_end:
-.ENDS
-
-.BANK 123 SLOT 0
-.ORGA $8000
-.SECTION "EndData9" FORCE
-e9_chr: .incbin "gen_menu/end/end09.chr"
-e9_chr_end:
 .ENDS
 
 .BANK 124 SLOT 0
@@ -406,14 +364,6 @@ e21_chr: .incbin "gen_menu/end/end21.chr"
 e21_chr_end:
 .ENDS
 
-.BASE $00
-.BANK 121 SLOT 0
-.ORGA $0000
-.SECTION "EndData22" FORCE
-e22_chr: .incbin "gen_menu/end/end22.chr"
-e22_chr_end:
-.ENDS
-
 .BANK 125 SLOT 0
 .ORGA $8000
 .SECTION "EndDataMP" FORCE
@@ -442,24 +392,24 @@ e10_pal: .incbin "gen_menu/end/end10.pal"
 
 ; per-screen pointer tables, indexed by ending screen 0-22
 EndChrTab:
-    .dw e0_chr, e1_chr, e2_chr, e3_chr, e4_chr, e5_chr
-    .dw e6_chr, e7_chr, e8_chr, e9_chr, e10_chr, e11_chr
+    .dw e0_chr, 0, e2_chr, 0, 0, e5_chr
+    .dw 0, 0, e8_chr, 0, e10_chr, e11_chr
     .dw e12_chr, e13_chr, e14_chr, e15_chr, e16_chr, e17_chr
-    .dw e18_chr, e19_chr, e20_chr, e21_chr, e22_chr
+    .dw e18_chr, e19_chr, e20_chr, e21_chr, 0
 EndChrLen:
-    .dw (e0_chr_end-e0_chr), (e1_chr_end-e1_chr), (e2_chr_end-e2_chr)
-    .dw (e3_chr_end-e3_chr), (e4_chr_end-e4_chr), (e5_chr_end-e5_chr)
-    .dw (e6_chr_end-e6_chr), (e7_chr_end-e7_chr), (e8_chr_end-e8_chr)
-    .dw (e9_chr_end-e9_chr), (e10_chr_end-e10_chr), (e11_chr_end-e11_chr)
+    .dw (e0_chr_end-e0_chr), 0, (e2_chr_end-e2_chr)
+    .dw 0, 0, (e5_chr_end-e5_chr)
+    .dw 0, 0, (e8_chr_end-e8_chr)
+    .dw 0, (e10_chr_end-e10_chr), (e11_chr_end-e11_chr)
     .dw (e12_chr_end-e12_chr), (e13_chr_end-e13_chr), (e14_chr_end-e14_chr)
     .dw (e15_chr_end-e15_chr), (e16_chr_end-e16_chr), (e17_chr_end-e17_chr)
     .dw (e18_chr_end-e18_chr), (e19_chr_end-e19_chr), (e20_chr_end-e20_chr)
-    .dw (e21_chr_end-e21_chr), (e22_chr_end-e22_chr)
+    .dw (e21_chr_end-e21_chr), 0
 EndChrTabB:
-    .db :e0_chr, :e1_chr, :e2_chr, :e3_chr, :e4_chr, :e5_chr
-    .db :e6_chr, :e7_chr, :e8_chr, :e9_chr, :e10_chr, :e11_chr
+    .db :e0_chr, 0, :e2_chr, 0, 0, :e5_chr
+    .db 0, 0, :e8_chr, 0, :e10_chr, :e11_chr
     .db :e12_chr, :e13_chr, :e14_chr, :e15_chr, :e16_chr, :e17_chr
-    .db :e18_chr, :e19_chr, :e20_chr, :e21_chr, :e22_chr
+    .db :e18_chr, :e19_chr, :e20_chr, :e21_chr, 0
 EndMapTab:
     .dw e0_map, e1_map, e2_map, e3_map, e4_map, e5_map
     .dw e6_map, e7_map, e8_map, e9_map, e10_map, e11_map

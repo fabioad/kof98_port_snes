@@ -1,5 +1,7 @@
 ; Hit-box helpers moved out of the 32 KiB Fight section (bank 50 high
 ; half was full).  Same CPU bank as SuperLock, reached with JSL from HitOne.
+.DEFINE RUN_REACH   32                  ; extra px for the 2nd hit on
+
 .BASE $00
 .BANK 119 SLOT 0
 .SECTION "HitBoxFar" FREE
@@ -570,6 +572,26 @@ HitBoxTest:
     sta.l HO_AU4
     lda.l HO_U6
     sta.l HO_AU6
+    ldx aofs                              ; the arcade's later hits of a move
+    lda.l $7E0000+AM_RUN,x                ;   always follow the first one: the
+    beq +                                 ;   rival may stand some pixels off
+    lda.l HO_AU0
+    sec
+    sbc #RUN_REACH.w
+    sta.l HO_AU0
+    lda.l HO_AU2
+    sec
+    sbc #RUN_REACH.w
+    sta.l HO_AU2
+    lda.l HO_AU4
+    clc
+    adc #RUN_REACH.w
+    sta.l HO_AU4
+    lda.l HO_AU6
+    clc
+    adc #RUN_REACH.w
+    sta.l HO_AU6
++
     ldx vofs
     lda FP+F_HURTBOX,x
     sta boxp
@@ -647,7 +669,26 @@ HBT_ai:
     sta box1+4
     lda box0+6
     sta box1+6
-    lda #0
+    ldx aofs
+    lda.l $7E0000+AM_RUN,x
+    beq +
+    lda box1
+    sec
+    sbc #RUN_REACH.w
+    sta box1
+    lda box1+2
+    sec
+    sbc #RUN_REACH.w
+    sta box1+2
+    lda box1+4
+    clc
+    adc #RUN_REACH.w
+    sta box1+4
+    lda box1+6
+    clc
+    adc #RUN_REACH.w
+    sta box1+6
++   lda #0
     sta.l HO_HI
 HBT_hi:
     ; one Clsn2 box -> box0.  Every pair is tested: MUGEN hits when any

@@ -110,35 +110,14 @@ def clamped_upload(first, dmalen, base_slice, chunk=DMACHUNK):
 
 def voice_tables(text):
     """MSU voice tables: name -> [(file offset, total bytes)]."""
-    offsets = {}
-    for match in re.finditer(r"VoiceOfs_(\w+):", text):
-        name = match.group(1)
-        body = text[match.end():]
-        body = body[:body.index(".ENDS")]
-        values = []
-        for line in body.splitlines():
-            line = line.strip()
-            if line.startswith(".db"):
-                b = [int(v.replace("$", "0x"))
-                     for v in line.split(".db", 1)[1].split(",")]
-                values.append(b[0] | b[1] << 8 | b[2] << 16 | b[3] << 24)
-        offsets[name] = values
-    sizes = {}
-    for match in re.finditer(r"VoiceTab_(\w+):", text):
-        name = match.group(1)
-        body = text[match.end():]
-        body = body[:body.index(".ENDS")]
-        lines = [line.strip() for line in body.splitlines()]
-        values = []
-        for i, line in enumerate(lines):
-            if line.startswith(".dw") and i and lines[i - 1].startswith(".db"):
-                values.append(int(line.split()[1]))
-        sizes[name] = values
     tables = {}
-    for name, offs in offsets.items():
-        blocks = sizes.get(name, [])
-        tables[name] = [(off, blocks[i] * 9)
-                        for i, off in enumerate(offs) if i < len(blocks)]
+    for match in re.finditer(r"VoiceTab_(\w+):\n", text):
+        body = text[match.end():]
+        nums = [int(v) for v in re.findall(r"\d+", body[:body.index(".ENDS")])]
+        # sector low word, sector high byte, BRR blocks (bit 15 = 6 kHz)
+        tables[match.group(1)] = [
+            ((lo | hi << 16) * 512, (n & 0x7FFF) * 9)
+            for lo, hi, n in zip(nums[::3], nums[1::3], nums[2::3])]
     return tables
 
 

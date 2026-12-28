@@ -632,6 +632,12 @@ ProjStunSetFar:
     .INDEX 16
     lda #$F980.w                         ; VY = -6.5 px/tick -> ~48 px up
     sta FP+F_VY,x
+    phy
+    lda #40.w                            ; flying on his back, as in the arcade
+    jsl MkCombat_SetAnimSlot
+    rep #$30
+    ply
+    ldx fofs
     lda #$0596.w                         ; |VX| = 5.59 px/tick -> ~161 px in the air
     bra PSS_vx
 PSS_short:
@@ -758,6 +764,158 @@ CCO_block:
     sec
     rtl
 
+; CancelTab row: 16 entries of 4 bytes (sids 5-8, 19-26, then the close 5-8):
+;   first and last tick of the special cancel; last: bits 6-7 = 1 specials
+;   only, 63 = to the end;  first and last tick of the light chain; last:
+;   bit 7 = both only after a contact.  0 = never.
+; Then the command normals: sid, first, last, and first, last of the version
+; that came out of a normal ($FF = never); $FF.  Then the super-cancelable
+; specials; $FF.  Then (super, hold) pairs; $FF.
+.DEFINE CT_TAIL     64
+
+; boxp -> row of this fighter, Y = entry of the current normal, X = fofs.
+; Carry set = not a normal.
+NormRow:
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    ldy #CH_CANCELROW.w
+    ldx #boxp
+    jsl MkCombat_CharPtr
+    sep #$20
+    .ACCU 8
+    lda #:CancelTab.b
+    sta boxp+2
+    rep #$20
+    .ACCU 16
+    ldx fofs
+    lda FP+F_STATE,x
+    and #$00FF.w
+    sec
+    sbc #S_PUNCH.w
+    bcc NR_no
+    cmp #(S_ASKICK-S_PUNCH+1).w
+    bcs NR_no
+    cmp #4.w
+    bcc +
+    sbc #10.w                             ; 19-26 -> 4-11 (9-18: no attack)
+    bcc NR_no
+    cmp #4.w
+    bcc NR_no
+    bra NR_off
++   pha
+    lda fofs
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    lsr a
+    tay
+    lda.w CN_PROFILE,y
+    beq +
+    pla
+    clc
+    adc #12.w
+    bra NR_off
++   pla
+NR_off:
+    asl a
+    asl a
+    tay
+    clc
+    rts
+NR_no:
+    sec
+    rts
+
+; A16 = 1: this normal cancels now.  CB_CMDN = 1: into specials only.
+NormCancelFar:
+    jsr NormRow
+    .ACCU 16
+    .INDEX 16
+    stz.w AM_CT,x
+    bcs NC_no
+    lda FP+F_HITDONE,x
+    ora FP+F_NORMHIT,x                    ; (a close normal's latch outlives
+    and #$00FF.w                          ;  the re-arm of F_HITDONE)
+    sta.w AM_CT,x
+    lda [boxp],y
+    and #$00FF.w
+    beq NC_no
+    dec a
+    cmp FP+F_STIME,x
+    bcs NC_no                             ; too early
+    lda.w AM_CT,x
+    bne +
+    iny
+    iny
+    lda [boxp],y                          ; high byte = the chain's last tick
+    bmi NC_no                             ; needs a contact
+    dey
+    dey
++   iny
+    lda [boxp],y
+    and #$003F.w
+    cmp #63.w
+    beq NC_yes
+    pha
+    lda.w AM_CT,x
+    beq +
+    pla
+    inc a                                 ; the hitstop is over: a little slack
+    inc a
+    inc a
+    bra NC_cmp
++   pla
+NC_cmp:
+    cmp FP+F_STIME,x
+    bcc NC_no
+NC_yes:
+    lda [boxp],y
+    and #$00C0.w
+    eor #$0040.w
+    beq +
+    lda #1.w
++   eor #1.w
+    sep #$20
+    .ACCU 8
+    sta.w CB_CMDN
+    rep #$20
+    .ACCU 16
+    lda #1.w
+    rtl
+NC_no:
+    lda #0.w
+    rtl
+
+; A16 = 1: this light normal may start another one now.
+LightRowFar:
+    jsr NormRow
+    .ACCU 16
+    .INDEX 16
+    bcs NC_no
+    iny
+    iny
+    lda [boxp],y
+    and #$00FF.w
+    beq NC_no
+    dec a
+    cmp FP+F_STIME,x
+    bcs NC_no
+    iny
+    lda [boxp],y
+    bit #$0080.w
+    beq +
+    lda FP+F_HITDONE,x
+    and #$00FF.w
+    beq NC_no
+    lda [boxp],y
++   and #$007F.w
+    cmp FP+F_STIME,x
+    bcc NC_no
+    lda #1.w
+    rtl
+
 SpecialCancelGate:
     rep #$30
     .ACCU 16
@@ -768,8 +926,6 @@ SpecialCancelGate:
     lda FP+F_HITDONE,x
     and #$00FF.w
     beq SCG_no
-    jsl CancelCloseOnlyFar                 ; C5: far 5D does not cancel
-    bcs SCG_no
     ldy #CH_CANCELROW.w
     ldx #boxp
     jsl MkCombat_CharPtr
@@ -778,20 +934,45 @@ SpecialCancelGate:
     lda #:CancelTab.b
     sta boxp+2
     ldx fofs
-    ldy #22.w
+    ldy #CT_TAIL.w
 SCG_cmdn:
     lda [boxp],y
-    iny
     cmp #$FF.b
-    beq SCG_super
+    beq SCG_sup0
     cmp FP+F_STATE,x
-    bne SCG_cmdn
+    beq SCG_row
+    iny
+    iny
+    iny
+    iny
+    iny
+    bra SCG_cmdn
+SCG_row:
+    lda.w AM_FN,x
+    beq +
+    iny                                   ; it came out of a normal
+    iny
++   iny
+    lda [boxp],y
+    cmp #$FF.b
+    beq SCG_no
+    dec a
+    cmp FP+F_STIME,x
+    bcs SCG_no
+    iny
+    lda [boxp],y
+    clc
+    adc #3.b
+    cmp FP+F_STIME,x
+    bcc SCG_no
     rep #$20
     .ACCU 16
     lda #1.w
     rtl
-SCG_super:
+SCG_sup0:
     .ACCU 8
+    iny
+SCG_super:
     lda [boxp],y
     iny
     cmp #$FF.b
@@ -1034,6 +1215,9 @@ SBF_out:
 ; C = 1 when aofs is in that move.  A16/X16 in and out, clobbers A and X.
 SaisyuOniyaki:
     ldx aofs
+    lda.w AM_PTR,x                          ; scripted: its own lines
+    ora.w AM_LINE,x
+    bne SON_no
     lda FP+F_CHAR,x
     cmp #CharSaisyu.w
     bne SON_no

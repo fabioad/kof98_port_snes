@@ -9,6 +9,10 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from measured import measured  # noqa: E402
+
 OUT = ROOT / "build" / "gen_fight"
 
 
@@ -54,6 +58,7 @@ class VulcanPunchTests(unittest.TestCase):
         cls.tables = {name: read(f"{name}_spr.inc")
                       for name in ("ralf", "clark")}
 
+    @measured(("ralf", 48), ("clark", 48))
     def test_ground_hits_push_back_without_a_launch(self):
         for name, text in self.tables.items():
             hitvel = words(text, f"{name}HitVelTab")
@@ -71,6 +76,7 @@ class VulcanPunchTests(unittest.TestCase):
                 self.assertEqual(flags[sid] & 1, 0,
                                  f"{name} sid {sid}: knockdown bit set")
 
+    @measured(("ralf", 48), ("clark", 48))
     def test_resets_are_hard_so_the_fifth_hit_never_forces_a_launcher(self):
         for name, text in self.tables.items():
             for sid in (48, 49):

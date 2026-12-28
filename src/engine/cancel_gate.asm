@@ -1,64 +1,12 @@
 ; Normal special/super cancel gate (called with JSR from the Fight bank).
-; Lives beside CancelTab in bank 50's low half, which shares the Fight
-; code's CPU bank ($F2), so the call stays a near JSR.
-; A(16) = 1 when the current normal may cancel into a special or super;
-; X = fofs on exit.  The descriptor's CH_CANCELROW word points at a 22-byte
-; row covering every normal sid (5..26).  Each byte is the animation element
-; where the first third of that normal has elapsed, so the window opens on
-; contact for any normal -- light or strong -- once the move is a third in.
+; A(16) = 1 when the current normal may cancel now, X = fofs on exit.  The
+; windows are the arcade's own, tick by tick (NormCancelFar, super_lock.asm).
 CancelGate:
-    rep #$30
+    jsl NormCancelFar
     .ACCU 16
-    .INDEX 16                          ; generated tables may leave WLA in X=8
+    .INDEX 16
     ldx fofs
-    sep #$20
-    .ACCU 8
-    lda FP+F_HITDONE,x
-    bne CG_contact
-    ; A close normal's second-contact re-arm clears F_HITDONE 4 ticks
-    ; after the hit; the F_NORMHIT latch still records that the move
-    ; connected, so the cancel window must survive the clear.
-    lda FP+F_NORMHIT,x
-    beq CG_no8
-CG_contact:
-    jsl CancelCloseOnlyFar                 ; C5: far 5D does not cancel
-    bcs CG_no8
-    lda FP+F_STATE,x
-    sec
-    sbc #S_PUNCH.b                    ; normal sids are 5..26
-    cmp #(S_ASKICK-S_PUNCH+1).b
-    bcs CG_no8                        ; specials go through SpecialCancelGate
-    sta ct_off                        ; row index = sid - 5
-    rep #$20
-    .ACCU 16
-    ldy #CH_CANCELROW.w
-    ldx #boxp
-    jsr CharPtr                       ; boxp -> descriptor row pointer
-    sep #$20
-    .ACCU 8
-    lda #:CancelTab.b                 ; rows live in the CancelData bank, not
-    sta boxp+2                        ;   in the character's table bank
-    rep #$20
-    .ACCU 16
-    lda ct_off
-    and #$00FF.w
-    tay
-    sep #$20
-    .ACCU 8
-    ldx fofs
-    lda [boxp],y                      ; first cancelable anim element
-    cmp FP+F_FRAME,x
-    beq CG_yes8                       ; frame >= open: window is open
-    bcc CG_yes8
-CG_no8:
-    rep #$20
-    .ACCU 16
-    lda #0
-    rts
-CG_yes8:
-    rep #$20
-    .ACCU 16
-    lda #1
+    cmp #0.w
     rts
 
 ; A connected normal canceled into a projectile must keep the victim in
@@ -111,6 +59,12 @@ PCS_out:
 ProjCooldownReady:
     sep #$20
     .ACCU 8
+    lda.w SPARKS+SPK_AY,x               ; no damage: only the drawing.  The
+    and #$7F.b                          ;   pillar's boxes are on the caster's
+    bne +                               ;   own timeline (arc_script.asm)
+    clc
+    rts
++
     cpx #SPK_SIZE
     bcs PCD_slot1
     lda.w RT_PROJCD
@@ -506,7 +460,9 @@ AC_fail:
 AI_ComboCheck:
     rep #$20
     .ACCU 16
-    jsr CancelGate                     ; contact + first third of the normal
+    jsr CancelGate                     ; inside the arcade's cancel window...
+    beq AC_fail
+    lda.w AM_CT,x                      ; ...and only after a contact
     beq AC_fail
     lda AI_LVL
     and #$00FF.w
@@ -824,6 +780,9 @@ HitModifiers:
     bne HM_counter                      ;   spend no juggle points
     lda FP+F_Y,x
     beq HM_counter
+    ldx aofs                            ; nor do the later hits of a move
+    lda.w AM_RUN,x
+    bne HM_counter
     lda scr5
     and #$C000.w                        ; bits14-15 = cost tier
     xba

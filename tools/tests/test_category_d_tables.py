@@ -32,7 +32,7 @@ class CategoryDTablesTests(unittest.TestCase):
         rows = re.findall(r"\.db \$([0-9A-F]{2}),\$([0-9A-F]{2}),(\d+),",
                           body(text, "rugalProjTab"))
         self.assertGreater(len(rows), 82)
-        self.assertEqual(rows[82], ("00", "05", "14"))
+        self.assertEqual(rows[82], ("00", "05", "0"))   # o dano vem do roteiro
         meta = (GEN / "projectiles_meta.inc").read_text()
         self.assertIn("rugalProjFx2Anim", meta)
 

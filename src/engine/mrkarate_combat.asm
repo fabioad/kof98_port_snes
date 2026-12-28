@@ -1211,6 +1211,10 @@ PS_kyo_done:
     lda FP+F_CHAR,y
     cmp #CharDrdoom.w
     beq PS_clip_doom
+    cmp #CharJoe.w                      ; MAX Screw Upper: the orange tornado
+    beq PS_clip_joe
+    cmp #CharLeona.w
+    beq PS_clip_leona
     cmp #CharRugal.w
     bne PS_doomclip_done
     lda #rugalProjClipTab.w
@@ -1218,6 +1222,22 @@ PS_kyo_done:
     sep #$20
     .ACCU 8
     lda #:rugalProjClipTab.b
+    bra PS_clip_scan
+PS_clip_joe:
+    .ACCU 16
+    lda #joeProjClipTab.w
+    sta lptr
+    sep #$20
+    .ACCU 8
+    lda #:joeProjClipTab.b
+    bra PS_clip_scan
+PS_clip_leona:
+    .ACCU 16
+    lda #leonaProjClipTab.w
+    sta lptr
+    sep #$20
+    .ACCU 8
+    lda #:leonaProjClipTab.b
     bra PS_clip_scan
 PS_clip_doom:
     .ACCU 16
@@ -1230,6 +1250,7 @@ PS_clip_scan:
     sta lptr+2
     ldy fofs
     lda FP+F_STATE,y
+    ora.w AM_CLIP                       ; $80: the row for a second object
     sta scr2
     ldy #0
 PS_doomclip_loop:
@@ -1391,6 +1412,22 @@ PTS_idx0:
     sta.w RT_PROJHITS,y
     sta.w RT_PROJCD,y
     sta.w RT_PROJHIT,x                   ; no contact yet: let the shot fly
+    lda.w SPARKS+SPK_AY+1,x              ; reaction class 3 = measured: one
+    cmp #$C0.b                           ;   contact that launches, or five
+    bcc PTS_noclass                      ;   (bit7 of the damage)
+    cmp #$FF.b                           ; no sound at all, not a class
+    beq PTS_noclass
+    lda.w SPARKS+SPK_AY,x
+    bpl PTS_one
+    and #$7F.b
+    sta.w SPARKS+SPK_AY,x
+    lda.w SPARKS+SPK_AY+1,x
+    and #$3F.b
+    sta.w SPARKS+SPK_AY+1,x
+    brl PTS_multi5
+PTS_one:
+    brl PTS_notmulti
+PTS_noclass:
     ldy fofs
     lda FP+F_STATE,y
     cmp #S_SUPPER.b                      ; 85..89 = super projectile:
