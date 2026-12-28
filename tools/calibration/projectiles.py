@@ -430,6 +430,8 @@ PROJECTILE_RECOVERY = {
     # whole special keeps its original duration.
     "takuma": {48: 20, 49: 20},
     "yuri": {48: 22, 49: 22},
+    # The 8 ticks taken from the Shinkuu's charge go to the extended arms.
+    "sakura": {85: 40, 86: 40, 87: 40},
 }
 
 # Per-shot forward spawn offset in pixels (multiples of 8, 0-120).  The low
@@ -559,8 +561,11 @@ _PROJECTILE_RELEASE_AUDIT = {
     # Hadouken and Shinkuu Hadouken helpers (all start on element 5).
     "ryu": {48: 4, 49: 4, 52: 4, 53: 4, 85: 4, 86: 4, 88: 4},
     "ken": {54: 4, 55: 4},
-    # Sakura's Hadouken helper.
-    "sakura": {52: 4, 53: 4},
+    # Sakura's Hadouken helper.  Her supers play action 3060 (charge 0-3 +
+    # throw 4-15).  The source helper starts on element 5, but that cel is on
+    # screen 8 ticks later and the shot flies 12-14 px per tick: 9 is the
+    # first element that shows the arms out (its charge is 8 ticks shorter).
+    "sakura": {52: 4, 53: 4, 85: 9, 86: 9, 87: 9},
     # Yuri's Ko'ou Ken helpers.  The air shot (450/451) already launches on
     # frame 2; the ground and super versions wait for the palm thrust.
     # The MAX Haoh (sid 107) used to be pinned to frame 0, which fired the

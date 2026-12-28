@@ -2170,9 +2170,10 @@ POST_CAL_REACTIVATED = {
     "mrbig":    [(87, 3000, 3000), (88, 3010, 3010),
                  (89, 3250, 3250)],
     "eiji":     [(87, 3020, 3020)],
-    # Shinku charge + Hadouken throw in one AIR action (3060): the 3050 ->
-    # 3052 ChangeState is not compiled, so the super only showed the charge.
-    "sakura":   [(87, 3050, 3060)],
+    # Shinku charge + Hadouken throw in one AIR action (3060): the 3000/3010
+    # -> 3002 and 3050 -> 3052 ChangeStates are not compiled, so the supers
+    # only showed the charge.
+    "sakura":   [(85, 3000, 3060), (86, 3010, 3060), (87, 3050, 3060)],
 }
 # Reactivated command targets intentionally left off until their victim or
 # helper chains are ported.  The regression test skips these states.
@@ -6955,11 +6956,14 @@ if "sakura" in CHARS:
     # the port, so the super had no projectile.  ProjTrySpawn reads the
     # active sid's ProjTab row; the art is the Shinkuu clip of ARCADE_FX.
     _sak.setdefault("projs", {}).update({
-        # 8 contacts x 9 HP = 72.  The Shinkuu is faster and lands more hits
-        # than the normal hadouken, which is what makes it a super.
-        85: (0x0C00, 9, 4),           # 3000: Shinkuu Hadouken (x)
-        86: (0x0E00, 9, 4),           # 3010: Shinkuu Hadouken (y)
-        87: (0x0C00, 9, 4),           # 3050: MAX Shinkuu Hadouken
+        # Ryu's takes 5 x 12 = 60; 8 contacts x 8 HP = 64 (7 HP would be as
+        # far, at 56).  The Shinkuu is faster and lands more hits than the
+        # normal hadouken, which is what makes it a super.
+        85: (0x0C00, 8, 4),           # 3000: Shinkuu Hadouken (x)
+        86: (0x0E00, 8, 4),           # 3010: Shinkuu Hadouken (y)
+        # MAX: Ryu's MAX takes 5 x 19 = 95; the closest in 8 contacts is
+        # 12 each.  Both outfits read this row (no calibration factor).
+        87: (0x0C00, 12, 4),          # 3050: MAX Shinkuu Hadouken
     })
     _sak.setdefault("slice_damage", {}).update({
         65: 6, 86: 26, 107: 20, 108: 35, 109: 30, 110: 40})
@@ -14491,6 +14495,11 @@ _ASD_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                          "calibration", "arcade_super_damage.json")
 ARCADE_SUPER_DAMAGE = (json.load(open(_ASD_PATH))
                        if os.path.exists(_ASD_PATH) else {})
+# These files are read after the SAKURA_ALT_TABLES mirror and only measure
+# the default outfit: the classic one takes the same damage.
+for _tbl in (SUPER_LOCK_DAMAGE, SUPER_FLOOR_DAMAGE, ARCADE_SUPER_DAMAGE):
+    if "sakura" in _tbl:
+        _tbl["sakuraclassic"] = dict(_tbl["sakura"])
 
 
 def arcade_super_scale(name, sid, dmg, cap):
@@ -17192,6 +17201,11 @@ def build_char(name, cfg, global_pal=None):
                         small_idx[qt] = next(free_it)
         max_idx = max(used_idx | set(small_idx.values()), default=-1)
         packed = bytearray((max_idx + 1) * 32)
+        if name in TWIN_METAS or name in TWIN_METAS.values():
+            # share_metas only merges records with the same first tile.  Cels
+            # one or two tiles apart in size (the tweens) shifted every later
+            # one, and the bank padding widened the gap: start on 4 tiles.
+            tiles += bytes(-len(tiles) % 128)
         bank_used = len(tiles) % 32768
         if bank_used + len(packed) > 32768:
             tiles += bytes(32768 - bank_used)

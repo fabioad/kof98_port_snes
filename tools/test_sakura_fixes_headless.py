@@ -25,6 +25,7 @@ from test_counter_grab_headless import boot_select, enter_fight  # noqa: E402
 CORE = "/usr/lib/x86_64-linux-gnu/libretro/snes9x_libretro.so"
 FP1, FP2 = 0x4000, 0x4040
 F_STATE1, F_STATE2 = FP1 + 8, FP2 + 8
+F_FRAME1 = FP1 + 10
 F_NFR1 = FP1 + 20
 F_HP2 = FP2 + 0x10
 F_POWER = FP1 + 0x30
@@ -275,6 +276,8 @@ def main():
         core.buttons[0] = set()
         states = []
         shot = False
+        shot_frame = None
+        poses = set()
         hp_min = hp0
         for _ in range(150):
             core.step()
@@ -283,14 +286,23 @@ def main():
                 states.append(state)
             if any(core.ram[SPARKS + k * SPK_SIZE + 15] & 0x80
                    for k in range(2)):
+                if not shot:
+                    shot_frame = core.ram[F_FRAME1]
                 shot = True
+            if state in (85, 86):
+                poses.add(core.ram[F_FRAME1])
             hp_min = min(hp_min, core.word(F_HP2))
         assert 85 in states or 86 in states, (
             f"Shinkuu Hadouken state never played: {states}")
         assert shot, f"Shinkuu Hadouken launched no projectile: {states}"
-        # The super shot uses eight 9 HP contacts (Ryu's fireball art).
-        assert hp0 - hp_min == 72, (
-            f"Shinkuu Hadouken should land eight 9 HP contacts (72), "
+        # Action 3060: elements 0-3 are the charge, 4-15 the Hadouken throw.
+        assert poses == set(range(16)), (
+            f"Shinkuu Hadouken must play the charge and the throw: {poses}")
+        assert shot_frame == 9, (
+            f"Shinkuu shot must leave the hands on element 9: {shot_frame}")
+        # Eight 8 HP contacts, close to the 60 of Ryu's.
+        assert hp0 - hp_min == 64, (
+            f"Shinkuu Hadouken should land eight 8 HP contacts (64), "
             f"got {hp0 - hp_min}")
         print(f"PASS Sakura Shinkuu Hadouken: states={states[:6]}, "
               f"damage={hp0 - hp_min}")

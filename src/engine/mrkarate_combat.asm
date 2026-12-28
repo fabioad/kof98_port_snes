@@ -1591,7 +1591,7 @@ PTS_notstorm:
     ora #$01.b
     sta.w SPARKS+SPK_ATTR,x
 PTS_sakura_check:
-    ; Sakura's Shinkuu travels far, so it lands 8 contacts (9 HP each)
+    ; Sakura's Shinkuu travels far, so it lands 8 contacts (8 HP, MAX 12)
     ; instead of the generic five-contact super sequence.
     rep #$20
     .ACCU 16

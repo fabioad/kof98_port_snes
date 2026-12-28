@@ -7336,6 +7336,14 @@ trigger1 = AnimElem = 1
 value = s10,30
 channel = 0
 
+; Port: "Hadouken!" of the throw state (3002/3052), which is not compiled.
+; The source plays it when Explod 3001 (55 ticks) ends.
+[State 3000, PlaySnd throw]
+type = PlaySnd
+trigger1 = Time = 55
+value = s10,31
+channel = 0
+
 [State 3000, エフェクト表示]
 type = Explod
 trigger1 = AnimElem = 1
@@ -7528,6 +7536,14 @@ var(16) = 0
 type = PlaySnd
 trigger1 = AnimElem = 1
 value = s10,30
+channel = 0
+
+; Port: "Hadouken!" of the throw state (3002/3052), which is not compiled.
+; The source plays it when Explod 3001 (55 ticks) ends.
+[State 3010, PlaySnd throw]
+type = PlaySnd
+trigger1 = Time = 55
+value = s10,31
 channel = 0
 
 [State 3010, エフェクト表示]
@@ -7864,6 +7880,14 @@ var(16) = 0
 type = PlaySnd
 trigger1 = AnimElem = 1
 value = s10,30
+channel = 0
+
+; Port: "Hadouken!" of the throw state (3002/3052), which is not compiled.
+; The source plays it when Explod 3001 (55 ticks) ends.
+[State 3050, PlaySnd throw]
+type = PlaySnd
+trigger1 = Time = 55
+value = s10,31
 channel = 0
 
 [State 3050, エフェクト表示]

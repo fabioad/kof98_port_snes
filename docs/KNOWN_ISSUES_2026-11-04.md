@@ -546,6 +546,25 @@ segurado (`sid 76`) e o dano mínimo: 31, 56, 56, 31, 31, 31, 31, 37, 37,
     por `ProjPinIfMulti` (um contato a cada 4 ticks), como os demais
     supers multi-hit. O Raging Storm do Geese continua com um contato
     único e o hitbox alto.
+  - **Carga + arremesso (28/12):** 85/86 tocavam só a carga (ação 3000);
+    o Hadouken fica no estado 3002, que o port não executa. As três
+    versões, nas duas roupas, usam agora a ação 3060 (carga + arremesso).
+    O tiro sai no elemento 9, com os braços já esticados na tela (antes
+    saía no 3º quadro, ainda na carga), e a voz "Hadouken!" (`s10,31`)
+    toca no tick 55.
+  - **Dano (28/12):** nas duas roupas, perto do Shinku do Ryu com 8
+    contatos: fraco e forte 8 x 8 = 64 (Ryu 5 x 12 = 60), MAX 8 x 12 = 96
+    (Ryu 5 x 19 = 95). Antes eram 72, e o MAX da clássica também.
+  - **Supers da clássica (28/12):** `super_floor_damage.json` e
+    `arcade_super_damage.json` só têm linha da `sakura`; `build_fight.py`
+    agora a copia para a `sakuraclassic`. Mudam 88/89, 108, 112 e 113.
+  - **Hadouken normal (28/12):** a bola saía até 9 ticks antes de os
+    braços esticados aparecerem. O cel dos braços (1001,1) entra agora
+    antes do elemento 5 nas ações 1000 e 1010; o tiro sai no mesmo tick.
+  - **Espaço:** `build_char` começa cada cel das personagens de
+    `TWIN_METAS` em múltiplo de 4 tiles. Sem isso as duas Sakuras deixavam
+    de dividir metasprites sempre que um cel mudava de tamanho; a folga do
+    pool PVS passou para cerca de 24 KB.
 - **Shun Goku Satsu (QCF + chute forte):** 3300 -> 3305 -> 3306 -> fim.
   O golpe estava no sid 111 (StAirSpec, aplicava gravidade) e o comando
   não existia para o chute forte; foi para o sid 114 (StSpecial) e ganhou
