@@ -1,0 +1,16 @@
+{
+  "format": "KOFOPN1",
+  "file": "assets/video/rugal_intro/rugal_intro.opn",
+  "source": "assets/rugal_intro/cena/padrao.json",
+  "bytes": 423936,
+  "sha256": "a8358486f5f8c92eb0601177384c9135ad7599a210d698eeac7981a75ccdc44a",
+  "packets": 3455,
+  "set_up_packets": 10,
+  "arcade_frames": 3361,
+  "fade_packets": 32,
+  "pacing_packets": 52,
+  "chunks": 205,
+  "most_upload_bytes": 2080,
+  "worst_end_line": 261,
+  "stall_ticks_absorbed": 5
+}

@@ -1,0 +1,195 @@
+; quadro (0 = 1º da cena), objeto, rotina que passou a rodar
+    0  $108500  diretor_inicio                    
+    0  $100700  brilho_desce_fim                  
+    3  $108500  diretor_liquido                   
+    4  $108500  diretor_espera_abrir              
+    4  $100500  liquido_087a0e                     ação 1EE  x=80 y=351
+    4  $100700  brilho_sobe                       
+   67  $100700  brilho_sobe_fim                   
+   68  $108500  diretor_solta_bolhas              
+   98  $108500  diretor_liquido_desce             
+   98  $100700  bolha_087a56                       ação 13C  x=100 y=186
+   98  $100900  bolha_087a56                       ação 13C  x=132 y=212
+   98  $100B00  bolha_087a56                       ação 13C  x=162 y=222
+   98  $100D00  bolha_087a56                       ação 13C  x=192 y=186
+   98  $100F00  bolha_087a56                       ação 13C  x=222 y=212
+  110  $100700  bolha_087a6c                       ação 13C  x=100 y=136
+  110  $100900  bolha_087a6c                       ação 13C  x=132 y=162
+  116  $100F00  bolha_087a6c                       ação 13C  x=222 y=138
+  140  $100D00  bolha_087a6c                       ação 13C  x=192 y=16
+  156  $100B00  bolha_087a6c                       ação 13C  x=162 y=-12
+  276  $108500  diretor_espera_escurecer          
+  276  $100900  brilho_sobe                       
+  309  $100500  liquido_087a2c                     ação 1EE  x=80 y=160
+  466  $100900  brilho_sobe_fim                   
+  467  $108500  diretor_espera_luz                
+  467  $100700  caveiras_sobem_087b50              ação 13E  x=80 y=239
+  467  $100B00  brilho_desce                      
+  467  $100F00  luz_vermelha_087aec                ação 13D  x=135 y=83
+  594  $100B00  brilho_desce_fim                  
+  595  $108500  diretor_luz_parada                
+  745  $108500  diretor_caveiras_sobem            
+  745  $100F00  luz_vermelha_087afc                ação 13D  x=135 y=82
+  761  $100700  caveiras_sobem_087b60              ação 13E  x=80 y=238
+  761  $100F00  luz_vermelha_087b1a                ação 13D  x=135 y=76
+  919  $100700  caveiras_sobem_087b7e              ação 13E  x=80 y=159
+  979  $100700  caveiras_sobem_087b98              ação 13E  x=80 y=159
+  980  $108500  diretor_chiado                    
+  980  $100B00  chiado_pisca_087be6                ação 000  x=0 y=0
+  980  $100F00  chiado_087bbe                      ação 0B9  x=80 y=160
+  981  $100B00  chiado_pisca                       ação 000  x=0 y=0
+  982  $100B00  chiado_pisca_087be6                ação 000  x=0 y=0
+  983  $100B00  chiado_pisca                       ação 000  x=0 y=0
+  984  $100B00  chiado_pisca_087be6                ação 000  x=0 y=0
+  985  $100B00  chiado_pisca                       ação 000  x=0 y=0
+  986  $100B00  chiado_pisca_087be6                ação 000  x=0 y=0
+  987  $100B00  chiado_pisca                       ação 000  x=0 y=0
+  988  $100B00  chiado_pisca_087be6                ação 000  x=0 y=0
+  989  $100B00  chiado_pisca                       ação 000  x=0 y=0
+  990  $100B00  chiado_pisca_087be6                ação 000  x=0 y=0
+  991  $100B00  chiado_pisca                       ação 000  x=0 y=0
+  992  $100B00  chiado_pisca_087be6                ação 000  x=0 y=0
+  993  $100B00  chiado_pisca                       ação 000  x=0 y=0
+  994  $100B00  chiado_pisca_087be6                ação 000  x=0 y=0
+  995  $100B00  chiado_pisca                       ação 000  x=0 y=0
+  996  $100B00  chiado_pisca_087be6                ação 000  x=0 y=0
+  997  $100B00  chiado_pisca                       ação 000  x=0 y=0
+  998  $100B00  chiado_pisca_087be6                ação 000  x=0 y=0
+  999  $100B00  chiado_pisca                       ação 000  x=0 y=0
+ 1000  $100B00  chiado_pisca_087be6                ação 000  x=0 y=0
+ 1001  $100B00  chiado_pisca                       ação 000  x=0 y=0
+ 1002  $100B00  chiado_pisca_087be6                ação 000  x=0 y=0
+ 1003  $100B00  chiado_pisca                       ação 000  x=0 y=0
+ 1004  $100B00  chiado_pisca_087be6                ação 000  x=0 y=0
+ 1005  $100B00  chiado_pisca                       ação 000  x=0 y=0
+ 1006  $100B00  chiado_pisca_087be6                ação 000  x=0 y=0
+ 1007  $100B00  chiado_pisca                       ação 000  x=0 y=0
+ 1008  $100B00  chiado_pisca_087be6                ação 000  x=0 y=0
+ 1009  $100B00  chiado_pisca                       ação 000  x=0 y=0
+ 1010  $100B00  chiado_pisca_087be6                ação 000  x=0 y=0
+ 1011  $100B00  chiado_pisca                       ação 000  x=0 y=0
+ 1012  $100B00  chiado_pisca_087be6                ação 000  x=0 y=0
+ 1013  $100B00  chiado_pisca                       ação 000  x=0 y=0
+ 1014  $100B00  chiado_pisca_087be6                ação 000  x=0 y=0
+ 1015  $100B00  chiado_pisca                       ação 000  x=0 y=0
+ 1016  $100B00  chiado_pisca_087be6                ação 000  x=0 y=0
+ 1017  $100B00  chiado_pisca                       ação 000  x=0 y=0
+ 1018  $100B00  chiado_pisca_087be6                ação 000  x=0 y=0
+ 1019  $100B00  chiado_pisca                       ação 000  x=0 y=0
+ 1020  $108500  diretor_espera_chiado             
+ 1020  $100B00  chiado_pisca_087be6                ação 000  x=0 y=0
+ 1021  $108500  diretor_corta_para_trono          
+ 1021  $100B00  chiado_pisca_087c2e                ação 000  x=0 y=0
+ 1022  $100B00  chiado_pisca                       ação 000  x=0 y=0
+ 1023  $108500  diretor_espera_trono              
+ 1023  $100B00  chiado_com_trono_087c7a            ação 13F  x=80 y=159
+ 1023  $100F00  chiado_com_trono_cores             ação 000  x=0 y=0
+ 1164  $108500  diretor_volta_caveiras            
+ 1166  $108500  diretor_solta_sangue              
+ 1166  $100B00  caveiras_087d96                    ação 13E  x=80 y=159
+ 1226  $108500  diretor_espera_sangue             
+ 1226  $100F00  sangue_enchendo_087dc4             ação 140  x=80 y=159
+ 1266  $100F00  sangue_enchendo_087dda             ação 140  x=80 y=159
+ 1267  $108500  diretor_sangue_cheio              
+ 1268  $108500  diretor_sangue_segura             
+ 1328  $108500  diretor_chiado_vermelho           
+ 1329  $108500  diretor_chiado_vermelho_segura    
+ 1329  $100F00  chiado_087bbe                      ação 0B9  x=80 y=160
+ 1359  $108500  diretor_trono_vermelho            
+ 1360  $108500  diretor_trono_vermelho_segura     
+ 1360  $100F00  chiado_com_trono_087c7a            ação 13F  x=80 y=159
+ 1405  $108500  diretor_volta_sangue              
+ 1406  $108500  diretor_sangue_parado             
+ 1406  $100B00  sangue_desce_087e9c                ação 141  x=80 y=159
+ 1406  $100F00  caveiras_descem_087e08             ação 13E  x=80 y=159
+ 1467  $100B00  sangue_desce_087eb2                ação 141  x=80 y=159
+ 1470  $100B00  sangue_desce_087ec2                ação 141  x=80 y=159
+ 1470  $100F00  caveiras_descem_087e18             ação 13E  x=80 y=159
+ 1473  $108500  diretor_espera_penumbra           
+ 1473  $100700  brilho_sobe                       
+ 1546  $100700  brilho_sobe_fim                   
+ 1547  $108500  diretor_espera_caveiras_descerem  
+ 1597  $100B00  sangue_desce_087eda                ação 141  x=80 y=207
+ 1597  $100F00  caveiras_descem_087e36             ação 13E  x=80 y=207
+ 1598  $108500  diretor_circuito                  
+ 1598  $100700  circuito_acende_0877ee             ação 148  x=80 y=159
+ 1598  $100900  brilho_desce                      
+ 1662  $100900  brilho_desce_fim                  
+ 1663  $108500  diretor_circuito_pausa            
+ 1663  $100500  circuito_linhas_brilham            ação 000  x=0 y=0
+ 1723  $108500  diretor_espera_circuito_acender   
+ 1723  $100700  circuito_acende_087802             ação 148  x=80 y=159
+ 1787  $108500  diretor_sobe_pelo_circuito        
+ 1787  $100700  camera_circuito                    ação 000  x=0 y=0
+ 1787  $100900  nucleo_087830                      ação 13D  x=135 y=-61
+ 1787  $100B00  sangue_desce_087eea                ação 141  x=80 y=207
+ 1787  $100F00  caveiras_descem_087e46             ação 13E  x=80 y=207
+ 1850  $100B00  sangue_desce_087f08                ação 141  x=80 y=239
+ 1850  $100F00  caveiras_descem_087e64             ação 13E  x=80 y=239
+ 2074  $108500  diretor_nucleo                    
+ 2074  $100900  nucleo_087854                      ação 13D  x=135 y=83
+ 2184  $100900  nucleo_087886                      ação 13D  x=135 y=93
+ 2185  $100900  nucleo_0878b6                      ação 13D  x=135 y=83
+ 2186  $100900  nucleo_087886                      ação 13D  x=135 y=93
+ 2187  $100900  nucleo_0878b6                      ação 13D  x=135 y=83
+ 2188  $100900  nucleo_08790a                      ação 0CD  x=135 y=85
+ 2189  $100900  nucleo_08793a                      ação 0CD  x=135 y=83
+ 2190  $100900  nucleo_08790a                      ação 0CD  x=135 y=85
+ 2191  $100900  nucleo_08793a                      ação 0CD  x=135 y=83
+ 2192  $100900  nucleo_087964                      ação 0CD  x=135 y=83
+ 2292  $100900  nucleo_087886                      ação 0CD  x=135 y=98
+ 2293  $100900  nucleo_0878b6                      ação 0CD  x=135 y=83
+ 2294  $100900  nucleo_087886                      ação 0CD  x=135 y=98
+ 2295  $100900  nucleo_0878b6                      ação 0CD  x=135 y=83
+ 2296  $100900  nucleo_08790a                      ação 0CD  x=135 y=85
+ 2297  $100900  nucleo_08793a                      ação 0CD  x=135 y=83
+ 2298  $100900  nucleo_08790a                      ação 0CD  x=135 y=85
+ 2299  $100900  nucleo_08793a                      ação 0CD  x=135 y=83
+ 2300  $100900  nucleo_087964                      ação 0CD  x=135 y=83
+ 2330  $100900  nucleo_08799a                      ação 0CD  x=135 y=83
+ 2331  $108500  diretor_nucleo_para_branco        
+ 2331  $100700  brilho_desce                      
+ 2356  $100700  brilho_desce_fim                  
+ 2357  $108500  diretor_branco                    
+ 2388  $108500  diretor_mao                       
+ 2389  $108500  diretor_mao_aparece               
+ 2389  $100500  mao_0875f4                         ação 142  x=184 y=256
+ 2389  $100700  brilho_sobe                       
+ 2406  $100500  mao_0876d6                         ação 142  x=168 y=159
+ 2406  $100900  (fim de nucleo_08799a)
+ 2406  $100B00  (fim de sangue_desce_087f08)
+ 2406  $100D00  (fim de bolha_087a6c)
+ 2406  $100F00  (fim de caveiras_descem_087e64)
+ 2436  $100500  mao_0876fa                         ação 142  x=168 y=159
+ 2517  $100700  brilho_sobe_fim                   
+ 2518  $108500  diretor_mao_apaga                 
+ 2518  $101100  brilho_sobe                       
+ 2522  $100500  mao_08772c                         ação 142  x=176 y=207
+ 2581  $101100  brilho_sobe_fim                   
+ 2582  $108500  diretor_escuro                    
+ 2643  $108500  diretor_silhueta                  
+ 2643  $100500  cortina_preta_abre_087540          ação 000  x=0 y=0
+ 2643  $101100  silhueta_0875b8                    ação 146  x=160 y=159
+ 2645  $108500  diretor_silhueta_aparece          
+ 2645  $100700  brilho_sobe                       
+ 2708  $100700  brilho_sobe_fim                   
+ 2709  $108500  diretor_silhueta_escurece         
+ 2709  $100B00  brilho_sobe                       
+ 2740  $100B00  brilho_sobe_fim                   
+ 2741  $108500  diretor_espera_cortina            
+ 2744  $100500  cortina_preta_abre_087570          ação 000  x=0 y=0
+ 2774  $100500  cortina_preta_abre_08758e          ação 000  x=0 y=0
+ 2775  $108500  diretor_corpo                     
+ 2775  $101100  silhueta_0875cc                    ação 146  x=160 y=159
+ 2835  $108500  diretor_sobe_pelo_corpo           
+ 2835  $100500  camera_corpo                       ação 000  x=0 y=0
+ 2835  $101100  olho_0874d4                        ação 147  x=208 y=8
+ 3042  $108500  diretor_rosto                     
+ 3042  $101100  olho_0874fa                        ação 147  x=208 y=111
+ 3072  $108500  diretor_rosto_para_branco         
+ 3072  $100500  brilho_desce                      
+ 3094  $101100  olho_087518                        ação 147  x=208 y=111
+ 3239  $100500  brilho_desce_fim                  
+ 3240  $108500  diretor_branco_final              
+ 3320  $108500  diretor_fim                       
+ 3360  $108500  (fim de diretor_fim)

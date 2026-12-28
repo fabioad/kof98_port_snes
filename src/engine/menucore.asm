@@ -117,6 +117,7 @@
 .DEFINE MK_LOST     $F1C0                 ; any lost campaign round
 .DEFINE MK_BOSS     $F1C1                 ; secret boss route active
 .DEFINE MK_SEEN     $F1C2                 ; cinematic already played
+.DEFINE RI_DUE      2                     ;   ...or Rugal's intro still to play
 .DEFINE MK_PHASE    $F1C3                 ; 1 still, 2 fade, 3 walk-in
 .DEFINE MK_TICK     $F1C4                 ; word
 .DEFINE MK_VOLUME   $F1C6

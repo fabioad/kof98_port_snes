@@ -1,0 +1,1506 @@
+{
+ "listas": {
+  "caveiras_sangue_e_clarao": {
+   "endereco": "087372",
+   "itens": [
+    [
+     "FB4",
+     "74"
+    ],
+    [
+     "FB7",
+     "77"
+    ],
+    [
+     "0FE",
+     "EE"
+    ]
+   ]
+  },
+  "circuito_e_nucleo": {
+   "endereco": "0873F0",
+   "itens": [
+    [
+     "FC9",
+     "89"
+    ],
+    [
+     "FC0",
+     "80"
+    ],
+    [
+     "FC1",
+     "81"
+    ],
+    [
+     "FC2",
+     "82"
+    ],
+    [
+     "FC3",
+     "83"
+    ],
+    [
+     "FC4",
+     "84"
+    ],
+    [
+     "FC5",
+     "85"
+    ],
+    [
+     "FCB",
+     "8B"
+    ],
+    [
+     "FCA",
+     "8A"
+    ]
+   ]
+  },
+  "circuito": {
+   "endereco": "08740C",
+   "itens": [
+    [
+     "FCB",
+     "8B"
+    ],
+    [
+     "FCA",
+     "8A"
+    ]
+   ]
+  },
+  "mao": {
+   "endereco": "087416",
+   "itens": [
+    [
+     "FB8",
+     "78"
+    ],
+    [
+     "FB9",
+     "79"
+    ],
+    [
+     "FBA",
+     "7A"
+    ],
+    [
+     "FBA",
+     "7B"
+    ],
+    [
+     "0FE",
+     "58"
+    ],
+    [
+     "0FD",
+     "EE"
+    ]
+   ]
+  },
+  "mao_cabos": {
+   "endereco": "087430",
+   "itens": [
+    [
+     "FBA",
+     "7A"
+    ]
+   ]
+  },
+  "silhueta_e_cortina": {
+   "endereco": "087436",
+   "itens": [
+    [
+     "FBC",
+     "7C"
+    ],
+    [
+     "FBD",
+     "7D"
+    ]
+   ]
+  },
+  "silhueta_e_omega": {
+   "endereco": "087440",
+   "itens": [
+    [
+     "FBC",
+     "7C"
+    ],
+    [
+     "FBD",
+     "7D"
+    ],
+    [
+     "FC8",
+     "88"
+    ],
+    [
+     "FC7",
+     "87"
+    ],
+    [
+     "FBE",
+     "7E"
+    ],
+    [
+     "FBF",
+     "7F"
+    ]
+   ]
+  },
+  "omega_rugal": {
+   "endereco": "087448",
+   "itens": [
+    [
+     "FC8",
+     "88"
+    ],
+    [
+     "FC7",
+     "87"
+    ],
+    [
+     "FBE",
+     "7E"
+    ],
+    [
+     "FBF",
+     "7F"
+    ]
+   ]
+  },
+  "liquido": {
+   "endereco": "0879D0",
+   "itens": [
+    [
+     "0FE",
+     "EF"
+    ],
+    [
+     "FB0",
+     "70"
+    ]
+   ]
+  },
+  "liquido_e_bolhas": {
+   "endereco": "0879E0",
+   "itens": [
+    [
+     "FB2",
+     "72"
+    ]
+   ]
+  },
+  "moldura_e_clarao": {
+   "endereco": "0879E6",
+   "itens": [
+    [
+     "0FE",
+     "EF"
+    ]
+   ]
+  },
+  "luz_e_caveiras": {
+   "endereco": "087ACA",
+   "itens": [
+    [
+     "FC9",
+     "89"
+    ],
+    [
+     "FB4",
+     "74"
+    ]
+   ]
+  },
+  "chiado_claro": {
+   "endereco": "087C50",
+   "itens": [
+    [
+     "F72",
+     "51"
+    ]
+   ]
+  },
+  "chiado_escuro": {
+   "endereco": "087C56",
+   "itens": [
+    [
+     "F71",
+     "51"
+    ]
+   ]
+  },
+  "chiado_vermelho": {
+   "endereco": "087C5C",
+   "itens": [
+    [
+     "FBB",
+     "51"
+    ]
+   ]
+  },
+  "trono_1": {
+   "endereco": "087D6C",
+   "itens": [
+    [
+     "FB5",
+     "75"
+    ]
+   ]
+  },
+  "trono_2": {
+   "endereco": "087D72",
+   "itens": [
+    [
+     "FB6",
+     "75"
+    ]
+   ]
+  },
+  "trono_vermelho": {
+   "endereco": "087D78",
+   "itens": [
+    [
+     "FBB",
+     "75"
+    ]
+   ]
+  }
+ },
+ "faixas": [
+  {
+   "id": "F70",
+   "linha": "50",
+   "quantas": 32
+  },
+  {
+   "id": "FB0",
+   "linha": "70",
+   "quantas": 32
+  },
+  {
+   "id": "FC0",
+   "linha": "80",
+   "quantas": 1
+  },
+  {
+   "id": "FC1",
+   "linha": "80",
+   "quantas": 1
+  },
+  {
+   "id": "FC2",
+   "linha": "80",
+   "quantas": 1
+  },
+  {
+   "id": "FC3",
+   "linha": "80",
+   "quantas": 1
+  },
+  {
+   "id": "FC4",
+   "linha": "80",
+   "quantas": 1
+  },
+  {
+   "id": "FC5",
+   "linha": "80",
+   "quantas": 1
+  }
+ ],
+ "paletas": {
+  "0FD": [
+   "4C46",
+   "0D43",
+   "4F4D",
+   "4F20",
+   "4153",
+   "5349",
+   "4D3F",
+   "FF20",
+   "4F52",
+   "4F43",
+   "4849",
+   "0D45",
+   "5520",
+   "564F",
+   "4C54",
+   "4152"
+  ],
+  "0FE": [
+   "4549",
+   "2041",
+   "2044",
+   "4F52",
+   "4D49",
+   "522E",
+   "204D",
+   "4153",
+   "2055",
+   "4D0D",
+   "4449",
+   "4120",
+   "4143",
+   "4F52",
+   "4441",
+   "5245"
+  ],
+  "F70": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F71": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F72": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F73": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F74": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F75": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F76": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F77": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F78": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F79": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F7A": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F7B": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F7C": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F7D": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F7E": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F7F": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F80": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F81": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F82": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F83": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F84": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F85": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F86": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F87": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F88": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F89": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F8A": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F8B": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F8C": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F8D": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F8E": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "F8F": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FB0": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FB1": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FB2": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FB3": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FB4": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FB5": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FB6": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FB7": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FB8": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FB9": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FBA": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FBB": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FBC": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FBD": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FBE": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FBF": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FC0": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FC1": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FC2": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FC3": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FC4": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FC5": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FC6": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FC7": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FC8": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FC9": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FCA": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FCB": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FCC": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FCD": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FCE": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ],
+  "FCF": [
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF",
+   "FFFF"
+  ]
+ }
+}

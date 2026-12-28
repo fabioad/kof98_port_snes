@@ -528,6 +528,11 @@
 .DEFINE MSU_END1_BASE_LO $0000
 .DEFINE MSU_END1_BASE_HI $0000
 .ENDIF
+.IFNDEF MSU_RINTRO_CHUNKS
+.DEFINE MSU_RINTRO_CHUNKS 0
+.DEFINE MSU_RINTRO_BASE_LO $0000
+.DEFINE MSU_RINTRO_BASE_HI $0000
+.ENDIF
 .DEFINE pbase       $36                 ; displayed OBJ tile base for cells
 .DEFINE rev_vsid    $37                 ; RevCheck: counter-grab victim sid
 .DEFINE rev_bsid    $3E                 ; RevCheck: counter-grab actor sid
@@ -22579,6 +22584,13 @@ MKCB_done:
     sec
     rtl
 MKCB_no:
+.IF MSU_RINTRO_CHUNKS > 0
+    lda.b msuok
+    beq +
+    lda #RI_DUE.b                          ; the regular boss: his intro comes
+    sta.w MK_SEEN                          ;   first (TeamOrderGate)
++
+.ENDIF
     rep #$10
     .INDEX 16
     clc

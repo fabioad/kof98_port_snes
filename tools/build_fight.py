@@ -24891,6 +24891,25 @@ if __name__ == "__main__":
         defs.append(f"MSU_END1_BASE_HI = ${ebase >> 16:04X}\n")
         print(f"msu1ending1: {len(end1)} bytes at ${end1_off:06X} "
               f"({ecount} vblank packets)")
+    # The intro of the campaign's Rugal fight, same format.  Header bytes
+    # 34-37 offset, 38-41 length.
+    rintro_path = os.path.join(ROOT, "assets/video/rugal_intro/rugal_intro.opn")
+    if os.path.exists(rintro_path):
+        with open(rintro_path, "rb") as rf:
+            rintro = rf.read()
+        if rintro[:8] != b"KOFOPN1\0":
+            raise SystemExit(f"{rintro_path}: not a KOFOPN1 container")
+        msu += b"\0" * ((-len(msu)) % 32768)
+        rintro_off = len(msu)
+        msu += rintro
+        rcount, rchunks, rdata = struct.unpack_from("<III", rintro, 8)
+        struct.pack_into("<II", msu, 34, rintro_off, len(rintro))
+        rbase = rintro_off + rdata
+        defs.append(f"MSU_RINTRO_CHUNKS = {rchunks}\n")
+        defs.append(f"MSU_RINTRO_BASE_LO = ${rbase & 0xFFFF:04X}\n")
+        defs.append(f"MSU_RINTRO_BASE_HI = ${rbase >> 16:04X}\n")
+        print(f"msu1rugalintro: {len(rintro)} bytes at ${rintro_off:06X} "
+              f"({rcount} vblank packets)")
     if MSU_BLOBS or sv_count or video_blob or logo_blob:
         # MSU-1 data files are read in 512-byte sectors.  Pad the final
         # partial sector so flashcarts/cores never see a short tail (the

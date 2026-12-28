@@ -3,7 +3,8 @@
 ;
 ; Every video is a packet stream played by msu_opening.asm; this file enters
 ; and leaves the state.  MV_DEST tells the videos apart: 0 = the opening, 1 =
-; THE KING OF FIGHTERS before the character select, 2 = ending1.
+; THE KING OF FIGHTERS before the character select, 2 = ending1, 3 = the intro
+; of the campaign's Rugal fight.
 ;
 ; It lives in ROM bank 126's free high-half tail at CPU $3E:D300.
 ; MsuIntroTickFar keeps the packet ring full and handles START and the finish;
@@ -13,7 +14,7 @@
 ; DBR is $7E in every caller, so these are ordinary 16-bit WRAM addresses.
 .DEFINE MV_FINISH   $8620                 ; .w the last packet was played
 .DEFINE NMI_SAVE    $7E8630               ; 6-byte NMI scratch stash
-.DEFINE MV_DEST     $8640                 ; .w 0 = title, 1 = select screen, 2 = ending1
+.DEFINE MV_DEST     $8640                 ; .w 0 = title, 1 = select screen, 2 = ending1, 3 = Rugal
 .DEFINE MV_STARTED  $8646                 ; .w 1 = video timeline may run
 .DEFINE MV_VOICE    $8648                 ; .w 1 = callout queued in pre-roll
 
@@ -159,7 +160,7 @@ MIK_exit:
     lda.w MV_DEST
     beq MIK_opening
     cmp #2.w
-    beq MIK_ending1
+    bcs MIK_ending1                       ; ending1, Rugal's intro
     lda.w MV_VOICE
     bne MIK_waitvoice
     sep #$20
@@ -215,6 +216,12 @@ MI_Handoff:
     cmp #2.w
     bne ++
     jml MI_End1Done                       ; msu_opening.asm
+++
+.ENDIF
+.IF MSU_RINTRO_CHUNKS > 0
+    cmp #3.w
+    bne ++
+    jml MI_RugalIntroDone                 ; msu_opening.asm
 ++
 .ENDIF
     jsl OpnStopFar                         ; the next screen expects BG scroll 0

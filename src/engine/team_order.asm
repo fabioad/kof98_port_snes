@@ -34,6 +34,13 @@ TOG_new:
     sec
     rtl
 TOG_skip:
+.IF MSU_RINTRO_CHUNKS > 0
+    lda.w MK_SEEN                      ; Rugal is next: his intro first.  It
+    cmp #RI_DUE.b                      ;   comes back through StartFight
+    bne +
+    jmp MsuRugalIntro                  ; msu_opening.asm; never returns
++
+.ENDIF
     plp
     clc
     rtl

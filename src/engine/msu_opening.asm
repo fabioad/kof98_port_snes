@@ -1,8 +1,10 @@
 ; ============================================================================
 ; msu_opening.asm — the arcade's animated opening, streamed from the .msu.
-; Two more videos play through here, with SPC music only: MV_DEST = 1, THE KING
-; OF FIGHTERS before the character select (tools/build_select_logo_stream.py),
-; and MV_DEST = 2, ending1, Omega Rugal's ship (tools/build_ending1_stream.py).
+; Three more videos play through here, with SPC music only: MV_DEST = 1, THE
+; KING OF FIGHTERS before the character select (tools/build_select_logo_stream.py),
+; MV_DEST = 2, ending1, Omega Rugal's ship (tools/build_ending1_stream.py), and
+; MV_DEST = 3, the intro of the campaign's Rugal fight
+; (tools/build_rugal_intro_stream.py).
 ;
 ; The data comes from the N64 port's 60 fps opening, rewritten by
 ; tools/build_opening_stream.py as one packet per vblank: VRAM and CGRAM DMAs
@@ -79,11 +81,21 @@ OS_ending1:
     dex
     dex
     bpl -
+    lda.w MV_DEST
+    cmp #3
+    beq OS_rugal
     lda #MSU_END1_BASE_LO
     sta.w OP_SRC0
     lda #MSU_END1_BASE_HI
     sta.w OP_SRC1
     lda #MSU_END1_CHUNKS
+    bra OS_source
+OS_rugal:
+    lda #MSU_RINTRO_BASE_LO
+    sta.w OP_SRC0
+    lda #MSU_RINTRO_BASE_HI
+    sta.w OP_SRC1
+    lda #MSU_RINTRO_CHUNKS
 OS_source:
     sta.w OP_LEFT
     jsr OpnScrollZero
@@ -516,7 +528,12 @@ MsuEnd1EnterFar:
     lda.b msuok
     bne +
     rtl
-+   lda #$80.b
++   rep #$10
+    .INDEX 16
+    ldx #2.w
+MsuSceneEnter:                            ; X = MV_DEST
+    stx.w MV_DEST
+    lda #$80.b
     sta.l INIDISP                          ; black while the song loads
     lda #SONG_LDANCE.b
     jsl OptCall_MusPlaySong
@@ -530,8 +547,6 @@ MsuEnd1EnterFar:
     sta.l INIDISP
     rep #$20
     .ACCU 16
-    lda #2.w
-    sta.w MV_DEST
     stz.w MV_FINISH
     stz.w MV_STARTED
     jsl OpnStartFar
@@ -576,5 +591,57 @@ MI_End1Done:
     rep #$20
     .ACCU 16
     jml MainLoop
+
+; ---------------------------------------------------------------------------
+; Rugal's intro: the arcade's scene before Omega Rugal, with ending1's song.
+; TeamOrderGate jumps here from the StartFight of the seventh confrontation
+; when MkChooseBossFar did not send the campaign to Mr. Karate.  It drops the
+; caller's stack, like every gs 14 video (MainLoop resets S), and the end or
+; START calls StartFight again.
+; ---------------------------------------------------------------------------
+.IF MSU_RINTRO_CHUNKS > 0
+MsuRugalIntro:
+    sep #$20
+    .ACCU 8
+    rep #$10
+    .INDEX 16
+    lda #1.b
+    sta.w MK_SEEN                          ; once: not again after a continue
+    lda #0
+    sta.l $4200
+    jsl MkCall_VoiceQueueClear             ; the MSU port is the video's now
+    sep #$20
+    .ACCU 8
+    rep #$10
+    .INDEX 16
+    stz.b winvoice
+    stz.b huddirty
+    ldx #3.w
+    jmp MsuSceneEnter
+
+; From MI_Handoff: NMI off, screen blanked.
+MI_RugalIntroDone:
+    .ACCU 16
+    .INDEX 16
+    jsl OpnStopFar
+    lda #1.w
+    sta.w MV_FINISH                        ; no more packets, whoever turns
+    sep #$20                               ;   NMI on first
+    .ACCU 8
+    stz.b gamestate                        ; nor the video's NMI branch, which
+    lda #$81.b                             ;   lights the screen
+    sta.l $4200
+    stz.w MUSIC_VALID                      ; StartFight loads the stage's song
+    lda.w G_MODE
+    cmp #2.b
+    bne +
+    lda #1.b
+    sta.w OR_READY                         ; the order is already chosen
++   jsl OptCall_ConsumePadEdges
+    jsl MkCall_StartFight
+    rep #$20
+    .ACCU 16
+    jml MainLoop
+.ENDIF
 .ENDIF
 .ENDS
