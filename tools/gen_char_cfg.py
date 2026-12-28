@@ -1184,7 +1184,11 @@ OVERRIDES.update({
 
         # The package has no 5400 roll: point the port's dodge/evade sids at
         # the source's own sidestep clip (state 700 draws anim 700).
-        "anims": {69: 700, 94: 700, 95: 700},
+        #
+        # Molecular Shield: statedef 1400 opens on anim 1400/1401, which only
+        # replays the idle cels while the rocks (helpers, not ported) gather,
+        # then ChangeAnims to the shield pose: 1402 normal, 1403 EX.
+        "anims": {50: 1402, 57: 1403, 69: 700, 94: 700, 95: 700},
         "cfg": {
             # Hidden on the M. Bison/Vega select cell; visible to the CPU
             # pools (campaign/team/survivor) because the hidden flag is kept

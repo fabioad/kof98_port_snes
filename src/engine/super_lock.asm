@@ -1196,9 +1196,9 @@ DoomChainLive:
     beq DCL_yes
     cmp #S_DOWN.w
     beq DCL_yes
-    lda.w combotmr,x
-    and #$00FF.w
-    bne DCL_yes
+    lda.w combohit,x                        ; run still open: covers the grace and
+    and #$00FF.w                            ;   the very frame the victim recovers
+    bne DCL_yes                             ;   (combotmr is armed only later)
     clc
     rts
 DCL_yes:
