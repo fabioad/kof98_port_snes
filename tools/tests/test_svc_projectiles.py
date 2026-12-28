@@ -70,6 +70,15 @@ class SvcProjectiles(unittest.TestCase):
             self.assertEqual(build_fight.PROJECTILE_ALT_SIDS[fighter], sids)
             self.assertIn(2, build_fight.ARCADE_LOOP_CLIPS[fighter])
 
+    def test_kikouken_hits_like_the_hadouken(self):
+        weak, strong = (projectiles.PROJECTILE_CALIBRATION["ryu"][sid]
+                        for sid in (48, 49))
+        for fighter in ("chunli", "linfen"):
+            self.assertEqual(
+                projectiles.PROJECTILE_CALIBRATION[fighter][48], weak)
+            self.assertEqual(
+                build_fight.POST_CAL_PROJS[fighter][107][:2], strong)
+
     def test_translucent(self):
         for fighter in (*HANDS, "ken", "sakuraclassic"):
             self.assertNotIn(fighter, build_fight.PROJECTILE_SOLID_CLIPS)

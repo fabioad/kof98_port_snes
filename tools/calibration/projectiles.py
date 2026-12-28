@@ -600,11 +600,10 @@ PROJECTILE_CALIBRATION = {
     # generic walk did not see the controller, so both rows were empty and
     # the shot never spawned.
     "ryu": {48: (0x0300, 14), 49: (0x0400, 18)},
-    # Kikouken: source damage 40 (vs Ryu's 18); the generic import derived
-    # only 8 HUD from the formula, leaving the strongest fireball weaker
-    # than a Hadouken.  Keep the source speed and give it a commensurate
-    # HUD value.
-    "chunli": {48: (0x0300, 24)},
+    # Kikouken: same damage as Ryu's Hadouken of the same speed.  The other
+    # Kikouken (sid 107, 4 px) is in POST_CAL_PROJS (tools/build_fight.py).
+    "chunli": {48: (0x0300, 14)},
+    "linfen": {48: (0x0300, 14)},
     # Iori's Yami Barai: speed and damage measured in the arcade
     # (tools/arcade_moves/kyo_iori_timing.json).  3.97 / 7.06 px per tick,
     # 10 / 11 of a 103-point bar, i.e. 19 / 21 of the port's 200.

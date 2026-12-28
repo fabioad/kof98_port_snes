@@ -6784,7 +6784,7 @@ if "chunli" in CHARS:
     PROJECTILE_RELEASE.setdefault("chunli", {}).update({85: 11, 107: 0})
     POST_CAL_PROJS.setdefault("chunli", {}).update({
         85: (0x0400, 5, 0x0A),      # 5 contacts x 5 = 25 + knockdown
-        107: (0x0400, 20, 0x0A),
+        107: (0x0400, 18, 0x0A),    # Kikouken = Ryu's strong Hadouken
     })
     _chun = POST_CAL_TWEAKS.setdefault("chunli", {})
     _chun.setdefault("slice_damage", {}).update({

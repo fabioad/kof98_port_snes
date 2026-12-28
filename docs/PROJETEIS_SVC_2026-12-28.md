@@ -30,22 +30,27 @@ Em SVC o Hadouken de Ken é igual ao de Ryu em todos os quadros e cores.
   espelha e o motor espelha de novo os tiros para a esquerda.
 - **Translucidez.** Nenhum deles está em `PROJECTILE_SOLID_CLIPS`: são somados
   ao cenário (`PROJETEIS_TRANSLUCIDOS_2026-12-22.md`), cada um com a sua paleta.
-- **Quadros.** O Hadouken tem os 8 desenhos do arcade. Para poupar ROM, o
-  Shinkuu fica com 2 dos 4, o Kikouken com 4 dos 8 e o Kikoushou com 3 do ciclo
-  de 9, no mesmo tempo de ciclo. Para mudar, edite `cels` e `ticks` em
+- **Quadros.** Para caber na ROM, o Hadouken fica com 4 dos 8 desenhos do
+  arcade, o Shinkuu com 2 dos 4, o Kikouken com 4 dos 8 e o Kikoushou com 2 do
+  ciclo de 9. Para mudar, edite `cels` e `ticks` em
   `tools/calibration/arcade_fx.py`.
 - **Kikoushou.** A esfera de 106x136 px não cabe nas 16 células de uma página:
   fica com 47% do tamanho. Ela continua andando 4 px por quadro, como o super
   já fazia no port; em SVC fica parada.
 
-Dano, velocidade e número de acertos não mudaram. As explosões de impacto de
+O Kikouken de Chun-Li e o de Li-Fen tiram o mesmo que o Hadouken de Ryu de
+mesma velocidade: 14 (48, 3 px por quadro) e 18 (107, 4 px). Antes eram 24 e 20
+em Chun-Li, 8 e 20 em Li-Fen. O resto do dano, as velocidades e o número de
+acertos não mudaram. As explosões de impacto de
 SVC não são usadas: o port mostra a faísca de acerto do KOF'98.
 
 ## Espaço na ROM
 
-São 22,1 KB de tiles, mais 20,1 KB da cópia para FIGHTER SCALE = SNES, no lugar
-dos clipes antigos. A ROM das 05:25 de 28/12 tinha cerca de 86 KB livres, em
-pedaços pequenos. Se a ligação falhar por falta de espaço, reduza `cels`.
+São 16,3 KB de tiles, mais 14,6 KB da cópia para FIGHTER SCALE = SNES, no lugar
+dos clipes antigos. A primeira versão, com mais quadros, não coube: a build de
+05:45 de 28/12 passou 6351 bytes do limite (`PVS pool: ... slack -6351`; antes
+dela a folga era 11869). Esta gasta 12420 bytes a menos, o que deve deixar uns
+6 KB. Se faltar espaço, reduza `cels`.
 
 `snes_effect_gfx` passou a reaproveitar a cópia reduzida de um clipe que só
 muda de altura; sem isso Sakura e Li-Fen gastariam tiles próprios.

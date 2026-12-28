@@ -29,13 +29,12 @@ ARCADE_FX[character][clip]:
 # SVC Chaos.  Ken's Hadouken is Ryu's, cel for cel and colour for colour, so
 # he is a PROJECTILE_FX_ALIAS.  Sakura and Li-Fen are shorter: they get their
 # own copy of the clips, at the height of their hands, over the same pages.
-# The Hadouken stores every cel twice (1 tick each).  The others drop cels
-# and hold the rest longer, with the arcade's cycle, to save ROM.
+# The arcade stores every Hadouken cel twice (1 tick each).  All of them drop
+# cels and hold the rest longer: the ROM has no room for the whole cycles.
 def _hadouken(height, sids):
     return {
         1: {"char": "ryu", "svc": "hadouken", "height": height,
-            "cels": tuple(range(0, 16, 2)),
-            "ticks": dict.fromkeys(range(0, 16, 2), 2)},
+            "cels": (0, 4, 8, 12), "ticks": {0: 4, 4: 4, 8: 4, 12: 4}},
         2: {"char": "ryu", "svc": "shinkuu_hadouken", "height": height,
             "cels": (0, 4), "ticks": {0: 4, 4: 4}, "sids": sids}}
 
@@ -46,7 +45,7 @@ def _kikouken(height):
             "cels": (0, 2, 4, 6), "ticks": dict.fromkeys((0, 2, 4, 6), 6)},
         # Kikoushou: the 106x136 sphere is reduced to what a page holds.
         2: {"char": "chunli", "svc": "kikoushou", "height": height,
-            "cels": (4, 7, 10), "ticks": {4: 6, 7: 6, 10: 6}, "sids": (85,)}}
+            "cels": (4, 8), "ticks": {4: 4, 8: 4}, "sids": (85,)}}
 
 
 ARCADE_FX = {
