@@ -513,6 +513,11 @@
 .DEFINE MSU_VIDEO_BASE_LO $0000
 .DEFINE MSU_VIDEO_BASE_HI $0000
 .ENDIF
+.IFNDEF MSU_END1_CHUNKS
+.DEFINE MSU_END1_CHUNKS 0
+.DEFINE MSU_END1_BASE_LO $0000
+.DEFINE MSU_END1_BASE_HI $0000
+.ENDIF
 .DEFINE pbase       $36                 ; displayed OBJ tile base for cells
 .DEFINE rev_vsid    $37                 ; RevCheck: counter-grab victim sid
 .DEFINE rev_bsid    $3E                 ; RevCheck: counter-grab actor sid

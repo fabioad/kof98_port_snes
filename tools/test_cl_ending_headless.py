@@ -17,7 +17,7 @@ import argparse
 from pathlib import Path
 
 from calibration.headless import Core
-from capture_pair_headless import wait, save_frame
+from capture_pair_headless import skip_ending1, wait, save_frame
 from test_boss_intro_headless import CORE, SEL1  # noqa: E402
 from test_cj_ending_headless import (CJ_CUE, CJ_DIRTY, CJ_FRAME, CJ_ISCJ,  # noqa: E402
                                      CJ_SCENE, E_SCR, GS, ROOT, boss, single_char)
@@ -61,9 +61,7 @@ def run(rom, char):
         print(char, 'P1 char', c.ram[SEL1], 'latch', c.ram[CJ_ISCJ])
         boss(c)
         wait(c, lambda: c.ram[GS] == 13, 'boss fade', 2000)
-        wait(c, lambda: c.ram[GS] == 8, 'ending1', 2000)
-        c.ram[0xF078] = 4                # E_SCR: skip to ship explosion
-        c.put(0xF079, 6)                 # E_TICK: last frames of screen 4
+        skip_ending1(c)
         wait(c, lambda: c.ram[GS] == 18, 'character ending route', 200)
         assert c.ram[CJ_ISCJ] == 3, c.ram[CJ_ISCJ]
         assert c.ram[CJ_SCENE] == 0
@@ -77,11 +75,11 @@ def run(rom, char):
         if char == 'linfen':
             at_cue(c, 1, 12, S2_LAST, 's2 last line', OUT / f'{char}_s2_last.png')
             # no START: the scene ends on its own at S2_LEN
-            wait(c, lambda: c.ram[GS] == 8 and c.ram[E_SCR] == 5,
+            wait(c, lambda: c.ram[GS] == 8 and c.ram[E_SCR] == 6,
                  'ending2 after scene 2', S2_LEN - S2_LAST * FPS + 400)
         else:
             press_start(c)
-            wait(c, lambda: c.ram[GS] == 8 and c.ram[E_SCR] == 5, 'ending2', 400)
+            wait(c, lambda: c.ram[GS] == 8 and c.ram[E_SCR] == 6, 'ending2', 400)
         assert c.ram[CJ_ISCJ] == 0, c.ram[CJ_ISCJ]
         c.step(60)
         save_frame(c.last_frame, OUT / f'{char}_ending2.png')

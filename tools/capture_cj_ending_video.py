@@ -68,13 +68,11 @@ def record(c, output_frame, fps, pre_fight):
     c.put(0x4050, 0)                       # final KO
     for _ in range(3000):
         tick()
-        if c.ram[GS] == 8:
+        if c.ram[GS] == 14 and c.word(0x8640) == 2:
             break
     else:
         raise RuntimeError('Rugal ending did not start')
-    c.ram[0xF078] = 3                      # shorten the Rugal portraits
-    c.put(0xF079, 90)
-    for _ in range(3000):
+    for _ in range(4500):                  # the whole ending1
         tick()
         if c.ram[GS] == 18:
             break

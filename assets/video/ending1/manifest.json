@@ -1,0 +1,15 @@
+{
+  "format": "KOFOPN1",
+  "file": "assets/video/ending1/ending1.opn",
+  "source": "assets/ending_frames/ending_001_arcade/cena/americana.json",
+  "bytes": 266240,
+  "sha256": "c6ea1e0b1b3335163ca29b8c4f74939bfcf1488a3e991c2bb4f69e6acb5b0655",
+  "packets": 3685,
+  "set_up_packets": 2,
+  "arcade_frames": 3595,
+  "fade_packets": 32,
+  "pacing_packets": 56,
+  "chunks": 128,
+  "worst_end_line": 261,
+  "stall_ticks_absorbed": 5
+}

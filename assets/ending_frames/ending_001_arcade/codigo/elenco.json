@@ -1,0 +1,166 @@
+[
+ {
+  "grande": false,
+  "blocos": [
+   {
+    "coluna": 11,
+    "linha": 24,
+    "atributo": "E4",
+    "texto": " C A S T"
+   }
+  ]
+ },
+ {
+  "grande": true,
+  "blocos": [
+   {
+    "coluna": 11,
+    "linha": 24,
+    "atributo": "63",
+    "texto": "       KYO"
+   },
+   {
+    "coluna": 11,
+    "linha": 25,
+    "atributo": "23",
+    "texto": " MASAHIRO NONAKA"
+   }
+  ]
+ },
+ {
+  "grande": true,
+  "blocos": [
+   {
+    "coluna": 2,
+    "linha": 23,
+    "atributo": "63",
+    "texto": "DAIMON/RYO        BENIMARU/RALF/CHOI\n\n\nTERRY/KIM         ANDY"
+   },
+   {
+    "coluna": 2,
+    "linha": 24,
+    "atributo": "23",
+    "texto": "MASAKI USUI       MONSTER MAETSUKA\n\n\nSATOSHI HASHIMOTO KEIICHI NANBA"
+   }
+  ]
+ },
+ {
+  "grande": true,
+  "blocos": [
+   {
+    "coluna": 2,
+    "linha": 23,
+    "atributo": "63",
+    "texto": "JOE               ROBERT\n\n\nYURI              LEONA/VICE"
+   },
+   {
+    "coluna": 2,
+    "linha": 24,
+    "atributo": "23",
+    "texto": "NOBUYUKI HIYAMA   MANTAROU KOICHI\n\n\nKAORI HORIE       MASAE YUMI"
+   }
+  ]
+ },
+ {
+  "grande": true,
+  "blocos": [
+   {
+    "coluna": 2,
+    "linha": 23,
+    "atributo": "63",
+    "texto": "CLARK             ATHENA\n\n\nKENSOU/BRIAN      CHIN/HEAVY D!"
+   },
+   {
+    "coluna": 2,
+    "linha": 24,
+    "atributo": "23",
+    "texto": "YOSHINORI SHIMA   HARUNA IKEZAWA\n\n\nEIJI YANO         TOSIKAZU NISIMURA"
+   }
+  ]
+ },
+ {
+  "grande": true,
+  "blocos": [
+   {
+    "coluna": 2,
+    "linha": 23,
+    "atributo": "63",
+    "texto": "CHIZURU           LUCKY\n\n\nMAI               CHANG"
+   },
+   {
+    "coluna": 2,
+    "linha": 24,
+    "atributo": "23",
+    "texto": "AKIKO SAITOU      KEY INAGE\n\n\nAKOYA SOGI        HIROYUKI ARITA"
+   }
+  ]
+ },
+ {
+  "grande": true,
+  "blocos": [
+   {
+    "coluna": 2,
+    "linha": 23,
+    "atributo": "63",
+    "texto": "YASHIRO           SHERMIE\n\n\nCHRIS             YAMAZAKI"
+   },
+   {
+    "coluna": 2,
+    "linha": 24,
+    "atributo": "23",
+    "texto": "MAKOTO AWANE      HAZUKI NISHIKAWA\n\n\nRIO OGATA         KOUJI ISHII"
+   }
+  ]
+ },
+ {
+  "grande": true,
+  "blocos": [
+   {
+    "coluna": 2,
+    "linha": 23,
+    "atributo": "63",
+    "texto": "BILLY             RUGAL/HEIDERN\n\n\nTAKUMA            SAISYU"
+   },
+   {
+    "coluna": 2,
+    "linha": 24,
+    "atributo": "23",
+    "texto": "ATSUSHI YAMANISHI TOSHIMITSU ARAI\n\n\nEIJI TSUDA        KEIICHIROU SAKAKI"
+   }
+  ]
+ },
+ {
+  "grande": true,
+  "blocos": [
+   {
+    "coluna": 2,
+    "linha": 23,
+    "atributo": "63",
+    "texto": "KING/MARY/ANNOUNCE    MATURE\n\n\n               SHINGO"
+   },
+   {
+    "coluna": 2,
+    "linha": 24,
+    "atributo": "23",
+    "texto": "HARUMI IKOMA          HIROKO TSUJI\n\n\n          TAKEHITO KOYASU"
+   }
+  ]
+ },
+ {
+  "grande": true,
+  "blocos": [
+   {
+    "coluna": 11,
+    "linha": 24,
+    "atributo": "63",
+    "texto": "       IORI"
+   },
+   {
+    "coluna": 11,
+    "linha": 25,
+    "atributo": "23",
+    "texto": "  KUNIHIKO YASUI"
+   }
+  ]
+ }
+]

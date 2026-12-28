@@ -29,7 +29,7 @@ from pathlib import Path
 import numpy as np
 
 from calibration.headless import Core
-from capture_pair_headless import tap, wait
+from capture_pair_headless import skip_ending1, tap, wait
 from test_counter_grab_headless import boot_select, enter_fight
 from capture_cj_ending_video import frame_image
 from test_boss_intro_headless import CORE
@@ -60,9 +60,7 @@ def to_ending(c, sel, desc):
     boss(c)
     wait(c, lambda: c.ram[GS] == 13, 'boss fade', 2000)
     assert c.ram[CJ_ISCJ] == 2, f'latch {c.ram[CJ_ISCJ]} (want 2: Jason/Lucia)'
-    wait(c, lambda: c.ram[GS] == 8, 'ending1', 2000)
-    c.ram[0xF078] = 4                    # E_SCR: skip to the ship explosion
-    c.put(0xF079, 6)                     # E_TICK: its last frames
+    skip_ending1(c)
     wait(c, lambda: c.ram[GS] == 18, 'JL route', 200)
     assert c.ram[CJ_SCENE] == 0, c.ram[CJ_SCENE]
 
@@ -103,7 +101,7 @@ def full_run(rom):
         for k in range(count):
             assert bright.get(k, 0) > 3 * max(dark.get(k, 0), 1), \
                 (k + 1, bright.get(k), dark.get(k))
-        wait(c, lambda: c.ram[GS] == 8 and c.ram[E_SCR] == 5, 'ending2 after JL', 120)
+        wait(c, lambda: c.ram[GS] == 8 and c.ram[E_SCR] == 6, 'ending2 after JL', 120)
         assert c.ram[CJ_ISCJ] == 0, c.ram[CJ_ISCJ]
         print(f'ending length: {steps} emulated frames for {starts[-1]} clock frames '
               f'(song + scene loads)')

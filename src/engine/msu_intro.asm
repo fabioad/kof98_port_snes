@@ -3,7 +3,7 @@
 ;
 ; Two players share the state, the tick and the NMI hook, and MV_DEST tells
 ; them apart: 0 = the opening (packets, msu_opening.asm), 1 = the
-; character-select logo, played here.
+; character-select logo, played here, 2 = ending1 (packets, like 0).
 ;
 ; The logo's M1VID1 container in kof98-snes.msu holds 14 frames in the
 ; endings' format: 256x224, 4 bpp tiles, a 32x32 map and four 15-colour
@@ -62,7 +62,7 @@
 .DEFINE MV_BASE0    $863A                 ; .w payload base low word
 .DEFINE MV_BASE1    $863C                 ; .w payload base high word
 .DEFINE MV_NFRAMES  $863E                 ; .w frame count
-.DEFINE MV_DEST     $8640                 ; .w 0 = title, 1 = select screen
+.DEFINE MV_DEST     $8640                 ; .w 0 = title, 1 = select screen, 2 = ending2
 .DEFINE MV_TMP      $8642                 ; .w scratch
 .DEFINE MV_TLEN     $8644                 ; .w table bytes (frames * 8)
 .DEFINE MV_STARTED  $8646                 ; .w 1 = video timeline may run
@@ -255,9 +255,10 @@ MsuIntroTickFar:
     ora FP+F_JOYPR+FP2OFS.w
     and #$1000.w                           ; START only
     beq +
+MIK_exit:
     jml MI_Handoff
 +   lda.w MV_FINISH
-    bne MI_Handoff
+    bne MIK_exit
     lda.w MV_STARTED
     bne MIK_running
     ; Logo pre-roll: MenuSelect just swapped in the select module, so the SPC
@@ -270,6 +271,8 @@ MsuIntroTickFar:
     bne MIK_hold
     lda.w MV_DEST
     beq MIK_opening
+    cmp #2.w
+    beq MIK_ending1
     lda.w MV_VOICE
     bne MIK_waitvoice
     sep #$20
@@ -282,6 +285,9 @@ MsuIntroTickFar:
     bra MIK_hold
 MIK_opening:                              ; the theme's effects are loaded:
     jsl OpnPlayFar                        ;   voice and picture start together
+    bra MIK_hold
+MIK_ending1:
+    inc.w MV_STARTED                      ; the song is on: start the scene
     bra MIK_hold
 MIK_waitvoice:
     sep #$20
@@ -307,8 +313,9 @@ MIK_waitvoice:
     .ACCU 16
 MIK_running:
     lda.w MV_DEST
-    bne +
-    jsl OpnFillFar                          ; opening: keep the ring full
+    cmp #1.w
+    beq +
+    jsl OpnFillFar                          ; packets: keep the ring full
     bra MIK_hold
 +   inc.w IN_MTICK
 MIK_done:
@@ -350,6 +357,12 @@ MI_Handoff:
     stz.w MV_READY
     stz.w MV_TOTAL
     lda.w MV_DEST
+.IF MSU_END1_CHUNKS > 0
+    cmp #2.w
+    bne ++
+    jml MI_End1Done                       ; msu_opening.asm
+++  cmp #0.w
+.ENDIF
     bne +
     jsl OpnStopFar                         ; the title expects BG scroll 0
     stz.w MV_FINISH                        ; opening: NMI stays off until
@@ -1285,7 +1298,8 @@ IntroNmi_video:
     rep #$20
     .ACCU 16
     lda.w MV_DEST
-    bne +
+    cmp #1.w
+    beq +
     jsl OpnVblankFar
     bra IntroNmi_shown
 +   jsl MsuVideoVblank

@@ -22,7 +22,7 @@ from calibration.headless import Core
 from capture_bout_video import av_info
 from capture_cj_ending_video import (CHARS, FRAME_H, FRAME_W, LANGS, Q_LANG,
                                      ROOT, frame_image)
-from capture_pair_headless import wait
+from capture_pair_headless import ending1, skip_ending1, wait
 from test_boss_intro_headless import CORE
 from test_cj_ending_headless import CJ_SCENE, GS, boss, single_char
 
@@ -61,10 +61,9 @@ def segment(job):
         fps, rate = timing.fps, round(timing.sample_rate)
         single_char(core, *CHARS[char])
         boss(core)
-        wait(core, lambda: core.ram[GS] == 8, 'ending1', 4000)
+        ending1(core)
         core.ram[Q_LANG] = LANGS[lang]
-        core.ram[0xF078] = 4             # skip to the end of ending1
-        core.put(0xF079, 6)
+        skip_ending1(core)
         wait(core, lambda: core.ram[GS] == 18, f'{char} ending', 200)
         core.capture_video = core.capture_audio = True
         core.audio_pcm = []

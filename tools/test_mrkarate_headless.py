@@ -10,13 +10,13 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageStat
 
 from calibration.headless import Core
-from capture_pair_headless import wait, tap, save_frame
+from capture_pair_headless import ending1, wait, tap, save_frame
 from test_boss_intro_headless import start_single, CORE
 from test_midfight_join_headless import start_team
 
 ROOT = Path(__file__).resolve().parents[1]
 GS, SEL1, SEL2 = 0x1020, 0x1085, 0x1086
-MK, ROBERT = 53, 19
+MK, ROBERT = 54, 19
 LOST, BOSS, SEEN, PHASE = range(0xF1C0, 0xF1C4)
 TICK, VOL, MUSIC, END = 0xF1C4, 0xF1C6, 0xF1C7, 0xF1C8
 MK_SIDE = 0xF1C9
@@ -83,17 +83,10 @@ def cinema(c, still, smoke=False):
     save_frame(c.last_frame, OUT / 'mrkarate_ready.png')
 
 def endings(c):
-    wait(c, lambda: c.ram[GS] == 8, 'ending1', 3500)
-    wait(c, lambda: c.word(0xF079) > 1, 'ending renderer ready', 1000)
-    assert c.ram[END] == 1 and c.ram[0xF078] == 0
-    for screen in range(5):
-        assert c.ram[0xF078] == screen
-        c.ram[0xF079] = 1
-        c.ram[0xF07A] = 0
-        if screen < 4:
-            wait(c, lambda: c.ram[0xF078] == screen+1 and c.word(0xF079) > 1, 'ending card ready', 1000)
-        else:
-            wait(c, lambda: c.ram[GS] == 10, 'Survivor ending', 2000)
+    ending1(c)
+    assert c.ram[END] == 1
+    wait(c, lambda: c.ram[GS] != 14, 'the whole ending1', 4000)
+    wait(c, lambda: c.ram[GS] == 10, 'Survivor ending', 2000)
     assert c.ram[GS] == 10 and c.ram[0xF078] == 0, 'missing Survivor ending'
     c.step(40)
     save_frame(c.last_frame, OUT / 'secret_ending.png')

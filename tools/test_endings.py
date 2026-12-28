@@ -19,8 +19,15 @@ ROOT = Path(__file__).resolve().parents[1]
 def verify_cards(core, mode, output):
     state = 10 if mode == "survivor" else 8
     count = 13 if state == 10 else 23
+    first = 0
+    if state == 8:                       # the arcade scene, whole, then ending2
+        first = 6                        #   (tools/test_ending1_headless.py)
+        assert core.ram[boss.GS] == 14, f"{mode}: no ending1"
+        wait(core, lambda: core.ram[boss.GS] != 14, f"{mode} ending1", 4000)
+        assert core.word(0x8664) == 3685, f"{mode}: ending1 cut short"
+        print(f"PASS {mode} ending1: {core.word(0x8664)} packets", flush=True)
     hashes = set()
-    for screen in range(count):
+    for screen in range(first, count):
         wait(core, lambda: core.ram[boss.E_SCR] == screen and core.word(0xF079) > 0,
              f"{mode} ending {screen}", 1500)
         assert core.ram[boss.GS] == state, f"{mode}: ending state corrupted"
@@ -48,7 +55,7 @@ def verify_cards(core, mode, output):
         wait(core, lambda: core.ram[boss.E_SCR] != screen or core.ram[boss.GS] == 0,
              f"{mode} automatic transition {screen}", 1500)
     assert core.ram[boss.GS] == 0, f"{mode}: did not return to title"
-    print(f"PASS {mode}: all {count} cards and return to title", flush=True)
+    print(f"PASS {mode}: all {count - first} cards and return to title", flush=True)
 
 
 def run(core_path, rom, output):

@@ -151,7 +151,10 @@ def run(ra):
 
     # beat Rugal -> endings
     win_match(ra)
-    assert wait_gs(ra, 8, 15), "endings did not start"
+    assert wait_gs(ra, 14, 15), "ending1 did not start"
+    time.sleep(2)
+    press(ra, 0, "START")                   # skip the arcade scene
+    assert wait_gs(ra, 8, 15), "ending2 did not start"
     e0 = rb(ra, E_SCR)
     time.sleep(6)                           # END_HOLD=300 (~5s) + fades
     e1 = rb(ra, E_SCR)

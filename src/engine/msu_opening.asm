@@ -1,5 +1,7 @@
 ; ============================================================================
 ; msu_opening.asm — the arcade's animated opening, streamed from the .msu.
+; ending1 (Omega Rugal's ship) plays through here too: MV_DEST = 2, packets
+; from tools/build_ending1_stream.py, SPC music only.
 ;
 ; The data comes from the N64 port's 60 fps opening, rewritten by
 ; tools/build_opening_stream.py as one packet per vblank: VRAM and CGRAM DMAs
@@ -49,11 +51,32 @@ OpnStartFar:
     dex
     dex
     bpl -
+    lda.w MV_DEST
+    bne OS_ending1
     lda #MSU_VIDEO_BASE_LO
     sta.w OP_SRC0
     lda #MSU_VIDEO_BASE_HI
     sta.w OP_SRC1
     lda #MSU_VIDEO_CHUNKS
+    bra OS_source
+OS_ending1:
+    lda #$E0E0                            ; its packets only send the OAM bytes
+    ldx #510                              ;   that change: start with no sprites
+-   sta.w OAMBUF,x
+    dex
+    dex
+    bpl -
+    ldx #30
+-   stz.w OAMBUF+512,x
+    dex
+    dex
+    bpl -
+    lda #MSU_END1_BASE_LO
+    sta.w OP_SRC0
+    lda #MSU_END1_BASE_HI
+    sta.w OP_SRC1
+    lda #MSU_END1_CHUNKS
+OS_source:
     sta.w OP_LEFT
     jsr OpnScrollZero
     sep #$20
@@ -74,6 +97,10 @@ OpnStartFar:
     .ACCU 16
     lda #(OP_MASK+1)/OP_CHUNK
     jsr OpnFill
+    lda.w MV_DEST
+    beq +
+    rtl                                   ; ending1 has no MSU audio track
++
     ; Arcade voice layer: MSU-1 audio track 1 (kof98-snes-1.pcm) plays over
     ; the Cipher SPC theme.  Open it here; OpnPlayFar starts it together with
     ; the first packet.  We only get here when msuok was set, and a
@@ -382,13 +409,15 @@ OP_cgram:
     beq OP_regs
 OP_crun:
     sta.b $55
+    lda.w $0002,x
+    bmi OP_oam
     sep #$20
     .ACCU 8
-    lda.w $0002,x
     sta.l $002121
     rep #$20
     .ACCU 16
     jsr OpnRun
+OP_cnext:
     lda.w $0000,x
     bne OP_crun
 OP_regs:
@@ -420,19 +449,125 @@ OP_done:
     sta.w OP_VMAX
 +   rts
 
-; DMA the run whose header is at X; X -> next run.
-OpnRun:
-    txa
+; A run for the sprites (bit 15 of the index): patch OAMBUF, which FightNmi
+; sends again every frame, and send it now so it lands with this packet.
+OP_oam:
+    and #$7FFF
     clc
-    adc #4
+    adc #OAMBUF
+    tay
+    lda.w $0000,x
+    dec a
+    inx
+    inx
+    inx
+    inx
+    mvn $7E,$7E                           ; X -> next run
+    lda #0
+    sta.l $002102
+    lda #$0400                            ; bytes to $2104
+    sta.b $50
+    lda #OAMBUF
     sta.b $52
-    adc.w $0000,x
-    tax
+    lda #544
+    sta.b $55
     sep #$20
     .ACCU 8
     lda #$20
     sta.l $00420B
     rep #$20
     .ACCU 16
+    lda #$2200                            ; back to CGRAM
+    sta.b $50
+    bra OP_cnext
+
+; DMA the run whose header is at X; X -> next run.
+OpnRun:
+    txa
+    clc
+    adc #4
+    sta.b $52
+    sep #$20
+    .ACCU 8
+    lda #$20
+    sta.l $00420B
+    rep #$20
+    .ACCU 16
+    ldx.b $52                             ; the DMA left it past the data
     rts
+
+; ---------------------------------------------------------------------------
+; ending1 (EndEnter): the arcade's Omega Rugal scene.  Returns only without
+; the data file; EndEnter then shows the still screens.  D = ENGINE_DP,
+; DB = $7E, A8/X16, NMI off.
+; ---------------------------------------------------------------------------
+.IF MSU_END1_CHUNKS > 0
+MsuEnd1EnterFar:
+    .ACCU 8
+    .INDEX 16
+    lda.b msuok
+    bne +
+    rtl
++   lda #$80.b
+    sta.l INIDISP                          ; black while the song loads
+    lda #SONG_LDANCE.b
+    jsl OptCall_MusPlaySong
+    sep #$20
+    .ACCU 8
+    rep #$10
+    .INDEX 16
+    lda #0
+    sta.l $4200                            ; the song load turned NMI back on
+    lda #$80.b
+    sta.l INIDISP
+    rep #$20
+    .ACCU 16
+    lda #2.w
+    sta.w MV_DEST
+    stz.w MV_FINISH
+    stz.w MV_LOCK
+    stz.w MV_STARTED
+    jsl OpnStartFar
+    sep #$20
+    .ACCU 8
+    lda #GS_INTRO_MSU.b
+    sta.b gamestate
+    lda #$81.b
+    sta.l $4200
+    rep #$20
+    .ACCU 16
+    jml MainLoop
+
+; The scene is over, or START: leave the ending on the last tick of the last
+; ending1 screen.  CjEndRouteFar and EndTick go on from there as always.
+MI_End1Done:
+    .ACCU 16
+    jsl OpnStopFar
+    lda #1.w
+    sta.w E_TICK
+    lda #0.w
+    ldx #$007E.w
+-   sta.w IN_FCUR,x                        ; black, and so is the palette flush
+    sta.w IN_FTGT,x
+    dex
+    dex
+    bpl -
+    sep #$20
+    .ACCU 8
+    sta.w IN_FX
+    sta.l $2121
+    ldx #512.w
+-   sta.l $2122
+    dex
+    bne -
+    lda #4.b
+    sta.w E_SCR
+    lda #GS_END.b
+    sta.b gamestate
+    lda #$81.b
+    sta.l $4200
+    rep #$20
+    .ACCU 16
+    jml MainLoop
+.ENDIF
 .ENDS

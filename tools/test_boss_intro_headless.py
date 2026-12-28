@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 from calibration.headless import Core                    # noqa: E402
-from capture_pair_headless import tap, wait              # noqa: E402
+from capture_pair_headless import ending1, skip_ending1, tap, wait              # noqa: E402
 from test_midfight_join_headless import start_team       # noqa: E402
 from test_survivor_practice_headless import (            # noqa: E402
     boot as survivor_boot, lock_sides, open_select)
@@ -69,7 +69,13 @@ def start_single(core):
 
 
 def ending_started(core):
-    """Entering GS_END alone does not prove that the renderer survived."""
+    """Entering the ending alone does not prove that the renderer survived."""
+    if core.ram[GS] == 14:               # ending1 on the packet player
+        core.step(140)
+        assert core.word(0x8664) > 130, "ending1 is not playing"
+        skip_ending1(core)
+        wait(core, lambda: core.ram[E_SCR] == 6 and core.word(0xF079) > 0,
+             "ending2", 400)
     timer = core.word(0xF079)
     core.step(140)
     assert core.ram[GS] in (8, 10), "ending crashed after its first frame"
@@ -104,8 +110,7 @@ def single_boss_intro(on_ending=ending_started):
         wait(core, lambda: core.ram[GS] == 13, "boss fade", 2000)
         assert core.ram[NEXTF] != 2, "winner banner was armed"
         assert core.ram[FADELEVEL] > 0, "fade did not start"
-        wait(core, lambda: core.ram[GS] == 8, "ending1", 3000)
-        assert core.ram[E_SCR] == 0, f"ending screen {core.ram[E_SCR]} != 0"
+        ending1(core)
         assert core.ram[FADELEVEL] == 0, "fade did not reach black"
         on_ending(core)
         print("PASS single: Omega intro, one-round KO fades straight to ending1")
@@ -167,8 +172,7 @@ def team_boss_intro(on_ending=ending_started):
         core.put(HP2, 0)
         wait(core, lambda: core.ram[GS] == 13, "team boss fade", 2000)
         assert core.ram[NEXTF] != 2, "team winner banner was armed"
-        wait(core, lambda: core.ram[GS] == 8, "team ending1", 3000)
-        assert core.ram[E_SCR] == 0, f"ending screen {core.ram[E_SCR]} != 0"
+        ending1(core)
         on_ending(core)
         print("PASS team: Omega intro on member entrance, KO fades straight "
               "to ending1")

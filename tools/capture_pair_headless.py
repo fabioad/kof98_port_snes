@@ -27,6 +27,22 @@ def wait(core, predicate, label, limit=2400):
     raise AssertionError(f"{label}: gs={core.ram[0x1020]} frame={core.ram[0x1024]}")
 
 
+def ending1(core, limit=3500):
+    """Wait for the arcade scene of ending1 (gs 14, MV_DEST = 2)."""
+    wait(core, lambda: core.ram[0x1020] == 14 and core.word(0x8640) == 2
+         and core.word(0x8664) > 0, "ending1", limit)
+
+
+def skip_ending1(core, limit=3500):
+    """START in ending1: the ending that follows it takes over."""
+    ending1(core, limit)
+    core.step(30)
+    core.buttons[0] = {3}
+    core.step(4)
+    core.buttons[0] = set()
+    wait(core, lambda: core.ram[0x1020] != 14, "START leaves ending1", 60)
+
+
 def save_frame(frame, output):
     width, height, pitch, raw, fmt = frame
     if fmt == 1:  # RETRO_PIXEL_FORMAT_XRGB8888

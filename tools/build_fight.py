@@ -24331,6 +24331,25 @@ if __name__ == "__main__":
                 mf.write("\n")
     else:
         defs.append("MSU_LOGO_FRAMES = 0\n")
+    # ending1, the arcade's Omega Rugal scene (KOFOPN1 packets like the
+    # opening).  Header bytes 26-29 offset, 30-33 length.
+    end1_path = os.path.join(ROOT, "assets/video/ending1/ending1.opn")
+    if os.path.exists(end1_path):
+        with open(end1_path, "rb") as ef:
+            end1 = ef.read()
+        if end1[:8] != b"KOFOPN1\0":
+            raise SystemExit(f"{end1_path}: not a KOFOPN1 container")
+        msu += b"\0" * ((-len(msu)) % 32768)
+        end1_off = len(msu)
+        msu += end1
+        ecount, echunks, edata = struct.unpack_from("<III", end1, 8)
+        struct.pack_into("<II", msu, 26, end1_off, len(end1))
+        ebase = end1_off + edata
+        defs.append(f"MSU_END1_CHUNKS = {echunks}\n")
+        defs.append(f"MSU_END1_BASE_LO = ${ebase & 0xFFFF:04X}\n")
+        defs.append(f"MSU_END1_BASE_HI = ${ebase >> 16:04X}\n")
+        print(f"msu1ending1: {len(end1)} bytes at ${end1_off:06X} "
+              f"({ecount} vblank packets)")
     if MSU_BLOBS or sv_count or video_blob or logo_blob:
         # MSU-1 data files are read in 512-byte sectors.  Pad the final
         # partial sector so flashcarts/cores never see a short tail (the

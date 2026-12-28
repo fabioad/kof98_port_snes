@@ -2441,6 +2441,9 @@ EndEnter:
     plb
     stz.b huddirty                       ; no stale HUD flush over the ending art
     stz.w E_SCR
+.IF MSU_END1_CHUNKS > 0
+    jsl MsuEnd1EnterFar                   ; the arcade scene (gs 14); it returns
+.ENDIF                                    ;   only when there is no MSU-1
     jsr EndLoad
     sep #$20
     .ACCU 8
@@ -2530,7 +2533,8 @@ ET_adv:
     jsr MusPlaySong
     sep #$20
     .ACCU 8
-    lda.w E_SCR
+    lda #END_PFIRST.b                     ; screen 5, the helicopter, repeats
+    sta.w E_SCR                           ;   the end of ending1: skip it
 +   jsr EndLoad                           ; returns in plp'd width (acc16)
     rep #$20
     .ACCU 16

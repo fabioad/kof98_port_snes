@@ -1,0 +1,193 @@
+; quadro (0 = 1º da cena), objeto, rotina que passou a rodar
+    0  $108500  diretor_inicio                    
+    4  $108500  diretor_abre_do_branco            
+    4  $100500  elenco_escreve_088ace              ação 000  x=0 y=0
+    4  $100700  rugal_corpo_088c74                 ação 163  x=160 y=143
+    4  $100900  brilho_sobe                       
+    5  $100500  elenco_escreve_088ada              ação 000  x=0 y=0
+   35  $100900  brilho_sobe_fim                   
+   36  $108500  diretor_espera_rugal_aparecer     
+   36  $100700  rugal_corpo_088c8a                 ação 163  x=160 y=143
+   36  $100B00  destroco_cai_088f6c                ação 143  x=85 y=32
+   36  $100D00  destroco_cai_088f6c                ação 144  x=120 y=0
+   36  $100F00  destroco_cai_088f6c                ação 144  x=205 y=16
+   96  $100700  rugal_corpo_088ca6                 ação 163  x=160 y=143
+   98  $100700  rugal_corpo_088cbc                 ação 163  x=160 y=143
+  100  $100700  rugal_corpo_088d0e                 ação 163  x=160 y=143
+  100  $100900  (fim de brilho_sobe_fim)
+  132  $100700  rugal_corpo_088d40                 ação 163  x=160 y=143
+  133  $100700  rugal_corpo_088d4c                 ação 163  x=160 y=143
+  148  $100700  rugal_corpo_088ca6                 ação 163  x=160 y=143
+  150  $100700  rugal_corpo_088cbc                 ação 163  x=160 y=143
+  152  $100700  rugal_corpo_088d0e                 ação 163  x=160 y=143
+  184  $100700  rugal_corpo_088d40                 ação 163  x=160 y=143
+  185  $100700  rugal_corpo_088d4c                 ação 163  x=160 y=143
+  200  $100700  rugal_corpo_088d6c                 ação 163  x=160 y=143
+  201  $108500  diretor_pausa_1                   
+  221  $108500  diretor_destrocos_1               
+  221  $100700  rugal_corpo_088d7c                 ação 163  x=160 y=143
+  241  $108500  diretor_espera_rugal_subir        
+  241  $100900  destroco_cai_088f6c                ação 144  x=100 y=0
+  294  $100700  rugal_corpo_088da2                 ação 163  x=160 y=180
+  299  $100700  rugal_corpo_088dfc                 ação 163  x=160 y=182
+  299  $100900  (fim de destroco_cai_088f6c)
+  331  $100700  rugal_corpo_088e3c                 ação 163  x=160 y=198
+  332  $100700  rugal_corpo_088e42                 ação 163  x=160 y=199
+  340  $100500  elenco_escreve                     ação 000  x=0 y=0
+  341  $100500  elenco_escreve_088ace              ação 000  x=0 y=0
+  342  $100500  elenco_escreve_088ada              ação 000  x=0 y=0
+  380  $100700  rugal_corpo_088e66                 ação 163  x=160 y=223
+  400  $100700  rugal_corpo_088e7c                 ação 163  x=160 y=223
+  403  $100700  rugal_corpo_088ece                 ação 163  x=160 y=223
+  435  $100700  rugal_corpo_088f00                 ação 163  x=160 y=223
+  436  $100700  rugal_corpo_088f0c                 ação 163  x=160 y=223
+  437  $108500  diretor_destrocos_2               
+  497  $108500  diretor_troca_para_close          
+  497  $100900  destroco_cai_088f6c                ação 143  x=130 y=30
+  497  $101100  destroco_cai_088f6c                ação 177  x=205 y=-80
+  497  $101300  destroco_cai_088f6c                ação 178  x=90 y=8
+  497  $101500  destroco_mangueira_088a2e          ação 1B7  x=130 y=35
+  657  $108500  diretor_close                     
+  657  $101100  rugal_close_08905a                 ação 165  x=80 y=143
+  657  $101300  brilho_sobe                       
+  677  $100500  elenco_escreve                     ação 000  x=0 y=0
+  678  $100500  elenco_escreve_088ace              ação 000  x=0 y=0
+  679  $100500  elenco_escreve_088ada              ação 000  x=0 y=0
+  688  $101300  brilho_sobe_fim                   
+  689  $108500  diretor_mostra_detonador          
+  749  $108500  diretor_espera_detonador          
+  749  $101300  detonador_0890ec                   ação 172  x=175 y=215
+  821  $101300  detonador_089108                   ação 172  x=175 y=143
+  852  $108500  diretor_grito                     
+  852  $100700  rugal_close_08905a                 ação 167  x=112 y=95
+  887  $108500  diretor_aperta                    
+  887  $101300  detonador_089136                   ação 172  x=175 y=143
+  947  $108500  diretor_pisca_som                 
+  947  $101300  detonador_089156                   ação 172  x=175 y=143
+  948  $108500  diretor_pisca_vai                 
+  948  $100700  rugal_close_08906a                 ação 167  x=112 y=95
+  948  $101100  rugal_close_08906a                 ação 165  x=80 y=143
+  948  $100B00  (fim de destroco_cai_088f6c)
+ 1012  $108500  diretor_pisca_segura              
+ 1014  $108500  diretor_pisca_volta               
+ 1014  $100500  elenco_escreve                     ação 000  x=0 y=0
+ 1015  $100500  elenco_escreve_088ace              ação 000  x=0 y=0
+ 1016  $100500  elenco_escreve_088ada              ação 000  x=0 y=0
+ 1030  $108500  diretor_pisca_repete              
+ 1032  $108500  diretor_pisca_vai                 
+ 1096  $108500  diretor_pisca_segura              
+ 1098  $108500  diretor_pisca_volta               
+ 1114  $108500  diretor_pisca_repete              
+ 1116  $108500  diretor_pisca_vai                 
+ 1180  $108500  diretor_pisca_segura              
+ 1182  $108500  diretor_pisca_volta               
+ 1198  $108500  diretor_pisca_repete              
+ 1200  $108500  diretor_pisca_vai                 
+ 1264  $108500  diretor_pisca_segura              
+ 1266  $108500  diretor_pisca_volta               
+ 1282  $108500  diretor_pisca_repete              
+ 1284  $108500  diretor_riscos_1                  
+ 1314  $108500  diretor_cronometro_1              
+ 1314  $100B00  riscos_fundo_0891d4                ação 0BA  x=80 y=143
+ 1314  $100D00  riscos_frente_089218               ação 0BB  x=80 y=143
+ 1329  $108500  diretor_corta_para_rugal_longe    
+ 1329  $100700  cronometro_1_decimos_08928e        ação 16B  x=215 y=138
+ 1329  $101100  cronometro_1_centesimos_0892e2     ação 16C  x=227 y=138
+ 1329  $101300  cronometro_1_minutos_08925e        ação 169  x=147 y=142
+ 1351  $100500  elenco_escreve                     ação 000  x=0 y=0
+ 1352  $100500  elenco_escreve_088ace              ação 000  x=0 y=0
+ 1353  $100500  elenco_escreve_088ada              ação 000  x=0 y=0
+ 1430  $100700  cronometro_1_decimos_0892b4        ação 16B  x=215 y=138
+ 1430  $101300  cronometro_1_minutos_089274        ação 169  x=147 y=142
+ 1431  $108500  diretor_som_alarme                
+ 1431  $100700  cenario_vermelho_treme_089508      ação 16F  x=80 y=131
+ 1431  $100900  camera_treme_e_sobe_089444         ação 000  x=0 y=0
+ 1431  $100F00  alarme_pisca_088a70                ação 000  x=0 y=0
+ 1431  $101100  rugal_longe_089402                 ação 16D  x=153 y=103
+ 1431  $101300  (fim de cronometro_1_minutos_089274)
+ 1432  $100700  cenario_vermelho_treme_089518      ação 16F  x=80 y=107
+ 1433  $100700  cenario_vermelho_treme_089528      ação 16F  x=80 y=119
+ 1434  $100700  cenario_vermelho_treme_089538      ação 16F  x=80 y=107
+ 1435  $100700  cenario_vermelho_treme_089548      ação 16F  x=80 y=131
+ 1436  $100700  cenario_vermelho_treme_089558      ação 16F  x=80 y=107
+ 1439  $100900  camera_treme_e_sobe_089460         ação 000  x=0 y=0
+ 1449  $100900  camera_treme_e_sobe_089476         ação 000  x=0 y=0
+ 1450  $101100  rugal_longe_089412                 ação 16D  x=153 y=103
+ 1495  $100F00  alarme_pisca_088a94                ação 000  x=0 y=0
+ 1496  $100F00  alarme_pisca                       ação 000  x=0 y=0
+ 1497  $100F00  alarme_pisca_088a70                ação 000  x=0 y=0
+ 1506  $108500  diretor_espera_camera             
+ 1561  $100F00  alarme_pisca_088a94                ação 000  x=0 y=0
+ 1562  $100F00  alarme_pisca                       ação 000  x=0 y=0
+ 1563  $100F00  alarme_pisca_088a70                ação 000  x=0 y=0
+ 1627  $100F00  alarme_pisca_088a94                ação 000  x=0 y=0
+ 1628  $100F00  alarme_pisca                       ação 000  x=0 y=0
+ 1629  $100F00  alarme_pisca_088a70                ação 000  x=0 y=0
+ 1688  $100500  elenco_escreve                     ação 000  x=0 y=0
+ 1689  $100500  elenco_escreve_088ace              ação 000  x=0 y=0
+ 1690  $100500  elenco_escreve_088ada              ação 000  x=0 y=0
+ 1693  $100F00  alarme_pisca_088a94                ação 000  x=0 y=0
+ 1694  $100F00  alarme_pisca                       ação 000  x=0 y=0
+ 1695  $100F00  alarme_pisca_088a70                ação 000  x=0 y=0
+ 1748  $108500  diretor_fim_camera                
+ 1749  $108500  diretor_espera_sumir              
+ 1750  $108500  diretor_apaga                     
+ 1760  $108500  diretor_espera_zerar              
+ 1760  $100700  cronometro_2_minutos_0892fe        ação 16A  x=147 y=142
+ 1760  $100900  cronometro_2_decimos_08933c        ação 16B  x=215 y=138
+ 1760  $100B00  cronometro_2_centesimos_08939a     ação 16C  x=227 y=138
+ 1760  $101100  riscos_frente_089218               ação 0BB  x=80 y=143
+ 1760  $101300  riscos_fundo_0891d4                ação 0BA  x=80 y=143
+ 1861  $100700  cronometro_2_minutos_089314        ação 16A  x=147 y=142
+ 1861  $100900  cronometro_2_decimos_08935c        ação 16B  x=215 y=138
+ 1885  $100900  cronometro_2_decimos_089372        ação 16B  x=215 y=138
+ 1885  $100B00  cronometro_2_centesimos_0893b6     ação 16B  x=224 y=138
+ 1886  $108500  diretor_zerou                     
+ 1916  $100B00  cronometro_2_centesimos_0893ce     ação 16B  x=224 y=138
+ 1976  $108500  diretor_branco                    
+ 1976  $101500  brilho_desce                      
+ 2007  $101500  brilho_desce_fim                  
+ 2008  $108500  diretor_branco_segura             
+ 2025  $100500  elenco_escreve                     ação 000  x=0 y=0
+ 2026  $100500  elenco_escreve_088ace              ação 000  x=0 y=0
+ 2027  $100500  elenco_escreve_088ada              ação 000  x=0 y=0
+ 2028  $108500  diretor_preto                     
+ 2028  $101500  brilho_sobe                       
+ 2155  $101500  brilho_sobe_fim                   
+ 2156  $108500  diretor_som_explosao              
+ 2246  $108500  diretor_nuvens                    
+ 2362  $100500  elenco_escreve                     ação 000  x=0 y=0
+ 2363  $100500  elenco_escreve_088ace              ação 000  x=0 y=0
+ 2364  $100500  elenco_escreve_088ada              ação 000  x=0 y=0
+ 2426  $108500  diretor_nuvens_musica             
+ 2426  $100B00  brilho_desce                      
+ 2426  $101500  nuvens_088be0                      ação 1EE  x=80 y=160
+ 2553  $100B00  brilho_desce_fim                  
+ 2554  $108500  diretor_nuvens_para_branco        
+ 2699  $100500  elenco_escreve                     ação 000  x=0 y=0
+ 2700  $100500  elenco_escreve_088ace              ação 000  x=0 y=0
+ 2701  $100500  elenco_escreve_088ada              ação 000  x=0 y=0
+ 2733  $101500  nuvens_088bfe                      ação 1EE  x=80 y=352
+ 2742  $108500  diretor_navio                     
+ 2742  $100B00  brilho_desce                      
+ 2869  $100B00  brilho_desce_fim                  
+ 2870  $108500  diretor_navio_aberto              
+ 2870  $100700  helicoptero_088b7c                 ação 170  x=137 y=31
+ 2870  $100900  navio_088b24                       ação 1C8  x=48 y=146
+ 2870  $101300  brilho_sobe                       
+ 2997  $101300  brilho_sobe_fim                   
+ 2998  $108500  diretor_navio_desliza             
+ 2998  $100900  navio_088b34                       ação 1C8  x=48 y=146
+ 3036  $100500  elenco_escreve                     ação 000  x=0 y=0
+ 3037  $100500  elenco_escreve_088ace              ação 000  x=0 y=0
+ 3038  $100500  elenco_escreve_088ada              ação 000  x=0 y=0
+ 3049  $108500  diretor_helicoptero               
+ 3049  $100700  helicoptero_088b8c                 ação 170  x=136 y=31
+ 3113  $100900  navio_088b54                       ação 1C8  x=77 y=175
+ 3368  $100700  helicoptero_088bc4                 ação 171  x=113 y=111
+ 3369  $108500  diretor_sepia                     
+ 3373  $100500  elenco_escreve                     ação 000  x=0 y=0
+ 3384  $108500  diretor_sepia_segura              
+ 3384  $100500  (fim de elenco_escreve)
+ 3414  $108500  diretor_fim                       
+ 3594  $108500  staff_inicio                      

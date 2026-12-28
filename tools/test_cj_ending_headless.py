@@ -11,7 +11,7 @@ import argparse
 from pathlib import Path
 
 from calibration.headless import Core
-from capture_pair_headless import wait, tap, save_frame
+from capture_pair_headless import skip_ending1, wait, tap, save_frame
 from test_mrkarate_headless import frame_image  # noqa: E402
 from test_boss_intro_headless import CORE, SEL1, SEL2  # noqa: E402
 
@@ -95,9 +95,7 @@ def main():
         print('P1 char', c.ram[SEL1], 'CJ latch', c.ram[CJ_ISCJ])
         boss(c)
         wait(c, lambda: c.ram[GS] == 13, 'boss fade', 2000)
-        wait(c, lambda: c.ram[GS] == 8, 'ending1', 2000)
-        c.ram[0xF078] = 4                # E_SCR: skip to ship explosion
-        c.put(0xF079, 6)                 # E_TICK: last frames of screen 4
+        skip_ending1(c)
         wait(c, lambda: c.ram[GS] == 18, 'CJ route', 200)
         print('CJ ending entered; is_cj', c.ram[CJ_ISCJ])
         assert c.ram[CJ_ISCJ] == 1
@@ -127,7 +125,7 @@ def main():
         for _ in range(6):
             c.step()
         c.buttons[0] = set()
-        wait(c, lambda: c.ram[GS] == 8 and c.ram[E_SCR] == 5, 'ending2 after CJ', 400)
+        wait(c, lambda: c.ram[GS] == 8 and c.ram[E_SCR] == 6, 'ending2 after CJ', 400)
         assert c.ram[CJ_ISCJ] == 0, c.ram[CJ_ISCJ]
         c.step(60)
         save_frame(c.last_frame, OUT / 'ending2.png')
