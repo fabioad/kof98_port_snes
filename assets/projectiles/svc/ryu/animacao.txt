@@ -1,0 +1,131 @@
+[hadouken: ação 25:090] voo
+; $2A0EFA banco 2, 16 elementos, 17 quadros, repete
+  1  t=1    dura 1   cel 0  sprite 03BC  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  2  t=2    dura 1   cel 1  sprite 03BD  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  3  t=3    dura 1   cel 2  sprite 03BE  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  4  t=4    dura 1   cel 3  sprite 03BF  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  5  t=5    dura 1   cel 4  sprite 03C0  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  6  t=6    dura 1   cel 5  sprite 03C1  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  7  t=7    dura 1   cel 6  sprite 03C2  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  8  t=8    dura 1   cel 7  sprite 03C3  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  9  t=9    dura 2   cel 8  sprite 03C4  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 10  t=11   dura 1   cel 9  sprite 03C5  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 11  t=12   dura 1   cel 10 sprite 03C6  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 12  t=13   dura 1   cel 11 sprite 03C7  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 13  t=14   dura 1   cel 12 sprite 03C8  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 14  t=15   dura 1   cel 13 sprite 03C9  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 15  t=16   dura 1   cel 14 sprite 03CA  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 16  t=17   dura 1   cel 15 sprite 03CB  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+
+[hadouken_impacto: ação 25:0A2] impacto
+; $2A13E6 banco 2, 11 elementos, 15 quadros, fim
+  1  t=1    dura 1   cel 0  sprite 0464  7E=00 7C=00 7D=00  —
+  2  t=2    dura 1   cel 1  sprite 0465  7E=00 7C=00 7D=00  —
+  3  t=3    dura 1   cel 2  sprite 0466  7E=00 7C=00 7D=00  —
+  4  t=4    dura 1   cel 3  sprite 0467  7E=00 7C=00 7D=00  —
+  5  t=5    dura 1   cel 4  sprite 0468  7E=00 7C=00 7D=00  —
+  6  t=6    dura 1   cel 5  sprite 0469  7E=00 7C=00 7D=00  —
+  7  t=7    dura 1   cel 6  sprite 046A  7E=00 7C=00 7D=00  —
+  8  t=8    dura 2   cel 7  sprite 046B  7E=00 7C=00 7D=00  —
+  9  t=10   dura 2   cel 8  sprite 046C  7E=00 7C=00 7D=00  —
+ 10  t=12   dura 2   cel 9  sprite 046D  7E=00 7C=00 7D=00  —
+ 11  t=14   dura 2   cel 10 sprite 046E  7E=00 7C=00 7D=00  —
+
+[shakunetsu_inicio: ação 25:093] voo, 16 primeiros quadros
+; $2A1044 banco 2, 16 elementos, 16 quadros, repete
+  1  t=1    dura 1   cel 0  sprite 03EC  7E=20 7C=05 7D=00  ataque#27[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  2  t=2    dura 1   cel 1  sprite 03ED  7E=20 7C=05 7D=00  ataque#27[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  3  t=3    dura 1   cel 2  sprite 03EE  7E=20 7C=05 7D=00  ataque#27[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  4  t=4    dura 1   cel 3  sprite 03EF  7E=20 7C=05 7D=00  ataque#27[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  5  t=5    dura 1   cel 4  sprite 03F0  7E=20 7C=05 7D=00  ataque#27[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  6  t=6    dura 1   cel 5  sprite 03F1  7E=20 7C=05 7D=00  ataque#27[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  7  t=7    dura 1   cel 6  sprite 03F2  7E=20 7C=05 7D=00  ataque#27[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  8  t=8    dura 1   cel 7  sprite 03F3  7E=20 7C=05 7D=00  ataque#27[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  9  t=9    dura 1   cel 8  sprite 03F4  7E=20 7C=05 7D=00  ataque#27[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 10  t=10   dura 1   cel 9  sprite 03F5  7E=20 7C=05 7D=00  ataque#27[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 11  t=11   dura 1   cel 10 sprite 03F6  7E=20 7C=05 7D=00  ataque#27[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 12  t=12   dura 1   cel 11 sprite 03F7  7E=20 7C=05 7D=00  ataque#27[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 13  t=13   dura 1   cel 12 sprite 03F8  7E=20 7C=05 7D=00  ataque#27[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 14  t=14   dura 1   cel 13 sprite 03F9  7E=20 7C=05 7D=00  ataque#27[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 15  t=15   dura 1   cel 14 sprite 03FA  7E=20 7C=05 7D=00  ataque#27[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 16  t=16   dura 1   cel 15 sprite 03FB  7E=20 7C=05 7D=00  ataque#27[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+
+[shakunetsu: ação 25:092] voo, depois dos 16 quadros
+; $2A0FD6 banco 2, 16 elementos, 16 quadros, repete
+  1  t=1    dura 1   cel 0  sprite 03DC  7E=20 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  2  t=2    dura 1   cel 1  sprite 03DD  7E=20 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  3  t=3    dura 1   cel 2  sprite 03DE  7E=20 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  4  t=4    dura 1   cel 3  sprite 03DF  7E=20 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  5  t=5    dura 1   cel 4  sprite 03E0  7E=20 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  6  t=6    dura 1   cel 5  sprite 03E1  7E=20 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  7  t=7    dura 1   cel 6  sprite 03E2  7E=20 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  8  t=8    dura 1   cel 7  sprite 03E3  7E=20 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  9  t=9    dura 1   cel 8  sprite 03E4  7E=20 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 10  t=10   dura 1   cel 9  sprite 03E5  7E=20 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 11  t=11   dura 1   cel 10 sprite 03E6  7E=20 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 12  t=12   dura 1   cel 11 sprite 03E7  7E=20 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 13  t=13   dura 1   cel 12 sprite 03E8  7E=20 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 14  t=14   dura 1   cel 13 sprite 03E9  7E=20 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 15  t=15   dura 1   cel 14 sprite 03EA  7E=20 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 16  t=16   dura 1   cel 15 sprite 03EB  7E=20 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+
+[shakunetsu_impacto: ação 25:0A4] impacto
+; $2A146E banco 2, 11 elementos, 15 quadros, fim
+  1  t=1    dura 1   cel 0  sprite 047A  7E=00 7C=00 7D=00  —
+  2  t=2    dura 1   cel 1  sprite 047B  7E=00 7C=00 7D=00  —
+  3  t=3    dura 1   cel 2  sprite 047C  7E=00 7C=00 7D=00  —
+  4  t=4    dura 1   cel 3  sprite 047D  7E=00 7C=00 7D=00  —
+  5  t=5    dura 1   cel 4  sprite 047E  7E=00 7C=00 7D=00  —
+  6  t=6    dura 1   cel 5  sprite 047F  7E=00 7C=00 7D=00  —
+  7  t=7    dura 1   cel 6  sprite 0480  7E=00 7C=00 7D=00  —
+  8  t=8    dura 2   cel 7  sprite 0481  7E=00 7C=00 7D=00  —
+  9  t=10   dura 2   cel 8  sprite 0482  7E=00 7C=00 7D=00  —
+ 10  t=12   dura 2   cel 9  sprite 0483  7E=00 7C=00 7D=00  —
+ 11  t=14   dura 2   cel 10 sprite 0484  7E=00 7C=00 7D=00  —
+
+[shinkuu_hadouken: ação 25:09A] voo
+; $2A1256 banco 2, 8 elementos, 8 quadros, repete
+  1  t=1    dura 1   cel 0  sprite 0434  7E=03 7C=05 7D=20  ataque#25[+4,+0 ±20×8] projétil#58[+4,+0 ±24×12]
+  2  t=2    dura 1   cel 1  sprite 0435  7E=03 7C=05 7D=20  ataque#25[+4,+0 ±20×8] projétil#58[+4,+0 ±24×12]
+  3  t=3    dura 1   cel 2  sprite 0436  7E=03 7C=05 7D=20  ataque#25[+4,+0 ±20×8] projétil#58[+4,+0 ±24×12]
+  4  t=4    dura 1   cel 3  sprite 0437  7E=03 7C=05 7D=20  ataque#25[+4,+0 ±20×8] projétil#58[+4,+0 ±24×12]
+  5  t=5    dura 1   cel 4  sprite 0438  7E=03 7C=05 7D=20  ataque#25[+4,+0 ±20×8] projétil#58[+4,+0 ±24×12]
+  6  t=6    dura 1   cel 5  sprite 0439  7E=03 7C=05 7D=20  ataque#25[+4,+0 ±20×8] projétil#58[+4,+0 ±24×12]
+  7  t=7    dura 1   cel 6  sprite 043A  7E=03 7C=05 7D=20  ataque#25[+4,+0 ±20×8] projétil#58[+4,+0 ±24×12]
+  8  t=8    dura 1   cel 7  sprite 043B  7E=03 7C=05 7D=20  ataque#25[+4,+0 ±20×8] projétil#58[+4,+0 ±24×12]
+
+[shinkuu_hadouken_final: ação 25:09B] último acerto
+; $2A1294 banco 2, 8 elementos, 8 quadros, repete
+  1  t=1    dura 1   cel 0  sprite 043C  7E=00 7C=05 7D=40  ataque#43[+4,+0 ±20×8] projétil#58[+4,+0 ±24×12]
+  2  t=2    dura 1   cel 1  sprite 043D  7E=00 7C=05 7D=40  ataque#43[+4,+0 ±20×8] projétil#58[+4,+0 ±24×12]
+  3  t=3    dura 1   cel 2  sprite 043E  7E=00 7C=05 7D=40  ataque#43[+4,+0 ±20×8] projétil#58[+4,+0 ±24×12]
+  4  t=4    dura 1   cel 3  sprite 043F  7E=00 7C=05 7D=40  ataque#43[+4,+0 ±20×8] projétil#58[+4,+0 ±24×12]
+  5  t=5    dura 1   cel 4  sprite 0440  7E=00 7C=05 7D=40  ataque#43[+4,+0 ±20×8] projétil#58[+4,+0 ±24×12]
+  6  t=6    dura 1   cel 5  sprite 0441  7E=00 7C=05 7D=40  ataque#43[+4,+0 ±20×8] projétil#58[+4,+0 ±24×12]
+  7  t=7    dura 1   cel 6  sprite 0442  7E=00 7C=05 7D=40  ataque#43[+4,+0 ±20×8] projétil#58[+4,+0 ±24×12]
+  8  t=8    dura 1   cel 7  sprite 0443  7E=00 7C=05 7D=40  ataque#43[+4,+0 ±20×8] projétil#58[+4,+0 ±24×12]
+
+[shinkuu_hadouken_impacto: ação 25:0A3] impacto
+; $2A142A banco 2, 11 elementos, 15 quadros, fim
+  1  t=1    dura 1   cel 0  sprite 046F  7E=00 7C=00 7D=00  —
+  2  t=2    dura 1   cel 1  sprite 0470  7E=00 7C=00 7D=00  —
+  3  t=3    dura 1   cel 2  sprite 0471  7E=00 7C=00 7D=00  —
+  4  t=4    dura 1   cel 3  sprite 0472  7E=00 7C=00 7D=00  —
+  5  t=5    dura 1   cel 4  sprite 0473  7E=00 7C=00 7D=00  —
+  6  t=6    dura 1   cel 5  sprite 0474  7E=00 7C=00 7D=00  —
+  7  t=7    dura 1   cel 6  sprite 0475  7E=00 7C=00 7D=00  —
+  8  t=8    dura 2   cel 7  sprite 0476  7E=00 7C=00 7D=00  —
+  9  t=10   dura 2   cel 8  sprite 0477  7E=00 7C=00 7D=00  —
+ 10  t=12   dura 2   cel 9  sprite 0478  7E=00 7C=00 7D=00  —
+ 11  t=14   dura 2   cel 10 sprite 0479  7E=00 7C=00 7D=00  —
+
+[shinkuu_tatsumaki_poeira: ação 25:03D] efeito preso ao personagem, sem caixa
+; $2A08DC banco 2, 8 elementos, 16 quadros, repete
+  1  t=1    dura 2   cel 0  sprite 02B5  7E=00 7C=00 7D=00  —
+  2  t=3    dura 2   cel 1  sprite 02B6  7E=00 7C=00 7D=00  —
+  3  t=5    dura 2   cel 2  sprite 02B7  7E=00 7C=00 7D=00  —
+  4  t=7    dura 2   cel 3  sprite 02B8  7E=00 7C=00 7D=00  —
+  5  t=9    dura 2   cel 4  sprite 02B9  7E=00 7C=00 7D=00  —
+  6  t=11   dura 2   cel 5  sprite 02BA  7E=00 7C=00 7D=00  —
+  7  t=13   dura 2   cel 6  sprite 02BB  7E=00 7C=00 7D=00  —
+  8  t=15   dura 2   cel 7  sprite 02BC  7E=00 7C=00 7D=00  —

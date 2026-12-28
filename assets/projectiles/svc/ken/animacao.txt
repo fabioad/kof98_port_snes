@@ -1,0 +1,32 @@
+[hadouken: ação 25:090] voo
+; $2A0EFA banco 2, 16 elementos, 17 quadros, repete
+  1  t=1    dura 1   cel 0  sprite 03BC  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  2  t=2    dura 1   cel 1  sprite 03BD  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  3  t=3    dura 1   cel 2  sprite 03BE  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  4  t=4    dura 1   cel 3  sprite 03BF  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  5  t=5    dura 1   cel 4  sprite 03C0  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  6  t=6    dura 1   cel 5  sprite 03C1  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  7  t=7    dura 1   cel 6  sprite 03C2  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  8  t=8    dura 1   cel 7  sprite 03C3  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+  9  t=9    dura 2   cel 8  sprite 03C4  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 10  t=11   dura 1   cel 9  sprite 03C5  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 11  t=12   dura 1   cel 10 sprite 03C6  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 12  t=13   dura 1   cel 11 sprite 03C7  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 13  t=14   dura 1   cel 12 sprite 03C8  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 14  t=15   dura 1   cel 13 sprite 03C9  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 15  t=16   dura 1   cel 14 sprite 03CA  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+ 16  t=17   dura 1   cel 15 sprite 03CB  7E=00 7C=05 7D=00  ataque#24[+0,+0 ±12×8] projétil#58[+0,+0 ±16×12]
+
+[hadouken_impacto: ação 25:0A2] impacto
+; $2A13E6 banco 2, 11 elementos, 15 quadros, fim
+  1  t=1    dura 1   cel 0  sprite 0464  7E=00 7C=00 7D=00  —
+  2  t=2    dura 1   cel 1  sprite 0465  7E=00 7C=00 7D=00  —
+  3  t=3    dura 1   cel 2  sprite 0466  7E=00 7C=00 7D=00  —
+  4  t=4    dura 1   cel 3  sprite 0467  7E=00 7C=00 7D=00  —
+  5  t=5    dura 1   cel 4  sprite 0468  7E=00 7C=00 7D=00  —
+  6  t=6    dura 1   cel 5  sprite 0469  7E=00 7C=00 7D=00  —
+  7  t=7    dura 1   cel 6  sprite 046A  7E=00 7C=00 7D=00  —
+  8  t=8    dura 2   cel 7  sprite 046B  7E=00 7C=00 7D=00  —
+  9  t=10   dura 2   cel 8  sprite 046C  7E=00 7C=00 7D=00  —
+ 10  t=12   dura 2   cel 9  sprite 046D  7E=00 7C=00 7D=00  —
+ 11  t=14   dura 2   cel 10 sprite 046E  7E=00 7C=00 7D=00  —

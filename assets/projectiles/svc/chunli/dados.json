@@ -1,0 +1,1205 @@
+{
+ "personagem": "Chun-Li",
+ "golpes": [
+  {
+   "golpe": "Kikouken fraco",
+   "comando": "41236+A",
+   "rotina": "04E3BE",
+   "acao_personagem": "08C",
+   "objeto_surge_no_quadro": 12,
+   "surge_a_frente_px": 0,
+   "surge_altura_px": 0,
+   "velocidade_px_quadro": 0,
+   "clipes": [
+    "kikouken_fraco"
+   ],
+   "obs": "não voa; quem acerta é a caixa do corpo na ação 08C, não este objeto"
+  },
+  {
+   "golpe": "Kikouken forte",
+   "comando": "41236+C",
+   "rotina": "04E3BE",
+   "acao_personagem": "08D",
+   "objeto_surge_no_quadro": 20,
+   "surge_a_frente_px": 40,
+   "surge_altura_px": 68,
+   "velocidade_px_quadro": 5,
+   "clipes": [
+    "kikouken",
+    "kikouken_impacto"
+   ]
+  },
+  {
+   "golpe": "Kikoushou",
+   "comando": "236236+A (barra)",
+   "rotina": "04EA56",
+   "acao_personagem": "0A0",
+   "objeto_surge_no_quadro": 35,
+   "surge_a_frente_px": 40,
+   "surge_altura_px": 75,
+   "velocidade_px_quadro": 0,
+   "clipes": [
+    "kikoushou"
+   ],
+   "obs": "segue a Chun-Li; o quadro de saída inclui a pausa do super"
+  }
+ ],
+ "clipes": {
+  "kikouken_fraco": {
+   "papel": "efeito parado, sem caixa de ataque",
+   "banco": "12",
+   "acao": "09C",
+   "animacao_rom": {
+    "banco": 2,
+    "endereco": "2546BE",
+    "bytes": "010002840000010002854001010002864001020002874001030002880000040002890000fe00fd0500d2"
+   },
+   "total_quadros": 18,
+   "fim": "fim",
+   "paleta": {
+    "numero_hw": 26,
+    "banco": 3,
+    "endereco": "291578",
+    "palavras": [
+     "1782",
+     "1FFF",
+     "0CFF",
+     "79DE",
+     "57CD",
+     "65AD",
+     "649C",
+     "438B",
+     "626A",
+     "6159",
+     "3148",
+     "0148",
+     "5037",
+     "6027",
+     "3016",
+     "1016"
+    ],
+    "rgb": [
+     "000000",
+     "F7F7FF",
+     "CBF7F7",
+     "A0E1F1",
+     "75CBE1",
+     "56B0D9",
+     "49A0CB",
+     "348AB6",
+     "2667A9",
+     "165698",
+     "0E4992",
+     "0E418A",
+     "082C75",
+     "08266D",
+     "001667",
+     "000E67"
+    ]
+   },
+   "sequencia": [
+    {
+     "cel": 0,
+     "sprite": "0284",
+     "dura": 2,
+     "s7c": "00",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": []
+    },
+    {
+     "cel": 1,
+     "sprite": "0285",
+     "dura": 2,
+     "s7c": "40",
+     "s7d": "01",
+     "s7e": "00",
+     "caixas": []
+    },
+    {
+     "cel": 2,
+     "sprite": "0286",
+     "dura": 2,
+     "s7c": "40",
+     "s7d": "01",
+     "s7e": "00",
+     "caixas": []
+    },
+    {
+     "cel": 3,
+     "sprite": "0287",
+     "dura": 3,
+     "s7c": "40",
+     "s7d": "01",
+     "s7e": "00",
+     "caixas": []
+    },
+    {
+     "cel": 4,
+     "sprite": "0288",
+     "dura": 4,
+     "s7c": "00",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": []
+    },
+    {
+     "cel": 5,
+     "sprite": "0289",
+     "dura": 5,
+     "s7c": "00",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": []
+    }
+   ]
+  },
+  "kikouken": {
+   "papel": "voo",
+   "banco": "12",
+   "acao": "0A2",
+   "animacao_rom": {
+    "banco": 2,
+    "endereco": "254A90",
+    "bytes": "fd60fb000c08fdea02001b17020002f74500020002f84500020002f94500020002fa4500020002fb4500020002fc4500020002fd4500020002fe4500ff00fd0606d5"
+   },
+   "total_quadros": 24,
+   "fim": "repete",
+   "paleta": {
+    "numero_hw": 24,
+    "banco": 3,
+    "endereco": "291538",
+    "palavras": [
+     "1780",
+     "486D",
+     "698E",
+     "1BAD",
+     "2DBE",
+     "6DCE",
+     "0FEF",
+     "418C",
+     "35AD",
+     "17CD",
+     "19DE",
+     "29DF",
+     "6AEF",
+     "0DFF",
+     "7EFF",
+     "7FFF"
+    ],
+    "rgb": [
+     "000000",
+     "925FD9",
+     "A092E9",
+     "B6A9E1",
+     "D9BEE9",
+     "E1D3E9",
+     "F7E9F7",
+     "168ACB",
+     "4FB0E1",
+     "6DCBE1",
+     "98D9F1",
+     "98E1F7",
+     "B0F1F7",
+     "D9F7F7",
+     "F1FFFF",
+     "FFFFFF"
+    ]
+   },
+   "sequencia": [
+    {
+     "cel": 0,
+     "sprite": "02F7",
+     "dura": 3,
+     "s7c": "45",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": [
+      {
+       "encaixe": 0,
+       "id": 24,
+       "tipo": "ataque",
+       "x": -5,
+       "y": 0,
+       "meia_largura": 12,
+       "meia_altura": 8
+      },
+      {
+       "encaixe": 2,
+       "id": 58,
+       "tipo": "projétil",
+       "x": 2,
+       "y": 0,
+       "meia_largura": 27,
+       "meia_altura": 23
+      }
+     ]
+    },
+    {
+     "cel": 1,
+     "sprite": "02F8",
+     "dura": 3,
+     "s7c": "45",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": [
+      {
+       "encaixe": 0,
+       "id": 24,
+       "tipo": "ataque",
+       "x": -5,
+       "y": 0,
+       "meia_largura": 12,
+       "meia_altura": 8
+      },
+      {
+       "encaixe": 2,
+       "id": 58,
+       "tipo": "projétil",
+       "x": 2,
+       "y": 0,
+       "meia_largura": 27,
+       "meia_altura": 23
+      }
+     ]
+    },
+    {
+     "cel": 2,
+     "sprite": "02F9",
+     "dura": 3,
+     "s7c": "45",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": [
+      {
+       "encaixe": 0,
+       "id": 24,
+       "tipo": "ataque",
+       "x": -5,
+       "y": 0,
+       "meia_largura": 12,
+       "meia_altura": 8
+      },
+      {
+       "encaixe": 2,
+       "id": 58,
+       "tipo": "projétil",
+       "x": 2,
+       "y": 0,
+       "meia_largura": 27,
+       "meia_altura": 23
+      }
+     ]
+    },
+    {
+     "cel": 3,
+     "sprite": "02FA",
+     "dura": 3,
+     "s7c": "45",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": [
+      {
+       "encaixe": 0,
+       "id": 24,
+       "tipo": "ataque",
+       "x": -5,
+       "y": 0,
+       "meia_largura": 12,
+       "meia_altura": 8
+      },
+      {
+       "encaixe": 2,
+       "id": 58,
+       "tipo": "projétil",
+       "x": 2,
+       "y": 0,
+       "meia_largura": 27,
+       "meia_altura": 23
+      }
+     ]
+    },
+    {
+     "cel": 4,
+     "sprite": "02FB",
+     "dura": 3,
+     "s7c": "45",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": [
+      {
+       "encaixe": 0,
+       "id": 24,
+       "tipo": "ataque",
+       "x": -5,
+       "y": 0,
+       "meia_largura": 12,
+       "meia_altura": 8
+      },
+      {
+       "encaixe": 2,
+       "id": 58,
+       "tipo": "projétil",
+       "x": 2,
+       "y": 0,
+       "meia_largura": 27,
+       "meia_altura": 23
+      }
+     ]
+    },
+    {
+     "cel": 5,
+     "sprite": "02FC",
+     "dura": 3,
+     "s7c": "45",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": [
+      {
+       "encaixe": 0,
+       "id": 24,
+       "tipo": "ataque",
+       "x": -5,
+       "y": 0,
+       "meia_largura": 12,
+       "meia_altura": 8
+      },
+      {
+       "encaixe": 2,
+       "id": 58,
+       "tipo": "projétil",
+       "x": 2,
+       "y": 0,
+       "meia_largura": 27,
+       "meia_altura": 23
+      }
+     ]
+    },
+    {
+     "cel": 6,
+     "sprite": "02FD",
+     "dura": 3,
+     "s7c": "45",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": [
+      {
+       "encaixe": 0,
+       "id": 24,
+       "tipo": "ataque",
+       "x": -5,
+       "y": 0,
+       "meia_largura": 12,
+       "meia_altura": 8
+      },
+      {
+       "encaixe": 2,
+       "id": 58,
+       "tipo": "projétil",
+       "x": 2,
+       "y": 0,
+       "meia_largura": 27,
+       "meia_altura": 23
+      }
+     ]
+    },
+    {
+     "cel": 7,
+     "sprite": "02FE",
+     "dura": 3,
+     "s7c": "45",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": [
+      {
+       "encaixe": 0,
+       "id": 24,
+       "tipo": "ataque",
+       "x": -5,
+       "y": 0,
+       "meia_largura": 12,
+       "meia_altura": 8
+      },
+      {
+       "encaixe": 2,
+       "id": 58,
+       "tipo": "projétil",
+       "x": 2,
+       "y": 0,
+       "meia_largura": 27,
+       "meia_altura": 23
+      }
+     ]
+    }
+   ]
+  },
+  "kikouken_impacto": {
+   "papel": "impacto",
+   "banco": "25",
+   "acao": "0A2",
+   "animacao_rom": {
+    "banco": 2,
+    "endereco": "2A13E6",
+    "bytes": "0000046400000000046500000000046600000000046700000000046800000000046900000000046a00000100046b00000100046c00000100046d00000100046e0000fe000000046f"
+   },
+   "total_quadros": 15,
+   "fim": "fim",
+   "paleta": {
+    "numero_hw": 24,
+    "banco": 3,
+    "endereco": "291538",
+    "palavras": [
+     "1780",
+     "486D",
+     "698E",
+     "1BAD",
+     "2DBE",
+     "6DCE",
+     "0FEF",
+     "418C",
+     "35AD",
+     "17CD",
+     "19DE",
+     "29DF",
+     "6AEF",
+     "0DFF",
+     "7EFF",
+     "7FFF"
+    ],
+    "rgb": [
+     "000000",
+     "925FD9",
+     "A092E9",
+     "B6A9E1",
+     "D9BEE9",
+     "E1D3E9",
+     "F7E9F7",
+     "168ACB",
+     "4FB0E1",
+     "6DCBE1",
+     "98D9F1",
+     "98E1F7",
+     "B0F1F7",
+     "D9F7F7",
+     "F1FFFF",
+     "FFFFFF"
+    ]
+   },
+   "sequencia": [
+    {
+     "cel": 0,
+     "sprite": "0464",
+     "dura": 1,
+     "s7c": "00",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": []
+    },
+    {
+     "cel": 1,
+     "sprite": "0465",
+     "dura": 1,
+     "s7c": "00",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": []
+    },
+    {
+     "cel": 2,
+     "sprite": "0466",
+     "dura": 1,
+     "s7c": "00",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": []
+    },
+    {
+     "cel": 3,
+     "sprite": "0467",
+     "dura": 1,
+     "s7c": "00",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": []
+    },
+    {
+     "cel": 4,
+     "sprite": "0468",
+     "dura": 1,
+     "s7c": "00",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": []
+    },
+    {
+     "cel": 5,
+     "sprite": "0469",
+     "dura": 1,
+     "s7c": "00",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": []
+    },
+    {
+     "cel": 6,
+     "sprite": "046A",
+     "dura": 1,
+     "s7c": "00",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": []
+    },
+    {
+     "cel": 7,
+     "sprite": "046B",
+     "dura": 2,
+     "s7c": "00",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": []
+    },
+    {
+     "cel": 8,
+     "sprite": "046C",
+     "dura": 2,
+     "s7c": "00",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": []
+    },
+    {
+     "cel": 9,
+     "sprite": "046D",
+     "dura": 2,
+     "s7c": "00",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": []
+    },
+    {
+     "cel": 10,
+     "sprite": "046E",
+     "dura": 2,
+     "s7c": "00",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": []
+    }
+   ]
+  },
+  "kikoushou": {
+   "papel": "esfera parada, vários acertos",
+   "banco": "12",
+   "acao": "0A1",
+   "animacao_rom": {
+    "banco": 2,
+    "endereco": "2549CE",
+    "bytes": "fd64f3022b3dfdf6e0020b1b010002df0440fdf6e402132a010002e00440fdf6f0022b42010302e10540fdf6f5023542010302e20540fdf6f7023942010302e30540010302e40540010302e50540010302e60540010302e70540010302e80540010302e90540010302ea0540010302eb0540010302ec0540010302ed0540010302ee0540010302ef0540010302f00540fd6cf3022b3d010002f10540fd70f3022b3d010002f20000010002f30000010002f40000010002f50000010002f60000fe00fd60fb00"
+   },
+   "total_quadros": 48,
+   "fim": "fim",
+   "paleta": {
+    "numero_hw": 25,
+    "banco": 3,
+    "endereco": "291558",
+    "palavras": [
+     "1781",
+     "344A",
+     "445B",
+     "355B",
+     "366D",
+     "567D",
+     "578D",
+     "688E",
+     "299E",
+     "2AAE",
+     "1BBE",
+     "1CCE",
+     "4CDF",
+     "6DDF",
+     "6EEF",
+     "7FFF"
+    ],
+    "rgb": [
+     "000000",
+     "4149B0",
+     "494FB6",
+     "4F56BE",
+     "5F67E1",
+     "676DE1",
+     "758AE1",
+     "9292E9",
+     "98A0E9",
+     "A9B0E9",
+     "B6B6F1",
+     "CBCBF1",
+     "D3D9F7",
+     "E1E1F7",
+     "F1F1F7",
+     "FFFFFF"
+    ]
+   },
+   "sequencia": [
+    {
+     "cel": 0,
+     "sprite": "02DF",
+     "dura": 2,
+     "s7c": "04",
+     "s7d": "40",
+     "s7e": "00",
+     "caixas": [
+      {
+       "encaixe": 2,
+       "id": 61,
+       "tipo": "projétil",
+       "x": -32,
+       "y": 2,
+       "meia_largura": 11,
+       "meia_altura": 27
+      }
+     ]
+    },
+    {
+     "cel": 1,
+     "sprite": "02E0",
+     "dura": 2,
+     "s7c": "04",
+     "s7d": "40",
+     "s7e": "00",
+     "caixas": [
+      {
+       "encaixe": 2,
+       "id": 61,
+       "tipo": "projétil",
+       "x": -28,
+       "y": 2,
+       "meia_largura": 19,
+       "meia_altura": 42
+      }
+     ]
+    },
+    {
+     "cel": 2,
+     "sprite": "02E1",
+     "dura": 2,
+     "s7c": "05",
+     "s7d": "40",
+     "s7e": "03",
+     "caixas": [
+      {
+       "encaixe": 0,
+       "id": 25,
+       "tipo": "ataque",
+       "x": -13,
+       "y": 2,
+       "meia_largura": 43,
+       "meia_altura": 61
+      },
+      {
+       "encaixe": 2,
+       "id": 61,
+       "tipo": "projétil",
+       "x": -16,
+       "y": 2,
+       "meia_largura": 43,
+       "meia_altura": 66
+      }
+     ]
+    },
+    {
+     "cel": 3,
+     "sprite": "02E2",
+     "dura": 2,
+     "s7c": "05",
+     "s7d": "40",
+     "s7e": "03",
+     "caixas": [
+      {
+       "encaixe": 0,
+       "id": 25,
+       "tipo": "ataque",
+       "x": -13,
+       "y": 2,
+       "meia_largura": 43,
+       "meia_altura": 61
+      },
+      {
+       "encaixe": 2,
+       "id": 61,
+       "tipo": "projétil",
+       "x": -11,
+       "y": 2,
+       "meia_largura": 53,
+       "meia_altura": 66
+      }
+     ]
+    },
+    {
+     "cel": 4,
+     "sprite": "02E3",
+     "dura": 2,
+     "s7c": "05",
+     "s7d": "40",
+     "s7e": "03",
+     "caixas": [
+      {
+       "encaixe": 0,
+       "id": 25,
+       "tipo": "ataque",
+       "x": -13,
+       "y": 2,
+       "meia_largura": 43,
+       "meia_altura": 61
+      },
+      {
+       "encaixe": 2,
+       "id": 61,
+       "tipo": "projétil",
+       "x": -9,
+       "y": 2,
+       "meia_largura": 57,
+       "meia_altura": 66
+      }
+     ]
+    },
+    {
+     "cel": 5,
+     "sprite": "02E4",
+     "dura": 2,
+     "s7c": "05",
+     "s7d": "40",
+     "s7e": "03",
+     "caixas": [
+      {
+       "encaixe": 0,
+       "id": 25,
+       "tipo": "ataque",
+       "x": -13,
+       "y": 2,
+       "meia_largura": 43,
+       "meia_altura": 61
+      },
+      {
+       "encaixe": 2,
+       "id": 61,
+       "tipo": "projétil",
+       "x": -9,
+       "y": 2,
+       "meia_largura": 57,
+       "meia_altura": 66
+      }
+     ]
+    },
+    {
+     "cel": 6,
+     "sprite": "02E5",
+     "dura": 2,
+     "s7c": "05",
+     "s7d": "40",
+     "s7e": "03",
+     "caixas": [
+      {
+       "encaixe": 0,
+       "id": 25,
+       "tipo": "ataque",
+       "x": -13,
+       "y": 2,
+       "meia_largura": 43,
+       "meia_altura": 61
+      },
+      {
+       "encaixe": 2,
+       "id": 61,
+       "tipo": "projétil",
+       "x": -9,
+       "y": 2,
+       "meia_largura": 57,
+       "meia_altura": 66
+      }
+     ]
+    },
+    {
+     "cel": 7,
+     "sprite": "02E6",
+     "dura": 2,
+     "s7c": "05",
+     "s7d": "40",
+     "s7e": "03",
+     "caixas": [
+      {
+       "encaixe": 0,
+       "id": 25,
+       "tipo": "ataque",
+       "x": -13,
+       "y": 2,
+       "meia_largura": 43,
+       "meia_altura": 61
+      },
+      {
+       "encaixe": 2,
+       "id": 61,
+       "tipo": "projétil",
+       "x": -9,
+       "y": 2,
+       "meia_largura": 57,
+       "meia_altura": 66
+      }
+     ]
+    },
+    {
+     "cel": 8,
+     "sprite": "02E7",
+     "dura": 2,
+     "s7c": "05",
+     "s7d": "40",
+     "s7e": "03",
+     "caixas": [
+      {
+       "encaixe": 0,
+       "id": 25,
+       "tipo": "ataque",
+       "x": -13,
+       "y": 2,
+       "meia_largura": 43,
+       "meia_altura": 61
+      },
+      {
+       "encaixe": 2,
+       "id": 61,
+       "tipo": "projétil",
+       "x": -9,
+       "y": 2,
+       "meia_largura": 57,
+       "meia_altura": 66
+      }
+     ]
+    },
+    {
+     "cel": 9,
+     "sprite": "02E8",
+     "dura": 2,
+     "s7c": "05",
+     "s7d": "40",
+     "s7e": "03",
+     "caixas": [
+      {
+       "encaixe": 0,
+       "id": 25,
+       "tipo": "ataque",
+       "x": -13,
+       "y": 2,
+       "meia_largura": 43,
+       "meia_altura": 61
+      },
+      {
+       "encaixe": 2,
+       "id": 61,
+       "tipo": "projétil",
+       "x": -9,
+       "y": 2,
+       "meia_largura": 57,
+       "meia_altura": 66
+      }
+     ]
+    },
+    {
+     "cel": 10,
+     "sprite": "02E9",
+     "dura": 2,
+     "s7c": "05",
+     "s7d": "40",
+     "s7e": "03",
+     "caixas": [
+      {
+       "encaixe": 0,
+       "id": 25,
+       "tipo": "ataque",
+       "x": -13,
+       "y": 2,
+       "meia_largura": 43,
+       "meia_altura": 61
+      },
+      {
+       "encaixe": 2,
+       "id": 61,
+       "tipo": "projétil",
+       "x": -9,
+       "y": 2,
+       "meia_largura": 57,
+       "meia_altura": 66
+      }
+     ]
+    },
+    {
+     "cel": 11,
+     "sprite": "02EA",
+     "dura": 2,
+     "s7c": "05",
+     "s7d": "40",
+     "s7e": "03",
+     "caixas": [
+      {
+       "encaixe": 0,
+       "id": 25,
+       "tipo": "ataque",
+       "x": -13,
+       "y": 2,
+       "meia_largura": 43,
+       "meia_altura": 61
+      },
+      {
+       "encaixe": 2,
+       "id": 61,
+       "tipo": "projétil",
+       "x": -9,
+       "y": 2,
+       "meia_largura": 57,
+       "meia_altura": 66
+      }
+     ]
+    },
+    {
+     "cel": 12,
+     "sprite": "02EB",
+     "dura": 2,
+     "s7c": "05",
+     "s7d": "40",
+     "s7e": "03",
+     "caixas": [
+      {
+       "encaixe": 0,
+       "id": 25,
+       "tipo": "ataque",
+       "x": -13,
+       "y": 2,
+       "meia_largura": 43,
+       "meia_altura": 61
+      },
+      {
+       "encaixe": 2,
+       "id": 61,
+       "tipo": "projétil",
+       "x": -9,
+       "y": 2,
+       "meia_largura": 57,
+       "meia_altura": 66
+      }
+     ]
+    },
+    {
+     "cel": 13,
+     "sprite": "02EC",
+     "dura": 2,
+     "s7c": "05",
+     "s7d": "40",
+     "s7e": "03",
+     "caixas": [
+      {
+       "encaixe": 0,
+       "id": 25,
+       "tipo": "ataque",
+       "x": -13,
+       "y": 2,
+       "meia_largura": 43,
+       "meia_altura": 61
+      },
+      {
+       "encaixe": 2,
+       "id": 61,
+       "tipo": "projétil",
+       "x": -9,
+       "y": 2,
+       "meia_largura": 57,
+       "meia_altura": 66
+      }
+     ]
+    },
+    {
+     "cel": 14,
+     "sprite": "02ED",
+     "dura": 2,
+     "s7c": "05",
+     "s7d": "40",
+     "s7e": "03",
+     "caixas": [
+      {
+       "encaixe": 0,
+       "id": 25,
+       "tipo": "ataque",
+       "x": -13,
+       "y": 2,
+       "meia_largura": 43,
+       "meia_altura": 61
+      },
+      {
+       "encaixe": 2,
+       "id": 61,
+       "tipo": "projétil",
+       "x": -9,
+       "y": 2,
+       "meia_largura": 57,
+       "meia_altura": 66
+      }
+     ]
+    },
+    {
+     "cel": 15,
+     "sprite": "02EE",
+     "dura": 2,
+     "s7c": "05",
+     "s7d": "40",
+     "s7e": "03",
+     "caixas": [
+      {
+       "encaixe": 0,
+       "id": 25,
+       "tipo": "ataque",
+       "x": -13,
+       "y": 2,
+       "meia_largura": 43,
+       "meia_altura": 61
+      },
+      {
+       "encaixe": 2,
+       "id": 61,
+       "tipo": "projétil",
+       "x": -9,
+       "y": 2,
+       "meia_largura": 57,
+       "meia_altura": 66
+      }
+     ]
+    },
+    {
+     "cel": 16,
+     "sprite": "02EF",
+     "dura": 2,
+     "s7c": "05",
+     "s7d": "40",
+     "s7e": "03",
+     "caixas": [
+      {
+       "encaixe": 0,
+       "id": 25,
+       "tipo": "ataque",
+       "x": -13,
+       "y": 2,
+       "meia_largura": 43,
+       "meia_altura": 61
+      },
+      {
+       "encaixe": 2,
+       "id": 61,
+       "tipo": "projétil",
+       "x": -9,
+       "y": 2,
+       "meia_largura": 57,
+       "meia_altura": 66
+      }
+     ]
+    },
+    {
+     "cel": 17,
+     "sprite": "02F0",
+     "dura": 2,
+     "s7c": "05",
+     "s7d": "40",
+     "s7e": "03",
+     "caixas": [
+      {
+       "encaixe": 0,
+       "id": 25,
+       "tipo": "ataque",
+       "x": -13,
+       "y": 2,
+       "meia_largura": 43,
+       "meia_altura": 61
+      },
+      {
+       "encaixe": 2,
+       "id": 61,
+       "tipo": "projétil",
+       "x": -9,
+       "y": 2,
+       "meia_largura": 57,
+       "meia_altura": 66
+      }
+     ]
+    },
+    {
+     "cel": 18,
+     "sprite": "02F1",
+     "dura": 2,
+     "s7c": "05",
+     "s7d": "40",
+     "s7e": "00",
+     "caixas": [
+      {
+       "encaixe": 0,
+       "id": 27,
+       "tipo": "ataque",
+       "x": -13,
+       "y": 2,
+       "meia_largura": 43,
+       "meia_altura": 61
+      },
+      {
+       "encaixe": 2,
+       "id": 61,
+       "tipo": "projétil",
+       "x": -9,
+       "y": 2,
+       "meia_largura": 57,
+       "meia_altura": 66
+      }
+     ]
+    },
+    {
+     "cel": 19,
+     "sprite": "02F2",
+     "dura": 2,
+     "s7c": "00",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": []
+    },
+    {
+     "cel": 20,
+     "sprite": "02F3",
+     "dura": 2,
+     "s7c": "00",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": []
+    },
+    {
+     "cel": 21,
+     "sprite": "02F4",
+     "dura": 2,
+     "s7c": "00",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": []
+    },
+    {
+     "cel": 22,
+     "sprite": "02F5",
+     "dura": 2,
+     "s7c": "00",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": []
+    },
+    {
+     "cel": 23,
+     "sprite": "02F6",
+     "dura": 2,
+     "s7c": "00",
+     "s7d": "00",
+     "s7e": "00",
+     "caixas": []
+    }
+   ]
+  }
+ }
+}
