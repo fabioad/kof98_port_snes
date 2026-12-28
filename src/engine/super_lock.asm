@@ -1114,5 +1114,94 @@ SaisyuRiseDmgFar:
 SRD_out:
     plx
     plp
+    jml DoomChainDmgFar                     ; Dr. Doom's normal chains
+.ENDS
+
+; Dr. Doom is the only fighter whose normals run into one another freely
+; (NORMAL_COMBO_EASE), so a chain of them alone could take the whole bar.  Each
+; normal that lands on a victim still reeling from the previous one deals at
+; most half of what that one took, down to 2% of the life bar.  An opening
+; normal, a jump-in before the first ground normal and every special or super
+; keep their damage; a special or a projectile in between ends the chain
+; (ProjHalfLifeFar clears it for the shots).
+.DEFINE DOOM_CHAIN  $53BC                   ; word/side (+$40): damage of the last
+                                            ;   chained normal, 0 = no chain
+.DEFINE DOOM_FLOOR  MAXHP/50                ; 2%
+
+.SECTION "DoomChain" FREE
+; HitOne (tail of SaisyuRiseDmgFar), before the damage is applied: scr0 =
+; damage.  Keeps X/Y and P.  His normals have one contact each (no close
+; clips), so every contact here is a new move.
+DoomChainDmgFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    phx
+    ldx aofs
+    lda FP+F_CHAR,x
+    cmp #CharDrdoom.w
+    bne DCD_out
+    lda FP+F_STATE,x
+    and #$00FF.w
+    cmp #S_PUNCH.w
+    bcc DCD_clear
+    cmp #(S_SKICK+1).w
+    bcc DCD_ground
+    cmp #S_CPUNCH.w
+    bcc DCD_clear
+    cmp #S_APUNCH.w
+    bcc DCD_ground
+    cmp #(S_ASKICK+1).w
+    bcs DCD_clear
+    jsr DoomChainLive                       ; air normal: goes on with a chain,
+    bcc DCD_clear                           ;   never starts one
+    lda.w DOOM_CHAIN,x
+    beq DCD_out
+    bra DCD_half
+DCD_ground:
+    jsr DoomChainLive
+    bcc DCD_store
+    lda.w DOOM_CHAIN,x
+    beq DCD_store
+DCD_half:
+    lsr a
+    cmp #DOOM_FLOOR.w
+    bcs +
+    lda #DOOM_FLOOR.w
++   cmp scr0
+    bcs DCD_store                           ; it already deals less
+    sta scr0
+DCD_store:
+    lda scr0
+    sta.w DOOM_CHAIN,x
+    bra DCD_out
+DCD_clear:
+    stz.w DOOM_CHAIN,x
+DCD_out:
+    plx
+    plp
     rtl
+
+; C = 1 when this contact goes on with the combo, by the rule of the HITS
+; counter (ComboBump).  X = aofs on exit, clobbers A.
+DoomChainLive:
+    .ACCU 16
+    .INDEX 16
+    ldx vofs
+    lda FP+F_STATE,x
+    ldx aofs
+    and #$00FF.w
+    cmp #S_HIT.w
+    beq DCL_yes
+    cmp #S_DOWN.w
+    beq DCL_yes
+    lda.w combotmr,x
+    and #$00FF.w
+    bne DCL_yes
+    clc
+    rts
+DCL_yes:
+    sec
+    rts
 .ENDS

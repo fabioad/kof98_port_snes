@@ -1241,6 +1241,12 @@ OWA_done:
 ProjHalfLifeFar:
     .ACCU 16
     .INDEX 16
+    phx                                ; a shot ends Dr. Doom's normal chain
+    tya                                ; Y = victim -> its owner
+    eor #FP2OFS.w
+    tax
+    stz.w DOOM_CHAIN,x                 ;   (super_lock.asm)
+    plx
     lda.w SPARKS+SPK_ATTR,x
     and #$0040.w
     beq PHL_out
