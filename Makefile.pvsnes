@@ -173,7 +173,7 @@ FIGHT_GEN := $(GEN_DIR)/iori.chr $(GEN_DIR)/iori_pal.bin \
 	$(GEN_DIR)/stgmods.inc \
 	$(GEN_DIR)/snes_defs.inc $(GEN_DIR)/snes_scale.inc $(GEN_DIR)/snes_banks.inc \
 	$(GEN_DIR)/voices.inc \
-	$(GEN_DIR)/mrkarate_kind.inc $(GEN_DIR)/mrkarate_sleep.chr $(GEN_DIR)/mrkarate_sleep.map $(GEN_DIR)/mrkarate_sleep.pal \
+	$(GEN_DIR)/mrkarate_kind.inc \
 	$(GEN_DIR)/survival_msu.inc $(GEN_DIR)/survival_msu_defs.inc \
 	$(GEN_DIR)/quote_strings_en.inc $(GEN_DIR)/quote_strings_pt.inc \
 	$(GEN_DIR)/quote_strings_es.inc $(GEN_DIR)/quote_strings_fr.inc \
@@ -375,7 +375,7 @@ CHAR_SFFS := $(filter-out $(wildcard assets/characters/*/*\ *.sff),$(wildcard as
 
 $(FIGHT_GEN) &: $(wildcard tools/*.json tools/arcade_combat.py tools/calibration/*.py tools/calibration/*.json assets/calibration/*.json assets/characters/*/*_SNES.cns assets/characters/*/*_SNES.cmd assets/characters/*/*.air assets/data/quotes/*.json) \
 	$(CHAR_SFFS) \
-	tools/build_fight.py tools/fighter_scale.py tools/build_select.py tools/build_mrkarate_scene.py tools/normal_throws.py tools/throw_frames.py tools/close_normals.py tools/remaining_specials.py tools/runtime_abi.py assets/runtime_abi.json tools/newroster.py tools/build_spc_neogeo.py tools/snes_audio.py \
+	tools/build_fight.py tools/fighter_scale.py tools/build_select.py tools/normal_throws.py tools/throw_frames.py tools/close_normals.py tools/remaining_specials.py tools/runtime_abi.py assets/runtime_abi.json tools/newroster.py tools/build_spc_neogeo.py tools/snes_audio.py \
 	$(wildcard assets/characters/cj/cj.cns assets/characters/cj/cj.def assets/characters/cj/pals/pl[123].act) src/engine/menucore.asm \
 	tools/extract_yamibarai_art.py $(wildcard assets/projectiles/*.png) \
 	tools/arcade_fx.py $(wildcard assets/projectiles/arcade/*) \
@@ -618,4 +618,4 @@ BASE4 ?= 0
 BIGROM ?= 0
 ASFLAGS += -I. -Ibuild
 
-$(FIGHT_GEN): tools/build_mrkarate_scene.py tools/newroster.py assets/robert_mrkarate/MrKarate-KOF98/MrKarate.sff assets/robert_mrkarate/MrKarate-KOF98/act/MrKarate.act
+$(FIGHT_GEN): tools/newroster.py assets/robert_mrkarate/MrKarate-KOF98/MrKarate.sff assets/robert_mrkarate/MrKarate-KOF98/act/MrKarate.act

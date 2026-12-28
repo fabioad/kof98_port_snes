@@ -1,6 +1,7 @@
 ; Secret Robert form and flawless campaign boss route. All entry points
 ; preserve the engine DBR/D conventions; cinematic never runs in attract.
 .DEFINE SAFE1       $7E7F12             ; trusted P1 pick (campaign/survivor)
+.DEFINE MKS_ACTOR   3                   ; Rugal, the boss scene's only actor
 .BASE $00
 .BANK 122 SLOT 0
 .ORGA $0000
@@ -252,6 +253,29 @@ MKST_team_clean:
     lda #ROBERT_ID.b
     sta.b sel2
 MKST_clean:
+; The boss scene is played by Rugal: the setup that shows it loads him on the
+; boss side.  MkFightSetupFar hands the side back to Mr. Karate.
+MkSceneCast:
+    lda.b msuok
+    beq MKSCA_out
+    lda.w MK_BOSS
+    beq MKSCA_out
+    lda.w MK_SEEN
+    bne MKSCA_out
+    lda #MKS_ACTOR.b
+    bra MkSetBossSel
+MKSCA_out:
+    rtl
+; A8 = character of the boss side.
+MkSetBossSel:
+    pha
+    lda.w C_HUMAN_SIDE
+    bne +
+    pla
+    sta.b sel2
+    rtl
++   pla
+    sta.b sel1
     rtl
 MkStageFar:
     sep #$20
@@ -343,8 +367,9 @@ MkEndingFar:
     sta.w MK_END
     rtl
 
-; First setup shows a three-second still. Rebuilding the fight afterwards
-; restores all VRAM/PPU state before Crystal and the entrance begin.
+; First setup: Rugal's stage, empty, and he is thrown across it (three seconds
+; plus the music fade).  Rebuilding the fight afterwards brings Mr. Karate in
+; before Crystal and the entrance begin.
 MkFightSetupFar:
     sep #$20
     .ACCU 8
@@ -363,7 +388,12 @@ MkFightSetupFar:
     .ACCU 16
     lda #180.w
     sta.w MK_TICK
-    jsl MkLoadStillFar
+    sep #$20
+    .ACCU 8
+    lda #MRKARATE_ID.b
+    jsl MkSetBossSel
+    jsr MkBossSide
+    jsr MkSceneSetup
     sep #$20
     .ACCU 8
     rtl
@@ -373,12 +403,7 @@ MKFS_enter:
     bne MKFS_out
     lda #3
     sta.w MK_PHASE
-    lda.w C_HUMAN_SIDE
-    beq +
-    lda #0
-    bra ++
-+   lda #FP2OFS.b
-++  sta.w MK_SIDE
+    jsr MkBossSide
     rep #$30
     .ACCU 16
     .INDEX 16
@@ -393,6 +418,17 @@ MKFS_out:
     sep #$20
     .ACCU 8
     rtl
+
+; A8 = MK_SIDE = fighter offset of the boss.
+MkBossSide:
+    .ACCU 8
+    lda.w C_HUMAN_SIDE
+    beq +
+    lda #0
+    bra ++
++   lda #FP2OFS.b
+++  sta.w MK_SIDE
+    rts
 
 MkVolume:
     rep #$30
@@ -413,8 +449,7 @@ MkVolume:
     rts
 
 MkSceneTickFar:
-    sep #$20
-    .ACCU 8
+    jsr MkSceneDraw
     lda.w MK_PHASE
     cmp #2
     beq MKSCENE_fade
@@ -546,55 +581,157 @@ MKIT_draw:                              ;   intro tick: advance the cloud here
     .ACCU 16
     rtl
 
-; One fixed Mode-1 card. InVCopy/InCgRam accept the same I_SRC as EndLoad.
-MkLoadStillFar:
-    sep #$20
-    .ACCU 8
-    lda #0
-    sta.l NMITIMEN
-    sta.l HDMAEN
-    lda #$80.b
-    sta.l INIDISP
-    stz.b huddirty
+; Boss scene, inside the first StartFight: that setup already put Rugal on the
+; boss side (MkSceneCast) and his stage on BG1.  Nobody ticks here, so F_VX
+; holds his screen x (16 bits: he starts and ends outside the picture) and
+; F_VY his rise, 8.8 px per frame.
+.DEFINE MKS_ENTER   120                 ; MK_TICK when he comes in (of 180)
+.DEFINE MKS_CRY     (MKS_ENTER+8)       ; the voice takes ~10 frames to start
+.DEFINE MKS_X0      340                 ; feet x, right of the screen
+.DEFINE MKS_X1      -104                ; ...and past the left edge
+.DEFINE MKS_SPEED   6                   ; px per frame
+.DEFINE MKS_Y0      $2000               ; height on the way in
+.DEFINE MKS_VY0     $0110
+.DEFINE MKS_GRAV    $0008
+.DEFINE MKS_POSE    115                 ; his AnimTab slot, flat in the air
+MkSceneSetup:
     rep #$30
     .ACCU 16
     .INDEX 16
-    lda #MkSleepChr.w
-    sta.b I_SRC
-    lda #:MkSleepChr
-    sta.b I_SRC+2
-    lda #(MkSleepChrEnd-MkSleepChr).w
-    sta.b I_LEN
-    ldx #$2000.w
-    jsl MkCall_InVCopy
-    rep #$20
+    lda.w VQ_HEAD                       ; no voice of the intros just entered
+    sta.w VQ_TAIL
+    ldx #0.w
+    jsr MkSceneClear
+    ldx #FP2OFS.w
+    jsr MkSceneClear
+    lda.w MK_SIDE
+    and #$00FF.w
+    tax
+    stx.b fofs
+    lda #S_DOWN.w
+    jsl MkCall_EnterState
+    rep #$30
     .ACCU 16
-    lda #MkSleepMap.w
-    sta.b I_SRC
-    lda #:MkSleepMap
-    sta.b I_SRC+2
-    lda #2048.w
-    sta.b I_LEN
-    ldx #$1800.w
-    jsl MkCall_InVCopy
-    rep #$20
+    .INDEX 16
+    ldx.b fofs
+    jsr MkSceneClear                    ; not the first cel of the fall...
+    lda #MKS_POSE.w                     ; ...but the body already flat
+    jsl MkCombat_SetAnimSlot
+    rep #$30
     .ACCU 16
-    lda #MkSleepPal.w
-    sta.b I_SRC
-    lda #:MkSleepPal
-    sta.b I_SRC+2
-    lda #128.w
-    sta.b I_LEN
-    ldx #0
-    jsl MkCall_InCgRam
-    jsl MkCall_InM1Regs
+    .INDEX 16
+    lda.w MK_SIDE
+    and #$00FF.w
+    tax
+    lda #1.w                            ; thrown backwards: he faces the side
+    sta FP+F_FACING,x                   ;   he comes from
+    lda #MKS_X0.w
+    sta FP+F_VX,x
+    lda #MKS_Y0.w
+    sta FP+F_Y,x
+    lda #MKS_VY0.w
+    sta FP+F_VY,x
+    jmp MkScenePlace
+
+; X = fighter: drop the pose StartFight queued.  Without a meta he is not
+; drawn, and without a request nothing brings the meta back.
+MkSceneClear:
+    .ACCU 16
+    .INDEX 16
+    stz FP+F_META,x
     sep #$20
     .ACCU 8
-    lda #15
-    sta.l INIDISP
-    lda #$81.b
-    sta.l NMITIMEN
-    rtl
+    stz FP+F_DMAREQ,x
+    stz FP+F_DMAPOS,x
+    lda #$FF.b
+    sta FP+F_PSPRID,x
+    sta FP+F_PSPRID_H,x
+    rep #$20
+    .ACCU 16
+    rts
+
+; F_VX (screen x) -> F_X, which only reaches 0..255, plus F_XOFF.  X = fighter.
+MkScenePlace:
+    .ACCU 16
+    .INDEX 16
+    stz.b scr0                          ; F_X, px
+    lda FP+F_VX,x
+    bmi MKSP_store                      ; left of the screen: all in F_XOFF
+    cmp #256.w
+    bcs +
+    sta.b scr0
+    lda #0.w
+    bra MKSP_store
++   sec
+    sbc #255.w
+    pha
+    lda #255.w
+    sta.b scr0
+    pla
+MKSP_store:
+    sep #$20
+    .ACCU 8
+    sta FP+F_XOFF,x
+    rep #$20
+    .ACCU 16
+    lda.b scr0
+    xba
+    sta FP+F_X,x
+    rts
+
+; Every frame of the scene, music fade included.
+MkSceneDraw:
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    lda.w MK_SIDE
+    and #$00FF.w
+    tax
+    stx.b fofs
+    lda.w MK_PHASE
+    and #$00FF.w
+    cmp #1.w
+    bne MKSD_draw                       ; fading: he is gone
+.IFDEF VOICE_RUGAL_EXTRA_BASE
+    lda.w MK_TICK
+    cmp #MKS_CRY.w
+    bne +
+    sep #$20
+    .ACCU 8
+    lda #VOICE_RUGAL_EXTRA_BASE.b       ; his K.O. cry
+    jsl VoicePlayFar
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    ldx.b fofs
++
+.ENDIF
+    lda.w MK_TICK
+    cmp #(MKS_ENTER+1).w
+    bcs MKSD_draw                       ; the stage alone
+    lda FP+F_VX,x
+    sec
+    sbc #MKS_X1.w
+    bmi MKSD_draw                       ; out on the left: stays there
+    lda FP+F_VX,x
+    sec
+    sbc #MKS_SPEED.w
+    sta FP+F_VX,x
+    lda FP+F_Y,x
+    clc
+    adc FP+F_VY,x
+    sta FP+F_Y,x
+    lda FP+F_VY,x
+    sec
+    sbc #MKS_GRAV.w
+    sta FP+F_VY,x
+MKSD_draw:
+    jsr MkScenePlace
+    jsl MkCall_SprPrepBoth
+    jsl MkCall_BuildOam
+    sep #$20
+    .ACCU 8
+    rts
 MkNormalIntro:
     php
     sep #$20
@@ -1370,11 +1507,6 @@ MkSmokePalRestore:
 MkSmokePalRestoreFar:
     jsr MkSmokePalRestore
     rtl
-
-MkSleepChr: .INCBIN "gen_fight/mrkarate_sleep.chr"
-MkSleepChrEnd:
-MkSleepMap: .INCBIN "gen_fight/mrkarate_sleep.map"
-MkSleepPal: .INCBIN "gen_fight/mrkarate_sleep.pal"
 
 .ENDS
 

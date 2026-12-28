@@ -2,7 +2,7 @@
 """Record Krauser vs Mr. Karate: Rugal-stage boss intro + a short bout.
 
 Boots SINGLE PLAY with Krauser (P1), qualifies for the secret Mr. Karate
-boss, and pipes every frame from the Rugal still through the smoke
+boss, and pipes every frame from the boss scene through the smoke
 entrance and a few seconds of CPU-vs-CPU fighting into ffmpeg.
 
     python3 tools/capture_mrkarate_intro_video.py --out work/videos/krauser_vs_mrkarate.mp4
@@ -68,8 +68,8 @@ def main():
     ap.add_argument('--out', default=str(ROOT / 'work/videos/krauser_vs_mrkarate.mp4'))
     ap.add_argument('--png-dir')
     ap.add_argument('--fight-seconds', type=int, default=12)
-    ap.add_argument('--skip-still', type=int, default=0,
-                    help='frames of the Rugal still to skip before recording')
+    ap.add_argument('--skip-scene', type=int, default=0,
+                    help='frames of the boss scene to skip before recording')
     args = ap.parse_args()
 
     c = new(Path(args.rom))
@@ -79,7 +79,7 @@ def main():
         if c.ram[GS] == 16:
             break
         c.step()
-    c.step(args.skip_still)
+    c.step(args.skip_scene)
 
     frames = []
     ff = None

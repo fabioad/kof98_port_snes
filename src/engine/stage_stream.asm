@@ -52,8 +52,8 @@
 
 .INCLUDE "gen_fight/stages_tab.inc"
 
-; C = 1 while a stage is on screen: intro, fight, K.O. and the ROUND n and
-; winner banners.
+; C = 1 while a stage is on screen: intro, fight, K.O., the ROUND n and
+; winner banners and Mr. Karate's boss scene.
 ; Menus, title and endings reuse the BG1 tiles.  Keeps X/Y; A is lost.
 SwActive:
     php
@@ -62,6 +62,8 @@ SwActive:
     lda gamestate
     beq SWA_inter
     cmp #4.b
+    beq SWA_yes
+    cmp #GS_MK_SCENE.b                  ; Rugal thrown across his stage
     beq SWA_yes
     cmp #3.b
     bcc SWA_yes
@@ -634,6 +636,8 @@ CameraTickFar:
     and #$00FF.w
     beq CAMT_hold                       ; intermission
     cmp #4.w
+    beq CAMT_hold
+    cmp #GS_MK_SCENE.w
     beq CAMT_hold
     lda pausecnt
     and #$00FF.w

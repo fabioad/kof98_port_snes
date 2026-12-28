@@ -550,7 +550,7 @@
                                         ;   tick, and reusing 6 left YouLoseTick
                                         ;   unreachable (frozen cursor).
 .DEFINE GS_BOSS_FADE 13                ; final KO -> black -> ending1
-.DEFINE GS_MK_SCENE 16                 ; MSU-only secret boss still
+.DEFINE GS_MK_SCENE 16                 ; MSU-only secret boss scene
 .DEFINE GS_THUNDER 17                  ; occasional MSU-only demo -> intro card
 .DEFINE GS_TEAM_ORDER 15               ; TEAM PLAY pre-stage fighter order
 .DEFINE GS_INTRO_MSU 14                ; MSU-1 full-screen opening video
@@ -21104,9 +21104,13 @@ SuperFxPresent:
     cmp #2.b
     beq +
     cmp #4.b
+    beq +
+    cmp #GS_MK_SCENE.b
     bne ++
+    lda #$11.b                           ; boss scene: stage and Rugal, no HUD
+    bra +++
 +   lda #$17.b                           ; hold over: BG1 + BG2 + BG3 + OBJ
-    sta.l TM
++++ sta.l TM
 ++
 SFP_nohold:
     ; BARS_ON is set by the NMI gate exactly while ch4 owns INIDISP.
@@ -21122,6 +21126,8 @@ SFP_nohold:
     cmp #2.b
     beq SFP_blank
     cmp #4.b
+    beq SFP_blank
+    cmp #GS_MK_SCENE.b
     beq SFP_blank
     bra SFP_bright
 +
@@ -25787,6 +25793,8 @@ HHNG_nog:
     beq HHNG_fight
     cmp #4.b
     beq HHNG_fight
+    cmp #GS_MK_SCENE.b                   ; Mr. Karate's boss scene
+    beq HHNG_fight
     cmp #0.b                             ; ROUND n and winner banners (gs0,
     bne +                                ;   nextflag 1 and 2) are drawn over
     lda nextflag                         ;   the stage: same layout
@@ -25976,6 +25984,8 @@ HHT_notsel:
     cmp #2.b
     beq HHT_on
     cmp #4.b
+    beq HHT_on
+    cmp #GS_MK_SCENE.b
     beq HHT_on
     cmp #0.b
     bne HHT_nograd

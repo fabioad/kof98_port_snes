@@ -907,6 +907,7 @@ CHARS = {
             # supers: Gigantic Pressure w/s + MAX, Dead End Screamer w/s
             85: 3000, 86: 3010, 87: 3050, 88: 3100, 89: 3110,
             90: 181, 91: 170, 92: 190,
+            115: 5059,                  # MKS_POSE (mrkarate.asm)
         },
         "moves": {5: 200, 6: 210, 7: 230, 8: 240,
                   19: 400, 20: 410, 21: 430, 22: 440,
@@ -9210,6 +9211,8 @@ VOICE_BASE = 40                         # op7 arg >= this -> streamed voice
 VOICE_EXTRA = {
     "drdoom": [f"assets/audio/doom_intro/doom_intro_{i}.wav"
                for i in range(8)],
+    # The K.O. cry (Statedef -2 of his CNS) for Mr. Karate's boss scene.
+    "rugal": [(11, 5)],
 }
 
 # Peak normalization alone leaves Jason and Lucia noticeably quieter than
@@ -14864,6 +14867,8 @@ def build_char(name, cfg, global_pal=None):
         _fall_frames = list(_frames)
         _fall = _frames[-1] if name == "vice" else _frames[0]
         air[5050] = ([_fall], 0)
+        if name == "rugal":             # flat in the air: slot 115, played
+            air[5059] = ([_frames[-1]], 0)  # by Mr. Karate's boss scene only
     # Per-frame Clsn1 patches for ports that need the last contact of a
     # multi-hit move to land on every victim build.  The source's Vulcan
     # Punch boxes miss shorter/lower hit animations, so later contacts
@@ -23806,7 +23811,14 @@ def emit_voices(msu, rom_voice_chars):
         if extras:
             extras_base = len(items)
             for ext in extras:
-                pcm, rate = load_wav_mono(Path(ROOT) / ext)
+                if isinstance(ext, tuple):      # a sound of his own .snd
+                    pcm, rate = load_wav_mono_bytes(cache[snd][ext])
+                    pcm = snes_audio.cut(
+                        snes_audio.trim(pcm),
+                        (VOICE_MAX_BLOCKS - 2) * 16 * rate // VOICE_BASE_RATE,
+                        rate // 5)
+                else:
+                    pcm, rate = load_wav_mono(Path(ROOT) / ext)
                 pcm = prepare(pcm, rate, VOICE_BASE_RATE)
                 if len(pcm) > VOICE_MAX_BLOCKS * 16:
                     raise SystemExit(
@@ -24117,8 +24129,6 @@ if __name__ == "__main__":
     build_stages.build()
     build_hud()
     build_portraits()
-    from build_mrkarate_scene import build as build_karate_scene
-    build_karate_scene(OUT)
     build_spark()
     skipped = build_chars()
     emit_super_lock_tabs(CHARS)

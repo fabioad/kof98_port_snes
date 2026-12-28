@@ -21,7 +21,9 @@ LOST, BOSS, SEEN, PHASE = range(0xF1C0, 0xF1C4)
 TICK, VOL, MUSIC, END = 0xF1C4, 0xF1C6, 0xF1C7, 0xF1C8
 MK_SIDE = 0xF1C9
 ROM = ROOT / 'kof98-snes.sfc'
-STILL = ROOT / 'build/gen_fight/mrkarate_sleep.png'
+STAGE = 5
+F_VX, F_CHAR = 0x4004, 0x402C
+VQ_TAIL = 0x5112
 OUT = ROOT / 'build/mrkarate_regression'
 
 
@@ -57,24 +59,56 @@ def qualify(c, mode=1, lost=False, code=False):
         raise AssertionError('boss setup timed out')
     c.buttons[0] = set()
 
-def cinema(c, still, smoke=False):
-    wait(c, lambda: c.ram[GS] == 16, "Rugal still", 400)
-    assert c.ram[GS] == 16 and c.ram[BOSS] == 1
-    assert c.ram[SEL2] == MK
-    assert c.ram[0x1087] == 5, 'secret boss on wrong stage'
-    c.step(100)
-    assert c.ram[GS] == 16 and c.ram[MUSIC] == 0
-    save_frame(c.last_frame, OUT / 'rugal_asleep.png')
-    actual = Image.open(OUT / 'rugal_asleep.png').convert('RGB')
-    reference = Image.open(still).convert('RGB')
-    actual = actual.crop((0,0,256,224))
-    error = sum(ImageStat.Stat(ImageChops.difference(actual, reference)).mean) / 3
-    assert error < 25, f'Rugal still was corrupted: pixel error {error:.1f}'
-    wait(c, lambda: c.ram[PHASE] == 2, 'music fade')
+def visible_cells(c):
+    """OBJ cells inside the picture (9-bit x, either size up to 16 px)."""
+    oam, high = c.ram[0x1800:0x1A00], c.ram[0x1A00:0x1A20]
+    count = 0
+    for i in range(128):
+        x = oam[i * 4] | (high[i // 4] >> (i % 4 * 2) & 1) << 8
+        count += (x < 256 or x > 496) and oam[i * 4 + 1] < 0xE0
+    return count
+
+
+def cinema(c, smoke=False):
+    """The empty stage, Rugal thrown across it with his cry, then the boss."""
+    wait(c, lambda: c.ram[GS] == 16, "boss scene", 400)
+    assert c.ram[BOSS] == 1 and c.ram[SEL2] == MK
+    assert c.ram[0x1087] == STAGE, 'secret boss on wrong stage'
+    side = c.ram[MK_SIDE]
+    char = c.word(F_CHAR + side)
+    start = c.word(TICK)
+    path, cries, queue, shots = [], 0, c.word(VQ_TAIL), {}
+    while c.ram[PHASE] == 1:
+        assert c.ram[GS] == 16 and c.ram[MUSIC] == 0
+        assert c.word(F_CHAR + side) == char
+        x = c.word(F_VX + side)
+        x -= (x & 0x8000) << 1
+        cells = visible_cells(c)
+        if x >= 340 or x <= -104:
+            assert not cells, f'{cells} sprites on the empty stage (x={x})'
+        elif 64 < x < 192:
+            assert cells, f'Rugal is not drawn at x={x}'
+        path.append(x)
+        cries += c.word(VQ_TAIL) != queue
+        queue = c.word(VQ_TAIL)
+        shots[c.word(TICK)] = frame_image(c)
+        c.step()
+        assert len(path) < 400, 'the scene never ends'
+    assert 150 <= start <= 180 and len(path) >= start - 2, (start, len(path))
+    assert path[0] >= 256 + 64 and path[-1] <= -64, 'he starts or ends in view'
+    assert all(p >= q for p, q in zip(path, path[1:])), 'not right to left'
+    assert cries == 1, f'{cries} voices in the scene instead of his cry'
+    empty, last = shots[140], shots[4]
+    middle = shots[min(shots, key=lambda k: abs(k - 88))]
+    for name, shot in (('empty', empty), ('rugal', middle), ('gone', last)):
+        shot.crop((0, 0, 256, 224)).save(OUT / f'scene_{name}.png')
+    level = sum(ImageStat.Stat(empty.convert('RGB')).mean) / 3
+    assert level > 10, f'the stage is dark: {level:.1f}'
     c.step(10)
-    assert 0 < c.ram[VOL] < 240
+    assert c.ram[PHASE] == 2 and 0 < c.ram[VOL] < 240
     wait(c, lambda: c.ram[PHASE] == 3, 'offscreen entrance', 3000)
     assert c.ram[MUSIC] == 1 and c.word(0x4042) > 0
+    assert c.word(F_CHAR + side) != char, 'Rugal stayed in the fight'
     c.step(65)
     save_frame(c.last_frame, OUT / 'mrkarate_entrance.png')
     if smoke:
@@ -99,7 +133,7 @@ SPK1_FIDX, SPK1_FTIM, SPK1_TTL = SPK1 + 6, SPK1 + 7, SPK1 + 14
 SPK1_ATTR, SPK1_BANK = SPK1 + 15, SPK1 + 16
 SPK_ATTR_COSMETIC = 0x20          # reserved cosmetic bit for non-projectile markers
 OAMBUF, RT_OAMDROP = 0x1800, 0x5106
-INTRO_TAIL = 48                   # landing hand-off TTL, not still/fade time
+INTRO_TAIL = 48                   # landing hand-off TTL, not scene/fade time
 
 
 def frame_image(core):
@@ -273,12 +307,12 @@ def smoke_regression(c):
     print(f'PASS smoke: cosmetic slot, feet-following descent, fade tail {errors}, release', flush=True)
 
 
-def single(rom=None, smoke=False, still=STILL):
+def single(rom=None, smoke=False):
     c = new(rom or ROM)
     try:
         start_single(c)
         qualify(c)
-        cinema(c, still, smoke)
+        cinema(c, smoke)
         kill(c)
         wait(c, lambda: c.ram[GS] == 0, 'round two intermission')
         ready(c)
@@ -288,16 +322,16 @@ def single(rom=None, smoke=False, still=STILL):
             check_round_two_smoke(c)
         kill(c)
         endings(c)
-        print('PASS Single: flawless route, still/fade/entrance, two rounds, both endings', flush=True)
+        print('PASS Single: flawless route, scene/fade/entrance, two rounds, both endings', flush=True)
     finally:
         c.close()
 
-def team(rom=None, still=STILL):
+def team(rom=None):
     c = new(rom or ROM)
     try:
         start_team(c)
         qualify(c, 2)
-        cinema(c, still)
+        cinema(c)
         assert c.ram[0x10CE] == c.ram[0x10CF] == MK
         kill(c)
         wait(c, lambda: c.ram[0x10C9] == 1, 'second boss round')
@@ -447,8 +481,6 @@ def parse_args():
                     help='run only the original Single Play regression')
     ap.add_argument('--smoke', action='store_true',
                     help='also verify the entrance cloud slots, OAM, tail and release')
-    ap.add_argument('--reference', type=Path, default=STILL,
-                    help='Rugal still reference image (optional override)')
     return ap.parse_args()
 
 
@@ -456,10 +488,10 @@ if __name__ == '__main__':
     args = parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     if args.single:
-        single(args.rom, args.smoke, args.reference)
+        single(args.rom, args.smoke)
     else:
-        single(args.rom, args.smoke, args.reference)
-        team(args.rom, args.reference)
+        single(args.rom, args.smoke)
+        team(args.rom)
         round_history(args.rom)
         eligibility(args.rom)
         selection(args.rom)
