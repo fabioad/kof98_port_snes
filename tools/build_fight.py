@@ -15867,7 +15867,7 @@ def build_char(name, cfg, global_pal=None):
     # Specials measured in the arcade ROM play their own timeline
     # (tools/arcade_moves.py, src/engine/arc_script.asm).
     arcade_moves.inject(name, cfg, air, anims, cfg.setdefault("slices", {}),
-                        projs)
+                        projs, (CHAR_SND_TO_SFX, SND_TO_SFX))
 
     wanted = set()
     anim_tables = {}
@@ -23103,6 +23103,8 @@ def emit_newchars_inc(new_keys, msu_slices):
         _offset, _size = _ending_tail(_asset, 0x8000)
         if _size > 0:
             PVS_SLOTS += [(_bank, _offset, _size)]
+    # Bank 122's low half looks free but stays out: it is where wlalink puts
+    # the ending art (SEMISUPERFREE BANKS 64-125) that finds no other hole.
     # Bank 125's high half carries EndDataMP, which leaves a usable tail.
     PVS_SLOTS += [(125, 0, 0x8000)]
     _mp_sz = sum(os.path.getsize(os.path.join(
@@ -23159,6 +23161,13 @@ def emit_newchars_inc(new_keys, msu_slices):
                       (58, 0xE800, 0x1800), (58, 0xB600, 0x0A00),
                       (46, 0x0000, 0x1000), (44, 0x7000, 0x1000),
                       (46, 0xB000, 0x1000), (46, 0x9B00, 0x0C00)]
+        # More of the same: after the menu font, EndData19, the intro's Mode 7
+        # map and tiles, IntroGirlCode and Takuma's tables.
+        _takuma_end = (_inc_size("takuma_spr.inc") + 0x2FF) & ~0xFF
+        PVS_SLOTS += [(23, 0x1800, 0x0800), (23, 0xB700, 0x0900),
+                      (45, 0x9500, 0x0B00), (46, 0x2800, 0x0800),
+                      (30, 0x8700, 0x0900),
+                      (83, _takuma_end, 0x10000 - _takuma_end)]
 
     def pvs_bank(bank):
         if bank in (126, 127):
@@ -23470,7 +23479,7 @@ def emit_newchars_inc(new_keys, msu_slices):
             proj_blob += blob
     open(os.path.join(OUT, "projectiles.bin"), "wb").write(proj_blob)
     rows = effect_meta(proj_order, clips, {
-        key: (fx["frames"], [
+        key: (unfolded(fx, fx["frames"]), [
             proj_chunk(f"{key[0]}ProjFx{clip_tag(key[1])}Chr", n * 2048)
             for n in fx["page_of"]])
         for key, fx in clips.items()})
@@ -23902,6 +23911,7 @@ def projectile_clips():
     frames   [(ticks, [(dx, dy, slot index)])]
     pages    the 2 KiB OBJ pages of the clip
     page_of  page number of each frame
+    mirror   None, or the axis that arcade_fx.unfold() folds the cells at
     pal      its 15 colours, transparent entry first, or None for the shared
              effect palette
     solid    drawn opaque with the spark palette
@@ -23942,7 +23952,7 @@ def projectile_clips():
                 continue
             out[k, clip] = {
                 "frames": frames, "pages": pages, "page_of": page_of,
-                "pal": pal,
+                "pal": pal, "mirror": arcade.get(clip, {}).get("mirror"),
                 "solid": solid or not any(cells for _t, cells in frames)}
     return out
 
@@ -23969,6 +23979,18 @@ def proj_chunk(label, ofs):
     """(label, offset) of a projectile page inside its own ROM block."""
     n = ofs // PROJ_CHUNK
     return (f"{label}P{n}" if n else label), ofs % PROJ_CHUNK
+
+
+def unfolded(fx, frames, scale=1):
+    """``frames`` of a clip with the half that is only stored once."""
+    return (frames if fx["mirror"] is None
+            else arcade_fx.unfold(frames, round(fx["mirror"] * scale)))
+
+
+def cell_word(slot):
+    """Tile word of a cell; bit 14 is the OAM X flip (DrawSparks)."""
+    flip = slot & arcade_fx.MIRRORED
+    return SPARK_SLOTS[slot - flip] | (0x4000 if flip else 0)
 
 
 def effect_meta(proj_order, clips, art):
@@ -24024,8 +24046,9 @@ def effect_meta(proj_order, clips, art):
                                f"    .db :{chr_label}\n"))
             for dx, dy, slot in cells:
                 data.append((None, f"    .db {dx & 0xFF},{dy & 0xFF}\n"
-                                   f"    .dw ${SPARK_SLOTS[slot]:04X}\n"))
-            pad = 4 * (len(full) - len(cells))
+                                   f"    .dw ${cell_word(slot):04X}\n"))
+            pad = 4 * (len(full) * (1 + (fx["mirror"] is not None))
+                       - len(cells))
             if pad:
                 data.append((None, "    .db " + ",".join(["0"] * pad) + "\n"))
     out = [*meta, *data, (PROJ_LOOP_MARK, "\n"), *loops,
@@ -24034,6 +24057,32 @@ def effect_meta(proj_order, clips, art):
         raw = snes_pal(list(colours or PROJECTILE_PALETTE), 16)
         out.append((f"ProjFxPal{n}",
                     " .db " + ",".join(map(str, additive_pal(raw))) + "\n"))
+    return out
+
+
+# Clips the reduced set draws with the arcade tiles, only moved: at 0.878 the
+# difference is small and a second copy of the art does not fit in the ROM.
+# None = every clip of the fighter.
+SNES_SHARED_FX = {"geese": None, "krauser": None, "mrbig": None,
+                  "kasumi": None, "mai": (3,), "chris": (3,), "lucky": (3,)}
+
+
+def moved_effect(fx):
+    """Frames of a clip at their reduced position, with full-size cells."""
+    kx, ky = fighter_scale.SCALE_X - 1, fighter_scale.SCALE_Y - 1
+    out = []
+    for ticks, cells in fx["frames"]:
+        if cells:
+            xs, ys = [c[0] for c in cells], [c[1] for c in cells]
+            left, right = min(xs), max(xs) + CELL
+            top, low = min(ys), max(ys) + CELL
+            sx = round(kx * (left + right) / 2)
+            if fx["mirror"] is not None:    # the halves must still meet
+                sx = round(kx * fx["mirror"])
+            # Floor art stays on the floor, a flying shot keeps its centre.
+            sy = round(ky * (low if low > -8 else (top + low) / 2))
+            cells = [(x + sx, y + sy, slot) for x, y, slot in cells]
+        out.append((ticks, cells))
     return out
 
 
@@ -24046,6 +24095,12 @@ def snes_effect_gfx(proj_order, clips):
     """
     art, gfx, done, at = {}, {}, {}, {}
     for (k, clip), fx in clips.items():
+        if k in SNES_SHARED_FX and clip in (SNES_SHARED_FX[k] or (clip,)):
+            art[k, clip] = (
+                unfolded(fx, moved_effect(fx), fighter_scale.SCALE_X),
+                [proj_chunk(f"{k}ProjFx{clip_tag(clip)}Chr", n * PROJ_CHUNK)
+                 for n in fx["page_of"]])
+            continue
         blob = b"".join(fx["pages"][n] for n in fx["page_of"])
         # Recoloured copies reduce to the same tiles: store them once.  So
         # do copies drawn at another height (Sakura's Hadouken): reuse the
@@ -24072,8 +24127,9 @@ def snes_effect_gfx(proj_order, clips):
             done[key] = small, [at[trim_page(page)] for page in chrs], top
         small, chrs, ref = done[key]
         shift = round((top - ref) * fighter_scale.SCALE_Y)
-        art[k, clip] = ([(t, [(dx, dy + shift, s) for dx, dy, s in cells])
-                         for t, cells in small], chrs)
+        art[k, clip] = (unfolded(fx, [
+            (t, [(dx, dy + shift, s) for dx, dy, s in cells])
+            for t, cells in small], fighter_scale.SCALE_X), chrs)
     gfx = {label: data for label, data in gfx.items() if data}
     return [text for _label, text in effect_meta(proj_order, clips, art)], gfx
 

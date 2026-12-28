@@ -17,32 +17,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 from calibration.headless import Core                    # noqa: E402
-from test_counter_grab_headless import enter_fight, tap, wait  # noqa: E402
+from test_counter_grab_headless import boot_select, enter_fight  # noqa: E402
 from test_geese_projectiles_headless import (             # noqa: E402
     CORE, F_POWER, FP2, HP1, F_STATE, S_RAGING_STRONG,
     STRONG_P, DOWN, RIGHT, UP, qcfx2, wait_state,
 )
 
-GS = 0x1020
-START = 3
 DOWN_STATE = 10
 GUARD_STATES = {27, 28, 30, 31, 79, 81}
-
-
-def boot_select(core):
-    """Skip the MSU opening (gs14) and stop on the character select."""
-    wait(core, lambda: core.word(GS) == 14, "msu opening", 4000)
-    tap(core, START)
-    wait(core, lambda: core.word(GS) == 0, "title")
-    core.step(60)
-    tap(core, START)
-    wait(core, lambda: core.word(GS) == 6, "mode menu")
-    core.ram[0xF070] = 1                       # SINGLE VS
-    tap(core, START)
-    wait(core, lambda: core.word(GS) == 5, "select")
-    core.ram[0x1091] = 0
-    core.step(10)
-    return core.save()
 
 
 def start(core, select_state, p2x=140):

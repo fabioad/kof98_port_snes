@@ -43,7 +43,12 @@ na primeira versão todas saíam com a cauda na frente, dos dois lados.
 - **Clipes que repetem.** As alternativas entre `ProjFxLoopStart` e
   `ProjFxSolidStart` (Haoh Shikou Ken) repetem até o disparo acabar. As outras
   tocam uma vez.
-- **Clipe por golpe.** `rugalProjClipTab` e `drdoomProjClipTab`.
+- **Clipe por golpe.** `<nome>ProjClipTab`, para quem está em `PS_ClipChars`
+  (`mrkarate_combat.asm`): Dr. Doom, Rugal, Joe, Leona, Krauser, Geese, Mr. Big
+  e Kasumi. Mai (58/59), Chris (111) e Lucky (88/89/103) têm a tabela e a arte,
+  mas não estão nessa lista: o clipe próprio deles ainda não aparece.
+- **Arte simétrica.** `mirror` guarda só a metade direita do clipe, e o motor a
+  desenha duas vezes (bit 14 da célula, `DrawSparks`). Usado na Raging Storm.
 
 O Dr. Doom dispara em todas as direções, então a arte emprestada (Yuri e
 Shermie) é centrada no disparo: por isso o `height` negativo.
@@ -52,10 +57,10 @@ O primeiro quadro da faísca de acerto é uma silhueta escura. É do arcade.
 
 ## Quem não mudou
 
-Personagens sem arte na extração (Krauser, Jason, Lucia, CJ, John, Mr. Big e
-outros convidados) mantêm os clipes antigos. Ryu, Ken, Sakura, Chun-Li e Li-Fen
-usam a arte de SVC Chaos: ver `PROJETEIS_SVC_2026-12-28.md`. O Geese usa o
-Reppuken do Rugal. O leque da Mai e a bola do Lucky são do arcade, mas ficam
+Personagens sem arte na extração (Jason, Lucia, CJ, John e outros convidados)
+mantêm os clipes antigos. Krauser, Geese, Mr. Big e Kasumi usam a arte dos
+pacotes MUGEN (`GOLPES_MUGEN_2026-12-28.md`). Ryu, Ken, Sakura, Chun-Li e Li-Fen
+usam a arte de SVC Chaos: ver `PROJETEIS_SVC_2026-12-28.md`. O leque da Mai e a bola do Lucky são do arcade, mas ficam
 opacos, na paleta das faíscas.
 
 ## Espaço na ROM

@@ -14655,10 +14655,9 @@ DS_cell:
     sta.w OAMBUF+2,x                    ; tile low byte
     lda scr6                            ; slot attr (prio+palette)
     sta.w OAMBUF+3,x
-    lda scr3+1
-    beq +
-    lda.w OAMBUF+3,x
-    ora #$01.b                          ; name msb (tile >= 256)
+    lda scr3+1                          ; name msb (tile >= 256) and the X
+    beq +                               ;   flip of a folded clip's far half
+    eor.w OAMBUF+3,x
     sta.w OAMBUF+3,x
 +   ; OAM hi table: x-sign + size bit (spark cells are always 16x16,
     ; the large size under OBJ mode 0)

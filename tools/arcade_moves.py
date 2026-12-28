@@ -19,6 +19,8 @@ import input_motions
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TABLE = os.path.join(ROOT, "tools", "arcade_moves.json")
+MUGEN = os.path.join(ROOT, "tools", "mugen_moves.json")     # tools/mugen_moves.py
+SND_MAPS = ({}, {})             # sons do pacote -> SFX: por personagem e comum
 ACTION = 30000                      # ação do AIR = 30000 + sid
 KEEP_OPS = {7, 8, 9, 10, 14, 20, 24, 29, 30}    # som, brilho, explods...
 GUARD_ANY, GUARD_HIGH, GUARD_LOW = 0b1010, 0b1001, 0b0100
@@ -34,6 +36,9 @@ def table(name):
     global _cache
     if _cache is None:
         _cache = json.load(open(TABLE)) if os.path.exists(TABLE) else {}
+        if os.path.exists(MUGEN):           # quem não está no KOF'98
+            for who, moves in json.load(open(MUGEN)).items():
+                _cache.setdefault(who, {}).update(moves)
     if os.environ.get("KOF_ARCADE_MOVES", "1") == "0":
         return {}
     only = os.environ.get("KOF_ARCADE_MOVES_ONLY")
@@ -119,6 +124,20 @@ def _atk_start(e):
     return next((t for t, a, _h in e["box"] if a), None)
 
 
+def package_sounds(rows):
+    """Sons de um pacote MUGEN, [[tick, grupo, item]]: o número do SFX ou o par,
+    que vira voz.  Há um só canal de voz: a fala (grupo 10) não é cortada por
+    um efeito."""
+    talk = [t for t, g, _i in rows if g == 10]
+    out = []
+    for t, g, i in rows:
+        k = SND_MAPS[0].get((g, i), SND_MAPS[1].get((g, i), (g, i)))
+        if isinstance(k, tuple) and g != 10 and any(-8 < t - u < 30 for u in talk):
+            continue
+        out.append((t, k))
+    return out
+
+
 class Clip:
     """Golpe pronto para virar animação: um desenho e as caixas por tick."""
 
@@ -156,7 +175,8 @@ class Clip:
         elif "objeto" in e:
             self.cuts.add(min(n - 1, e["objeto"]))
         self.fall = {int(k): v for k, v in e.get("cai", {}).items()}
-        self.som = arcade_sounds.schedule(e) if e.get("som") else []
+        self.som = arcade_sounds.schedule(e) if e.get("som") else \
+            package_sounds(e["snd"]) if e.get("snd") else []
 
     def catch(self, old):
         """Agarrão do port: a caixa dele na hora em que o arcade pega."""
@@ -283,8 +303,10 @@ def wire(name, cfg, anims, shared=()):
 EARLY = {"lucky": {108: 5, 109: 5, 111: 9}}
 
 
-def inject(name, cfg, air, anims, slices, projs):
+def inject(name, cfg, air, anims, slices, projs, snd=({}, {})):
     """Troca a animação dos golpes medidos.  Guarda os Clip em cfg['_arc']."""
+    global SND_MAPS
+    SND_MAPS = (snd[0].get(name, {}), snd[1])
     arc = cfg["_arc"] = {}
     gone = cfg["_arc_gone"] = set()             # partes que viraram continuação
     for r in cfg.get("rekka", ()):

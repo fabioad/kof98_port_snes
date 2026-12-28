@@ -17,6 +17,7 @@ ART = Path(__file__).resolve().parents[1] / "assets/projectiles/arcade"
 CELL = 16
 PAGE_CELLS = 16             # unique 16x16 cells in a 2 KiB page
 TORSO = 40                  # FSC_TORSO: a standing shot's height above the floor
+MIRRORED = 64               # slot flag of the cells unfold() adds
 MIN_TICKS = 2               # shorter holds expire before BuildOam draws them
 
 
@@ -98,6 +99,8 @@ def _fit(name, spec, picks, limit):
     out = {}
     for num in range(32, 7, -1):
         for index, cel, pix in _boxes(name, picks, mirror=True):
+            if "mirror" in spec:            # only what is right of the axis
+                pix = pix[:, cel["x"] + cel["w"]:]
             if index in sizes:
                 if index in out:
                     continue
@@ -145,7 +148,8 @@ def compile_clip(fighter, clip):
     for index in picks:
         cel = record["cels"][index]
         w, h, cells = fitted[index]
-        left = (-(w // 2) if spec.get("center")
+        left = (spec["mirror"] if "mirror" in spec
+                else -(w // 2) if spec.get("center")
                 else round(-(cel["x"] + cel["w"]) * w / cel["w"]))
         if height is None:
             # Floor art keeps its height above the floor; a reduced cel
@@ -164,6 +168,13 @@ def compile_clip(fighter, clip):
                              "out of the signed-byte range")
         frames.append((max(MIN_TICKS, ticks[index]), kept))
     return frames, palette, scale
+
+
+def unfold(frames, axis):
+    """Add the left half of a ``mirror`` clip: slot + MIRRORED, flipped."""
+    return [(ticks, [*cells, *((2 * axis - x - CELL, y, slot | MIRRORED)
+                               for x, y, slot in cells)])
+            for ticks, cells in frames]
 
 
 def share_pages(frames):
@@ -249,6 +260,12 @@ def preview(path):
             im = Image.new("RGB", (152, 152), (70, 84, 110))
             for x in range(0, 152, 8):          # floor line
                 im.putpixel((x, 136), (255, 255, 255))
+            half = ARCADE_FX.get(fighter, {}).get(clip, {}).get("mirror")
+            if half is not None:
+                cells = [*cells, *(
+                    (2 * half - x - CELL, y, np.frombuffer(b, np.uint8)
+                     .reshape(CELL, CELL)[:, ::-1].tobytes())
+                    for x, y, b in cells)]
             for dx, dy, block in cells:
                 a = np.frombuffer(block, np.uint8).reshape(CELL, CELL)
                 rgb = np.array(palette, np.uint8)[a]

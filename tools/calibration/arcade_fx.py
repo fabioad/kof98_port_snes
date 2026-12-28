@@ -21,6 +21,9 @@ ARCADE_FX[character][clip]:
                  the object, drawn that many pixels above the floor.
     center       centre every cel horizontally (the arcade object itself sits
                  away from the art, or trails it)
+    mirror       symmetric art: only its right half is stored and the engine
+                 draws it twice, folded at this x from the object.  ``size``
+                 is then the size of the half
     sids         ProjTab rows drawn with clip 2
     release      launch frame of those rows (0-based), when nothing else
                  already defines it
@@ -51,6 +54,10 @@ def _kikouken(height):
         2: {"char": "chunli", "svc": "kikoushou", "height": height,
             "cels": (4, 8), "ticks": {4: 4, 8: 4}, "sids": (85,)}}
 
+
+# Each of the five crescents, in both colours.
+_CHOU_KASANE = {"center": True, "cels": (1, 2, 3, 5, 8),
+                "ticks": {1: 2, 2: 2, 3: 4, 5: 6, 8: 5}}
 
 ARCADE_FX = {
     "ryu": _hadouken(68, (85, 86, 88)),
@@ -123,8 +130,41 @@ ARCADE_FX = {
         5: {"char": "rugal", "anim": "1f0"},            # Gravity Smash, charging
         6: {"char": "rugal", "anim": "1f2"},            # ...and flying
         7: {"char": "rugal", "anim": "1704"}},          # Eye Beam
-    # Geese is not in KOF'98, but his Reppuken is the one Rugal copied.
-    "geese": {1: {"char": "rugal", "anim": "082"}},
+    # Geese, Krauser, Mr. Big and Kasumi are not in KOF'98: their art comes
+    # from the MUGEN sprites (tools/import_mugen_projectiles.py).
+    "geese": {
+        1: {"char": "geese", "anim": "1052"},                       # Reppuken
+        # Raging Storm: symmetric, so only one half is stored.
+        2: {"char": "geese", "anim": "3005", "mirror": -36,
+            "cels": (0, 1, 2, 3, 5),
+            "size": {0: (42, 32), 1: (42, 54), 2: (42, 87), 3: (42, 112),
+                     5: (42, 112)},
+            "ticks": {0: 3, 1: 3, 2: 4, 3: 7, 5: 7},
+            "sids": (85, 86, 88), "release": 9},
+        3: {"char": "geese", "anim": "1063"},               # Double Reppuken
+        4: {"char": "geese", "anim": "1101", "height": -71, "center": True}},
+    "krauser": {
+        1: {"char": "krauser", "anim": "1010", "height": 68},       # Blitz Ball
+        2: {"char": "krauser", "anim": "3055", "center": True,      # Kaiser Wave
+            "sids": (85, 86)},
+        3: {"char": "krauser", "anim": "3057", "center": True},     # ...MAX
+        4: {"char": "krauser", "anim": "1010", "height": 36}},      # low one
+    "mrbig": {
+        1: {"char": "mrbig", "anim": "1002", "center": True,
+            "cels": (0, 1, 3, 5, 8),
+            "ticks": {0: 2, 1: 3, 3: 4, 5: 5, 8: 4}},
+        # -40: the AIR draws these cels 40 px lower, centred on the object.
+        2: {"char": "mrbig", "anim": "3001", "center": True, "height": -40,
+            "sids": (87, 88)},
+        3: {"char": "mrbig", "anim": "3002", "center": True, "height": -40}},
+    "kasumi": {
+        1: {"char": "kasumi", "anim": "1010", "center": True,       # Kasane Ate
+            "cels": (0, 3, 6, 8),
+            "ticks": {0: 3, 3: 6, 6: 6, 8: 3}},
+        2: {"char": "kasumi", "anim": "3010", **_CHOU_KASANE, "sids": (85, 86)},
+        3: {"char": "kasumi", "anim": "3060", **_CHOU_KASANE},      # ...MAX
+        4: {"char": "kasumi", "anim": "1510", "center": True,       # Shoulder
+            "cels": (0, 3, 6), "ticks": {0: 3, 3: 6, 6: 6}}},
     "yamazaki": {1: {"char": "yamazaki", "anim": "091"}},
     "lucky": {1: {"char": "lucky", "anim": "098", "height": 40},
               3: {"char": "lucky", "anim": "0b5",           # Hell Bound
@@ -155,7 +195,9 @@ ARCADE_ALIAS_ALT_SIDS = {"mrkarate": (109, 110, 111)}
 # Ken).  The others play once and take the shot with them (the geysers).
 ARCADE_LOOP_CLIPS = {"ryo": (2,), "robert": (2,), "yuri": (2,), "takuma": (2,),
                      "ryu": (2,), "sakura": (2,), "chunli": (2,),
-                     "linfen": (2,)}
+                     "linfen": (2,),
+                     # Kaiser Wave and Blitz Ball, Blaster Wave, Reppuken
+                     "krauser": (2, 3, 4), "mrbig": (2, 3), "geese": (3, 4)}
 
 # Extra clips picked by move: {fighter: {ProjTab row: clip}}.  Dr. Doom's are
 # in DOOM_PROJ_CLIPS (tools/build_fight.py), which also carries flags.
@@ -165,7 +207,9 @@ ARCADE_CLIP_SIDS = {
     "joe": {105: 3}, "rugal": {64: 3, 65: 3, 54: 4, 55: 4, 60: 5, 60 + 128: 6,
                                61: 5, 61 + 128: 6, 82: 7},
     "leona": {48: 3, 49: 3, 58: 4, 68: 4, 68 + 128: 5, 108: 6, 109: 6, 52: 6,
-              53: 6, 54: 7, 55: 7, 85: 8, 86: 8, 87: 9, 88: 9}}
+              53: 6, 54: 7, 55: 7, 85: 8, 86: 8, 87: 9, 88: 9},
+    "krauser": {56: 4, 57: 4, 88: 3}, "geese": {58: 4, 65: 3},
+    "mrbig": {110: 3}, "kasumi": {56: 4, 57: 4, 87: 3}}
 
 # Hit sparks, one 16-cell page each (SPARK_ANIMS order).  ``cels`` lists
 # (source cel, ticks); a cel needs two ticks to be drawn at all.

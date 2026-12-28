@@ -1209,45 +1209,45 @@ PS_kyo_done:
     .ACCU 16
     ldy fofs
     lda FP+F_CHAR,y
-    cmp #CharDrdoom.w
-    beq PS_clip_doom
-    cmp #CharJoe.w                      ; MAX Screw Upper: the orange tornado
-    beq PS_clip_joe
-    cmp #CharLeona.w
-    beq PS_clip_leona
-    cmp #CharRugal.w
-    bne PS_doomclip_done
-    lda #rugalProjClipTab.w
+    phx
+    ldx #0
+-   cmp.l PS_ClipChars,x
+    beq PS_clip_have
+    inx
+    inx
+    inx
+    inx
+    inx
+    cpx #(PS_ClipChars_End-PS_ClipChars).w
+    bcc -
+    plx
+    jmp PS_doomclip_done
+PS_ClipChars:                           ; fighters with a clip per move
+    .dw CharDrdoom, drdoomProjClipTab
+    .db :drdoomProjClipTab
+    .dw CharRugal, rugalProjClipTab
+    .db :rugalProjClipTab
+    .dw CharJoe, joeProjClipTab         ; MAX Screw Upper: the orange tornado
+    .db :joeProjClipTab
+    .dw CharLeona, leonaProjClipTab
+    .db :leonaProjClipTab
+    .dw CharKrauser, krauserProjClipTab
+    .db :krauserProjClipTab
+    .dw CharGeese, geeseProjClipTab
+    .db :geeseProjClipTab
+    .dw CharMrbig, mrbigProjClipTab
+    .db :mrbigProjClipTab
+    .dw CharKasumi, kasumiProjClipTab
+    .db :kasumiProjClipTab
+PS_ClipChars_End:
+PS_clip_have:
+    lda.l PS_ClipChars+2,x
     sta lptr
     sep #$20
     .ACCU 8
-    lda #:rugalProjClipTab.b
-    bra PS_clip_scan
-PS_clip_joe:
-    .ACCU 16
-    lda #joeProjClipTab.w
-    sta lptr
-    sep #$20
-    .ACCU 8
-    lda #:joeProjClipTab.b
-    bra PS_clip_scan
-PS_clip_leona:
-    .ACCU 16
-    lda #leonaProjClipTab.w
-    sta lptr
-    sep #$20
-    .ACCU 8
-    lda #:leonaProjClipTab.b
-    bra PS_clip_scan
-PS_clip_doom:
-    .ACCU 16
-    lda #drdoomProjClipTab.w
-    sta lptr
-    sep #$20
-    .ACCU 8
-    lda #:drdoomProjClipTab.b
-PS_clip_scan:
+    lda.l PS_ClipChars+4,x
     sta lptr+2
+    plx
     ldy fofs
     lda FP+F_STATE,y
     ora.w AM_CLIP                       ; $80: the row for a second object

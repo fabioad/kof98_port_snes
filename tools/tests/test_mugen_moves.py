@@ -1,0 +1,69 @@
+"""Golpes de Geese, Krauser, Mr. Big e Kasumi, tirados dos pacotes MUGEN."""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+import arcade_moves                                             # noqa: E402
+from calibration.arcade_fx import ARCADE_CLIP_SIDS, ARCADE_FX   # noqa: E402
+
+WHO = ("geese", "krauser", "mrbig", "kasumi")
+MOVES = json.loads((ROOT / "tools/mugen_moves.json").read_text())
+
+
+class MugenMovesTests(unittest.TestCase):
+    def moves(self):
+        for who, table in MOVES.items():
+            for sid, e in table.items():
+                yield who, int(sid), e
+
+    def test_json_is_up_to_date(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "m.json"
+            subprocess.run([sys.executable, str(ROOT / "tools/mugen_moves.py")],
+                           env={**os.environ, "MUGEN_OUT": str(out)},
+                           check=True, stdout=subprocess.DEVNULL)
+            self.assertEqual(json.loads(out.read_text()), MOVES)
+
+    def test_table_includes_the_four(self):
+        self.assertEqual(tuple(sorted(MOVES)), tuple(sorted(WHO)))
+        for who in WHO:
+            self.assertLessEqual(set(MOVES[who]),
+                                 set(map(str, arcade_moves.table(who))))
+
+    def test_every_move_hurts_somebody(self):
+        for who, sid, e in self.moves():
+            with self.subTest(who=who, sid=sid):
+                hurt = sum(h["dano"] for _t, h in e.get("hit", ()))
+                hurt += sum(b[5] for b in e.get("bola", ()))
+                self.assertGreater(hurt, 0)
+
+    def test_supers_are_not_one_hit_kills(self):
+        for who, sid, e in self.moves():
+            if not e["src"].endswith("DM"):
+                continue
+            with self.subTest(who=who, sid=sid):
+                hurt = sum(h["dano"] for _t, h in e.get("hit", ()))
+                self.assertLessEqual(hurt, 124)
+
+    def test_kaiser_wave(self):
+        self.assertEqual(ARCADE_FX["krauser"][2]["anim"], "3055")
+        self.assertEqual(ARCADE_CLIP_SIDS["krauser"][88], 3)
+        for sid, dano in (("85", 26), ("86", 30), ("88", 34)):
+            e = MOVES["krauser"][sid]
+            shots = [b for b in e["bola"] if b[5]]
+            self.assertEqual([b[5] & 127 for b in shots], [dano])
+            self.assertTrue(shots[0][7] & 2)        # cinco contatos
+
+    def test_rashomon_has_no_shot(self):
+        for sid in ("87", "109"):
+            self.assertFalse(MOVES["geese"][sid].get("bola"))
+
+
+if __name__ == "__main__":
+    unittest.main()

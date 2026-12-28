@@ -465,7 +465,9 @@ PROJECTILE_X_OFFSET = {
     # Both codes are odd, which keeps SPK_GRD bit0 set: the tall-pillar
     # height test that lets the anti-air version hit airborne victims.
     "kasumi": {52: 88, 53: 88, 56: 72, 57: 72,
-                85: 56, 86: 56, 87: 56},
+                85: 72, 86: 72, 87: 72},
+    # Blaster Wave: explosions along the cane, same 48 px radius.
+    "mrbig": {87: 72, 88: 72, 110: 72},
     # John's Flame Raid is a travelling floor wave now, so it must not use
     # the short-burst profile (the guard-byte low nibble >= 8 forces a
     # 12-tick lifetime).  Code 4 spawns the flame 32 px ahead with the

@@ -91,7 +91,7 @@ SUPER_FALL_OVERRIDES = {}
 # of D07/D09).  The gate reads LockTab bit5, which build_fight sets for these
 # sids; everything else still requires the victim to be airborne or the fall
 # to be open.  Evidence: kof98-death-combos.mp4, the 2S cases.
-OTG_STATES = {}
+OTG_STATES = {"geese": (107,)}          # Raimei Gouha Nage
 
 BORROW_HITDEF = {("benimaru", 300): 240}
 # Chain into another light, never into a special (rule R6).

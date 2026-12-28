@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Headless regression for Krauser's Kaiser Wave super.
 
-The three wired supers reuse the small Blitz Ball projectile art:
+The three supers raise both arms (states 3050/3060/3070 of the MUGEN source)
+and let go the crescent wave, blue or, in the MAX version, red:
   * QCF + x     -> state 3050 / sid 85, 26 dmg
   * QCF + y     -> state 3060 / sid 86, 30 dmg
   * QCF + x+y   -> state 3070 / sid 88, MAX/quick-SDM, 34 dmg
@@ -34,7 +35,7 @@ BOTH_P = {LIGHT_P, STRONG_P}
 # sid -> (buttons, vx, damage, guard, power left)
 CASES = (
     (85, {LIGHT_P}, 0x0400, 26, 0x20, 2000),
-    (86, {STRONG_P}, 0x0400, 30, 0x20, 2000),
+    (86, {STRONG_P}, 0x0C00, 30, 0x20, 2000),
     (88, BOTH_P, 0x0C00, 34, 0xA0, 0),
 )
 
