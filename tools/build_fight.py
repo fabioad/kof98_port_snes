@@ -24787,7 +24787,7 @@ if __name__ == "__main__":
     video_path = os.path.join(
         ROOT, "assets/video/opening_n64/opening.opn")
     logo_path = os.path.join(
-        ROOT, "assets/video/select_title/kof98_title.m1vid")
+        ROOT, "assets/video/select_title/select_title.opn")
     if os.path.exists(video_path):
         with open(video_path, "rb") as vf:
             video_blob = vf.read()
@@ -24836,41 +24836,25 @@ if __name__ == "__main__":
             with open(target, "w") as mf:
                 json.dump(manifest, mf, indent=2, ensure_ascii=False)
                 mf.write("\n")
-    # Character-select logo animation (M1VID1, 14 frames, 1.00 s).  Same
-    # rules as the opening: append after the layout CRC, align to 32 KiB and
-    # publish the offsets in the header bytes the opening does not use
-    # (18-21 payload offset, 22-25 payload length).
+    # THE KING OF FIGHTERS, before the character select (KOFOPN1 packets like
+    # the opening).  Same rules: append after the layout CRC, align to 32 KiB
+    # and publish it in the header (18-21 payload offset, 22-25 length).
     if os.path.exists(logo_path):
         with open(logo_path, "rb") as lf:
             logo_blob = lf.read()
-        if logo_blob[:8] != b"M1VID1\0\0":
-            raise SystemExit(f"{logo_path}: not an M1VID1 container")
-        pad = (-len(msu)) % 32768
-        msu += b"\0" * pad
+        if logo_blob[:8] != b"KOFOPN1\0":
+            raise SystemExit(f"{logo_path}: not a KOFOPN1 container")
+        msu += b"\0" * ((-len(msu)) % 32768)
         logo_off = len(msu)
         msu += logo_blob
-        lcount = int.from_bytes(logo_blob[16:20], "little")
-        lfps = int.from_bytes(logo_blob[12:14], "little")
-        struct.pack_into("<I", msu, 18, logo_off)
-        struct.pack_into("<I", msu, 22, len(logo_blob))
-        defs.append(f"MSU_LOGO_SLICE = {logo_off // 32768}\n")
-        defs.append(f"MSU_LOGO_OFFSET = ${logo_off:06X}\n")
-        defs.append(f"MSU_LOGO_OFF0 = ${logo_off & 0xFF:02X}\n")
-        defs.append(f"MSU_LOGO_OFF1 = ${(logo_off >> 8) & 0xFF:02X}\n")
-        defs.append(f"MSU_LOGO_OFF2 = ${(logo_off >> 16) & 0xFF:02X}\n")
-        defs.append(f"MSU_LOGO_OFF3 = ${(logo_off >> 24) & 0xFF:02X}\n")
-        defs.append(f"MSU_LOGO_SIZE = {len(logo_blob)}\n")
-        defs.append(f"MSU_LOGO_FRAMES = {lcount}\n")
-        defs.append(f"MSU_LOGO_FPS = {lfps}\n")
-        defs.append(f"MSU_LOGO_DATA = {24 + lcount * 8}\n")
-        lbase = logo_off + 24 + lcount * 8
+        lcount, lchunks, ldata = struct.unpack_from("<III", logo_blob, 8)
+        struct.pack_into("<II", msu, 18, logo_off, len(logo_blob))
+        lbase = logo_off + ldata
+        defs.append(f"MSU_LOGO_CHUNKS = {lchunks}\n")
         defs.append(f"MSU_LOGO_BASE_LO = ${lbase & 0xFFFF:04X}\n")
-        defs.append(f"MSU_LOGO_BASE_HI = ${(lbase >> 16) & 0xFFFF:04X}\n")
-        ltable = logo_off + 24
-        defs.append(f"MSU_LOGO_TABLE_LO = ${ltable & 0xFFFF:04X}\n")
-        defs.append(f"MSU_LOGO_TABLE_HI = ${(ltable >> 16) & 0xFFFF:04X}\n")
+        defs.append(f"MSU_LOGO_BASE_HI = ${lbase >> 16:04X}\n")
         print(f"msu1logo: {len(logo_blob)} bytes at ${logo_off:06X} "
-              f"({lcount} frames, {lfps} fps)")
+              f"({lcount} vblank packets)")
         logo_manifest = os.path.join(
             ROOT, "assets/video/select_title/manifest.json")
         if os.path.exists(logo_manifest):
@@ -24888,8 +24872,6 @@ if __name__ == "__main__":
             with open(logo_manifest, "w") as mf:
                 json.dump(manifest, mf, indent=2, ensure_ascii=False)
                 mf.write("\n")
-    else:
-        defs.append("MSU_LOGO_FRAMES = 0\n")
     # ending1, the arcade's Omega Rugal scene (KOFOPN1 packets like the
     # opening).  Header bytes 26-29 offset, 30-33 length.
     end1_path = os.path.join(ROOT, "assets/video/ending1/ending1.opn")

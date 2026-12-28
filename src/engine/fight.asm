@@ -518,6 +518,11 @@
 .DEFINE MSU_VIDEO_BASE_LO $0000
 .DEFINE MSU_VIDEO_BASE_HI $0000
 .ENDIF
+.IFNDEF MSU_LOGO_CHUNKS
+.DEFINE MSU_LOGO_CHUNKS 0
+.DEFINE MSU_LOGO_BASE_LO $0000
+.DEFINE MSU_LOGO_BASE_HI $0000
+.ENDIF
 .IFNDEF MSU_END1_CHUNKS
 .DEFINE MSU_END1_CHUNKS 0
 .DEFINE MSU_END1_BASE_LO $0000
@@ -4453,7 +4458,7 @@ TT_free_cpu_ready:
     jsr MusPlaySong                     ;   screen (single VS / team VS);
     stz.w MUSIC_VALID                   ;   ShowSelect queues the matching
     stz nextflag                        ;   "select" voice behind it
-.IF MSU_LOGO_FRAMES > 0
+.IF MSU_LOGO_CHUNKS > 0
     jml MsuSelIntroEnterFar              ; logo animation + select (gs 5)
 .ELSE
     jsr ShowSelect
@@ -17654,7 +17659,7 @@ CR_lost_legacy:
     stz.b nextflag
     lda #SONG_KOF.b                       ; campaign defeat also returns with
     jsr MusPlaySong                       ;   the select theme (voice follows
-.IF MSU_LOGO_FRAMES > 0
+.IF MSU_LOGO_CHUNKS > 0
     jml MsuSelIntroEnterFar               ;   from ShowSelect's sfxtoken)
 .ELSE
     jsr ShowSelect
@@ -23357,7 +23362,7 @@ YLS_lock_p1:
     lda #1
 YLS_lock_set:
     sta.w SEL_LOCK
-.IF MSU_LOGO_FRAMES > 0
+.IF MSU_LOGO_CHUNKS > 0
     jml MsuSelIntroEnterFar              ; logo animation, then the select
 .ELSE
     jsl YLFar_ShowSelect

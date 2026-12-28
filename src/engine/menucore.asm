@@ -35,14 +35,6 @@
 .DEFINE IN_M7DDI    $F00C
 .DEFINE IN_M7DHO    $F00E
 .DEFINE IN_M7DDO    $F010
-; MSU-1 opening video (gs 14).  $F014-$F01F is free: the intro's M7 zoom
-; state ends at $F011 and IN_FCUR starts at $F080.
-.DEFINE IN_MFRAME   $F014                 ; .w current frame index
-.DEFINE IN_MTICK    $F016                 ; .w ticks elapsed in this frame
-.DEFINE IN_MTICKS   $F018                 ; .w ticks for this frame
-.DEFINE IN_MCHR     $F01A                 ; .w CHR byte count
-.DEFINE IN_MOFF0    $F01C                 ; .w frame-data offset, low word
-.DEFINE IN_MOFF1    $F01E                 ; .w frame-data offset, high word
 .DEFINE IN_FCUR     $F080                 ; 128B fading palette (4 bands)
 .DEFINE IN_FTGT     $F100                 ; 128B target palette
 .DEFINE M_ITEM      $F070                 ; 0..6 -> MenuItemTab entry (6 = EXIT)
@@ -2310,7 +2302,7 @@ MTS_cpu_legal:
     lda #SONG_KOF.b
     jsr MusPlaySong                     ; select theme: starts with the logo
 .IFDEF PVSNESLIB
-.IF MSU_LOGO_FRAMES > 0
+.IF MSU_LOGO_CHUNKS > 0
     ; Hand the tail to the MSU player (bank 126): with a .msu it plays the
     ; logo animation and then runs the same ShowSelect + gs 5; without one it
     ; runs them immediately.  This bank has no spare byte, so the tail code

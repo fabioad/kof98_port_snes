@@ -175,16 +175,10 @@ RoundVoiceVars dsb $10                  ; RV_* (fast_paths.asm)
 .RAMSECTION ".msu_video_state" BANK $7E SLOT 2 ORGA $8600 FORCE
 MsuVideoState dsb $0100
 .ENDS
-.RAMSECTION ".msu_video_pal" BANK $7E SLOT 2 ORGA $8700 FORCE
-MsuVideoPal dsb $0080
-.ENDS
-; $7E8000-$7ECFFF is free in the hybrid RAM map.  The opening uses this whole
-; 16 KiB block as its packet ring (OP_RING); the logo player splits it into a
-; staging buffer and the frame table, loaded once so each frame costs a single
-; seek.
+; $7E8800-$7EC7FF is free in the hybrid RAM map: the packet ring (OP_RING) of
+; the videos streamed from the .msu.
 .RAMSECTION ".msu_video_stage" BANK $7E SLOT 2 ORGA $8800 FORCE
-MsuVideoStage dsb $2800
-MsuVideoTable dsb $1800
+MsuOpeningRing dsb $4000
 .ENDS
 ; HITBOX overlay: composed BG3 tilemap, per-frame state and transparent layer.
 .RAMSECTION ".hitbox_composed" BANK $7E SLOT 2 ORGA $C800 FORCE

@@ -1,40 +1,17 @@
 {
-  "source": "assets/video/select_title/source",
-  "file": "assets/video/select_title/kof98_title.m1vid",
-  "resolution": [
-    256,
-    224
+  "format": "KOFOPN1",
+  "file": "assets/video/select_title/select_title.opn",
+  "source": "assets/arcade_hud/the_king_of_fighters/animacao/completa.json",
+  "bytes": 194560,
+  "sha256": "1e519905939bfbf686c194dcefe1377397808ee88f2ce1c0ff81965ee69905ef",
+  "packets": 87,
+  "set_up_packets": 1,
+  "arcade_frames": 85,
+  "pacing_packets": [
+    65
   ],
-  "format": "M1VID1",
-  "fps": 15,
-  "source_span_seconds": 1.0,
-  "frame_count": 14,
-  "ticks": 60,
-  "duration_ms": 1000,
-  "tick_schedule": [
-    3,
-    4,
-    3,
-    3,
-    4,
-    5,
-    6,
-    6,
-    6,
-    5,
-    5,
-    4,
-    4,
-    2
-  ],
-  "bytes": 257800,
-  "msu": {
-    "file": "kof98-snes.msu",
-    "embedded": true,
-    "offset": 137723904,
-    "offset_hex": "0x8358000",
-    "size": 257800,
-    "sha256": "ae7dfe0c2e4516b02d45e423db38f0aecab1c6226bd94210051a5c2b03360707",
-    "layout_crc": "0x9173"
-  }
+  "chunks": 93,
+  "worst_end_line": 257,
+  "largest_packet": 3212,
+  "stall_ticks_absorbed": 3
 }

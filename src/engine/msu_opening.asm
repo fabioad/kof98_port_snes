@@ -1,7 +1,8 @@
 ; ============================================================================
 ; msu_opening.asm — the arcade's animated opening, streamed from the .msu.
-; ending1 (Omega Rugal's ship) plays through here too: MV_DEST = 2, packets
-; from tools/build_ending1_stream.py, SPC music only.
+; Two more videos play through here, with SPC music only: MV_DEST = 1, THE KING
+; OF FIGHTERS before the character select (tools/build_select_logo_stream.py),
+; and MV_DEST = 2, ending1, Omega Rugal's ship (tools/build_ending1_stream.py).
 ;
 ; The data comes from the N64 port's 60 fps opening, rewritten by
 ; tools/build_opening_stream.py as one packet per vblank: VRAM and CGRAM DMAs
@@ -15,8 +16,6 @@
 ; lock.  A packet that finds the ring empty, or vblank too far gone, is held
 ; for the next vblank; the picture then catches up through the light packets,
 ; so it does not drift from the voice track.
-;
-; The character-select logo keeps the M1VID1 player in msu_intro.asm.
 ; ============================================================================
 .DEFINE OP_RING     $8800                 ; $7E:8800-$C7FF (MsuOpeningRing)
 .DEFINE OP_MASK     $3FFF
@@ -52,7 +51,16 @@ OpnStartFar:
     dex
     bpl -
     lda.w MV_DEST
+    beq OS_opening
+    dec a
     bne OS_ending1
+    lda #MSU_LOGO_BASE_LO
+    sta.w OP_SRC0
+    lda #MSU_LOGO_BASE_HI
+    sta.w OP_SRC1
+    lda #MSU_LOGO_CHUNKS
+    bra OS_source
+OS_opening:
     lda #MSU_VIDEO_BASE_LO
     sta.w OP_SRC0
     lda #MSU_VIDEO_BASE_HI
@@ -99,7 +107,7 @@ OS_source:
     jsr OpnFill
     lda.w MV_DEST
     beq +
-    rtl                                   ; ending1 has no MSU audio track
+    rtl                                   ; only the opening has an MSU audio track
 +
     ; Arcade voice layer: MSU-1 audio track 1 (kof98-snes-1.pcm) plays over
     ; the Cipher SPC theme.  Open it here; OpnPlayFar starts it together with
@@ -525,7 +533,6 @@ MsuEnd1EnterFar:
     lda #2.w
     sta.w MV_DEST
     stz.w MV_FINISH
-    stz.w MV_LOCK
     stz.w MV_STARTED
     jsl OpnStartFar
     sep #$20

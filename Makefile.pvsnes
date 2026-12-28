@@ -387,7 +387,7 @@ $(FIGHT_GEN) &: $(wildcard tools/*.json tools/arcade_combat.py tools/calibration
 	$(wildcard assets/survival_ending/*.png) \
 	$(wildcard assets/characters/*/*.snd) \
 	$(wildcard assets/stages/stages_n64/wide/*) \
-	assets/video/opening_n64/opening.opn assets/video/ending1/ending1.opn assets/video/select_title/kof98_title.m1vid \
+	assets/video/opening_n64/opening.opn assets/video/ending1/ending1.opn assets/video/select_title/select_title.opn \
 	assets/characters/Iori-KOF98/Iori.sff assets/characters/Iori-KOF98/Iori.air \
 	assets/characters/Iori-KOF98/Iori_SNES.cns assets/characters/Iori-KOF98/Iori_SNES.cmd \
 	assets/characters/Kyo-KOF98/Kyo.sff assets/characters/Kyo-KOF98/Kyo.air \

@@ -2,9 +2,8 @@
 
 The video hook used to stay live for a few hundred cycles after the last
 frame while TitleEnter was already loading the title art.  A vblank in that
-window re-asserted TM/BG2 and could consume a staged VRAM chunk into the
-map/OBJ area, which showed up as a periodically garbled title after a full
-opening playback.
+window wrote video data over the map/OBJ area, which showed up as a
+periodically garbled title after a full opening playback.
 """
 import unittest
 from pathlib import Path
@@ -21,21 +20,14 @@ def between(text, start, end):
 
 
 class MsuTitleTransitionTests(unittest.TestCase):
-    def test_handoff_disables_nmi_and_drops_pending_chunks(self):
+    def test_handoff_disables_nmi_before_the_title(self):
         block = between(MSU, "MI_Handoff:", "jml MsuTitleEnterBridge")
         self.assertIn("sta.l $4200", block)
         # A = 0 immediately before the NMI port write.
         self.assertIn("lda #0\n    sta.l $4200", block)
-        for state in ("MV_STAGED", "MV_LOCK", "MV_FINISH",
-                      "MV_READY", "MV_TOTAL"):
-            self.assertIn(f"stz.w {state}", block)
+        self.assertIn("stz.w MV_FINISH", block)
 
     def test_vblank_ignores_the_finished_video(self):
-        block = between(MSU, "MsuVideoVblank:", "sta.l $2105")
-        self.assertIn("lda.w MV_FINISH", block)
-        self.assertIn("bne MVV_out", block)
-
-    def test_opening_vblank_ignores_the_finished_video(self):
         block = between(OPENING, "OpnVblankFar:", "phd")
         self.assertIn("lda.w MV_FINISH\n    beq +\n    rtl", block)
 

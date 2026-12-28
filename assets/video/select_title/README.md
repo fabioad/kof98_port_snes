@@ -1,58 +1,55 @@
-# Character-select logo animation
+# THE KING OF FIGHTERS, before the character select
 
-The 1 s "THE KING OF FIGHTERS" logo animation that now opens the character
-select screen, streamed from `kof98-snes.msu` with the same M1VID1 player the
-44 s opening uses.
+The arcade's animation between the mode menu and the character select,
+streamed from `kof98-snes.msu` by the same 60 fps packet player as the opening
+and ending1.
 
 ## Source
 
-- Extracted from `intro_select_char.mp4` (88.133 s → 89.033 s, 28 frames at
-  30 fps, 640×360 with 80 px pillarbox).
-- `source/kof98_title_000_t88.133.png` … `027_t89.033.png`: the HUD-free,
-  480×360 crop.  The black bars were cropped and `INSERT COIN`,
-  `LEVEL- 4` and `CREDIT 00` were reconstructed from the surrounding
-  gradient (see the extraction notes in `work/kof98_title_1m28s_clean`,
-  which is not tracked).
+`assets/arcade_hud/the_king_of_fighters`, clip `completa`: tiles, positions and
+palettes taken from the arcade ROM, frame by frame.  Nothing comes from video.
 
 ## Build
 
 ```sh
-python3 tools/build_select_m1vid.py --colors 15 --blur 0.0 --ticks 60
+python3 tools/build_select_logo_stream.py
 ```
 
-Produces `kof98_title.m1vid`:
+Writes `select_title.opn` (KOFOPN1, 190 KB) and `manifest.json`: 87 packets for
+1.45 s, that is one set-up packet, 85 arcade frames and one repeated frame that
+keeps the pace of the arcade's 59.19 Hz on a 60.1 Hz console.  The clip's five
+opening black frames are left out so that the announcer comes in on the same
+picture as in the arcade.
 
-- 256×224, 4 bpp, four 15-colour palette bands (endings pipeline),
-- 14 frames (every other source frame → 15 fps),
-- 60 display ticks = **1.00 s at 60 Hz**,
-- 258 KB.
+| Layer | Shows |
+|---|---|
+| BG2 | the blue background; its light only changes the palette |
+| BG1 (15 colours) | the letters while they slide and rest; the faces of the last frame |
+| BG3 (8 palettes of 3 colours) | the letters while they shrink, then the grid |
 
-Each frame's payload is streamed during the previous frame's display, one
-4864-byte chunk per tick, so the tick table also encodes the streaming
-budget (`need = ceil((chr+2048)/4864)`); the schedule is the minimum that
-fits, with the leftover ticks handed to the shortest frames.
+The arcade's 320 columns become 256, the same picture on a 4:3 screen, and the
+224 lines are kept.  The mean error against the arcade stays under 7/255 in
+every frame.
 
-`tools/build_fight.py` appends the container to the game's `.msu` at the next
-32 KiB boundary (after the opening video), records the offset in header bytes
-18-21 and the length in 22-25, and emits `MSU_LOGO_*` in
-`build/gen_fight/msu1_bases.inc`.
+`tools/build_fight.py` appends the file to the `.msu` on a 32 KiB boundary,
+after the opening, writes its offset in header bytes 18-21 and its length in
+22-25, and emits `MSU_LOGO_CHUNKS` and `MSU_LOGO_BASE_*`.
 
 ## Engine
 
-- `src/engine/msu_intro.asm` — the M1VID1 player is now parameterised
-  (`MV_TBL*`, `MV_BASE*`, `MV_NFRAMES`, `MV_DEST`), so the same code plays
-  the opening (665 frames, → title) and this logo (14 frames, → select).
-- The player runs as gamestate 14, the same state the opening uses; `MV_DEST`
-  picks the exit.
-- `MsuSelIntroEnterFar` is entered from `MenuSelect` *after* the select theme
-  is queued.  A short pre-roll on a black screen waits for the SPC to finish
-  the four UI effect loads and the "THE KING OF FIGHTERS" callout, so the
-  animation's 60-tick timeline is not stretched by those handshakes.
-- When the last frame elapses, `MI_Handoff` calls the moved `MenuSelect` tail
-  (`PpuInit` + `LoadStaticGfx` + `StagePick` already ran) which does
-  `ShowSelect` and enters gamestate 5.
-- Without `kof98-snes.msu` (`msuok == 0`) the animation is skipped and the
-  select screen loads exactly as before.
+- `MsuSelIntroEnterFar` (`src/engine/msu_intro.asm`) is entered from the mode
+  menu, after a VS match, after a lost campaign and from SELECT FIGHTER in
+  YOU LOSE.  It runs as gamestate 14 with `MV_DEST = 1`.
+- A short black pre-roll waits for the SPC to load the menu effects, queues the
+  "THE KING OF FIGHTERS" callout and starts the picture with it.
+- START skips it.  Without `kof98-snes.msu` the select opens directly.
 
-Measured on Snes9x: pre-roll ~16 frames (0.27 s) + animation ~65 frames
-(1.08 s), then the select screen.
+## Test
+
+```sh
+python3 tools/test_select_logo_headless.py
+```
+
+Compares every picture on the screen with the arcade's, in the six modes and
+both rosters, and checks START, the ways back to the select and the game
+without a `.msu`.

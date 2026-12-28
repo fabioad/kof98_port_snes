@@ -45,6 +45,7 @@ class Roms:
         self.c = [np.frombuffer(z.read(f"242-c{i}.c{i}"), np.uint8) for i in range(1, 9)]
         self.lo = np.frombuffer(z.read("000-lo.lo"), np.uint8)[:0x10000].reshape(256, 256)
         s = np.frombuffer(z.read("242-s1.s1"), np.uint8).reshape(-1, 32)
+        self.s1 = s.reshape(-1)
         f = np.zeros((len(s), 8, 8), np.uint8)
         for c, o in enumerate((16, 24, 0, 8)):
             f[:, :, 2 * c] = s[:, o:o + 8] & 15
