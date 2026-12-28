@@ -5851,6 +5851,9 @@ if "orochichris" in CHARS:
     # slot 9), so it is safe to hand it the violet: the costume keeps its
     # shade and the baked flame gets the same purple as the projectile.
     _oc["palette_force"] = {11: (196, 148, 250)}
+    # Sacred Treasure: eight hits, 7 x 91 + 70 of 1000 in the source (141 of
+    # our 200).  At 54 each the fourth one already emptied the bar.
+    _oc.setdefault("slice_damage", {})[89] = 18
     # Sacred Treasure points at the 3910 helper body, which has no
     # ChangeState of its own; recover when its one-shot clip ends.
     _oc.setdefault("extra_trans", []).extend([

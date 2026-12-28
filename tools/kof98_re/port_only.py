@@ -773,7 +773,7 @@ def mai(out, _an, _spr, _tl):
     r = Reel(A)
     r.play(1043, 60)
     for row in r.box:
-        row[1] = [[0, -90, 36, 0]] if row[0] < 12 else []
+        row[1] = [[0, -90, 36, 0]] if 0 < row[0] < 12 else []
     r.box.insert(-1, [12, [], r.box[-1][2]]) if r.box[-1][0] < 12 else None
     r.box.sort(key=lambda x: x[0])
     n = r.t
@@ -786,7 +786,9 @@ def mai(out, _an, _spr, _tl):
     r.play(1051, 35, atk=False)
     r.spr.append([r.t, 10, 0, -1, -1, 0])
     r.t += 4
-    r.box += [[d, [[-40, -60, 40, 8]], []], [d + 1, [], []]]
+    # no tick em que a linha do impacto rearma o golpe; antes disso não conta
+    r.box = [b for b in r.box if not d + 1 <= b[0] < d + 4]
+    r.box += [[d + 1, [[-40, -60, 40, 8]], []], [d + 4, [], []]]
     r.box.sort(key=lambda x: x[0])
     hold = [[c, 0, 10, 34], [c + 11, 20, 60, 40], [c + 24, 20, 50, 40], [c + 28, 20, 40, 40],
             [c + 32, 20, 30, 40], [d, 20, 14, 40], [d + 1], [d + 1, 20, 0, 41]]
