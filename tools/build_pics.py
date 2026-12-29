@@ -53,8 +53,8 @@ orochiyashiro=yashiro_orochi orochi""".split()
 # straight cut against the edge of the panel.
 LEFT = dict(andy=16, athena=21, billy=10, chizuru=8, daimon=4, heavyd=13,
             heidern=11, joe=3, kim=4, mature=2, omega=4, terry=1, vice=3,
-            benimaru=8, chang=20, choi=-8, chris=-10, king=16, mai=36, ryo=34,
-            takuma=4, yamazaki=17, yashiro=3, yuri=30, shermie=-5, cj=-6,
+            benimaru=8, chang=20, choi=-8, chris=-2, king=16, mai=36, ryo=34,
+            takuma=4, yamazaki=17, yashiro=-4, yuri=30, shermie=-1, cj=-6,
             drdoom=-3, eiji=4, exgeese=12, goenitz=26, jason=-9, john=-9,
             kasumi=-3, kyo_ash=-6, lifen=8, lucia=-14, mrbig=4, orochi=14,
             sakura_classic=4, yuki=-15)
