@@ -28,9 +28,8 @@ próprio em **65816 + PVSnesLib**, com assets convertidos de pacotes MUGEN/KOF
 
 ### O que você vai encontrar
 
-- **50 entradas de lutador**, incluindo o elenco de KOF '98, convidados e
-  formas ocultas, mais as **4 formas Orochi** (Orochi, Orochi Chris, Orochi
-  Shermie e Orochi Yashiro).
+- **64 lutadores**: 43 do elenco de KOF '98, 12 convidados e 9 variantes
+  ocultas.
 - **10 cenários** convertidos para o SNES.
 - **6 modos de jogo**, além da demonstração automática e das opções.
 - Sistema de **power gauge**, MAX, supers, SDM e Quick SDM.
@@ -50,7 +49,7 @@ próprio em **65816 + PVSnesLib**, com assets convertidos de pacotes MUGEN/KOF
 
 | Item | Valor |
 | --- | --- |
-| Lutadores | **54 entradas** (50 do elenco-base + 4 formas Orochi) |
+| Lutadores | **64** (43 de KOF '98 + 12 convidados + 9 variantes ocultas) |
 | Cenários | **10** |
 | Modos | **6**: Single Play, Single VS, Team Play, Team VS, Survivor e Practice |
 | Rounds | Melhor de 3 (duas vitórias) |
@@ -69,13 +68,21 @@ O elenco reúne a família KOF '98 e alguns convidados especiais:
   Eiji, Saisyu, Heidern, Takuma, Clark, Ralf, Leona, Mature, Vice, Benimaru,
   Daimon, Rugal e Omega Rugal.
 - **Formas Orochi:** Orochi, Orochi Chris, Orochi Shermie e Orochi Yashiro.
-- **Convidados:** Ryu, Ken, Chun-Li, Sakura e Vega.
-- **Variantes de Kyo:** Kyo Nests e Kyo Ash.
+- **Convidados:** Ryu, Ken, Chun-Li, Sakura, M. Bison, Kasumi, Duck King, Yuki,
+  Jason, John Crawler, Lucia e Doutor Destino (oculto).
+- **Outras variantes:** Kyo Nests, Kyo Ash, CJ, Li-Fen e Sakura Classic.
+
+O modo **SNESFEST** (padrão) traz os 64; o modo **ARCADE** traz os 39 do
+elenco original.
 
 Formas ocultas:
 
 - **Omega Rugal:** segure **L+R** na célula do Rugal.
 - **Kyo Nests / Kyo Ash:** use **L** ou **R** na célula do Kyo.
+- **CJ:** segure **L+R** na célula do John Crawler.
+- **Li-Fen:** segure **L+R** na célula da Chun-Li.
+- **Sakura Classic:** segure **L+R** na célula da Sakura.
+- **Doutor Destino:** segure **L+R** na célula do M. Bison e confirme com **A**.
 - **Orochi Chris / Orochi Shermie / Orochi Yashiro:** segure **L** na célula
   do Chris, da Shermie ou do Yashiro.
 - **Orochi:** segure **L+R** na célula do Chris.
@@ -131,7 +138,7 @@ Formas ocultas:
 
 Com o arquivo `kof98-snes.msu` ao lado da ROM:
 
-- Todas as **54 entradas** ficam disponíveis.
+- Todos os **64 lutadores** ficam disponíveis.
 - Os tiles de personagem são streamados do MSU-1.
 - As vozes streamadas e o final do Survivor (13 stills) funcionam.
 - O attract demo pode sortear o roster completo.
@@ -326,8 +333,7 @@ emulator).
 
 ### What you will find
 
-- **50 fighter entries**, including the KOF '98 cast, guest characters and
-  hidden forms.
+- **64 fighters**: 43 from the KOF '98 cast, 12 guests and 9 hidden variants.
 - **10 stages** converted for the SNES.
 - **6 game modes**, plus the attract demo and options.
 - **Power gauge**, MAX mode, supers, SDM and Quick SDM.
@@ -349,7 +355,7 @@ emulator).
 
 | Item | Value |
 | --- | --- |
-| Fighters | **54 entries** (50 base roster + 4 Orochi forms) |
+| Fighters | **64** (43 from KOF '98 + 12 guests + 9 hidden variants) |
 | Stages | **10** |
 | Modes | **6**: Single Play, Single VS, Team Play, Team VS, Survivor and Practice |
 | Rounds | Best of 3 (first to two wins) |
@@ -368,17 +374,24 @@ The roster brings together the KOF '98 family and a few special guests:
   Eiji, Saisyu, Heidern, Takuma, Clark, Ralf, Leona, Mature, Vice, Benimaru,
   Daimon, Rugal and Omega Rugal.
 - **Orochi forms:** Orochi, Orochi Chris, Orochi Shermie and Orochi Yashiro.
-- **Guests:** Ryu, Ken, Chun-Li, Sakura and Vega.
-- **Kyo variants:** Kyo Nests and Kyo Ash.
+- **Guests:** Ryu, Ken, Chun-Li, Sakura, M. Bison, Kasumi, Duck King, Yuki,
+  Jason, John Crawler, Lucia and Doctor Doom (hidden).
+- **Other variants:** Kyo Nests, Kyo Ash, CJ, Li-Fen and Sakura Classic.
 - **Li-Fen (Lin Fen):** Chun-Li's adopted younger sister, a hidden alternate
   with her older sister's moves, her own redesigned art, portraits, voice bank
   and an 85%-of-Chun-Li height scale.
+
+**SNESFEST** mode (the default) has all 64; **ARCADE** mode has the 39 fighters
+of the original cast.
 
 Hidden forms:
 
 - **Omega Rugal:** hold **L+R** on Rugal's cell.
 - **Kyo Nests / Kyo Ash:** press **L** or **R** on Kyo's cell.
+- **CJ:** hold **L+R** on John Crawler's cell.
 - **Li-Fen:** hold **L+R** on Chun-Li's cell.
+- **Sakura Classic:** hold **L+R** on Sakura's cell.
+- **Doctor Doom:** hold **L+R** on M. Bison's cell and confirm with **A**.
 - **Orochi Chris / Orochi Shermie / Orochi Yashiro:** hold **L** on Chris,
   Shermie or Yashiro's cell.
 - **Orochi:** hold **L+R** on Chris's cell.
@@ -431,7 +444,7 @@ Hidden forms:
 
 With `kof98-snes.msu` next to the ROM:
 
-- All **54 entries** are available.
+- All **64 fighters** are available.
 - Character tiles are streamed from the MSU-1 file.
 - Streamed voices and the 13-still Survivor ending work.
 - The attract demo can pick from the full roster.
