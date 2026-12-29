@@ -7337,25 +7337,6 @@ CHARSET = ASCII_CHARSET + KANA
 KANA_CODE = {ch: KANA_CODE_BASE + i for i, ch in enumerate(KANA)}
 
 
-def level_tiles(font):
-    """"LEVEL n" of the fight HUD, 4 px right of the 8 px grid (2bpp).
-
-    The text takes 7 cells and the gap between the power bars 8, so on the
-    grid it always leaned to one side.  Six tiles for LEVEL, then two for each
-    digit 1..8; font = hud.chr, indexed by char_code.
-    """
-    def strip(text):
-        n = len(text) + 1
-        out = [bytearray(16) for _ in range(n)]
-        for b in range(16):                 # one byte = 8 px of one bitplane
-            bits = int.from_bytes(
-                bytes(font[char_code(c) * 16 + b] for c in text), "big") << 4
-            for i, v in enumerate(bits.to_bytes(n, "big")):
-                out[i][b] = v
-        return b"".join(bytes(t) for t in out)
-    return strip("LEVEL") + b"".join(strip(d) for d in "12345678")
-
-
 def char_code(ch):
     """Character -> byte stored in a length-prefixed HUD string.
 
@@ -21500,169 +21481,6 @@ def tiles2bpp(pix, w, h):
     return bytes(out)
 
 
-def _sff_imgs(path, keys=None):
-    """{(group, number): PIL RGBA} — indexed (pix+pal) and PNG (fmt>=10)."""
-    import io
-    from PIL import Image
-    d = open(path, 'rb').read()
-    (so, ns, _po, _np, lo, _d, to) = struct.unpack_from('<7I', d, 0x24)
-    sff = Sff(path)
-    out = {}
-    for i, spr in enumerate(sff.sprites):
-        key = (spr.group, spr.number)
-        if key in out or (keys is not None and key not in keys):
-            continue
-        if spr.pix:
-            pal = (sff.palettes[spr.palidx]
-                   if spr.palidx < len(sff.palettes) and
-                   sff.palettes[spr.palidx] else None)
-            im = Image.frombytes('P', (spr.w, spr.h), spr.pix)
-            if pal:
-                im.putpalette([c for rgb in pal[:256] for c in rgb])
-            out[key] = im.convert('RGBA')
-            continue
-        o = so + i * 28
-        (_g, _n, w, h, _ax, _ay, _l, fmt, _dep, ofs, size, _p,
-         flags) = struct.unpack_from('<hhHHhhHBBIIHH', d, o)
-        if size and fmt >= 10:
-            base = to if flags & 1 else lo
-            try:
-                out[key] = Image.open(io.BytesIO(
-                    d[base + ofs + 4:base + ofs + size])).convert('RGBA')
-            except Exception:
-                pass
-    return out
-
-
-def _q(px):
-    """RGBA -> 2bpp index: transparent/dark/mid/bright."""
-    r, g, b, a = px
-    if a < 96:
-        return 0
-    lum = (r * 77 + g * 150 + b * 29) >> 8
-    return 1 if lum < 70 else (2 if lum < 175 else 3)
-
-
-def _bar_strip(imgs, layers, w=96, h=8):
-    """Composite fight.sff bar layers scaled to the 12-tile HUD strip."""
-    from PIL import Image
-    base = Image.new('RGBA', (w, h), (0, 0, 0, 0))
-    for key in layers:
-        im = imgs[key].resize((w, h), Image.LANCZOS)
-        base = Image.alpha_composite(base, im)
-    return base
-
-
-def _bar_tiles(imgs, bg_key, mid_key, fill_key, top_key, w=96):
-    """27 tile cells for one bar: full/empty caps and pixel clip variants.
-
-    Layers may be SFF keys or pre-composited RGBA strips.  The latter let a
-    caller keep the frame's inner margins (the power level box) inside the
-    dynamic tiles instead of letting the fill cover them.
-    """
-    from PIL import Image
-    h = 8
-
-    def layer(key):
-        im = imgs[key]
-        return im if im.size == (w, h) else im.resize((w, h), Image.LANCZOS)
-
-    top = layer(top_key)
-    lay = [layer(k) for k in (bg_key, mid_key) if k]
-    # Empty gauge cells must be opaque: a transparent background lets the
-    # stage show through as "missing tiles" once HP/power drains.
-    empty = Image.new('RGBA', (w, h), (0, 0, 0, 255))
-    for im in lay:
-        empty = Image.alpha_composite(empty, im)
-    full = Image.alpha_composite(empty, layer(fill_key))
-    empty = Image.alpha_composite(empty, top)
-    full = Image.alpha_composite(full, top)
-    ep, fp = empty.load(), full.load()
-
-    def cell(x0, clip=None):
-        out = bytearray(64)
-        for y in range(8):
-            for x in range(8):
-                px = fp[x0 + x, y] if clip is None or x < clip else \
-                    ep[x0 + x, y]
-                idx = _q(px)
-                out[y * 8 + x] = idx
-        return bytes(out)
-
-    end = w - 8
-    cells = [cell(0), cell(8), cell(end), cell(0, 0), cell(8, 0), cell(end, 0)]
-    cells += [cell(8, c) for c in range(1, 8)]
-    cells += [cell(0, c) for c in range(1, 8)]
-    cells += [cell(end, c) for c in range(1, 8)]
-    return cells
-
-
-def _fnt_v1(path):
-    """MUGEN FNT v1 -> {ch: PIL RGBA}: PCX strip + [Map] x,width entries."""
-    import io
-    from PIL import Image
-    d = open(path, 'rb').read()
-    pcxstart, pcxsize, txtstart, txtsize = \
-        struct.unpack_from("<4I", d, 16)
-    pimg = Image.open(io.BytesIO(d[pcxstart:pcxstart + pcxsize]))
-    bgcol = tuple(pimg.getpalette()[pimg.getpixel((0, 0)) * 3:
-                                  pimg.getpixel((0, 0)) * 3 + 3])
-    strip = pimg.convert('RGBA')
-    sect = d[txtstart:txtstart + txtsize].decode('ascii', errors='replace')
-    glyphs = {}
-    for line in sect.splitlines():
-        parts = line.split()
-        if len(parts) == 3 and len(parts[0]) == 1 and \
-                parts[1].isdigit() and parts[2].isdigit():
-            ch, x, w = parts[0], int(parts[1]), int(parts[2])
-            glyphs[ch] = strip.crop((x, 0, x + w, strip.height))
-    # font strips key transparency on the corner background colour
-    for im in glyphs.values():
-        px = im.load()
-        for y in range(im.height):
-            for x in range(im.width):
-                if px[x, y][:3] == bgcol:
-                    px[x, y] = (0, 0, 0, 0)
-    return glyphs
-
-
-def _mugen_def(path):
-    """Read the active key/value entries and embedded AIR action frames."""
-    sections = {}
-    actions = {}
-    section = None
-    for raw in open(path, encoding='utf-8-sig'):
-        line = raw.split(';', 1)[0].strip()
-        if not line:
-            continue
-        if line.startswith('[') and ']' in line:
-            section = line[1:line.index(']')].strip().lower()
-            sections.setdefault(section, {})
-            continue
-        if section is None:
-            continue
-        if section.startswith('begin action '):
-            fields = [part.strip() for part in line.split(',')]
-            if len(fields) >= 2 and all(part.lstrip('-').isdigit()
-                                        for part in fields[:2]):
-                actions.setdefault(int(section.split()[-1]), []).append(
-                    tuple(map(int, fields[:2])))
-        elif '=' in line:
-            key, value = line.split('=', 1)
-            sections[section][key.strip().lower()] = value.strip()
-    return sections, actions
-
-
-def _def_sprite(section, key):
-    return tuple(int(x.strip()) for x in section[key].split(',')[:2])
-
-
-def _fnt_v2_sff(path):
-    sections, _ = _mugen_def(path)
-    return os.path.join(os.path.dirname(path),
-                        sections['def']['file'].strip('"'))
-
-
 def _hitbox_tiles():
     """BG3 pieces of the OPTIONS > HITBOX overlay (kof-combo-hitboxes look).
 
@@ -21715,107 +21533,22 @@ def _hitbox_tiles():
     return cells
 
 
-def _lifebar_backdrop(imgs, tiles, top_keys, bottom_keys):
-    """Compile the two 640x480 fight.def halves into BG3 tilemap strips.
-
-    fight.sff uses full-canvas PNGs.  The active 1P/2P frames occupy the
-    upper 120 source rows and the power frames occupy rows 394..462.  Keep
-    their transparent pixels so the stage remains visible around the HUD.
-    """
-    from PIL import Image, ImageDraw
-
-    def strip(groups, y0, y1, rows):
-        canvas = Image.new('RGBA', (256, rows * 8), (0, 0, 0, 0))
-        for side, key in enumerate(groups):
-            im = imgs[key].crop((0, y0, 320, y1))
-            im = im.resize((128, rows * 8), Image.LANCZOS)
-            canvas.alpha_composite(im, (side * 128, 0))
-        return canvas
-
-    def draw_life_frame(canvas, clear, rect, panel_x):
-        """Redraw one lifebar frame around the 8 px dynamic row.
-
-        The source frame's 11 px window is too tall for the single BG3 bar
-        row, and its bevel swallowed the top of the fill.  Clear the old
-        frame and draw a crisp 1 px white outline around the dynamic cells
-        (x25..111 / x144..230, y15..22).  The first dynamic column repaints
-        the outline pixel it overlaps, keeping all four sides white.
-        """
-        x0, y0, x1, y1 = clear
-        for y in range(y0, y1 + 1):
-            colour = canvas.getpixel((panel_x, y))
-            for x in range(x0, x1 + 1):
-                canvas.putpixel((x, y), colour)
-        ImageDraw.Draw(canvas).rounded_rectangle(
-            rect, radius=2, outline=(255, 255, 255, 255), width=1)
-
-    top = strip(top_keys, 10, 130, 7)
-    # Dynamic life cells: x24..111 (P1) and x144..231 (P2), row 15..22.
-    # The inner end column of each gauge (x111 / x144) is drawn by the
-    # dynamic end tile itself, so the static frame stops there and leaves
-    # cols 14..17 (x112..143) of rows 1..3 to the 2x3-tile arcade timer.
-    draw_life_frame(top, (23, 11, 111, 23), (24, 14, 111, 23), 20)
-    draw_life_frame(top, (144, 11, 231, 23), (144, 14, 231, 23), 236)
-    for y in range(8, 32):
-        for x in range(112, 144):
-            top.putpixel((x, y), (0, 0, 0, 0))
-        # close the cut panel ends with the frame's dark contour
-        for x in (111, 144):
-            r, g, b, a = top.getpixel((x, y))
-            if a >= 96 and min(r, g, b) <= 185:
-                top.putpixel((x, y), (0, 0, 0, 255))
-    strips = (top, strip(bottom_keys, 399, 467, 4))
-    pool = {bytes(tiles[i:i + 16]): i // 16
-            for i in range(0, len(tiles), 16)}
-    maps = []
-    for area, im in enumerate(strips):
-        px = im.load()
-        words = []
-        for ty in range(im.height // 8):
-            for tx in range(32):
-                cell = bytearray(64)
-                for y in range(8):
-                    for x in range(8):
-                        r, g, b, a = px[tx * 8 + x, ty * 8 + y]
-                        if a < 96:
-                            v = 0
-                        elif max(r, g, b) < 70:
-                            v = 1                 # black frame/outline
-                        elif min(r, g, b) > 185:
-                            v = 3                 # silver/white highlight
-                        else:
-                            v = 2                 # blue/red/orange field
-                        cell[y * 8 + x] = v
-                if not any(cell):
-                    words.append(0)
-                    continue
-                raw = tiles2bpp(bytes(cell), 8, 8)
-                tile = pool.get(raw)
-                if tile is None:
-                    tile = len(tiles) // 16
-                    pool[raw] = tile
-                    tiles.extend(raw)
-                pal = 7 if area else (3 if tx < 16 else 6)
-                words.append(tile | (((0x20 | pal * 4) & 0xFC) << 8))
-        maps.append(words)
-    return maps
-
-
 # Fight HUD and ORDER SELECT portraits are 4bpp with a full 16-colour
 # palette (15 face colours + transparent index 0), matching the 15-colour
 # shared palettes the SELECT screen composites its faces with.
 #
-# The fight pair is no longer drawn on BG3: mode 1 makes BG3 2bpp, so the
-# faces move to a BG2 overlay ("HudPortraitMap") that sits above the stage
-# and under the priority-BG3 HUD.  BG2 palette 5 (CGRAM 80) holds P1 and
-# palette 6 (CGRAM 96) holds P2 -- CGRAM 80..127 is the only free 16-colour
-# window while a fight is up (32..79 stage, 12..31 BG3 HUD, 128..255 OBJ).
-# P2 reuses P1's tiles mirrored by the BG2 map's H-FLIP bit, so only one
-# 288-byte copy per character is stored.
+# The fight pair sits on a BG2 overlay ("HudPortraitMap") above the stage and
+# under the priority-BG3 HUD.  BG2 palette 5 (CGRAM 80) holds P1 and palette
+# 6 (CGRAM 96) holds P2 -- CGRAM 80..127 is the only free 16-colour window
+# while a fight is up (32..79 stage, 12..31 BG3 HUD, 128..255 OBJ).
+# Both sides use the arcade portrait of tools/arcade_portraits.py (40x32):
+# P2 mirrors it through the map's H-FLIP bit and only the palette changes,
+# blue for P1 and red for P2.  Columns 0..3 are the ORDER SELECT card
+# (OrderPortraits); PortraitCol5 holds the fifth one.
 HUD_PAL_P1 = 5
 HUD_PAL_P2 = 6
-HUD_TILE_P1 = 1                     # BG2 tiles 1..9   (tile 0 = blank)
-HUD_TILE_P2 = 11                    # BG2 tiles 11..19 (map carries H-FLIP)
+HUD_TILE_P1 = 1                     # BG2 tiles 1..20: 4x4, then column 4
+HUD_TILE_P2 = 21                    # BG2 tiles 21..40 (map carries H-FLIP)
 # ORDER SELECT: six 32x32 cards, one palette per card.  ORDER SELECT only
 # has BG palettes 0 and 3..7 free (1 = text/UI, 2 = the BG1 artwork).
 ORDER_PALS = (0, 3, 4, 5, 6, 7)
@@ -21823,15 +21556,15 @@ ORDER_TILE = 1                      # BG2 tiles 1+slot*16 (tile 0 = blank)
 
 
 def _hud_portrait_map():
-    """32x32 BG2 map: P1 3x3 window at col 0, P2 mirrored at col 29."""
+    """32x32 BG2 map: P1 5x4 window at col 0, P2 mirrored at col 27."""
     words = [0] * 1024
-    for r in range(3):
-        for c in range(3):
+    for r in range(4):
+        for c in range(5):
+            t = r * 4 + c if c < 4 else 16 + r
             words[(1 + r) * 32 + c] = (
-                (HUD_TILE_P1 + r * 3 + c) | (HUD_PAL_P1 << 10) | 0x2000)
-            words[(1 + r) * 32 + 29 + c] = (
-                (HUD_TILE_P2 + r * 3 + (2 - c)) | (HUD_PAL_P2 << 10)
-                | 0x2000 | 0x4000)
+                (HUD_TILE_P1 + t) | (HUD_PAL_P1 << 10) | 0x2000)
+            words[(1 + r) * 32 + 31 - c] = (
+                (HUD_TILE_P2 + t) | (HUD_PAL_P2 << 10) | 0x2000 | 0x4000)
     return words
 
 
@@ -21852,104 +21585,43 @@ def _order_portrait_map():
     return words
 
 
-def _face_palette(im, size, colors=15):
-    """Opaque face colours; the caller reserves index 0/15 for the backdrop."""
-    from PIL import Image
-    px = [im.getpixel((x, y))[:3]
-          for y in range(size) for x in range(size)
-          if im.getpixel((x, y))[3] >= 96]
-    if not px:
-        px = [(0, 0, 0)]
-    strip = Image.new("RGB", (len(px), 1))
-    strip.putdata(px)
-    q = strip.quantize(colors=min(colors, len(set(px))),
-                       method=Image.MEDIANCUT, dither=Image.NONE)
-    raw = list(q.getpalette() or [])
-    raw += [0] * (768 - len(raw))
-    return [tuple(raw[i * 3:i * 3 + 3]) for i in range(colors)]
-
-
 def build_portraits():
-    """Build HUD (24x24) and ORDER SELECT (32x32) 4bpp portraits.
+    """Fight HUD (40x32) and ORDER SELECT (32x32) 4bpp portraits.
 
-    Both sets come from the same select-cell icon and use a per-character
-    15-colour palette plus transparent index 0.  The HUD keeps the original
-    3x3 face-window size; ORDER SELECT gets a 4x4 portrait that fits the
-    framed card layout.  The two BG2 maps are emitted here as well, because
-    the tile/palette slots above are part of the same layout contract.
+    One set of tiles for both: the ORDER SELECT card is the left 32 pixels of
+    the HUD portrait.  Each fighter has two palettes, one per side.
     """
-    from build_select import ROSTER, icon_rgba
-    from PIL import Image
+    import arcade_portraits
+    from build_select import ROSTER, sprite_rgb
 
-    def encode(im, size, data, paldata, table, black_bg=False):
-        # The HUD face previously used transparent index 0, which let the
-        # stage show through semi-transparent portrait pixels.  Reserve index
-        # 15 as an opaque black backdrop and fill every transparent pixel
-        # with it; the order-select cards keep their transparent corners.
-        cols = _face_palette(im, size, 14 if black_bg else 15)
-        if black_bg:
-            cols = list(cols) + [(0, 0, 0)]
-        qpal = Image.new("P", (1, 1))
-        qpal.putpalette([v for col in cols for v in col]
-                        + [0] * (768 - len(cols) * 3))
-        q = im.convert("RGB").quantize(palette=qpal,
-                                       dither=Image.Dither.NONE)
-        paldata += snes_pal([(0, 0, 0)] + cols, 16)
-        vals = bytearray()
-        alpha = im.split()[3]
-        backdrop = 15 if black_bg else 0
-        for y in range(size):
-            for x in range(size):
-                if alpha.getpixel((x, y)) < 96:
-                    vals.append(backdrop)
-                else:
-                    vals.append(q.getpixel((x, y)) + 1)
-        table.append(len(data))
-        data += tiles4bpp(bytes(vals), size, size)[0]
+    order, col5 = bytearray(), bytearray()
+    pal1, pal2 = bytearray(), bytearray()
+    for i, entry in enumerate(ROSTER):
+        sff = None if i in arcade_portraits.ARCADE else Sff(
+            asset_path(os.path.join("assets", "characters", entry[0])))
+        idx, p1, p2 = arcade_portraits.encode(arcade_portraits.portrait(
+            i, lambda n: sprite_rgb(sff, 9000, n)[0]))
+        rows = [idx[y * 40:y * 40 + 40] for y in range(32)]
+        order += tiles4bpp(b"".join(v[:32] for v in rows), 32, 32)[0]
+        col5 += tiles4bpp(b"".join(v[32:] for v in rows), 8, 32)[0]
+        pal1 += snes_pal([(0, 0, 0)] + p1, 16)
+        pal2 += snes_pal([(0, 0, 0)] + p2, 16)
+    count = len(ROSTER)
+    if len(order) != count * 512 or len(col5) != count * 128:
+        raise ValueError("portrait tiles must not be deduplicated")
 
-    data = bytearray()
-    paldata = bytearray()
-    table = []
-    odata = bytearray()
-    opaldata = bytearray()
-    otable = []
-
-    for entry in ROSTER:
-        rel = entry[0]
-        path = asset_path(os.path.join("assets", "characters", rel))
-        try:
-            base = icon_rgba(Sff(path))
-        except Exception:
-            base = Image.new("RGBA", (25, 25), (0, 0, 0, 0))
-        encode(base.resize((24, 24), Image.LANCZOS), 24,
-               data, paldata, table, black_bg=True)
-        encode(base.resize((32, 32), Image.LANCZOS), 32,
-               odata, opaldata, otable)
-
-    open(os.path.join(OUT, "portraits.chr"), "wb").write(data)
-    open(os.path.join(OUT, "portrait_pal.bin"), "wb").write(paldata)
-    open(os.path.join(OUT, "order_portraits.chr"), "wb").write(odata)
-    open(os.path.join(OUT, "order_portrait_pal.bin"), "wb").write(opaldata)
+    for name, blob in (("portraits.chr", col5), ("portrait_pal.bin", pal2),
+                       ("order_portraits.chr", order),
+                       ("order_portrait_pal.bin", pal1)):
+        open(os.path.join(OUT, name), "wb").write(blob)
     inc = ["; generated by tools/build_fight.py -- do not edit\n",
-           f"PORTRAIT_COUNT = {len(table)}\n",
-           "PortraitOfs:\n"]
-    for i in range(0, len(table), 8):
-        inc.append("    .dw " + ",".join(str(v) for v in table[i:i + 8])
-                   + "\n")
-    # P2 mirrors through the BG2 map's H-FLIP bit: same offsets, no copy.
-    inc.append("PortraitOfsP2:\n")
-    for i in range(0, len(table), 8):
-        inc.append("    .dw " + ",".join(str(v) for v in table[i:i + 8])
-                   + "\n")
-    inc.append(f"ORDER_PORTRAIT_COUNT = {len(otable)}\n")
-    inc.append("OrderPortraitOfs:\n")
-    for i in range(0, len(otable), 8):
-        inc.append("    .dw " + ",".join(str(v) for v in otable[i:i + 8])
-                   + "\n")
-    inc.append("OrderPortraitOfsP2:\n")
-    for i in range(0, len(otable), 8):
-        inc.append("    .dw " + ",".join(str(v) for v in otable[i:i + 8])
-                   + "\n")
+           f"PORTRAIT_COUNT = {count}\n",
+           f"ORDER_PORTRAIT_COUNT = {count}\n"]
+    for label, size in (("PortraitOfs", 128), ("OrderPortraitOfs", 512)):
+        inc.append(f"{label}:\n")
+        for i in range(0, count, 8):
+            inc.append("    .dw " + ",".join(
+                str(v * size) for v in range(i, min(i + 8, count))) + "\n")
     open(os.path.join(OUT, "portraits.inc"), "w").write("".join(inc))
     # The two BG2 maps are 2 KiB blobs DMA'd from ROM, so they live in their
     # own window (bank 64's tail) instead of the portrait data bank.
@@ -21961,65 +21633,16 @@ def build_portraits():
             maps.append("    .dw " + ",".join(str(v)
                                               for v in words[i:i + 8]) + "\n")
     open(os.path.join(OUT, "portrait_maps.inc"), "w").write("".join(maps))
-    print(f"hud portraits: {len(table)} chars, {len(data)}B + "
-          f"{len(paldata)}B pal; order: {len(odata)}B + {len(opaldata)}B pal")
+    print(f"portraits: {count} chars, {len(order) + len(col5)}B + "
+          f"{len(pal1) + len(pal2)}B pal")
 
 
 def build_hud():
-    """SNES fight HUD sourced from Lifebar/fight.def and its SFF/FNT files."""
-    from PIL import Image
-    tiles = bytearray()
-    lb_dir = os.path.join(ROOT, "assets/kof98data/Lifebar")
-    definition, actions = _mugen_def(os.path.join(lb_dir, "fight.def"))
-    files = definition['files']
-    life_def = definition['lifebar']
-    power_def = definition['powerbar']
-    round_def = definition['round']
-    win_def = definition['winicon']
-    life_bg = (_def_sprite(life_def, 'p1.bg1.spr'),
-               _def_sprite(life_def, 'p2.bg1.spr'))
-    life_fill = _def_sprite(life_def, 'p1.front.spr')
-    power_bg = (_def_sprite(power_def, 'p1.bg1.spr'),
-                _def_sprite(power_def, 'p2.bg1.spr'))
-    power_fill = _def_sprite(power_def, 'p1.front.spr')
-    win_icon = _def_sprite(win_def, 'p1.bg0.spr')
-    round_key = (int(round_def['round1.anim']), 4)
-    go_key = (int(round_def['fight.anim']), 34)
-    ko_key = (int(round_def['ko.anim']), 6)
-    for key in (round_key, go_key, ko_key):
-        if key not in actions[key[0]]:
-            raise ValueError(f"fight.def action {key[0]} lacks frame {key}")
+    """Fight HUD and fonts from the arcade art (assets/arcade_hud)."""
+    import build_hud_arcade
 
-    # --- small font: KOF99DM 8x8 (Stage.fnt = Life Names Simul.fnt) ------
-    fnt = _fnt_v1(os.path.join(lb_dir, files['font7']))
-    for ch in ASCII_CHARSET:
-        cell = bytearray(64)
-        spr = fnt.get(ch) or fnt.get(ch.lower()) or fnt.get(ch.upper())
-        if spr:
-            im = spr
-            if im.width != 8:
-                im = im.resize((8, im.height), Image.LANCZOS)
-            pix = im.load()
-            for y in range(min(8, im.height)):
-                for x in range(8):
-                    if _q(pix[x, y]) >= 2:
-                        cell[y * 8 + x] = 3
-        if ch in ARROW_GLYPHS:
-            for x, y in ARROW_GLYPHS[ch]:
-                cell[y * 8 + x] = 3
-        # dark outline around every lit pixel
-        for y in range(8):
-            for x in range(8):
-                if cell[y * 8 + x]:
-                    continue
-                for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-                    xx, yy = x + dx, y + dy
-                    if 0 <= xx < 8 and 0 <= yy < 8 and \
-                            cell[yy * 8 + xx] == 3:
-                        cell[y * 8 + x] = 1
-                        break
-        tiles += tiles2bpp(bytes(cell), 8, 8)
-
+    # --- small font: the arcade's outlined 8x8 letters --------------------
+    tiles = bytearray(build_hud_arcade.small_font(ASCII_CHARSET, ARROW_GLYPHS))
     # Reuse the otherwise-unused '"' glyph slot as a solid 2bpp block for
     # panel fills (ORDER SELECT headers/frames).  Colour index 2 keeps it
     # usable with both palette 6 (steel blue) and the new side palettes.
@@ -22027,172 +21650,16 @@ def build_hud():
     tiles[solid_idx * 16:(solid_idx + 1) * 16] = tiles2bpp(
         bytes([2] * 64), 8, 8)
 
-    # --- big font: KOF98 name font (Name.fnt = Life Names.fnt) ----------
-    # Letters/punct come from the 690x15 variable-width PCX strip; the
-    # digits come from the timer font (Time.sff) for the KOF98 clock look.
-    # Every glyph is squeezed into an 8x16 cell -> a pair of 8x8 tiles.
-    nfont = _fnt_v1(os.path.join(lb_dir, files['font1']))
-    tdig = _sff_imgs(_fnt_v2_sff(os.path.join(lb_dir, files['font2'])))
+    # --- big font: the arcade's chrome 8x16 letters, a pair of tiles each --
     BIGSET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.!'- "
-    big_base = len(tiles) // 16
     big_ids = {}
-    for ch in BIGSET:
-        cell = bytearray(128)
-        spr = tdig.get((0, ord(ch))) if ch.isdigit() else nfont.get(ch)
-        if spr:
-            im = spr.copy()
-            if ch.isalnum():                # fill the 8x15 cell, squashing
-                nw, nh = 8, 15              #   wide KOF98 glyphs into caps
-            else:                           # punctuation keeps its aspect
-                k = min(8.0 / im.width, 15.0 / im.height, 1.0)
-                nw, nh = max(1, round(im.width * k)), \
-                    max(1, round(im.height * k))
-            if (nw, nh) != im.size:
-                im = im.resize((nw, nh), Image.LANCZOS)
-            px = im.load()
-            ox = (8 - nw) // 2
-            oy = 16 - nh
-            for y in range(im.height):
-                for x in range(im.width):
-                    cell[(oy + y) * 8 + ox + x] = _q(px[x, y])
-        # outline grows the dark border one pixel
-        for y in range(16):
-            for x in range(8):
-                if cell[y * 8 + x]:
-                    continue
-                for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-                    xx, yy = x + dx, y + dy
-                    if 0 <= xx < 8 and 0 <= yy < 16 and \
-                            cell[yy * 8 + xx] >= 2:
-                        cell[y * 8 + x] = 1
-                        break
+    for ch, (upper, lower) in build_hud_arcade.big_font(BIGSET).items():
         big_ids[ch] = len(tiles) // 16
-        tiles += tiles2bpp(bytes(cell[:64]), 8, 8)
-        tiles += tiles2bpp(bytes(cell[64:]), 8, 8)
+        tiles += upper + lower
 
-    # fight.def embeds the AIR actions.  The held frames are ROUND, GO!, KO.
-    round_keys = [(int(round_def[f'round{i}.anim']), 4) for i in range(1, 10)]
-    keys = {round_key, go_key, ko_key, life_fill, power_fill,
-            win_icon, *life_bg, *power_bg, *round_keys}
-    fspr = _sff_imgs(os.path.join(lb_dir, files['sff']), keys)
-    logo_blocks = {}
-
-    def logo_cells(key, cols, rows=2, c0=0, c1=None):
-        """Rasterise an SFF sprite into a `rows x cols` grid of 8x8 tile
-        ids, emitting tiles only for columns [c0, c1)."""
-        nonlocal tiles
-        im = fspr[key]
-        bb = im.getbbox()
-        im = im.crop(bb) if bb else im
-        im = im.resize((cols * 8, rows * 8 - 1), Image.LANCZOS)
-        canvas = Image.new('RGBA', (cols * 8, rows * 8), (0, 0, 0, 0))
-        canvas.paste(im, (0, rows * 8 - 1 - im.height), im)
-        px = canvas.load()
-        grid = [[0] * cols for _ in range(rows)]
-        for ty in range(rows):
-            for tx in range(cols):
-                if c1 is not None and not (c0 <= tx < c1):
-                    continue
-                cell = bytearray(64)
-                for y in range(8):
-                    for x in range(8):
-                        cell[y * 8 + x] = _q(px[tx * 8 + x, ty * 8 + y])
-                grid[ty][tx] = len(tiles) // 16
-                tiles += tiles2bpp(bytes(cell), 8, 8)
-        return grid
-
-    # The round sprite embeds a trailing "1"; only its first 6 columns
-    # ("ROUND") are emitted and the real round number is drawn separately
-    # with the BIGD tiles, so later rounds show the right digit.
-    rgrid = logo_cells(round_key, 8, c0=0, c1=6)
-    logo_blocks["RoundLogo"] = (6, 2,
-                                rgrid[0][0:6] + rgrid[1][0:6])
-    for label, key, cols in (("KoLogo", ko_key, 6),
-                             ("FgLogo", go_key, 8)):
-        g = logo_cells(key, cols)
-        logo_blocks[label] = (cols, 2, g[0] + g[1])
-
-    # Each dynamic tile includes its empty frame.  It must replace the BG3
-    # static-map cell at every health value, including zero.
-    blank = Image.new('RGBA', (88, 8), (0, 0, 0, 0))
-    # Life gauge: the first dynamic column carries the outer white border;
-    # the remaining 87 px are the green window.  The static frame now leaves
-    # exactly that 8 px tall window, so the fill meets the white border on
-    # all four sides instead of covering the left edge or stopping short.
-    life_base = Image.new('RGBA', (88, 8), (0, 0, 0, 0))
-    # The inner end (x87: screen x111 / x144 for P2) carries the white
-    # border too: the static frame stops there to leave room for the timer.
-    for y in range(8):
-        life_base.putpixel((0, y), (255, 255, 255, 255))
-        life_base.putpixel((87, y), (255, 255, 255, 255))
-    life = Image.new('RGBA', (88, 8), (0, 0, 0, 0))
-    life.alpha_composite(
-        fspr[life_fill].crop((68, 38, 286, 62)).resize(
-            (86, 8), Image.LANCZOS), (1, 0))
-    for y in range(8):
-        life.putpixel((87, y), (255, 255, 255, 255))
-    # Power gauge: the source frame reserves a small level box before the
-    # fill starts.  Build the dynamic strip from the frame itself (palette 7
-    # carries both the beige frame and the orange fill) and paste the fill
-    # after that box, so a full bar never covers the level indicator.  The
-    # strip spans screen x8..95; the gauge fill starts 5 px in and ends just
-    # before the right frame border.
-    power_base = fspr[power_bg[0]].crop((20, 435, 240, 451)).resize(
-        (88, 8), Image.LANCZOS)
-    power = Image.new('RGBA', (88, 8), (0, 0, 0, 0))
-    power.alpha_composite(
-        fspr[power_fill].crop((32, 435, 236, 454)).resize(
-            (81, 7), Image.LANCZOS), (5, 1))
-    bars = {(0, 0): life_base, (0, 1): life,
-            (0, 2): power_base, (0, 3): power, (0, 4): blank}
-    lb_base = len(tiles) // 16
-    for cell in _bar_tiles(bars, (0, 0), None, (0, 1), (0, 4), w=88):
-        tiles += tiles2bpp(cell, 8, 8)
-    pb_base = len(tiles) // 16
-    for cell in _bar_tiles(bars, (0, 2), None, (0, 3), (0, 4), w=88):
-        tiles += tiles2bpp(cell, 8, 8)
-
-    # Opaque fill for drained gauge middles: index 1 in the HUD palettes.
-    # The power bar's empty middle cell is already this exact solid tile, so
-    # reuse it instead of spending another slot in the 384-tile HUD region.
-    blank_bar = pb_base + 4
-
-    # Round-win icon, group 120 in the [WinIcon] section.
-    pip = len(tiles) // 16
-    icon = fspr[win_icon].resize((8, 8), Image.LANCZOS)
-    cell = bytearray(_q(icon.getpixel((x, y)))
-                     for y in range(8) for x in range(8))
-    tiles += tiles2bpp(bytes(cell), 8, 8)
-
-    # The two stock counters use their own FNT v2 SFF art, as fight.def does.
-    pow_ids = {}
-    for side in (1, 2):
-        digits = _sff_imgs(_fnt_v2_sff(os.path.join(
-            lb_dir, files[f'font{side + 2}'])),
-            {(0, ord(ch)) for ch in "0123"})
-        pow_ids[side] = len(tiles) // 16
-        for ch in "0123":
-            im = digits[0, ord(ch)]
-            im = im.crop(im.getbbox()).resize((8, 15), Image.LANCZOS)
-            canvas = Image.new('RGBA', (8, 16), (0, 0, 0, 0))
-            canvas.alpha_composite(im, (0, 1))
-            values = bytes(_q(canvas.getpixel((x, y)))
-                           for y in range(16) for x in range(8))
-            tiles += tiles2bpp(values[:64], 8, 8)
-            tiles += tiles2bpp(values[64:], 8, 8)
-
-    # In Combo.def, ASCII A is the "HITS" suffix used by [Combo] in fight.def.
-    combo = _sff_imgs(_fnt_v2_sff(os.path.join(lb_dir, files['font6'])),
-                      {(0, ord('A'))})[0, ord('A')]
-    combo = combo.resize((32, 8), Image.LANCZOS)
-    combo_ids = []
-    for tx in range(4):
-        cell = bytes(_q(combo.getpixel((tx * 8 + x, y)))
-                     for y in range(8) for x in range(8))
-        combo_ids.append(len(tiles) // 16)
-        tiles += tiles2bpp(cell, 8, 8)
-
-    topmap, bottommap = _lifebar_backdrop(fspr, tiles, life_bg, power_bg)
+    # --- frames, gauges, ADV panels, CHALLENGER! and WIN -------------------
+    base = build_hud_arcade.base_hud(
+        tiles, skip=range(KANA_SLOT_LOW_BASE, len(ASCII_CHARSET)))
     # The fight portraits are no longer BG3 tiles: they are 4bpp faces on the
     # BG2 overlay (see build_portraits), so BG3 only carries the HUD art.
     # The old stable HUD occupied the full 384-tile BG3 window.  The redraw
@@ -22229,7 +21696,8 @@ def build_hud():
         raise ValueError(f"{kana_path}: expected {len(KANA) * 16} bytes, "
                          f"got {len(kana)}")
     open(os.path.join(OUT, "hudkana.chr"), "wb").write(kana)
-    open(os.path.join(OUT, "hudlevel.chr"), "wb").write(level_tiles(tiles))
+    open(os.path.join(OUT, "hudlevel.chr"), "wb").write(
+        build_hud_arcade.level_tiles())
 
     strs = {
         "StrTitle": "FIGHTING ENGINE",
@@ -22360,28 +21828,16 @@ def build_hud():
         ids = [big_ids[c] for c in s]
         inc.append(f"{label}: .db {len(ids)}," +
                    ",".join(str(i) for i in ids) + "\n")
-    for label, (cols, rows, ids) in logo_blocks.items():
-        inc.append(f"{label}: .db {cols},{rows}," +
-                   ",".join(str(i) for i in ids) + "\n")
-    inc.append("ComboHits: .db 4," +
-               ",".join(str(i) for i in combo_ids) + "\n")
-    # FUSION counter-hit banner.  Uses the shared big font so it costs tiles
-    # already emitted for names/quotes.
-    inc.append("CounterTxt: .db 7," +
-               ",".join(str(big_ids[c]) for c in "COUNTER") + "\n")
-    for label, words in (("HudTopMap", topmap),
-                         ("HudBottomMap", bottommap)):
+    for label, words in (("HudTopMap", base["top"]),
+                         ("HudBottomMap", base["bottom"])):
         inc.append(f"{label}:\n")
         for i in range(0, len(words), 8):
             inc.append("    .dw " + ",".join(
                 f"${word:04X}" for word in words[i:i + 8]) + "\n")
-    inc.append(f"BIGD0 = {big_ids['0']}\n"
-               f"LB_BAR = {lb_base}\n"
-               f"PB_BAR = {pb_base}\n"
-               f"PIP = {pip}\n"
-               f"P1POW0 = {pow_ids[1]}\n"
-               f"P2POW0 = {pow_ids[2]}\n"
-               f"BLANK_BAR = {blank_bar}\n"
+    inc.append(f"LB_BAR = {base['LB_BAR']}\n"
+               f"PB_BAR = {base['PB_BAR']}\n"
+               f"PIP = {base['PIP']}\n"
+               f"ATT_HOT = $24\n"
                f"ATT_TXT = $2C\n"
                f"ATT_YEL = $34\n"
                f"ATT_GRN = $30\n"
@@ -22392,29 +21848,14 @@ def build_hud():
                f"HB_TILE0 = {hb_tile0}\n")
     open(os.path.join(OUT, "hud.inc"), "w").write("".join(inc))
 
-    pals = [
-        # pal3 P1 frame and white text
-        (0, 0, 0), (12, 16, 44), (32, 70, 245), (255, 255, 255),
-        # pal4 lifebar green (index 3 also paints the dynamic white edge)
-        (0, 0, 0), (12, 16, 12), (40, 160, 48), (255, 255, 255),
-        # pal5 lifebar yellow + big-font gold
-        (0, 0, 0), (20, 14, 4), (190, 140, 20), (255, 240, 150),
-        # pal6 P2 frame and critical life (index 3 = dynamic white edge)
-        (0, 0, 0), (28, 8, 8), (220, 32, 22), (255, 255, 255),
-        # pal7 power bar and counters
-        (0, 0, 0), (20, 16, 20), (246, 91, 8), (255, 246, 201),
-    ]
+    pals = [c for n in range(3, 8)
+            for c in ((0, 0, 0),) + build_hud_arcade.PALS[n]]
     open(os.path.join(OUT, "hud_pal.bin"), "wb").write(snes_pal(pals, 20))
     print(f"hud: {len(ASCII_CHARSET)} ascii + {len(KANA)} kana + "
           f"{len(BIGSET)}x2 font tiles, {len(tiles) // 16} tiles total")
 
     # Arcade extras: hud2.chr (BG3 tiles 704+) + hud2.inc (blocks, HDMA).
-    import build_hud_arcade
-    arc = build_hud_arcade.build(lb_dir, files, fspr, go_key, ko_key,
-                                 _fnt_v1, _sff_imgs, _fnt_v2_sff,
-                                 ASCII_CHARSET,
-                                 OUT, pow_box=(bottommap, bytes(tiles)),
-                                 rounds=[fspr[k] for k in round_keys])
+    arc = build_hud_arcade.build(ASCII_CHARSET, OUT, base)
     print(f"hud2: {arc['tiles']} arcade tiles")
     if 704 + arc['tiles'] > KANA_SLOT_FREE_BASE:
         raise ValueError(f"arcade HUD uses tiles 704..{703 + arc['tiles']}; "

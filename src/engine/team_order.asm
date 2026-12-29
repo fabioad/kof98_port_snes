@@ -503,14 +503,7 @@ OL_card:
     lda #0.w
 +   asl a
     tax
-    lda.w OR_SIDE
-    and #$00FF.w
-    beq OL_face1
-    lda.l OrderPortraitOfsP2,x
-    bra OL_face
-OL_face1:
     lda.l OrderPortraitOfs,x
-OL_face:
     clc
     adc #OrderPortraits.w
     sta.b scr0
@@ -558,12 +551,28 @@ OL_bank:
     asl a
     asl a
     asl a                              ; *32: 16-colour palette
+    sta.b scr2
+    lda.w OR_SIDE                      ; same faces, blue or red backdrop
+    and #$00FF.w
+    bne OL_red
+    lda.b scr2
     clc
     adc #OrderPortraitPal.w
     sta.b scr2
     sep #$20
     .ACCU 8
     lda #:OrderPortraitPal
+    bra OL_side_pal
+OL_red:
+    .ACCU 16
+    lda.b scr2
+    clc
+    adc #PortraitPal.w
+    sta.b scr2
+    sep #$20
+    .ACCU 8
+    lda #:PortraitPal
+OL_side_pal:
     sta.b scr2+2
     rep #$20
     .ACCU 16
@@ -1133,7 +1142,7 @@ OrderReady: .db 5,18,5,1,4,25
 OrderChoose: .db 6,3,8,15,15,19,5
 OrderFixed: .db 5,6,9,24,5,4
 OrderBits: .db 1,2,4
-OrderPalette: .dw $0000,$1441,$1441,$6318, $0000,$1441,$1441,$0910
+OrderPalette: .dw $0000,$1441,$1441,$6318, $0000,$1441,$1441,$1ABF
 ; CGRAM colour index of each card's 16-colour BG2 palette (palette 0/3/4/5/6/7).
 ; Byte table: lda.l OrderPalBase,x indexes bytes, not words.
 OrderPalBase: .db 0,48,64,80,96,112

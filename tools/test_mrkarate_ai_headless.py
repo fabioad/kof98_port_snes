@@ -57,9 +57,9 @@ def main():
         assert core.ram[SEL2] == MK, f"Mr. Karate not loaded: {core.ram[SEL2]}"
         assert core.ram[AI_FLAGS] & 0x10, (
             f"Mr. Karate used another AiTab (flags={core.ram[AI_FLAGS]:#x})")
-        # Tiles 1010/1011 show the OPTIONS level, 1012/1013 the boss's 8.
-        tile = core.word(HUDMAP + (25 * 32 + 18) * 2) & 0x3FF
-        assert tile == 1012, f"HUD level digit tile {tile}, want LEVEL 8"
+        # Tiles 1008/1009 show the OPTIONS level, 1010/1011 the boss's 8.
+        tile = core.word(HUDMAP + (25 * 32 + 17) * 2) & 0x3FF
+        assert tile == 1010, f"HUD level digit tile {tile}, want LEVEL 8"
 
         # Independent trials: the boss stands at mid range while P1 commits a
         # strong punch.  In one long bout he is either comboing P1 or stuck in

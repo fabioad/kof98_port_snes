@@ -1312,9 +1312,7 @@ MsuPalette:
     lda #0.b
     sta.l $2122
     sta.l $2122
-    lda #$F0.b
-    sta.l $2122
-    lda #$43.b
+    sta.l $2122                           ; colour 1: the font's black outline
     sta.l $2122
     lda #$C8.b
     sta.l $2122
@@ -1329,9 +1327,7 @@ MsuPalette:
     lda #0.b
     sta.l $2122
     sta.l $2122
-    lda #$14.b
     sta.l $2122
-    lda #0.b
     sta.l $2122
     lda #$0A.b
     sta.l $2122
@@ -1341,12 +1337,11 @@ MsuPalette:
     sta.l $2122
     lda #$08.b
     sta.l $2122
-    ; BG3 palette 0: gray outline, light gray shade, white body.
+    ; BG3 palette 0: black outline, light gray shade, white body.
     lda #1.b
     sta.l $2121
-    lda #$10.b
+    lda #0.b
     sta.l $2122
-    lda #$42.b
     sta.l $2122
     lda #$D6.b
     sta.l $2122
@@ -1586,9 +1581,9 @@ MnPalLoop:
     lda #$00.b
     sta.l $2122
     sta.l $2122
-    lda #$02.b
+    lda #$41.b                            ; dark outline, as in MnObjPal
     sta.l $2122
-    lda #$72.b
+    lda #$14.b
     sta.l $2122
     lda #$83.b
     sta.l $2122

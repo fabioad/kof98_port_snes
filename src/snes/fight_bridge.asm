@@ -1330,15 +1330,15 @@ CBD_erased:
 +   phy                                 ; 3,s = tens (0 = one digit)
     pha                                 ; 1,s = ones  (WriteBlockW/CD_digit
                                         ;   use scr3..scr6 as scratch)
-    ; RUSH start cell (row 8): P1 col 1; P2 col 21 (one digit) / 19 (two)
+    ; RUSH start cell (row 8): P1 col 1; P2 col 22 (one digit) / 20 (two)
     lda.w HUD_CB4
     and #$0020.w                        ; P2 erase base has col 16 (=$20)
     beq +
     lda 3,s
     beq +++
-    lda #((8*32+19)*2).w
+    lda #((8*32+20)*2).w
     bra ++
-+++ lda #((8*32+21)*2).w
++++ lda #((8*32+22)*2).w
     bra ++
 +   lda #((8*32+1)*2).w
 ++  sta.w HUD_CB2

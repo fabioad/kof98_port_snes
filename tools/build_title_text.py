@@ -14,8 +14,8 @@ Lines: the PRESS prompt, the programming credit (bottom left) and the
 project version (top right), read from the root VERSION file -- the one
 place the version is kept; the title shows whatever it holds.
 
-Outputs src/gen_menu/titlering.chr (tiles) and src/gen_menu/titlering.inc
-(tile bases, the map placement, the TitleVersion string and its position).
+Outputs src/gen_menu/menufont.chr (the HUD font as 4bpp),
+src/gen_menu/titlering.chr (tiles) and src/gen_menu/titlering.inc (tile bases, the map placement, the TitleVersion string and its position).
 
 usage: python3 tools/build_title_text.py [gen_dir]
 """
@@ -47,6 +47,14 @@ CREDIT_XY = (16, 206)
 # screen edge, its glyphs' last row 11 lines from the border).
 VERSION_Y = 10
 VERSION_RIGHT = 256 - 16
+
+
+def write_menufont():
+    """menufont.chr: a fonte do HUD em 4bpp que o MtStr desenha."""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    from build_hud_arcade import menu_font
+    with open(os.path.join(DST, "menufont.chr"), "wb") as f:
+        f.write(menu_font(CHARSET))
 
 
 def glyphs():
@@ -117,6 +125,7 @@ def enc4(cell):
 
 
 def main():
+    write_menufont()
     g = glyphs()
     press_ids, credit_ids = read_strings()
     version, version_ids = read_version()

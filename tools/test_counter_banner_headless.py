@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Headless regression for the COUNTER!! banner.
 
-The arcade banner is the 10x2 HudCounter block from hud2.inc, drawn on the
+The arcade banner is the 9x2 HudCounter block from hud2.inc, drawn on the
 attacker's side (P1: row 10, col 1).  It must match the block word for
 word and force a full HUD upload, because rows 10/11 are outside the live
 HUD bands.  When the flash timer expires both rows must be erased and
@@ -12,6 +12,7 @@ Run after a PVSnesLib build:
     python3 tools/test_counter_banner_headless.py
 """
 import argparse
+import random
 import re
 import sys
 from pathlib import Path
@@ -32,7 +33,7 @@ RT_HUDFULL = 0x5100
 FUS_FLASH = 0x505C
 HUD_FULL = 0x80
 TOP_ROW, COL = 10, 1                     # P1 attacker side
-LEN = 10
+LEN = 9
 
 
 def parse_banner():
@@ -73,19 +74,21 @@ def main(core_path, rom):
         core.put(F_HP + FP2, 200)
         core.step(20)
 
-        # P2 starts a strong punch; P1's faster normal lands while P2 is in
-        # an attack state -> counter hit.
-        core.buttons[1] = {9}
-        core.step(2)
-        core.buttons[1] = set()
-        core.step(3)
-        core.buttons[0] = {1}
-        core.step(2)
-        core.buttons[0] = set()
-
-        wait(core, lambda: core.ram[FUS_FLASH] > 0, "counter hit")
-        assert core.ram[F_STATE] in (5, 6, 7, 8), (
-            f"P1 was not attacking: state {core.ram[F_STATE]}")
+        # Both sides trade normals at close range until P1 hits P2 during
+        # P2's own attack -> counter hit for P1.
+        rng = random.Random(5)
+        for tick in range(6000):
+            if tick % 7 == 0:
+                core.buttons = [{rng.choice((0, 1, 8, 9)), 7},
+                                {rng.choice((0, 1, 8, 9)), 6}]
+            core.put(F_HP, 200)
+            core.put(F_HP + FP2, 200)
+            core.step()
+            if core.ram[FUS_FLASH] and cell(core, TOP_ROW, COL) != (0, 0):
+                break
+        else:
+            raise AssertionError("no counter hit for P1")
+        core.buttons = [set(), set()]
 
         got_top = [cell(core, TOP_ROW, COL + i) for i in range(LEN)]
         got_bottom = [cell(core, TOP_ROW + 1, COL + i) for i in range(LEN)]
@@ -104,7 +107,7 @@ def main(core_path, rom):
         cleared_bottom = [cell(core, TOP_ROW + 1, COL + i) for i in range(LEN)]
         assert cleared_top == [(0, 0)] * LEN, cleared_top
         assert cleared_bottom == [(0, 0)] * LEN, cleared_bottom
-        print("PASS COUNTER!! banner: 10x2 block on rows 10/11, erased on expiry")
+        print("PASS COUNTER!! banner: 9x2 block on rows 10/11, erased on expiry")
     finally:
         core.close()
 

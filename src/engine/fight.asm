@@ -83,7 +83,7 @@
 .DEFINE BG1MAP      $4800               ; 64x32 stage map ($4800-$4FFF)
 .DEFINE BG1CHR      $0000
 .DEFINE BG2MAP      $4400               ; 32x32 fight-portrait map (BG2 overlay)
-.DEFINE BG2CHR      $4000               ; 20 4bpp portrait tiles ($4000-$413F)
+.DEFINE BG2CHR      $4000               ; 41 4bpp portrait tiles ($4000-$428F)
 ; ORDER SELECT reuses BG2 for its six 32x32 cards: 97 tiles run from $4000 to
 ; $460F, so its map sits at $4C00 (right after the 32x32 BG1 art map).
 .DEFINE ORDER_BG2MAP $4C00
@@ -91,8 +91,8 @@
 .DEFINE BG3CHR      $2000
 ; BG2 portrait overlay slots.  Keep in sync with build_portraits() in
 ; tools/build_fight.py (HUD_TILE_P1/P2, HUD_PAL_P1/P2) and its map builder.
-.DEFINE HUD_P1_TILE 1                   ; tiles 1..9
-.DEFINE HUD_P2_TILE 11                  ; tiles 11..19 (map carries H-FLIP)
+.DEFINE HUD_P1_TILE 1                   ; tiles 1..20
+.DEFINE HUD_P2_TILE 21                  ; tiles 21..40 (map carries H-FLIP)
 .DEFINE HUD_PAL_P1  5                   ; BG2 palette 5 -> CGRAM 80
 .DEFINE HUD_PAL_P2  6                   ; BG2 palette 6 -> CGRAM 96
 .DEFINE P1CHR       $6000
@@ -1628,13 +1628,13 @@ PpuInit:
     lda #:HudPal
     sta scr3
     jsr CgDma
-    lda #8                              ; BG3 palette 2: gradient rest colours
-    sta.l CGADD                         ;   (HDMA rewrites 9-11 during the
-    lda #<HudPal2Rest                   ;   fight; see HudHdmaTick)
+    lda #4                              ; BG3 palettes 1 (critical life, MAX)
+    sta.l CGADD                         ;   and 2 (gradients: HDMA rewrites
+    lda #<HudPal2Rest                   ;   9-11 during the fight)
     sta scr0
     lda #>HudPal2Rest
     sta scr0+1
-    lda #8                              ; 4 rest colours for CGRAM 8..11
+    lda #16                             ; CGRAM 4..11
     sta scr1
     stz scr1+1
     lda #:HudPal2Rest
@@ -1916,91 +1916,40 @@ SfxDone:
     plp
     rts
 
-; Copy each side's 4bpp face into its BG2 overlay slot and load the
-; matching 15-colour palette (P1 -> BG2 palette 5 / CGRAM 80, P2 -> palette 6
-; / CGRAM 96).  The BG2 map is static (see PpuInit) and carries the H-FLIP
-; bit for P2, so both sides read the same 288-byte portrait.
+; Copy each side's 40x32 portrait into its BG2 overlay slot and load the
+; matching palette (P1 -> BG2 palette 5 / CGRAM 80, blue; P2 -> palette 6 /
+; CGRAM 96, red).  The BG2 map is static (see PpuInit) and carries the H-FLIP
+; bit for P2, so both sides read the same tiles: the ORDER SELECT card
+; (columns 0-3) and the fifth column kept in Portraits.
 LoadPortraits:
     rep #$20
     .ACCU 16
     lda sel1
-    and #$00FF.w
-    asl a
-    tax
-    lda.l PortraitOfs,x
-    sta scr0
-    lda #Portraits.w
-    clc
-    adc scr0
-    sta scr0
-    lda #288.w                          ; 3x3 4bpp tiles
-    sta scr1
-    lda #(BG2CHR + HUD_P1_TILE*16).w
-    sta scr2
-    sep #$20
-    .ACCU 8
-    lda #:Portraits
-    jsl VrDmaFar
-    rep #$20
-    .ACCU 16
+    ldx #(BG2CHR + HUD_P1_TILE*16).w
+    jsr LP_tiles
     lda sel2
-    and #$00FF.w
-    asl a
-    tax
-    lda.l PortraitOfsP2,x
-    sta scr0
-    lda #Portraits.w
-    clc
-    adc scr0
-    sta scr0
-    lda #288.w
-    sta scr1
-    lda #(BG2CHR + HUD_P2_TILE*16).w
-    sta scr2
-    sep #$20
-    .ACCU 8
-    lda #:Portraits
-    jsl VrDmaFar
-    rep #$20
-    .ACCU 16
-    ; P1 portrait palette -> CGRAM 80..95 (BG2 palette 5)
+    ldx #(BG2CHR + HUD_P2_TILE*16).w
+    jsr LP_tiles
     lda sel1
-    and #$00FF.w
-    asl a
-    asl a
-    asl a
-    asl a
-    asl a                               ; *32: one 16-colour palette
+    jsr LP_palofs
+    adc #OrderPortraitPal.w
     sta scr0
-    lda #PortraitPal.w
-    clc
-    adc scr0
-    sta scr0
-    lda #32
+    lda #32.w
     sta scr1
     sep #$20
     .ACCU 8
     lda #HUD_PAL_P1*16
     sta.l CGADD
-    lda #:PortraitPal
+    lda #:OrderPortraitPal
     sta scr3
     jsr CgDma
     rep #$20
     .ACCU 16
-    ; P2 portrait palette -> CGRAM 96..111 (BG2 palette 6)
     lda sel2
-    and #$00FF.w
-    asl a
-    asl a
-    asl a
-    asl a
-    asl a
+    jsr LP_palofs
+    adc #PortraitPal.w
     sta scr0
-    lda #PortraitPal.w
-    clc
-    adc scr0
-    sta scr0
-    lda #32
+    lda #32.w
     sta scr1
     sep #$20
     .ACCU 8
@@ -2013,47 +1962,52 @@ LoadPortraits:
     .ACCU 16
     rts
 
-; Clear the two 3x3 face windows in the BG3 map: the portraits are drawn by
-; the BG2 overlay now (BG3 is high priority in mode 1, so any tile left there
-; would cover the face).  The window frames around them stay in the HUD art.
-PortraitMap:
+LP_palofs:                              ; A = fighter -> palette offset, C = 0
+    and #$00FF.w
+    asl a
+    asl a
+    asl a
+    asl a
+    asl a
+    rts
+
+LP_tiles:                               ; A = fighter, X = VRAM address
+    and #$00FF.w
+    xba
+    lsr a                               ; *128: the fifth column
+    pha
+    phx
+    asl a
+    asl a                               ; *512: the 4x4 card
+    clc
+    adc #OrderPortraits.w
+    sta scr0
+    stx scr2
+    lda #512.w
+    sta scr1
+    sep #$20
+    .ACCU 8
+    lda #:OrderPortraits
+    jsl VrDmaFar
     rep #$20
     .ACCU 16
-    stz scr5
-PM_window:
-    ldx scr5
-    lda.l PM_Windows,x
-    cmp #$FFFF.w
-    beq PM_done
-    asl a
+    pla
     clc
-    adc #((1*32)*2).w                   ; row 1 of the window
-    sta scr0
-    ldy #3
-PM_row:
-    ldx scr0
-    lda #3
+    adc #256.w
     sta scr2
-PM_col:
-    lda #0
-    sta HUDMAP,x
-    inx
-    inx
-    dec scr2
-    bne PM_col
-    lda scr0
+    pla
     clc
-    adc #(32*2).w
+    adc #Portraits.w
     sta scr0
-    dey
-    bne PM_row
-    inc scr5
-    inc scr5
-    bra PM_window
-PM_done:
+    lda #128.w
+    sta scr1
+    sep #$20
+    .ACCU 8
+    lda #:Portraits
+    jsl VrDmaFar
+    rep #$20
+    .ACCU 16
     rts
-PM_Windows:
-    .dw 0,29,$FFFF                      ; P1 left edge, P2 right edge
 
 LoadStaticGfx:
     rep #$20
@@ -2081,7 +2035,7 @@ LoadStaticGfx:
     .ACCU 8
     lda #:HudChr2
     jsl VrDmaFar
-    jsl LevelTilesFar                   ; "LEVEL n", tiles 1004..1013
+    jsl LevelTilesFar                   ; "LEVEL n", tiles 1004..1011
     rep #$20
     .ACCU 16
     ; The stage-animation pool is per stage and is uploaded by StagePick
@@ -2495,7 +2449,7 @@ BannerTick:
 BT_out:
     rts
 
-; GO!/K.O. banner cells: clear rows 12..16 (cols 8..23).  Called by
+; GO!/K.O. banner cells: clear rows 12..17 (cols 4..27).  Called by
 ; FightTick when bantime reaches zero.
 ClearBanner:
     php
@@ -2503,10 +2457,10 @@ ClearBanner:
     .ACCU 16
     rep #$10
     .INDEX 16
-    ldx #((12*32+8)*2).w
-    ldy #5
+    ldx #((12*32+4)*2).w
+    ldy #6
 CB_row:
-    lda #16.w
+    lda #24.w
     sta scr4
     lda #0
 -   sta HUDMAP,x
@@ -2516,14 +2470,14 @@ CB_row:
     bne -
     txa
     clc
-    adc #32.w                           ; skip the rest of the 32-cell row
+    adc #16.w                           ; skip the rest of the 32-cell row
     tax
     dey
     bne CB_row
     rep #$20
     .ACCU 16
     lda #1
-    sta.w RT_HUDFULL                    ; rows 12..16 are outside the live bands
+    sta.w RT_HUDFULL                    ; rows 12..17 are outside the live bands
     plp
     rts
 
@@ -4364,13 +4318,8 @@ DQ_out:
     .ACCU 16
     rts
 DB_draw:
-    rep #$20
-    .ACCU 16
-    lda #((8*32+14)*2).w
-    sta scr0
-    lda #BStrDraw.w
-    sta scr2
-    jmp WriteStrBigData
+    jsl HudDrawFar                      ; arcade DRAW GAME, rows 12..15
+    rts
 
 
 TitleTick:
@@ -4777,7 +4726,6 @@ SF_carry:
     inx
     cpx #(7*32*2).w
     bne -
-    jsr PortraitMap
     ldx #0
 -   lda.l HudBottomMap,x
     sta HUDMAP+(23*32*2),x
@@ -4793,7 +4741,7 @@ SF_carry:
     ldx #scr2
     jsr NamePtr
     jsl NameDrawFar
-    lda #((4*32+23)*2).w
+    lda #((4*32+27)*2).w                ; P2: end of the name
     sta scr0
     ldx #FP2OFS
     stx fofs
@@ -4803,7 +4751,7 @@ SF_carry:
     jsl NameDrawFar
     jsl FillBarMemoResetFar
     jsr DrawBars
-    jsr DrawWins                          ; round-win pips under the names
+    jsr DrawWins                          ; round-win marks under the names
     jsl DrawLevelFar                      ; small LEVEL n at the bottom
     jsr CampStage                       ; campaign stage rules -> STAGEF
     lda #<SW_CAMMID                     ; every round starts in the middle
@@ -4919,6 +4867,8 @@ SF_gs_store:
     ; state changes, so the next NMI leaves BG2 alone.
     rts
 
+; Life: 10 columns on row 2 that drain from the screen edge towards the clock,
+; as in the arcade.  Power: 8 columns on row 25, the progress to the next stock.
 DrawBars:
     rep #$20
     .ACCU 16
@@ -4927,85 +4877,83 @@ DrawBars:
     sta scr5
     sep #$20
     .ACCU 8
-    lda FP+F_HP                         ; green >50%, yellow, red = the DMs
-    ldy #ATT_GRN.w                      ;   are free (CG2_spend)
-    cmp #101.b
-    bcs +
-    ldy #ATT_YEL.w
-    cmp #HP_CRIT.b
-    bcs +
-    ldy #ATT_RED.w
-+   sty scr6
-    lda #LB_BAR.b
+    lda #(ATT_GRN|$40).b
+    sta scr6
+    lda FP+F_HP
+    cmp #HP_CRIT.b                      ; orange = the DMs are free
+    bcs +                               ;   (CG2_spend)
+    lda #(ATT_HOT|$40).b
+    sta scr6
++   lda #LB_BAR.b
     sta scr3
     rep #$20
     .ACCU 16
-    ldx #((2*32+3)*2).w
+    ldx #((2*32+13)*2).w
     ldy #0.w
     jsr FillBarM
-    rep #$20
-    .ACCU 16
     lda FP+F_HP+FP2OFS
     jsr HpToPx
     sta scr5
     sep #$20
     .ACCU 8
-    lda FP+F_HP+FP2OFS
-    ldy #ATT_GRN.w
-    cmp #101.b
-    bcs +
-    ldy #ATT_YEL.w
-    cmp #HP_CRIT.b
-    bcs +
-    ldy #ATT_RED.w
-+   tya
-    ora #$40.b                          ; hflip: P2 bar drains toward center
+    lda #(ATT_GRN).b
     sta scr6
-    lda #LB_BAR.b
+    lda FP+F_HP+FP2OFS
+    cmp #HP_CRIT.b                      ; orange = the DMs are free
+    bcs +                               ;   (CG2_spend)
+    lda #(ATT_HOT).b
+    sta scr6
++   lda #LB_BAR.b
     sta scr3
     rep #$20
     .ACCU 16
-    ldx #((2*32+28)*2).w
+    ldx #((2*32+18)*2).w
     ldy #32.w
     jsr FillBarM
-    ; FillBar returns with A=16; no need to rep again here.
-    .ACCU 16                            ; power bars on the row below the
-    lda FP+F_POWER                      ;   life bars
+    ldy #(ATT_GRN).w
+    lda FP+F_MAX
+    and #$00FF.w
+    beq +
+    ldy #(ATT_HOT).w                    ; MAX: the bar is the time left
+    clc
+    adc #3.w
+    lsr a
+    lsr a
+    bra ++
++   lda FP+F_POWER
     jsr PowToPx
-    sta scr5
+++  sta scr5
+    sty scr6
     sep #$20
     .ACCU 8
-    lda FP+F_MAX
-    beq +
-    lda #ATT_YEL.b
-    bra ++
-+   lda #ATT_SIL.b
-++  sta scr6
     lda #PB_BAR.b
     sta scr3
     rep #$20
     .ACCU 16
-    ldx #((25*32+1)*2).w
+    ldx #((25*32+2)*2).w
     ldy #64.w
     jsr FillBarM
-    rep #$20
-    .ACCU 16
-    lda FP+F_POWER+FP2OFS
+    ldy #(ATT_GRN|$40).w
+    lda FP+F_MAX+FP2OFS
+    and #$00FF.w
+    beq +
+    ldy #(ATT_HOT|$40).w                    ; MAX: the bar is the time left
+    clc
+    adc #3.w
+    lsr a
+    lsr a
+    bra ++
++   lda FP+F_POWER+FP2OFS
     jsr PowToPx
-    sta scr5
+++  sta scr5
+    sty scr6
     sep #$20
     .ACCU 8
-    lda FP+F_MAX+FP2OFS
-    beq +
-    lda #(ATT_YEL|$40).b
-    bra ++
-+   lda #(ATT_SIL|$40).b
-++  sta scr6
     lda #PB_BAR.b
     sta scr3
     rep #$20
     .ACCU 16
-    ldx #((25*32+30)*2).w
+    ldx #((25*32+29)*2).w
     ldy #96.w
     jsr FillBarM
     jsl DrawPowerCounters
@@ -5073,48 +5021,33 @@ DrawBars:
     jsl DrawMaxTagsFar
     rts
 
-DrawWins:                               ; fight.def [WinIcon], beneath names
+; Round-win marks, right after WIN (row 5).
+DrawWins:
     rep #$20
     .ACCU 16
-    ldx #((5*32+3)*2).w
-    sep #$20
-    .ACCU 8
     lda wins1
+    and #$00FF.w
     beq ++
--   pha
-    lda #PIP.b
-    sta HUDMAP,x
-    lda #ATT_YEL.b
-    sta HUDMAP+1,x
+    tay
+    ldx #((5*32+4)*2).w
+    lda #(ATT_YEL*256+PIP).w
+-   sta HUDMAP,x
     inx
     inx
-    inx
-    inx
-    pla
-    dec a
+    dey
     bne -
-++  rep #$20
-    .ACCU 16
-    ldx #((5*32+28)*2).w
-    sep #$20
-    .ACCU 8
-    lda wins2
+++  lda wins2
+    and #$00FF.w
     beq ++
--   pha
-    lda #PIP.b
-    sta HUDMAP,x
-    lda #ATT_YEL.b
-    sta HUDMAP+1,x
-    inx
-    inx
-    inx
-    inx
-    pla
-    dec a
+    tay
+    ldx #((5*32+27)*2).w
+    lda #(ATT_YEL*256+PIP).w
+-   sta HUDMAP,x
+    dex
+    dex
+    dey
     bne -
-++  rep #$20
-    .ACCU 16
-    rts
+++  rts
 
 ; Small "LEVEL n" at the bottom centre of the fight HUD (BG3, row 25).
 ; DrawLevel moved to bank 117 to keep the Fight section under 32 KiB.
@@ -5125,29 +5058,32 @@ WriteStrFar:
 ; A(8) = 1..8 difficulty shown in the fight HUD.  A CPU-controlled Mr.
 ; Karate always fights at effective AI level 9, so advertise the top
 ; OPTIONS rung (8) even when the player picked a lower level.
-; A(16) = hp 0..MAXHP -> A = filled px 0..88 (hp*11/25)
+; A(16) = hp 0..MAXHP -> A = filled px 0..80 (hp*2/5)
 HpToPx:
     jsl HpToPxFar
     rts
 
-; A(16) = power 0..3000 -> A = filled px 0..88 (power*11/375)
+; A(16) = power 0..3000 -> A = filled px 0..63 of the current stock
 PowToPx:
     jsl PowToPxFar
     rts
 
-; Pixel-granular 11-column bar.  scr5(8) = filled px left; scr6 = palette
-; attr (bit6 set -> draw mirrored right-to-left, P2 side); scr3(8) = tile
-; group base (LB_BAR/PB_BAR); X = HUDMAP byte ofs of the first column.
-; Tile roles inside a group: 0 capL-full,1 fill,2 capR-full, 3 capL-empty,
-; 4 empty,5 capR-empty, 6..12 edge1-7, 13..19 capL-edge1-7, 20..26
-; capR-edge1-7.
+; Pixel-granular bar.  scr5(8) = filled px left; scr6 = palette attr (bit6
+; set -> tiles mirrored and drawn right-to-left); scr3(8) = tile group base
+; (LB_BAR, 10 columns, or PB_BAR, 8); X = HUDMAP byte ofs of the first column.
+; Tile = base + filled pixels (0..8); the outer life column uses base+9.. ,
+; cut along the portrait's edge.
 FillBar:
     sep #$20
     .ACCU 8
-    ldy #0
+    ldy #8.w
+    lda scr3
+    cmp #LB_BAR.b
+    bne FB_col
+    ldy #10.w
 FB_col:
     lda scr5
-    cmp #8
+    cmp #8.b
     bcc +
     lda #8.b
 +   sta scr4                            ; this column's fill width
@@ -5156,56 +5092,17 @@ FB_col:
     sbc scr4
     sta scr5
     lda scr4
-    beq FB_empty
-    cmp #8
-    bne FB_edge
-    cpy #0
-    beq +
-    cpy #10
-    beq ++
-    lda #1.b
-    bra FB_put
-+   lda #0.b
-    bra FB_put
-++  lda #2.b
-    bra FB_put
-FB_empty:
-    cpy #0
-    beq +
-    cpy #10
-    beq ++
-    ; Drained middle: opaque tile + dark palette (no stage/hatch bleeding)
-    lda #BLANK_BAR.b
-    sta HUDMAP,x
-    lda scr6
-    and #$40.b
-    ora #ATT_SIL.b
-    sta HUDMAP+1,x
-    jmp FB_after_put
-+   lda #3.b
-    bra FB_put
-++  lda #5.b
-    bra FB_put
-FB_edge:
-    cpy #0
-    beq +
-    cpy #10
-    beq ++
-    lda #6.b
-    bra +++
-+   lda #13.b
-    bra +++
-++  lda #20.b
-+++ dec a
     clc
-    adc scr4                            ; role base-1 + clip width
+    adc scr3
+    cpy #1.w
+    bne FB_put
+    cmp #(LB_BAR+9).b                   ; last column: PB_BAR tiles come right
+    bcs FB_put                          ;   after the 18 life ones
+    adc #9.b                            ; C = 0
 FB_put:
-    clc
-    adc scr3                            ; -> tile id in the group
     sta HUDMAP,x
     lda scr6
     sta HUDMAP+1,x
-FB_after_put:
     bit scr6                            ; V = hflip bit -> mirrored side
     bvs +
     inx
@@ -5213,11 +5110,9 @@ FB_after_put:
     bra ++
 +   dex
     dex
-++  iny
-    cpy #11
-    beq +
-    jmp FB_col
-+   rep #$20
+++  dey
+    bne FB_col
+    rep #$20
     .ACCU 16
     rts
 
@@ -7601,11 +7496,11 @@ TO_done:
     jsr SfxPlay
     rep #$20
     .ACCU 16
-    lda #((12*32+11)*2).w               ; below the combo band (rows 7..9)
-    sta scr0
-    lda #BStrTime.w
+    lda #HudTimeOver.w                  ; arcade TIME OVER, rows 12..15
     sta scr2
-    jsr WriteStrBigData
+    lda #:HudTimeOver.w
+    sta scr2+2
+    jsl BannerDrawFar
     sep #$20
     .ACCU 8
     lda huddirty
@@ -18065,7 +17960,6 @@ TS_hud:
     inx
     cpx #(7*32*2).w
     bne -
-    jsr PortraitMap
     ldx #0
 -   lda.l HudBottomMap,x
     sta HUDMAP+(23*32*2),x
@@ -18081,7 +17975,7 @@ TS_hud:
     ldx #scr2
     jsr NamePtr
     jsl NameDrawFar                     ; italic name font, as in the fight setup
-    lda #((4*32+23)*2).w
+    lda #((4*32+27)*2).w                  ; P2: end of the name
     sta scr0
     ldx #FP2OFS
     stx fofs
@@ -24465,20 +24359,39 @@ HudChr2:     .INCBIN "gen_fight/hud2.chr"
 HudChr2_End:
 .ENDS
 
-; ROUND n banner: fight.sff's ROUND art redrawn in the GO!/K.O. style by
-; tools/build_hud_arcade.py (hudround.chr/inc).  Its tiles replace the arcade
+; ROUND n banner: the arcade art, 1:1, laid out by tools/build_hud_arcade.py
+; (hudround.chr/inc).  Its tiles replace the arcade
 ; HUD tiles at $3600 for the intermission -- nothing else uses that band
 ; there, and StartFight/TeamSwap reload hud2.chr right after -- so the bigger
-; banner needs no spare VRAM.  The 3.8 KiB does not fit a vblank, so the
+; banner needs no spare VRAM.  The 2.9 KiB does not fit a vblank, so the
 ; upload runs with the display blanked for that one frame.
 .BANK 46 SLOT 0
 .ORGA $E600
 .SECTION "HudRound" FORCE
-HudRoundDrawFar:
+; DRAW GAME, for the match-over screen of a drawn match.
+HudDrawFar:
     php
     rep #$30
     .ACCU 16
     .INDEX 16
+    ldx #HudDrawChr.w
+    ldy #DRW_LEN.w
+    lda #:HudDrawChr.w
+    jsr HRD_upload
+    rep #$20
+    .ACCU 16
+    lda #HudDrawWord.w
+    sta scr2
+    lda #:HudDrawWord.w
+    sta scr2+2
+    jsl BannerDrawFar
+    jmp HRD_show
+
+; A = bank, X = address, Y = length of a chr that replaces the band.
+HRD_upload:
+    .ACCU 16
+    .INDEX 16
+    pha
     sep #$20
     .ACCU 8
     lda #$8F.b                          ; blank for this frame only: the whole
@@ -24493,23 +24406,43 @@ HudRoundDrawFar:
     sta.l $4360
     lda #$18.w
     sta.l $4361
-    lda #HudRoundChr.w
+    txa
     sta.l $4362
-    sep #$20
-    .ACCU 8
-    lda #:HudRoundChr.b
-    sta.l $4364
-    rep #$20
-    .ACCU 16
-    lda #RND_LEN.w
+    tya
     sta.l $4365
+    pla
     sep #$20
     .ACCU 8
+    sta.l $4364
     lda #$40.b                          ; fire channel 6, like FlushHud
     sta.l MDMAEN
-    ; --- centre this round's block on rows 12..16 ---
+    rts
+
+HudRoundDrawFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    ldx #HudRoundChr.w
+    ldy #RND_LEN.w
+    lda #:HudRoundChr.w
+    jsr HRD_upload
+    ; --- rows 12..17: the word on cols 4..22, the digit on 23..27 ---
     rep #$20
     .ACCU 16
+    lda #((12*32+4)*2).w
+    sta scr0
+    lda #HudRoundWord.w
+    sta scr2
+    sep #$20
+    .ACCU 8
+    lda #:HudRoundWord.b
+    sta scr2+2
+    jsl WriteBlockW
+    rep #$20
+    .ACCU 16
+    lda #((12*32+23)*2).w
+    sta scr0
     lda roundno
     and #$00FF.w
     dec a
@@ -24522,29 +24455,15 @@ HudRoundDrawFar:
     sta scr2
     sep #$20
     .ACCU 8
-    lda #:HudRoundTab.b                 ; bank first: [scr2] reads through it
-    sta scr2+2
-    rep #$20
-    .ACCU 16
-    lda [scr2]                          ; .db cols,rows
-    and #$00FF.w
-    sta scr4
-    lda #32.w
-    sec
-    sbc scr4
-    lsr a
-    asl a
-    clc
-    adc #((12*32)*2).w
-    sta scr0
     jsl WriteBlockW
+HRD_show:
     sep #$20
     .ACCU 8
     lda #$0F.b                          ; display back on with the banner in
     sta.l INIDISP                       ;   place; StartFight sets TM later
     lda.w RT_HUDFULL
     ora #1
-    sta.w RT_HUDFULL                    ; rows 12..16 need the full transfer
+    sta.w RT_HUDFULL                    ; rows 12..17 need the full transfer
     lda huddirty
     ora #HUD_FULL
     sta huddirty
@@ -24553,6 +24472,14 @@ HudRoundDrawFar:
 HudRoundChr: .INCBIN "gen_fight/hudround.chr"
 HudRoundChr_End:
 .INCLUDE "gen_fight/hudround.inc"
+; Gradient tables of the fight, of K.O. and of ROUND n (see HdmaSetupFar).
+.INCLUDE "gen_fight/hud2_hdma.inc"
+.INCLUDE "gen_fight/hudround_hdma.inc"
+.ENDS
+
+.SECTION "HudDrawArt" SUPERFREE
+HudDrawChr: .INCBIN "gen_fight/huddraw.chr"
+.INCLUDE "gen_fight/huddraw.inc"
 .ENDS
 
 ; Title screen text outline: the ring layer goes to BG2 (4bpp, palette 4 =
@@ -24691,11 +24618,12 @@ Lbox3Hdma:
     .db 224-HUD_SPLIT2,HUD_UP,$00
     .db 0
 ; Pause menu and command list (BG rows 7-21): they need the whole picture
-; below the life bars, so the power bars leave the screen meanwhile.
+; below the life bars, so the power bars leave the screen meanwhile: the
+; last lines, where the ADV boxes (BG row 22) would show, get blank rows.
 Lbox3MenuHdma:
     .db HUD_SPLIT1,-HUD_DOWN&$FF,$FF
-    .db 127,-HUD_MID&$FF,$FF
-    .db 224-HUD_SPLIT1-127,-HUD_MID&$FF,$FF
+    .db 120,-HUD_MID&$FF,$FF
+    .db 224-HUD_SPLIT1-120,16,$00
     .db 0
 .ENDS
 
@@ -25084,23 +25012,44 @@ GCHoldsBack:
 ; gradient channel that transfers on its first HBlank is harmless.
 HdmaSetupFar:
     phd
+    phx
+    sep #$20
+    .ACCU 8
+    lda gamestate
+    beq HSF_banner
+    cmp #2.b
+    beq HSF_ko
+HSF_fight:
+    lda #0.b
+    bra HSF_set
+HSF_ko:
+    lda #6.b
+    bra HSF_set
+HSF_banner:                              ; gs0: ROUND n or the winner banner
+    lda nextflag
+    cmp #1.b
+    bne HSF_fight
+    lda #12.b
+HSF_set:
     rep #$20
     .ACCU 16
+    and #$00FF.w
+    tax
     lda #$4300.w
     tcd
     lda #$2103.w                         ; two bytes to $21 + two to $22
     sta.b $10
     sta.b $20
     sta.b $30
-    lda #HudHdma1.w
+    lda.l HudHdmaSets+0,x
     sta.b $12
     inc a
     sta.b $18
-    lda #HudHdma2.w
+    lda.l HudHdmaSets+2,x
     sta.b $22
     inc a
     sta.b $28
-    lda #HudHdma3.w
+    lda.l HudHdmaSets+4,x
     sta.b $32
     inc a
     sta.b $38
@@ -25120,11 +25069,9 @@ HdmaSetupFar:
     sta.b $72
     sep #$20
     .ACCU 8
-    lda #:HudHdma1
+    lda #:HudHdma1                       ; all of them live in HudRound
     sta.b $14
-    lda #:HudHdma2
     sta.b $24
-    lda #:HudHdma3
     sta.b $34
     lda #:LboxHdma
     sta.b $44
@@ -25134,8 +25081,14 @@ HdmaSetupFar:
     sta.b $1A
     sta.b $2A
     sta.b $3A
+    plx
     pld
     rtl
+; Channel tables: fight, K.O. (only the fill changes), ROUND n.
+HudHdmaSets:
+    .dw HudHdma1,HudHdma2,HudHdma3
+    .dw HudHdma1,HudHdmaKo2,HudHdma3
+    .dw HudHdmaRound1,HudHdmaRound2,HudHdmaRound3
 
 ; Restart both fighter CHR streams from their first chunk.  The stage CHR
 ; upload at StagePick can leave stage art in the OBJ tile pages, and the
@@ -25273,41 +25226,42 @@ WBW_out:
     plp
     rtl                                 ; jsl callers (ComboDraw, bank 125)
 
+; A = DigitTab entry (0..9 clock tens, 10..19 clock ones, 20..29 combo),
+; X = HUDMAP offset of the top-left cell of its 2x3 block.
+DIG_put:
+    .ACCU 16
+    txy
+    asl a
+    asl a
+    sta scr3
+    asl a
+    clc
+    adc scr3                            ; 6 words each
+    tax
+    lda.l DigitTab,x
+    sta HUDMAP,y
+    lda.l DigitTab+2,x
+    sta HUDMAP+2,y
+    lda.l DigitTab+4,x
+    sta HUDMAP+64,y
+    lda.l DigitTab+6,x
+    sta HUDMAP+66,y
+    lda.l DigitTab+8,x
+    sta HUDMAP+128,y
+    lda.l DigitTab+10,x
+    sta HUDMAP+130,y
+    rts
+
 ; Combo digit: A = 0..9, X = HUDMAP offset of its top-left cell.
 CD_digit:
     php
-    rep #$10
-    .INDEX 16
-    rep #$20
+    rep #$30
     .ACCU 16
+    .INDEX 16
     and #$000F.w
-    sta scr3
-    asl
-    sta scr4
-    lda scr3
-    asl
-    asl
     clc
-    adc scr4
-    clc
-    adc #CDIG_W
-    sta scr3
-    lda scr3
-    sta HUDMAP,x
-    inc a
-    sta HUDMAP+2,x
-    lda scr3
-    clc
-    adc #2
-    sta HUDMAP+64,x
-    inc a
-    sta HUDMAP+66,x
-    lda scr3
-    clc
-    adc #4
-    sta HUDMAP+128,x
-    inc a
-    sta HUDMAP+130,x
+    adc #20.w
+    jsr DIG_put
     plp                                 ; php above: restore M/X and the stack
     rtl                                 ; jsl callers (ComboDraw, bank 125)
 
@@ -25316,93 +25270,30 @@ DrawTimer:
     php
     rep #$10
     .INDEX 16
-    rep #$20
-    .ACCU 16
     sep #$20
     .ACCU 8
     lda rsecs
     cmp #100.b
     bcc +
     lda #99.b
-+   ldy #0
++   ldy #0.w
 -   cmp #10.b
     bcc +
     sbc #10.b
     iny
     bra -
-+   sta scr6+1
++   rep #$20
+    .ACCU 16
+    and #$00FF.w
+    clc
+    adc #10.w
+    pha
     tya
-    sta scr6+2
-    lda scr6+2
-    rep #$20
-    .ACCU 16
-    and #$00FF.w
-    sta scr3
-    asl
-    sta scr4
-    lda scr3
-    asl
-    asl
-    clc
-    adc scr4
-    clc
-    adc #TDIG_W
-    sta scr3
     ldx #((1*32+14)*2).w
-    lda scr3
-    sta HUDMAP,x
-    inc a
-    sta HUDMAP+2,x
-    lda scr3
-    clc
-    adc #2
-    sta HUDMAP+64,x
-    inc a
-    sta HUDMAP+66,x
-    lda scr3
-    clc
-    adc #4
-    sta HUDMAP+128,x
-    inc a
-    sta HUDMAP+130,x
-    sep #$20
-    .ACCU 8
-    lda scr6+1
-    rep #$20
-    .ACCU 16
-    and #$00FF.w
-    sta scr3
-    asl
-    sta scr4
-    lda scr3
-    asl
-    asl
-    clc
-    adc scr4
-    clc
-    adc #TDIG_W
-    sta scr3
+    jsr DIG_put
+    pla
     ldx #((1*32+16)*2).w
-    lda scr3
-    sta HUDMAP,x
-    inc a
-    sta HUDMAP+2,x
-    lda scr3
-    clc
-    adc #2
-    sta HUDMAP+64,x
-    inc a
-    sta HUDMAP+66,x
-    lda scr3
-    clc
-    adc #4
-    sta HUDMAP+128,x
-    inc a
-    sta HUDMAP+130,x
-    sep #$20
-    .ACCU 8
-    rep #$20
-    .ACCU 16
+    jsr DIG_put
     plp
     rtl
 
@@ -25417,22 +25308,25 @@ NameDrawFar:
     rep #$20
     .ACCU 16
     rep #$10
+    lda #NAMEI_P1.w
+    sta scr4
+    lda [scr2]
+    and #$00FF.w
+    beq NDF_out
+    sta scr5
     lda scr0
-    sta scr6
-    stz scr4
-    cmp #((4*32+16)*2).w                ; right half of the row = P2
+    cmp #((4*32+16)*2).w                ; right half of the row = P2, where
+    bcc +                               ;   scr0 is the cell after the name
+    lda #NAMEI_P2.w
+    sta scr4
+    lda scr0
+    sec
+    sbc scr5
+    sbc scr5                            ; C stays 1
++   sta scr6
+    ldy #1
     sep #$20
     .ACCU 8
-    bcc +
-    lda #$28.b                          ; P2: gradient palette 2
-    bra ++
-+   lda #$2C.b                          ; P1: white/blue palette 3
-++  sta scr4+1                          ; attribute byte: prio + palette
-    ldy #0
-    lda [scr2],y
-    sta scr5
-    beq NDF_out
-    iny
 NDF_loop:
     lda [scr2],y
     rep #$20
@@ -25460,7 +25354,7 @@ NDF_out:
     plp
     rtl
 
-; GO! / K.O. banner: scr2 -> block, centred over rows 12..16.
+; GO! / K.O. banner: scr2 -> block, centred over rows 12..17.
 BannerDrawFar:
     php
     rep #$10
@@ -25502,7 +25396,7 @@ CounterDraw:
     lda aofs
     and #$00FF.w
     beq +
-    lda #((10*32+21)*2).w
+    lda #((10*32+22)*2).w
     bra ++
 +   lda #((10*32+1)*2).w
 ++  sta scr0
@@ -25556,64 +25450,88 @@ CounterClear:
     plp
     rtl
 
-; POW stock counter: 16x16 blue digit on a navy tab, rows 21..22.
-PD_draw:                                ; A = base word, X = destination
-    lda scr3
-    sta HUDMAP,x
-    inc a
-    sta HUDMAP+2,x
-    lda scr3
-    clc
-    adc #2.w
-    sta HUDMAP+64,x
-    inc a
-    sta HUDMAP+66,x
-    rts
-
+; ADV panel (rows 22..24) and stock boxes (row 25) of both sides.  Each side
+; has four pictures of 27 words in PowPanel1/PowPanel2; the word at POW_KEYn
+; tells them apart, so nothing is written while the stock stays the same.
 DrawPowerCounters:
     php
-    rep #$10
+    rep #$30
+    .ACCU 16
     .INDEX 16
-    rep #$20
-    .ACCU 16
     lda FP+F_POWER
-    ldy #0
--   cmp #1000.w
-    bcc +
-    sec
-    sbc #1000.w
-    iny
-    cpy #3
-    bne -
-+   tya
-    asl
-    asl
+    jsr PD_stock
+    lda.l PowPanel1+POW_KEY1,x
+    cmp HUDMAP+POW_CELL1
+    beq +
+    ldy #((22*32+0)*2).w
+    jsr PD_rows
+    tya                                  ; row 25, cols 10..12
     clc
-    adc #PDIG1_W
-    sta scr3
-    ldx #((23*32+0)*2).w                 ; inside the cream box (P1)
-    jsr PD_draw
-    lda FP+F_POWER+FP2OFS
-    ldy #0
--   cmp #1000.w
-    bcc +
-    sec
-    sbc #1000.w
-    iny
-    cpy #3
-    bne -
-+   tya
-    asl
-    asl
+    adc #20.w
+    jsr PD_boxes
++   lda FP+F_POWER+FP2OFS
+    jsr PD_stock
+    lda.l PowPanel2+POW_KEY2,x
+    cmp HUDMAP+POW_CELL2
+    beq +
+    txa
     clc
-    adc #PDIG2_W
-    sta scr3
-    ldx #((23*32+30)*2).w                ; inside the cream box (P2)
-    jsr PD_draw
-    rep #$20
-    .ACCU 16
-    plp
+    adc #(PowPanel2-PowPanel1).w
+    tax
+    ldy #((22*32+24)*2).w
+    jsr PD_rows
+    tya                                  ; row 25, cols 19..21
+    sec
+    sbc #10.w
+    jsr PD_boxes
++   plp
     rtl
+
+; A = power -> X = offset of the picture for its stocks (0..3 * 54 bytes).
+PD_stock:
+    ldx #0.w
+-   cmp #1000.w
+    bcc +
+    sbc #1000.w
+    pha
+    txa
+    clc
+    adc #54.w
+    tax
+    pla
+    cpx #162.w
+    bcc -
++   rts
+
+; X = source, Y = HUDMAP offset: 3 rows of 8 cells.  Returns Y three rows down.
+PD_rows:
+    lda #3.w
+    sta scr3
+PD_row:
+    lda #8.w
+    jsr PD_run
+    tya
+    clc
+    adc #48.w
+    tay
+    dec scr3
+    bne PD_row
+    rts
+
+PD_boxes:                                ; A = HUDMAP offset of three cells
+    tay
+    lda #3.w
+PD_run:
+    sta scr4
+-   lda.l PowPanel1,x
+    sta HUDMAP,y
+    inx
+    inx
+    iny
+    iny
+    dec scr4
+    bne -
+    rts
 
 ; VoiceQueueClear (fight -> title/opening/ending hand-off): the gradient HDMA
 ; must not run over the next screen's CGRAM loads.
@@ -27533,11 +27451,11 @@ MkHudLevelFar:
 +   lda DIFFICULTY
     rtl
 
-; "LEVEL n" sits between the power bars, whose gap is 8 cells (x=96..160).
-; The text is 7 cells wide, so its tiles are drawn 4 px off the grid
-; (tools/build_fight.py:level_tiles) to centre it.  They use the BG3 tiles
-; that only the Japanese win quote takes over (JaQuotePrepareFar).
-.DEFINE LEVEL_TILE  KANA_SLOT_FREE_BASE ; 6 LEVEL, 2 digit, 2 digit 8 (boss)
+; "LEVEL n" sits between the power bars, on row 25 cols 13..18.  Those tiles
+; also carry the bars' end pixels, so they share the frame's palette (7); see
+; tools/build_hud_arcade.py:level_tiles.  They use the BG3 tiles that only
+; the Japanese win quote takes over (JaQuotePrepareFar).
+.DEFINE LEVEL_TILE  KANA_SLOT_FREE_BASE ; 4 LEVEL, 2 digit, 2 digit 8 (boss)
 
 ; Forced blank, from LoadStaticGfx.  The level cannot change during a match.
 LevelTilesFar:
@@ -27545,7 +27463,7 @@ LevelTilesFar:
     .ACCU 16
     lda #LevelChr.w
     sta scr0
-    lda #(6*16).w
+    lda #(4*16).w
     sta scr1
     lda #(BG3CHR+LEVEL_TILE*8).w
     sta scr2
@@ -27563,11 +27481,11 @@ LevelTilesFar:
     asl a
     asl a                               ; 2 tiles per digit, from 1
     clc
-    adc #(LevelChr+4*16).w
+    adc #(LevelChr+2*16).w
     sta scr0
     lda #(2*16).w
     sta scr1
-    lda #(BG3CHR+(LEVEL_TILE+6)*8).w
+    lda #(BG3CHR+(LEVEL_TILE+4)*8).w
     sta scr2
     sep #$20
     .ACCU 8
@@ -27575,9 +27493,9 @@ LevelTilesFar:
     jsl VrDmaFar
     rep #$20
     .ACCU 16
-    lda #(LevelChr+20*16).w
+    lda #(LevelChr+18*16).w
     sta scr0
-    lda #(BG3CHR+(LEVEL_TILE+8)*8).w
+    lda #(BG3CHR+(LEVEL_TILE+6)*8).w
     sta scr2
     sep #$20
     .ACCU 8
@@ -27592,19 +27510,19 @@ DrawLevelFar:
     rep #$20                            ; keeps Z
     .ACCU 16
     beq +
-    lda #($2C00|(LEVEL_TILE+8)).w
+    lda #($3C00|(LEVEL_TILE+6)).w
     bra ++
-+   lda #($2C00|(LEVEL_TILE+6)).w
-++  sta HUDMAP+((25*32+18)*2)
++   lda #($3C00|(LEVEL_TILE+4)).w
+++  sta HUDMAP+((25*32+17)*2)
     inc a
-    sta HUDMAP+((25*32+19)*2)
+    sta HUDMAP+((25*32+18)*2)
     ldx #0
-    lda #($2C00|LEVEL_TILE).w
--   sta HUDMAP+((25*32+12)*2),x
+    lda #($3C00|LEVEL_TILE).w
+-   sta HUDMAP+((25*32+13)*2),x
     inc a
     inx
     inx
-    cpx #12.w
+    cpx #8.w
     bne -
     rtl
 

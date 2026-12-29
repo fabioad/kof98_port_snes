@@ -42,8 +42,8 @@ CurTiles_End:
 
 ; ---- menu tables (bank 23 = CPU $E7 under .BASE $C0) --------------------
 MenuCurRow:   .db 7, 9, 12, 14, 17, 19, 22, 24
-MenuCurXl:    .db 4, 6, 5, 7, 6, 6, 7, 10
-MenuCurXr:    .db 27, 26, 26, 24, 25, 25, 24, 21
+MenuCurXl:    .db 8, 9, 9, 10, 10, 10, 10, 12
+MenuCurXr:    .db 23, 22, 22, 21, 21, 21, 21, 19
 ; per-screen asset pointer tables
 MnTileTab:
     .dw ArtTitleT, ArtModesT

@@ -70,15 +70,10 @@ def symbol(name):
     raise ValueError(f"missing linked symbol {name}")
 
 
-def portrait_tables():
-    inc = (ROOT / "build/gen_fight/portraits.inc").read_text()
-
-    def table(label):
-        seg = inc.split(label + ":\n", 1)[1].split("\n\n", 1)[0]
-        return [int(x) for x in re.findall(r"\d+", seg.split(":", 1)[-1])]
-
-    return (table("PortraitOfs"),
-            (ROOT / "build/gen_fight/portraits.chr").read_bytes())
+def portrait(cid):
+    """4x4 card of a fighter (the HUD face's first four columns)."""
+    cards = (ROOT / "build/gen_fight/order_portraits.chr").read_bytes()
+    return cards[cid * 512:(cid + 1) * 512]
 
 
 def ja_glyphs(name):
@@ -169,14 +164,13 @@ def main():
         assert desc == symbol("CharLinfen") & 0xFFFF
         print("fight descriptor: CharLinfen OK")
 
-        ofs, portraits = portrait_tables()
         size = core.lib.retro_get_memory_size(3)
         vram = (C.c_ubyte * size).from_address(
             core.lib.retro_get_memory_data(3))
-        face = (0x4000 + 1 * 16) * 2              # BG2 P1 3x3 face
-        got = bytes(vram[face:face + 288])
-        assert got == portraits[ofs[LINFEN_ID]:ofs[LINFEN_ID] + 288]
-        assert got != portraits[ofs[CHUNLI_ID]:ofs[CHUNLI_ID] + 288]
+        face = (0x4000 + 1 * 16) * 2              # BG2 P1 face
+        got = bytes(vram[face:face + 512])
+        assert got == portrait(LINFEN_ID)
+        assert got != portrait(CHUNLI_ID)
         print("HUD portrait: Li-Fen art (different from Chun-Li) OK")
 
         # The match-over screen must show the Vega story quote in every

@@ -271,12 +271,20 @@ $(THUNDER_GEN) &: tools/build_thunder.py tools/build_endings.py mr_karate.png
 # Title texts' black outline + the version shown top right.  VERSION (repo
 # root) is the project's single version number: bump it and the title
 # follows on the next build.
-TITLE_TEXT_GEN := src/gen_menu/titlering.chr src/gen_menu/titlering.inc
-$(TITLE_TEXT_GEN) &: tools/build_title_text.py VERSION src/engine/menus.asm \
+TITLE_TEXT_GEN := src/gen_menu/titlering.chr src/gen_menu/titlering.inc \
+	src/gen_menu/menufont.chr
+$(TITLE_TEXT_GEN) &: tools/build_title_text.py tools/build_hud_arcade.py VERSION src/engine/menus.asm \
 		$(GEN_DIR)/hud.chr $(GEN_DIR)/hud.inc
 	python3 tools/build_title_text.py $(GEN_DIR)
 
-src/snes/fight_bridge.obj: $(ORDER_GEN) $(THUNDER_GEN)
+# MODE SELECT: stone backdrop + arcade 8x16 font.
+MODES_GEN := src/gen_menu/modes.tiles src/gen_menu/modes.map \
+	src/gen_menu/modes.pal
+$(MODES_GEN) &: tools/build_modes.py assets/ui/modes_bg.png \
+		assets/arcade_hud/fontes/cromada_8x16.png
+	python3 tools/build_modes.py
+
+src/snes/fight_bridge.obj: $(MODES_GEN) $(ORDER_GEN) $(THUNDER_GEN)
 
 assets: $(FIGHT_GEN) $(ORDER_GEN) $(THUNDER_GEN)
 
@@ -394,11 +402,9 @@ $(FIGHT_GEN) &: $(wildcard tools/*.json tools/arcade_combat.py tools/calibration
 	assets/characters/Kyo-KOF98/Kyo_SNES.cns assets/characters/Kyo-KOF98/Kyo_SNES.cmd \
 	assets/stages/stage0.sff assets/stages/stage0.def \
 	assets/data/fightfx.sff assets/data/fightfx.air \
-	assets/kof98data/Lifebar/fight.def assets/kof98data/Lifebar/fight.sff \
-	assets/kof98data/Lifebar/Lifebar_Font/Life\ Names.fnt \
-	assets/kof98data/Lifebar/Lifebar_Font/Life\ Names\ Simul.fnt \
-	$(wildcard assets/kof98data/Lifebar/Lifebar_Font/*.def \
-	           assets/kof98data/Lifebar/Lifebar_Font/*.sff)
+	tools/arcade_portraits.py \
+	$(wildcard assets/arcade_hud/fontes/*.png assets/arcade_hud/*/rom/*.png \
+	           assets/arcade_hud/*/rom/*/*.png)
 	$(FIGHT_ENV) python3 tools/build_fight.py
 endif
 
