@@ -24727,17 +24727,24 @@ OrderPortraits_End:
 .ENDIF
 
 ; ---------------------------------------------------------------------------
-; KYO normalized tables live in their own bank because two generated
-; metasprite/AIR sets no longer fit beside the stage data in bank 56.
+; KYO normalized tables travel in the packed pool with the ones of Kyo Nests
+; and Kyo Ash, which are nearly all the same (gen_fight/newchars_banks.inc,
+; build_fight.TWIN_TABLES).  Only the small builds keep a bank for them.
 .IFDEF PVSNESLIB
+.IFDEF BASE4
 .BANK 60 SLOT 0
+.ORGA $0000
+.SECTION "KyoData" FORCE
+.INCLUDE "gen_fight/kyo_spr.inc"
+.ENDS
+.ENDIF
 .ELSE
 .BANK 127 SLOT 0
-.ENDIF
 .ORGA $0000                          ; full 64 KiB HiROM window ($C0+)
 .SECTION "KyoData" FORCE
 .INCLUDE "gen_fight/kyo_spr.inc"
 .ENDS
+.ENDIF
 
 ; PVSnesLib banks 26+; standalone ExHiROM uses 95+.
 .INCLUDE "gen_fight/kyo_chr.inc"
@@ -24870,8 +24877,8 @@ OrderPortraits_End:
 .INCLUDE "gen_fight/leona_spr.inc"
 .ENDS
 .BANK 60 SLOT 0
-.ORGA $9000                          ; KyoData is allowed to grow to $9000;
-                                     ; ViceData (<= $7000) fills the rest.
+.ORGA $9000                          ; ViceData (<= $7000); the packer has
+                                     ; the part below (build_fight.KYO_FREE).
 .SECTION "ViceData" FORCE
 .INCLUDE "gen_fight/vice_spr.inc"
 .ENDS

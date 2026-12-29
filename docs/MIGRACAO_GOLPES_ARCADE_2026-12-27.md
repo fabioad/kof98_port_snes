@@ -130,6 +130,28 @@ casamento entre golpe do port e do arcade, em `FIX`, `NEW` e `LATE` de
 - **Espaço na ROM**: a parte livre do banco 84 (`$E800-$FFFF`) foi entregue ao
   empacotador.
 
+## Kyo Nests e Kyo Ash (29/12/2026)
+
+São o Kyo com outra roupa: os desenhos têm os mesmos números, então os dois
+usam as medidas do Kyo, sem cópia dos JSON.
+
+- `SAME` (`tools/arcade_moves.py`) diz de quem cada um herda, e `measured()` lê
+  a linha certa nas tabelas de golpes, cancelamentos e arremessos. É diferente
+  de `KIN`, que é um parente com golpes próprios.
+- `build_fight.py` copia do Kyo as caixas dos normais e dos golpes de perto, as
+  caixas do corpo e a defesa dos especiais. `arcade_combat.py` copia o tempo de
+  parada dos supers.
+- Roteiros iguais entram na ROM uma vez só (`emit()`).
+- As tabelas dos três dividem um pacote (`TWIN_TABLES`), que saiu do banco 60
+  para o empacotador; a parte livre desse banco (`KYO_FREE`) foi junto.
+
+Uma correção nas tabelas do Kyo passa a valer para os três.
+
+Na ROM, `compare_port.py` e `compare_cancels.py` dão o mesmo resultado nos três:
+25 de 26 golpes e 17 de 20 cancelamentos batem com o arcade. Antes eram 5 e 10
+em cada variante. As diferenças que restam são do próprio Kyo: o instante de
+alguns acertos do Mu Shiki SDM (88) e as janelas dos normais 6 e 22.
+
 ## Sons
 
 `tools/arcade_sounds.py` junta os códigos de som que o arcade dispara em cada

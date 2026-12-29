@@ -13415,6 +13415,13 @@ def limit_normal_pushback(rows, name=None):
 _UMFE_PUSH_FILE = os.path.join(ROOT, "tools", "umfe_special_push.json")
 UMFE_SPECIAL_LIGHT_PUSH = (json.load(open(_UMFE_PUSH_FILE))
                            if os.path.isfile(_UMFE_PUSH_FILE) else {})
+# Nests and Ash are Kyo in other clothes: his arcade measurements, whole.
+# Copies, because arcade_moves.wire() adds the new sids to each row in place.
+for _tbl in (UMFE_ATTACK_BOXES, UMFE_NORMAL_ANIMS, UMFE_POSE_HURT,
+             UMFE_CLOSE_ANIMS, UMFE_SPECIAL_GUARD, UMFE_SPECIAL_LIGHT_PUSH):
+    for _alt, _own in arcade_moves.SAME.items():
+        if _own in _tbl:
+            _tbl[_alt] = copy.deepcopy(_tbl[_own])
 # Guard push per contact of the moves that land so many full-length ones that
 # they still crossed the stage (Billy's strong staff spin: 5 x 63 px).
 SPECIAL_GUARD_MULTI_PUSH = {"billy": {59: 25}}
@@ -22434,7 +22441,10 @@ def _inc_size(fname):
 
 
 # Fighters that are almost the same one: a single copy of what they share.
-TWIN_TABLES = {"kyoash": "kyonests", "sakuraclassic": "sakura"}
+TWIN_TABLES = {"kyonests": "kyo", "kyoash": "kyo", "sakuraclassic": "sakura"}
+# Bank 60 below ViceData was Kyo's.  His tables now share one packed section
+# with Nests and Ash: the packer takes [0, KYO_FREE), the reduced set the rest.
+KYO_FREE = 0x7500
 TWIN_METAS = {"sakuraclassic": "sakura"}
 _SHARE = re.compile(r"(Anim|AnimC|AnimCN|Act|Pose|Box|Rev|Exp|Trans)\d+$|"
                     r"(SprOfs|Box|Anim|Pose|Active|Damage|HitTime|Slide|GDmg|"
@@ -23101,7 +23111,7 @@ def emit_newchars_inc(new_keys, msu_slices):
                      if k not in new_keys and k != "rugal"]
     meta_sz.update({k: _inc_size(k + "_meta.inc") for k in old_split})
     twins = {k: v for k, v in TWIN_TABLES.items()
-             if k in new_keys and v in new_keys}
+             if k in new_keys and v in [*new_keys, "kyo"]}
     twin_metas = {k: v for k, v in TWIN_METAS.items() if k in twins}
     meta_inc = {k: k + "_meta.inc" for k in meta_sz}
     moved = {}
@@ -23110,8 +23120,9 @@ def emit_newchars_inc(new_keys, msu_slices):
         meta_inc[v] = v + "_metapack.inc"
         meta_sz[v] = _inc_size(meta_inc[v])
         del meta_sz[k]
-    # Mature outgrew the tail of bank 59 and travels with the pool.
-    tab_keys = list(new_keys) + ["mature"]
+    # Mature outgrew the tail of bank 59 and travels with the pool; Kyo goes
+    # with his two other outfits.
+    tab_keys = list(new_keys) + ["mature", "kyo"]
     for k in tab_keys:
         if k not in twins:
             share_tables([k] + [t for t in twins if twins[t] == k], moved)
@@ -23120,6 +23131,7 @@ def emit_newchars_inc(new_keys, msu_slices):
           f" -> {sum(tab_sz.values())} bytes", flush=True)
     free = [[s[0], s[1], s[2]] for s in PVS_SLOTS]
     free.append([59, MATURE_ORG, 0x10000 - MATURE_ORG])
+    free.append([60, 0, KYO_FREE])
     # The FIGHTER SCALE = SNES tables own the tails listed in SNES_WINDOWS,
     # and these are fixed sections of src/ that sit inside a packer window.
     # Bank 84: MrKarateSmoke at $8000 and select_far.asm at $E700, no more.
@@ -23586,7 +23598,6 @@ def emit_newchars_inc(new_keys, msu_slices):
         # the 0.81 hard-coded offsets.
         fixed = {
             "iori_spr.inc": 0x9000,
-            "kyo_spr.inc": 0x9000,
             "shingo_spr.inc": 0x10000,
             "vice_spr.inc": 0x7000,
             "takuma_spr.inc": 0x8000,
@@ -23617,7 +23628,6 @@ def emit_newchars_inc(new_keys, msu_slices):
                     "pt": (58, pt_off), "es": (59, es_off),
                     "ja": (117, 0x0000)}
     else:
-        assert _inc_size("kyo_spr.inc") <= 0x9000   # ViceData starts there
         assert _inc_size("vice_spr.inc") <= 0x7000  # remainder of bank 60
         # MatureData takes the tail of bank 59 (fight.asm, MATURE_ORG).
         assert _inc_size("mature_spr.inc") <= 0x10000 - MATURE_ORG
@@ -23771,7 +23781,7 @@ SNES_WINDOWS = [
     (116, 0, 0x8000),
     (22, 0xAC00, 0x10000), (25, 0x4100, 0x8000), (43, 0x7000, 0x10000),
     (45, 0xB800, 0x10000), (49, 0xCA00, 0x10000), (57, 0xC400, 0x10000),
-    (58, 0x4300, 0x9000), (60, 0x5400, 0x9000),
+    (58, 0x4300, 0x9000), (60, KYO_FREE, 0x9000),
     (117, 0x2000, 0x8000), (119, 0x1800, 0x8000), (123, 0xCC00, 0x10000),
     (125, 0xDF00, 0x10000),
     # Tails behind fixed src/ sections.  The linker's stage sections cannot
@@ -23788,8 +23798,7 @@ def stage_bank(bank):
                (span.split("-") for span in
                 build_stages.SECTION.split("BANKS ")[1].split("/")))
 # Windows that start right after a fighter's tables: bank -> (file, base).
-SNES_WINDOW_AFTER = {57: ("leona_spr.inc", 0x8000), 58: ("iori_spr.inc", 0),
-                     60: ("kyo_spr.inc", 0)}
+SNES_WINDOW_AFTER = {57: ("leona_spr.inc", 0x8000), 58: ("iori_spr.inc", 0)}
 
 
 def snes_windows():

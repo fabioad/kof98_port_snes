@@ -169,3 +169,7 @@ STANDING_SPECIALS = {"kim": (58, 59)}
 SUPER_HOLD_FILE = _HERE / "super_hold.json"
 SUPER_HOLD = (json.loads(SUPER_HOLD_FILE.read_text())
               if SUPER_HOLD_FILE.exists() else {})
+# Same timelines as Kyo (arcade_moves.SAME): his measurement serves the three.
+for _alt, _own in _ALIAS.items():
+    if _own in SUPER_HOLD:
+        SUPER_HOLD[_alt] = SUPER_HOLD[_own]
