@@ -16,6 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path[:0] = [HERE, os.path.join(ROOT, "tools")]
 import audit_specials_headless as A                                 # noqa: E402
+from arcade_moves import measured                                   # noqa: E402
 
 LIB = "/usr/lib/x86_64-linux-gnu/libretro/snes9x_libretro.so"
 P1, P2 = A.P1, A.P2
@@ -181,7 +182,7 @@ def main():
         A.settle(core)
         base = core.save()
         bad = {}
-        for sid, e in sorted(table[ch].items(), key=lambda p: int(p[0])):
+        for sid, e in sorted(measured(table, ch).items(), key=lambda p: int(p[0])):
             sid = int(sid)
             if a.sid and sid != a.sid:
                 continue

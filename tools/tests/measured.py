@@ -5,10 +5,14 @@ apply to them: tools/kof98_re/compare_port.py checks those moves in the ROM.
 """
 import json
 import os
+import sys
 import unittest
 
-_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                     "arcade_moves.json")
+_TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, _TOOLS)
+import arcade_moves                                     # noqa: E402
+
+_PATH = os.path.join(_TOOLS, "arcade_moves.json")
 
 
 def measured(*moves):
@@ -16,7 +20,7 @@ def measured(*moves):
     with open(_PATH, encoding="utf-8") as fh:
         table = json.load(fh)
     hit = [f"{name} {sid}" for name, sid in moves
-           if str(sid) in table.get(name, ())]
+           if str(sid) in (arcade_moves.measured(table, name) or ())]
     off = os.environ.get("KOF_ARCADE_MOVES", "1") == "0"
     return unittest.skipIf(bool(hit) and not off,
                            f"arcade timeline: {', '.join(hit)}")

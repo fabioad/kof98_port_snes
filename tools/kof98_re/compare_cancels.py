@@ -104,7 +104,7 @@ def main():
                     if st == q[0]:
                         got.append((t, bool(hd)))
                 key = str(sid) + ("c" if tag == "c" and sid < 9 else "")
-                w = arc[ch]["normais"][key]
+                w = P.measured(arc, ch)["normais"][key]
                 ts = sorted({t for t, _h in got})
                 bad = bool(w[0]) != bool(ts) and tag != "v" or any(
                     not w[0] <= t + 1 <= w[1] + 3 for t in ts)
