@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Projéteis do Geese, Krauser, Mr. Big, Kasumi e M. Bison, tirados do SFF.
+"""Projéteis do Geese, Krauser, Mr. Big, Kasumi, M. Bison, Yuki e John.
 
-Eles não estão no KOF'98, então a arte vem dos personagens MUGEN.  Grava em
+Eles não estão no KOF'98, então a arte vem do SFF dos personagens MUGEN.  Grava em
 assets/projectiles/arcade no formato de tools/import_leona_slashes.py: virado
 para a esquerda, x e y a partir do eixo do sprite.
 """
 import json
 
+import numpy as np
 from PIL import Image
 
 from import_joe_tornado import OUT, ROOT
@@ -55,12 +56,92 @@ CLIPS = {
         "vega_3052": (3052, [(n, 2) for n in range(4)])},       # Final
 }
 
+
+# {pasta/arquivo: (cores do lutador, {tira: [([(grupo, quadro, x, y, graus)...],
+# ticks)...]})}: cada desenho junta um ou mais quadros, em volta do objeto.
+# Os quadros sem paleta própria usam a do lutador.
+BAG = [(2, -2), (7, -2), (7, -17), (2, -17)]            # os quatro objetos
+PARTS = {
+    "Yuki-CvSE/yuki_kushinada": ("yuki_kushinada04.act", {
+        "yuki_1010": [([(19108, n, x, y, -90 * r) for (x, y), n in
+                        zip(BAG, cel)], 4)
+                      for r, cel in enumerate(((0, 1, 5, 6), (0, 3, 5, 8)))],
+        "yuki_1110": [([(19110, 0, 0, 0, 0)], 4)],                  # "NO!"
+        "yuki_3310": [([(8010, n, 0, 0, 0)], 6) for n in (1, 3)],   # Kyo
+        "yuki_3355": [([(4001, 0, 0, 0, 0), (2001, 0, 0, 0, 0)], 4)],   # e a moto
+        "yuki_3010": [([(19107, 0, 0, 0, -20)], 4)],                  # a viga
+        "yuki_3060": [([(8012, 1, 0, 0, 0)], 4)]}),                 # o Chang
+    "John-KOF98/John": ("act/act02.act", {
+        "john_1020": [([(1001, n, 0, 0, 0)], 3) for n in (0, 1)],   # Mega Smash
+        "john_3005": [([(3002, n, 0, 0, 0)], 3) for n in (0, 2)],   # Mega Smasher
+        "john_3105": [([(3101, n, 0, 0, 0)], 2) for n in (0, 1)]}), # Atomic Smash
+}
+
+
+def compose(sff, act, cels, clips, name, fold):
+    """Uma tira de ``PARTS``, reduzida às 15 cores que mais contam.  ``fold``:
+    só o que está acima do eixo (ARCADE_FX, ``vfold``)."""
+    raw = act.read_bytes()
+    own = [tuple(raw[i * 3:i * 3 + 3]) for i in range(256)][::-1]
+    done = []
+    for parts, _t in cels:
+        im = Image.new("RGBA", (512, 512))
+        for group, n, x, y, turn in parts:
+            s = sff.get(group, n)
+            a = np.frombuffer(s.pix, np.uint8).reshape(s.h, s.w)
+            pal = own if s.palidx <= 2 else sff.palettes[s.palidx]
+            rgb = np.array([c[:3] for c in pal], np.uint8)[a]
+            cel = Image.fromarray(np.dstack([rgb, (a > 0) * np.uint8(255)]))
+            one = Image.new("RGBA", im.size)
+            one.paste(cel, (256 - s.ax, 256 - s.ay))
+            im.alpha_composite(one.rotate(turn, center=(256, 256),
+                                          translate=(x, y)))
+        done.append(im)
+    wide = Image.new("RGBA", (512 * len(done), 512))
+    for i, im in enumerate(done):
+        wide.paste(im, (512 * i, 0))
+    rgba = np.array(wide)
+    solid = rgba[..., 3] > 0
+    flat = rgba[solid][:, :3]
+    if len(np.unique(flat, axis=0)) > 15:
+        flat = np.array(Image.fromarray(flat[None]).quantize(
+            15, Image.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB"))[0]
+    colours, which = np.unique(flat, axis=0, return_inverse=True)
+    index = np.zeros(solid.shape, np.uint8)
+    index[solid] = which.ravel() + 1
+    out, art, cursor = [], [], 0
+    for i in range(len(done)):
+        a = index[:256 if fold else None, 512 * i:512 * (i + 1)]
+        ys, xs = np.nonzero(a)
+        a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+        h, w = a.shape
+        out.append({"left": cursor, "w": w, "h": h,
+                    "x": -(int(xs.min()) - 256 + w), "y": int(ys.min()) - 256})
+        art.append(a[:, ::-1])
+        cursor += w
+    sheet = np.zeros((max(a.shape[0] for a in art), cursor), np.uint8)
+    for c, a in zip(out, art):
+        sheet[:c["h"], c["left"]:c["left"] + c["w"]] = a
+    im = Image.fromarray(sheet, "P")
+    im.putpalette([v for c in [(0, 0, 0), *colours.tolist()] for v in c])
+    im.save(OUT / f"{name}.png", optimize=True, transparency=0)
+    clips[name] = {"loop": True, "cels": out,
+                   "sequence": [[i, t] for i, (_p, t) in enumerate(cels)]}
+    print(name, sheet.shape, len(colours), "cores")
+
+
 if __name__ == "__main__":
     clips = json.loads((OUT / "clips.json").read_text())
     for path, table in CLIPS.items():
         sff = Sff(str(ROOT / "assets/characters" / path))
         for name, (group, seq) in table.items():
             strip(sff, name, group, seq, clips, COOK.get(name))
+    for path, (act, table) in PARTS.items():
+        path = ROOT / "assets/characters" / path
+        sff = Sff(f"{path}.sff")
+        for name, cels in table.items():
+            compose(sff, path.parent / act, cels, clips, name,
+                    name.startswith("john"))
     (OUT / "clips.json").write_text(
         json.dumps(clips, indent=1, sort_keys=True) + "\n")
     art = Image.open(OUT / "vega_3001.png")             # a chama do Final, em azul

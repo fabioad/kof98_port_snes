@@ -114,3 +114,9 @@ PASS: Yuki Kusanagi helper art, mirror-Kyo suppression and recovery
 - `tools/test_yuki_kusanagi_headless.py` confere os dois clipes (anims
   diferentes) e que o tiro continua acertando; capturas em
   `build/yuki_sheet_kyo.png` (chama) e `build/yuki_sheet_mai.png` (Kyo).
+
+## Atualização (2026-12-28): roteiro da origem
+
+O golpe foi refeito em `tools/mugen_moves.py` (sids 89 e 109). A exceção contra
+Kyo saiu e a recuperação do MAX é de 184 ticks, a duração dos estados da
+origem. O texto acima fica como histórico; ver `GOLPES_MUGEN_2026-12-28.md`.

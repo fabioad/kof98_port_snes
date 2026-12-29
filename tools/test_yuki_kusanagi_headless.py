@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
-"""Yuki's Ai no Kusanagi: Kyo helper art, mirror-Kyo shot, recovery.
+"""Yuki's Ai no Kusanagi: runners' art, damage and recovery.
 
-The native engine has no MUGEN helper bodies, so Yuki's Kusanagi super rides
-the pooled projectile slot (sid 89) with Kyo's AIR 1903 cel as the alternate
-ProjFx clip.  These checks cover the three port-side rules:
+The runners behind Yuki ride the pooled projectile slot (sid 89), led by the
+script in tools/mugen_moves.py.  These checks cover the port-side rules:
 
-  * the Kyo sprite is drawn for ordinary opponents (OAM gains its cells);
-  * against Kyo / Kyo Nests / Kyo Ash the alternate Kyo cel would duplicate
-    the opponent, so the primary (flame) clip is drawn instead -- the shot
-    stays visible exactly as it was before the Kyo art landed;
-  * anim 3300's source 255-tick tail no longer freezes Yuki for four
-    seconds; the move returns to stand shortly after the attack.
+  * the runners are drawn, with the same clip against every opponent: the
+    source shows Kyo even when the opponent is Kyo;
+  * the shot connects;
+  * the move ends when the source states do (184 ticks), not after the
+    255-tick tail of anim 3300.
 
 Run after a PVSnesLib build:
 
@@ -78,9 +76,9 @@ def run_case(opponent):
         projectile_seen = False
         anim = 0
         recovery = None
-        for tick in range(1, 220):
+        for tick in range(1, 240):
             core.step()
-            if 44 <= tick <= 76:
+            if 44 <= tick <= 110:
                 active_cells = max(active_cells, effect_cells(core))
             if word(core, SPARKS + SPK_ANIM):
                 projectile_seen = True
@@ -91,10 +89,8 @@ def run_case(opponent):
 
         hp_after = word(core, HP2)
         assert projectile_seen, f"{opponent}: Kusanagi projectile never spawned"
-        # The super flash holds only the opponent now (arcade rule), so the
-        # move no longer spends ~47 extra ticks frozen: 123 became 76.
-        assert recovery is not None and 60 <= recovery <= 130, \
-            f"{opponent}: recovery tick {recovery} (expected ~76)"
+        assert recovery is not None and 170 <= recovery <= 200, \
+            f"{opponent}: recovery tick {recovery} (expected ~184)"
         assert hp_after < hp_before, \
             f"{opponent}: super did not connect ({hp_before}->{hp_after})"
         # Count the effect's own palette-2 OAM cells.  The old check read the
@@ -112,14 +108,11 @@ def run_case(opponent):
 
 
 def main():
-    # Ordinary opponents get the Kyo cel (alternate clip); the three Kyo
-    # fighters get the primary clip so the shot stays visible without
-    # duplicating the opponent.
-    alt_anim = run_case("mai")
+    clip = run_case("mai")
     for opponent in ("kyo", "kyonests", "kyoash"):
-        assert run_case(opponent) != alt_anim, \
-            f"{opponent}: duplicate Kyo cel drawn against Kyo"
-    print("PASS: Yuki Kusanagi Kyo art, mirror-Kyo shot and recovery")
+        assert run_case(opponent) == clip, \
+            f"{opponent}: another clip drawn against Kyo"
+    print("PASS: Yuki Kusanagi art, damage and recovery")
 
 
 if __name__ == "__main__":

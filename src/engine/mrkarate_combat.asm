@@ -1171,33 +1171,6 @@ PS_ground:
     ldy #2
 +   lda [sptr],y
     sta.w SPARKS+SPK_ANIM,x
-    ; Yuki's Kusanagi super (sid 89) draws Kyo in the alternate clip.  Against
-    ; Kyo himself that would duplicate the opponent, so fall back to the
-    ; primary clip -- the visible shot the super used to draw -- instead of
-    ; hiding it.  Hitbox, damage and guard are untouched.
-    ldy fofs
-    lda FP+F_STATE,y
-    and #$00FF.w
-    cmp #89
-    bne PS_kyo_done
-    lda FP+F_CHAR,y
-    cmp #CharYuki
-    bne PS_kyo_done
-    lda fofs
-    eor #FP2OFS.w
-    tay
-    lda FP+F_CHAR,y
-    cmp #CharKyo
-    beq PS_kyo_primary
-    cmp #CharKyonests
-    beq PS_kyo_primary
-    cmp #CharKyoash
-    bne PS_kyo_done
-PS_kyo_primary:
-    ldy #0
-    lda [sptr]
-    sta.w SPARKS+SPK_ANIM,x
-PS_kyo_done:
     ; Per-sid clip tables: Dr. Doom's borrowed shots and Rugal's Kaiser
     ; Wave.  Every clip lives in the shared ProjFx bank, so only the 16-bit
     ; anim pointer changes.  Entry flags bit0 = fire away from the caster
@@ -1222,26 +1195,6 @@ PS_kyo_done:
     bcc -
     plx
     jmp PS_doomclip_done
-PS_ClipChars:                           ; fighters with a clip per move
-    .dw CharDrdoom, drdoomProjClipTab
-    .db :drdoomProjClipTab
-    .dw CharRugal, rugalProjClipTab
-    .db :rugalProjClipTab
-    .dw CharJoe, joeProjClipTab         ; MAX Screw Upper: the orange tornado
-    .db :joeProjClipTab
-    .dw CharLeona, leonaProjClipTab
-    .db :leonaProjClipTab
-    .dw CharKrauser, krauserProjClipTab
-    .db :krauserProjClipTab
-    .dw CharGeese, geeseProjClipTab
-    .db :geeseProjClipTab
-    .dw CharMrbig, mrbigProjClipTab
-    .db :mrbigProjClipTab
-    .dw CharKasumi, kasumiProjClipTab
-    .db :kasumiProjClipTab
-    .dw CharVega, vegaProjClipTab
-    .db :vegaProjClipTab
-PS_ClipChars_End:
 PS_clip_have:
     lda.l PS_ClipChars+2,x
     sta lptr
@@ -1367,7 +1320,7 @@ PS_doomclip_fwd:
     lda.w SPARKS+SPK_ANIM,x
     cmp #ProjFxLoopStart.w
     bcc PS_oneshot
-    cmp #ProjFxSolidStart.w
+    cmp #ProjFxLoopEnd.w
     bcs PS_oneshot
     sep #$20
     .ACCU 8
@@ -1831,4 +1784,32 @@ CS_have:
     clc
     rtl
 
+.ENDS
+
+; Read by its long address: any gap of the bank will do.
+.SECTION "ProjClipChars" BANK 64 SLOT 0 FREE
+PS_ClipChars:                           ; fighters with a clip per move
+    .dw CharDrdoom, drdoomProjClipTab
+    .db :drdoomProjClipTab
+    .dw CharRugal, rugalProjClipTab
+    .db :rugalProjClipTab
+    .dw CharJoe, joeProjClipTab         ; MAX Screw Upper: the orange tornado
+    .db :joeProjClipTab
+    .dw CharLeona, leonaProjClipTab
+    .db :leonaProjClipTab
+    .dw CharKrauser, krauserProjClipTab
+    .db :krauserProjClipTab
+    .dw CharGeese, geeseProjClipTab
+    .db :geeseProjClipTab
+    .dw CharMrbig, mrbigProjClipTab
+    .db :mrbigProjClipTab
+    .dw CharKasumi, kasumiProjClipTab
+    .db :kasumiProjClipTab
+    .dw CharVega, vegaProjClipTab
+    .db :vegaProjClipTab
+    .dw CharYuki, yukiProjClipTab
+    .db :yukiProjClipTab
+    .dw CharJohn, johnProjClipTab
+    .db :johnProjClipTab
+PS_ClipChars_End:
 .ENDS

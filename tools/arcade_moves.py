@@ -59,6 +59,9 @@ PORT_COMMANDS = {
     "yashiro": {54: ("236", "A/C", "MUSEBU DAICHI"),
                 55: ("214", "A/C", "NIRAGU DAICHI"),
                 108: ("623", "B/D", "KUJIKU DAICHI")},
+    "yuki": {49: ("236", "B/D", "OTOME NO SAKEBI"),
+             51: ("624", "B/D", "KABAN BARRIER"),
+             54: ("624", "A/C", "SABAORI 2000")},
     "billy": {62: None},        # carga de energia: já é um sistema de todos
 }
 
@@ -494,6 +497,8 @@ def hit_rows(cfg, move_rows, nsid, scale):
                 r.update(guard=GUARD_ANY, low=0)
             if h.get("agarra"):             # pega quem está no chão, sem defesa
                 r.update(throw=int(not air), guard=0, gdamage=0)
+            if h.get("indef"):              # golpe comum, mas sem defesa
+                r.update(guard=0)
             if h.get("defende"):            # corrida que segura, mas é golpe
                 r.update(throw=0, guard=GUARD_ANY, gdamage=1)
             if h.get("ar") or e.get("preso") and h["vy"] < 0:
@@ -627,6 +632,8 @@ def act_rows(cfg, sid, rows, voice):
     while len(out) > 14:                    # o motor lê 16 linhas: sobra o balanço
         k = next((r for r in list(out)[::-1] if r[2] == 0), list(out)[-1])
         del out[k]
+    for t, n in c.e.get("cura", ()):        # recupera n de vida
+        out.setdefault((0x80 | t, 25, n, 0))
     for frame, op, arg, cond in rows or ():
         if op not in KEEP_OPS or op == 7 and c.som:
             continue
@@ -819,7 +826,7 @@ def commands(name, cfg, rules, cmddefs, display_defs, move_ids, shortcuts):
         print(f"{name}: sem comando: {lost}")
 
 
-HOLD = {"segurar": 1, "soltar": 2, "qualquer": 5}
+HOLD = {"segurar": 1, "soltar": 2, "qualquer": 5, "cima": 6}
 
 
 CANCELS = os.path.join(ROOT, "tools", "arcade_cancels.json")
@@ -1105,7 +1112,7 @@ def script(name, cfg, scale):
             txt = f"{lab}_k{i}:\n    .db {code[0] if code else 0},{code[-1] if code else 0}\n"
             for cmd, wait, need, dst in rows:
                 w = cmd.split()
-                op = 5 if w[0] == "qualquer" else \
+                op = HOLD[w[0]] if w[0] in ("qualquer", "cima") else \
                     HOLD[w[0]] + 2 * (w[1] in "BD") if w[0] in HOLD else \
                     cfg["_arc_codes"][cmd]
                 stock = int(w[0] not in HOLD and len(cmd.partition("+")[0]) >= 7)

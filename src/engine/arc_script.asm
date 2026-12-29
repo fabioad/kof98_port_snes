@@ -91,8 +91,8 @@
 ; no other scan accepts), then 6-byte rows, 0 ends:
 ;   .db command, ticks before it may start | $80 = only after a contact
 ;   .dw script .db first frame, stocks it costs (0 or 1)
-; Commands 1-5 are not commands: punch held, punch let go, kick held, let go,
-; any button pressed (the attack out of a dodge).
+; Commands 1-6 are not commands: punch held, punch let go, kick held, let go,
+; any button pressed (the attack out of a dodge), up held.
 
 .BASE $00
 .BANK 117 SLOT 0
@@ -1086,7 +1086,7 @@ ALN_rows:
     lda.l $C00000,x
     and #$00FF.w
     beq ALN_no
-    cmp #6.w
+    cmp #7.w
     bcc ALN_hold
     cmp.w AM_T
     beq ALN_got
@@ -1118,7 +1118,13 @@ ALN_go:
     sec
     rts
 ALN_hold:
-    cmp #5.w
+    cmp #6.w
+    bne +
+    lda FP+F_JOY,y
+    and #JOY_UP.w
+    beq ALN_next
+    bra ALN_due
++   cmp #5.w
     bne +
     lda FP+F_JOYPR,y
     and #(JOY_X|JOY_Y|JOY_A|JOY_B).w

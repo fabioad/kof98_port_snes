@@ -1,5 +1,5 @@
-"""Golpes de Geese, Krauser, Mr. Big, Kasumi e M. Bison refeitos em ticks a
-partir dos arquivos MUGEN deles (nenhum dos cinco está no arcade do KOF'98).
+"""Golpes de Geese, Krauser, Mr. Big, Kasumi, M. Bison, Yuki e John refeitos em
+ticks a partir dos arquivos MUGEN deles (nenhum está no arcade do KOF'98).
 
 Grava tools/mugen_moves.json no formato de tools/arcade_moves.json;
 arcade_moves.table() junta os dois.  `Mv.state` toca um estado do CNS e tira
@@ -24,8 +24,13 @@ FILES = {"krauser": ("Krauser-KOF98", "Krauser", "Krauser_SNES"),
          "geese": ("Geese-KOF98", "Geese", "Geese_SNES"),
          "mrbig": ("MrBig-KOF98", "Big", "Mrbig_SNES"),
          "kasumi": ("Kasumi-KOF98", "Kasumi", "Kasumi_SNES"),
-         "vega": ("Vega-KOF98", "Vega", "Vega_SNES")}
+         "vega": ("Vega-KOF98", "Vega", "Vega_SNES"),
+         "yuki": ("Yuki-CvSE", "yuki_kushinada", "Yuki_SNES"),
+         "john": ("John-KOF98", "John", "John_SNES")}
 LIFE = 200 / 104        # vida do port por ponto de dano da origem
+# A Yuki tem 1000 de vida, e os HitDef dela não têm a escala fvar(7): é o
+# fator com que build_fight normaliza os outros golpes dela.
+SCALE = {"yuki": .36}
 BIG = [-80, -140, 80, 8]        # caixa que sempre alcança o rival preso
 DM, SDM = -1000, -3000
 
@@ -74,13 +79,15 @@ class Mv(Reel):
     def __init__(self, name):
         d, a, c = FILES[name]
         base = f"assets/characters/{d}/"
-        super().__init__(air(base + a + ".air.orig"))
+        orig = os.path.join(ROOT, base + a + ".air.orig")
+        super().__init__(air(base + a + (".air.orig" if os.path.exists(orig) else ".air")))
+        self.k = SCALE.get(name, 1)
         self.cns = _cns.setdefault(name, None) or load_cns(base + c + ".cns")
         _cns[name] = self.cns
         self.vx, self.vy, self.land, self.snd, self.hit, self.hold = \
             [], [], [], [], [], []
         self.y, self.x, self.vel = 0.0, 0.0, [0.0, 0.0]
-        self.ys = {}
+        self.ys, self.xs = {}, {}
         self.fresh = 0          # acertos antes do último VarSet de var(23)
 
     # -- expressões -------------------------------------------------------
@@ -92,6 +99,9 @@ class Mv(Reel):
         s = re.sub(r"\bfvar\((\d+)\)", r"FV(\1)", s)
         s = re.sub(r"\bvar\((\d+)\)", r"V(\1)", s)
         s = re.sub(r"helper\(\d+\)", "0", s)
+        s = re.sub(r"numtarget\(\d+\)", "0", s)
+        s = re.sub(r"(\w+)(!?)=\[(-?\d+),(-?\d+)\]",
+                   lambda m: f"({'not ' * bool(m[2])}{m[3]}<={m[1]}<={m[4]})", s)
         s = re.sub(r"\(0,v\(0\)\)", "0", s, flags=re.I)
         s = re.sub(r"animelem=(\d+),([<>=!]*)(-?\d+)",
                    lambda m: f"(AET({m[1]}){m[2] if m[2] not in ('', '=') else '=='}{m[3]})", s)
@@ -129,12 +139,14 @@ class Mv(Reel):
 
     # -- um estado --------------------------------------------------------
     def state(self, n, ticks=None, atk=True, anim=None, hits=True, pose=None,
-              var=None, until=None, grav=None):
+              var=None, until=None, start=0, push=None):
         """Toca o estado; devolve o tick em que começa.
 
         ticks   duração (a animação repete); until(self) encerra antes.
         pose    {elemento: pose do rival preso}; liga os TargetBind.
-        hits    os HitDef viram acertos."""
+        hits    os HitDef viram acertos.
+        start   tick da animação em que o estado entra (sem ChangeAnim).
+        push    {tick: (x, y)} somados ao passo (BindToTarget)."""
         head, ctrls = self.cns[n]
         a = anim or int(re.match(r"\d+", head.get("anim", str(n)))[0])
         fr = self.acts[a]
@@ -142,10 +154,16 @@ class Mv(Reel):
         for f in fr:
             at.append(t)
             t += max(0, f[4])
-        ticks = ticks or t
+        ticks = ticks or t - start
         t0 = self.t
         stay = until is not None and ticks > t      # espera o chão no último quadro
-        self.play(a, t if stay else ticks, atk)
+        self.play(a, t if stay else ticks + start, atk)
+        if start:
+            for rows in (self.spr, self.box):
+                new = [r for r in rows if r[0] >= t0]
+                k = max(i for i, r in enumerate(new) if r[0] <= t0 + start)
+                rows[:] = [r for r in rows if r[0] < t0] + \
+                    [[max(t0, r[0] - start), *r[1:]] for r in new[k:]]
         self.t = t0 + ticks
         env_v = dict(var or {})
         vx, vy = (None, None)
@@ -155,7 +173,8 @@ class Mv(Reel):
         fired, bind, look = set(), None, -1
         path = []
         for k in range(ticks):
-            u = k if k < t or stay or fr[-1][4] < 0 else k % max(1, t)
+            u = k + start
+            u = u if u < t or stay or fr[-1][4] < 0 else u % max(1, t)
             env = dict(time=k, vely=now[1], posy=self.y, velx=now[0], vel=0,
                        AET=lambda e, u=u: u - at[e - 1] if e <= len(at) else -999,
                        # var(23): cada contato do golpe divide o dano do seguinte
@@ -165,9 +184,12 @@ class Mv(Reel):
                        floor=math.floor, ifelse=lambda c, x, y: x if c else y,
                        movecontact=0, movehit=0, movereversed=0, moveguarded=0,
                        numtarget=1, p2bodydistx=0, p2distx=66, anim=a, animtime=u - t,
-                       roundstate=2, ishelper=0)
+                       roundstate=2, ishelper=0, exp=math.exp, prevstateno=0,
+                       p2stateno=0, random=0, frontedgebodydist=100,
+                       backedgebodydist=130)
             el = max(i for i in range(len(at)) if at[i] <= u)
-            step, jump, ground = 0.0, 0.0, False
+            step, jump = (push or {}).get(k, (0.0, 0.0))
+            ground = False
             for ci, c in enumerate(ctrls):
                 kind = c.get("type", "").lower()
                 if kind not in ("velset", "veladd", "velmul", "posadd", "posset",
@@ -217,6 +239,7 @@ class Mv(Reel):
             self.y += now[1] + jump
             self.x += now[0] + step
             self.ys[t0 + k] = self.y
+            self.xs[t0 + k] = self.x
             if bind:
                 p = [v for e, v in sorted(pose.items()) if e <= el + 1]
                 row = [max(-127, min(127, round(bind[1]))),
@@ -261,7 +284,7 @@ class Mv(Reel):
         first = lambda k, d="0": _split(c.get(k, d))[0] or "0"
         vel = _split(c.get("ground.velocity", "0")) + ["0"]
         fall = int(c.get("fall", "0").strip() == "1")
-        h = line(max(1, round(num(first("damage")))),
+        h = line(max(1, round(num(first("damage")) * self.k)),
                  60 if fall else round(num(first("ground.hittime", "17"))) + 3,
                  round(-num(vel[0]) * 256), round(num(vel[1] or "0") * 256),
                  fall, min(20, round(num(first("pausetime", "8")))))
@@ -351,6 +374,19 @@ def arc(m, t0, t1, x, y, vx, vy, g, pose):
     for k in range(0, t1 - t0, 2):
         h = y - vy * k - g * k * (k + 1) / 2
         m.hold.append([t0 + k, round(x + vx * k), max(0, min(235, round(h))), pose])
+
+
+def stand(m, t0, t1, dx, pose):
+    """O rival fica parado onde está, a dx de quem se move, de t0 a t1."""
+    m.hold = [r for r in m.hold if not t0 <= r[0] < t1]
+    for k in range(t0, t1, 2):
+        m.hold.append([k, max(-127, min(127, round(dx - m.xs[k] + m.xs[t0]))), 0, pose])
+
+
+def combo(m, src, cost, n, t, kind="g", **kw):
+    """Golpe que, se acerta em t, passa à segunda parte ("c": defendido
+    também)."""
+    return m.done(src, cost, n=n, parts=[[0, n], [n, m.t]], arms=[[0, t, kind, 1]], **kw)
 
 
 def thrown(m, src, cost, n, t=1, **kw):
@@ -851,9 +887,284 @@ def vega(out):
                      arms=[[0, last, "g", 1]])
 
 
+def yuki(out):
+    new = lambda: Mv("yuki")
+    D = SCALE["yuki"]
+    landed = lambda s: s.y >= 0 and s.vel[1] > 0
+    UP = -2400                              # a origem lança a -18: sairia da tela
+
+    def cap(m):
+        for _t, h in m.hit:
+            h["vy"] = max(h["vy"], UP)
+
+    def pair(sid, e, weak, motion, v, label):
+        """Fraco e forte dizem o seu botão: sem isso o forte leva os dois."""
+        rows_of(out, sid, e, weak, [motion, "AC"[v], 0], label)
+
+    # Yuki-chan no Kaban no Nakami: o objeto sai em arco
+    for sid, v, src in ((48, 0, "kaban_no_nakami/A"), (55, 1, "kaban_no_nakami/C")):
+        m = new()
+        m.state(1000, hits=False)
+        ball, x, y = [], 70, 59             # vy -3, +0.4 por tick
+        for k in range(0, 24, 6):
+            vy = -3 + .4 * (k + 3)
+            ball.append([12 + k, x + (4 + 2 * v) * k, round(y), (4 + 2 * v) * 256,
+                         round(vy * 256), 14, 24 - k,
+                         128 * (k > 0)])      # 128: só se ainda voa
+            y -= vy * 6
+        e = m.done(src, 0, bola=ball)
+        pair(sid, e, 48, "236", v, "KABAN NO NAKAMI")
+
+    # Yuki-chan Vaulting Over: salta por cima do rival, sem dano
+    m = new()
+    m.state(1200, hits=False)
+    seize(m, [4, -95, 41, 2], 9)
+    n = after(m)
+    t = m.state(1210, 60, anim=1205, hits=False, until=lambda s: landed(s) and s.t,
+                push={k: (0, 0) for k in ()} | {k: (6, -11) for k in range(7, 11)})
+    u = m.state(1215, anim=1210, hits=False)
+    stand(m, t, u, 25, 31)
+    m.free(u)
+    out[50] = m.done("vaulting_over", 0, n=n, parts=[[0, n], [n, m.t]], vira=[u],
+                     passa=[t], arms=[[0, 9, "g", 1]])
+
+    # Yuki-chan Furimawasu: dois giros da mochila, quatro no forte
+    for sid, v, src in ((52, 0, "furimawasu/A"), (57, 1, "furimawasu/C")):
+        m = new()
+        m.state(1400, anim=1400 + 5 * v, var={2: v})
+        e = m.done(src, 0)
+        pair(sid, e, 52, "214", v, "FURIMAWASU")
+
+    # Hyakuretsu Terekakushi: o primeiro tapa que pega puxa o rival (1510)
+    for sid, v, src in ((53, 0, "hyakuretsu/A"), (56, 1, "hyakuretsu/C")):
+        m = new()
+        m.state(1500, 65 if v else 45, var={2: v})
+        m.hit = [[t, dict(h, vx=0, slide=0, st=60, stop=1)] for t, h in m.hit]
+        n = after(m, 1505)
+        k = len(m.hit)
+        t = m.state(1510, pose={1: 31})
+        m.hold = [[t, 20, 0, 31]]
+        m.free(t + 62)
+        for _t, h in m.hit[k:-1]:
+            h.update(vx=0, slide=0, st=60)
+        m.arm(n)
+        e = combo(m, src, 0, n, m.hit[0][0])
+        pair(sid, e, 53, "*", v, "HYAKURETSU")
+
+    # Yuki-chan no Trap: derruba, e a viga (ou o Chang) cai em cima
+    for sid, st, vy, t1, dano, src in (
+            (85, 3000, 11, 31, 150, "yuki_trap/DM"),
+            (87, 3050, 12, 42, 260, "yuki_trap/SDM")):
+        X, TOP = 74, 112                    # onde o rival cai; a tela acaba em 112
+        m = new()
+        a = m.state(st, anim=3000)
+        m.safe(0, a + 48)
+        m.hit[0][1].update(vx=0, vy=0, fall=0, slide=0, st=60)
+        n = after(m)
+        m.state(st + 5, anim=3005, hits=False)
+        arc(m, n, n + 14, 45, 4, (X - 45) / 14, -3, .45, 40)
+        m.hold.append([n + 14, X, 0, 41])
+        m.free(n + t1)
+        m.hit.append([n + t1, line(round(dano * D), 80, -64, -900, 1, 12)])
+        m.arm(n)
+        m.safe(n, n + 64)
+        go = n + t1 - round(TOP / vy)
+        out[sid] = combo(m, src, DM, n, a + 48, bola=[
+            [go, X, TOP, 0, vy * 256, 0, n + t1 - go, 0],
+            [n + t1, X, 0, 0, 0, 0, 24, 0]])
+
+    # Naku Ko wa Tsuyoi: a sequência inteira, com o último golpe para o alto
+    m = new()
+    m.state(3100)
+    m.safe(0, 54)
+    out[86] = m.done("naku_ko_wa_tsuyoi/DM", DM)
+
+    # ...MAX: só continua se o primeiro golpe pega (3160 segue a animação)
+    m = new()
+    m.state(3150, 63)
+    m.safe(0, 54)
+    for _t, h in m.hit:
+        h.update(vx=0, slide=0, st=60)
+    n = after(m, 3155)
+    m.state(3160, anim=3150, start=60)
+    m.safe(n, m.t)
+    out[88] = combo(m, "naku_ko_wa_tsuyoi/SDM", DM, n, m.hit[0][0])
+
+    # Ai no Kusanagi Dai Koushin: os corredores passam por trás dela
+    RUN = round(6.2617 * 1.3 * 256)
+    for sid, src in ((109, "ai_no_kusanagi/DM"), (89, "ai_no_kusanagi/SDM")):
+        m = new()
+        m.state(3300, 56, hits=False)
+        m.safe(0, 54)
+        t = m.state(3305, anim=3305 if sid == 109 else 3350, hits=False)
+        # MAX: Kyo vem na moto 50 ticks depois.  O rival já está no chão, onde
+        # o motor não deixa bater: os corredores levam o dano dos dois.
+        ball = [[49, -40, 0, RUN, 0, 24 if sid == 89 else 17, 40, 2]]
+        if sid == 89:
+            ball += [[104, -40, 0, 11 * 256, 0, round(110 * D), 36, 4]]
+        e = m.done(src, DM, bola=ball)
+        if sid == 109:
+            rows_of(out, sid, e, 89, ["2426", "A", 0], "AI NO KUSANAGI")
+        else:
+            out[sid] = e
+
+    # Yuki's Hamburger: come e recupera vida (14 x 10 de 1000)
+    m = new()
+    m.state(3200, hits=False)
+    m.safe(0, 38)
+    at = [58 + 4 * k for k in range(14)]
+    rows_of(out, 104, m.done("yukis_hamburger/DM", DM, cura=[[t, 2] for t in at]),
+            85, ["22", "BD", 0], "YUKI'S HAMBURGER")
+
+    # Golpes de comando
+    m = new()
+    m.state(700, 40, until=landed)
+    m.state(710, hits=False)
+    e = m.done("sliding_kick", 0, alto=1)
+    e["liga"] = {"model": 8, "label": "SLIDE KICK", "segura": ["3", "B", 0]}
+    out[58] = e
+    m = new()
+    m.state(720)
+    cap(m)
+    e = m.done("deadly_rainbow", 0)
+    e["liga"] = {"model": 6, "label": "DEADLY RAINBOW", "segura": ["3", "C", 0]}
+    out[59] = e
+    m = new()
+    m.state(730)
+    n = m.t
+    m.play(47)
+    e = m.done("mochila_no_ar", 0, n=n, ar=1, alto=1, parts=[[0, n], [n, m.t]],
+               arms=[[0, 0, "l", 1]], land=[n])
+    e["vx"], e["vy"] = [[n, 0]], []
+    e["liga"] = {"model": 24, "label": "BAG DROP", "segura": ["2", "A", 1]}
+    out[61] = e
+
+    # Arremessos: C no lugar, D por cima do rival
+    m = new()
+    m.play(210, 12, False)
+    seize(m, [1, -95, 38, 2])
+    n = after(m)
+    t = m.state(805, anim=810, pose={1: 31})
+    m.hold = [[t, 25, 0, 31]]
+    m.free(t + 11)
+    m.hit[-1][0] = t + 11
+    m.arm(n)
+    e = thrown(m, "bag_throw", 0, n)
+    e["liga"] = {"model": 6, "label": "BAG THROW", "arremesso": 0, "btn": "C"}
+    out[64] = e
+    m = new()
+    m.play(210, 12, False)
+    seize(m, [1, -95, 38, 2])
+    n = after(m)
+    t = m.state(810, 60, anim=815, until=landed)
+    u = m.state(815, anim=820)
+    stand(m, t, u, 25, 31)
+    m.hold.append([u, 25, 0, 31])
+    m.free(u + 14)
+    m.arm(n)
+    e = thrown(m, "vault_throw", 0, n, vira=[u], passa=[t])
+    e["liga"] = {"model": 6, "label": "VAULT THROW", "arremesso": 0}
+    out[60] = e
+
+    # Na origem os dois botões servem; a regra lida do .cmd ficava só com o
+    # fraco.  49, 51 e 54 não têm roteiro: PORT_COMMANDS (arcade_moves.py).
+    for sid, motion, btn, label in ((50, "623", "A/C", "VAULTING OVER"),
+                                    (85, "6426", "B/D", "YUKI TRAP"),
+                                    (86, "2626", "A/C", "NAKU KO WA TSUYOI")):
+        out[sid]["liga"] = {"cmd": [motion, btn, 0], "label": label}
+
+
+def john(out):
+    new = lambda: Mv("john")
+
+    # Mega Smash: o forte é mais rápido
+    for sid, st, vx, dano, ttl, src in ((48, 1000, 4, 14, 90, "mega_smash/A"),
+                                        (49, 1010, 7, 16, 60, "mega_smash/C")):
+        m = new()
+        m.state(st, hits=False)
+        out[sid] = m.done(src, 0, bola=[[14, 64, 76, vx * 256, 0, dano, ttl, 0]])
+
+    # Overdrive Kick: o contato leva ao 1305; o forte tem os acertos nele mesmo
+    m = new()
+    m.state(1300)
+    first = m.hit[0][0]
+    m.hit[0][1].update(vx=0, vy=0, fall=0, slide=0, st=40)
+    n = after(m)
+    k = len(m.hit)
+    m.state(1305)
+    out[54] = combo(m, "overdrive_kick/B", 0, n, first, "c")
+    m = new()
+    m.state(1310)
+    m.hit[0][1]["indef"] = 1                # não se defende
+    out[55] = m.done("overdrive_kick/D", 0)
+
+    # Mega Smasher: segurando para cima o tiro sobe
+    for sid, st, x, y, dano, src in ((85, 3000, 4, -2.5, 14, "mega_smasher/A/DM"),
+                                     (86, 3010, 17, -10, 14, "mega_smasher/C/DM")):
+        m = new()
+        m.state(st, hits=False)
+        s = 41 if sid == 85 else 42
+        n = m.t
+        tail = m.t
+        m.state(st, hits=False)
+        cut = lambda rows: [q for q in rows if q[0] < tail] + [
+            [max(tail, q[0] - s), *q[1:]] for q in rows[
+                max(i for i, q in enumerate(rows) if q[0] <= tail + s):]]
+        m.spr, m.box = cut(m.spr), cut(m.box)
+        m.vx = [q for q in m.vx if q[0] < tail]
+        m.vy = [q for q in m.vy if q[0] < tail]
+        m.snd = [q for q in m.snd if q[0] < tail]
+        m.t -= s
+        ttl = 90 if sid == 85 else 40
+        out[sid] = m.done(src, DM, n=n, parts=[[0, n], [n, m.t]],
+                          bola=[[s, 64, 80, x * 256, 0, dano, ttl, 2],
+                                [n + 1, 64, 80, x * 256, round(y * 256), dano, ttl, 2]],
+                          escuta=[[s - 2, s - 1, [["cima", 0, 0, 1]]]])
+
+    # Atomic Smash: a rajada de tiros curtos
+    m = new()
+    m.state(3100, hits=False)
+    shots = lambda at: [[t + 1, 64, 68, 7 * 256, 0, U(8), 11, 0] for t in at]
+    out[88] = m.done("atomic_smash/DM", DM, bola=shots((33, 47, 61, 75, 89)))
+    m = new()
+    m.state(3150, hits=False)
+    out[89] = m.done("atomic_smash/SDM", DM, bola=shots((33, 47, 61, 75, 89, 105)) + [
+        [142, 64, 80, 17 * 256, 0, U(17), 40, 4]])
+
+    # Golpes de comando
+    m = new()
+    m.state(300)
+    e = m.done("low_kick", 0, baixo=1)
+    e["liga"] = {"model": 8, "label": "LOW KICK", "segura": ["6", "B", 0]}
+    out[60] = e
+    m = new()
+    m.state(320)
+    n = m.t
+    m.play(47)
+    e = m.done("lily_pick", 0, n=n, ar=1, parts=[[0, n], [n, m.t]],
+               arms=[[0, 0, "l", 1]], land=[n])
+    e["vx"], e["vy"] = [[n, 0]], []
+    e["liga"] = {"model": 26, "label": "LILY PICK", "segura": ["4", "B", 1]}
+    out[61] = e
+
+    # Arremesso com D: por cima do ombro, para trás
+    m = new()
+    m.play(800, 12, False)
+    seize(m, [0, -80, 55, -1])
+    n = after(m)
+    m.x = 0.0
+    t = m.state(820, hits=False, pose={1: 31, 2: 40, 6: 41})
+    m.free(t + 47)
+    m.hit.append([t + 32, line(U(18), 60, stop=8)])
+    m.arm(n)
+    e = thrown(m, "arremesso_d", 0, n, vira=[t + 61])
+    e["liga"] = {"model": 6, "label": "SHOULDER THROW", "arremesso": 0}
+    out[62] = e
+
+
 MAX_SUPER = 120             # 90% dos SDM do KOF'98 ficam até 124 (de 200)
 BUILD = {"krauser": krauser, "geese": geese, "mrbig": mrbig, "kasumi": kasumi,
-         "vega": vega}
+         "vega": vega, "yuki": yuki, "john": john}
 
 
 def main():

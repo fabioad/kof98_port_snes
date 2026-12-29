@@ -502,7 +502,7 @@ AI_TUNING = {
 # every special except Flame Raid, and the 64 px floor meant that once he
 # walked into clinch range the CPU had only normals and the throw left.  He
 # keeps the full 16-row scan window (AI_ScanMove starts with `& $0F`) and gets
-# explicit windows so the command-grab super is used at grab range.
+# explicit windows.
 AI_MOVE_OVERRIDES = {
     "cj": {"max_rows": 14, "windows": {54: (0, 60), 55: (115, 255)}},
     "john": {
@@ -516,7 +516,7 @@ AI_MOVE_OVERRIDES = {
             56: (0, 255), 57: (0, 255),  # Flame Raid
             85: (0, 255), 86: (0, 255),  # Mega Smasher
             87: (0, 255),                # MAX Mega Smasher
-            88: (0, 45),  89: (0, 45),   # Atomic Smash command grab
+            88: (0, 255), 89: (0, 255),  # Atomic Smash: a burst of shots
         },
     },
 }
@@ -2040,6 +2040,9 @@ REFLECTORS = {
     # reflection box covers the body and the forward bubble.
     "drdoom": [(50, 0, 255, 0, -112, 72, -4),
                (57, 0, 255, 0, -112, 72, -4)],
+    # Yuki's Kaban Barrier (state 1300): the bag's box, from its second
+    # element until she puts it away.
+    "yuki": [(51, 4, 28, 16, -95, 68, -31)],
 }
 
 # Dr. Doom's per-sid projectile artwork, read by MkNativeProjSpawnFar from
@@ -8709,7 +8712,9 @@ _tweak("mai", "hitdef_override", {
 # AnimElem 8) with an unevaluable velocity expression, so no ProjTab row
 # was derived.  1300 (Kaban Barrier) is a stationary projectile whose box
 # sits 16..68 px in front of her for 15-20 ticks: model it as a body box.
-POST_CAL_PROJS.setdefault("yuki", {}).update({48: (0x0400, 14, 0x0A)})
+# The girder, Chang and Kyo are led by the script (tools/mugen_moves.py).
+POST_CAL_PROJS.setdefault("yuki", {}).update({
+    _s: (0x0400, 14, 0x0A) for _s in (48, 85, 87, 89)})
 PROJECTILE_RELEASE.setdefault("yuki", {}).update({48: 7})
 _tweak("yuki", "air_box_patch_frames", {
     1300: {i: [(16, -95, 68, -31)] for i in range(1, 7)},
@@ -8760,19 +8765,17 @@ if "john" in CHARS:
         (104, 1120, 1120),   # Flying Attack catch + 12 hits
         (105, 1201, 1201),   # Spiral Leg Bomber weak: hit state
         (106, 1220, 1220),   # Spiral Leg Bomber catch + hits
-        (107, 1305, 1305),   # Overdrive Kick multi-hit follow-up
         (108, 1111, 1102),   # Flying Attack strong (same attack clip)
         (109, 1211, 1201),   # Spiral Leg Bomber strong (same clip)
     ], [
         (117, 104, 3, 0), (108, 104, 3, 0),
         (105, 106, 3, 0), (109, 106, 3, 0),
         (58, 106, 3, 0), (59, 106, 3, 0),   # air Spiral -> same follow-up
-        (54, 107, 3, 0), (55, 107, 3, 0),   # Overdrive contact -> 1305
         # Whiff/landing exits: these states otherwise sit on their last
         # animation frame until the engine's 255-tick fallback.
         (117, 0, 0, 0), (108, 0, 0, 0),
         (105, 0, 0, 0), (109, 0, 0, 0),
-        (104, 0, 0, 0), (106, 0, 0, 0), (107, 0, 0, 0),
+        (104, 0, 0, 0), (106, 0, 0, 0),
     ])
     # 1130/1230 are John's held victim poses; map them to the generic held
     # slot so the TargetState rows in 1120/1220 survive ActTab compilation.
@@ -8826,10 +8829,6 @@ if "john" in CHARS:
         1120: [(0, 11, 0, 0)],
         1220: [(0, 11, 0, 0)],
     })
-    # 1305 is a five-contact flurry.  The source re-arms the HitDef with
-    # MoveHitReset, but each contact launched the victim out of range and
-    # only the first 8-point hit landed.  Keep the victim grounded through
-    # the re-arms; the final contact still ends in the generic knockdown.
     # The strong Spiral Leg Bomber (1211) launches at 6 px/tick, twice the
     # weak version, and overshoots the 1201 hit window at every tested
     # spacing.  Keep the 1201 trajectory so both strengths connect; the
@@ -8841,7 +8840,11 @@ if "john" in CHARS:
         1260: [(0, 5, 2, 0), (0, 15, 232, 0),
                (6, 5, 3, 0), (6, 15, 32, 0)],
     })
+    # Air C (610): the damage expression did not evaluate (2 HP), and the
+    # source arms its HitDef again on element 8.  9 of the source.
+    _tweak("john", "hit_resets", {610: [7]})
     _tweak("john", "hitdef_override", {
+        24: {"damage": 17},
         # Flying Attack / Spiral Leg Bomber open with a catch: mark the
         # victim as held so the follow-up TargetLifeAdd rows pass
         # MkThrowComboFar instead of being skipped.
@@ -8857,13 +8860,6 @@ if "john" in CHARS:
              "gvx": 0, "gvy": 0, "avx": 0, "avy": 0},
         59: {"p2state": 76, "throw": 1, "fall": 0,
              "gvx": 0, "gvy": 0, "avx": 0, "avy": 0},
-        # Overdrive Kick: the source's first HitDef launches on contact, so
-        # the 1305 flurry never reached the victim.  Keep them grounded for
-        # the multi-hit; the flurry's last contact still ends the combo.
-        54: {"fall": 0, "gvx": 0, "gvy": 0, "avx": 0, "avy": 0},
-        55: {"fall": 0, "gvx": 0, "gvy": 0, "avx": 0, "avy": 0},
-        107: {"damage": 4, "gdamage": 1, "fall": 0,
-              "gvx": 0, "gvy": 0, "avx": 0, "avy": 0},
     })
     # Flame Raid (56/57) is a floor flame.  It used to be a stationary burst
     # 64 px ahead; fire it as a travelling ground wave instead so it reaches
@@ -9105,18 +9101,6 @@ if "mrbig" in CHARS:
         [(e - 1, 3, -3, 0) for e in
          (7, 10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40, 43, 46)]
         + [(51, 4, 821, 0)])
-
-# --- Yuki: Naku Ko / MAX Naku Ko hit through every slash -------------------
-if "yuki" in CHARS:
-    POST_CAL_REACTIVATED.setdefault("yuki", []).append((119, 3155, 3155))
-    _yuk = POST_CAL_TWEAKS.setdefault("yuki", {})
-    _yuk.setdefault("extra_trans", []).append((88, 119, 0, 0))
-    _yuk.setdefault("hit_resets", {}).update({
-        3100: [7, 8, 9, 14, 15, 16, 21, 22, 23, 29, 30, 31, 35, 37],
-        3150: [10, 11],
-        3155: [15, 16, 22, 23, 32, 33, 47],
-    })
-    _yuk.setdefault("slice_damage", {}).update({86: 3, 88: 3, 119: 3})
 
 # --- Displacement: source PosAdd rows the extractor cannot anchor ----------
 # The static pass only keeps PosAdd rows gated on `AnimElem = N` or `Time = 0`;
@@ -23214,7 +23198,12 @@ def emit_newchars_inc(new_keys, msu_slices):
         free += [[84, 0xDD00, 0x0A00], [64, 0x4100, 0x0700],
                  [59, 0xA700, 0x0900], [111, 0xF300, 0x0D00],
                  [112, 0xF300, 0x0D00], [109, 0xF800, 0x0800],
-                 [85, 0xF800, 0x0800]]
+                 [85, 0xF800, 0x0800],
+                 # Gaps between fixed sections: 31 after the scale code, 82
+                 # after EndData18, 117 between the engine's far routines (the
+                 # other one, at $8400, is where the linker puts Stg6Anim0).
+                 [31, 0x9300, 0x0D00], [82, 0x3500, 0x0B00],
+                 [117, 0x1400, 0x0C00]]
     # Raw data sections need no alignment; leave a small readable map gap.
     pvs_guard = 16
     cancel_size = len(CANCEL_NORMAL_SIDS) * len(CANCEL_OPENS)
@@ -23288,10 +23277,18 @@ def emit_newchars_inc(new_keys, msu_slices):
         """Large blocks best-fit first, then the small ones window by window.
 
         The small blocks (projectile pages) are what closes the gaps, so none
-        is spent while a large one is still homeless.  They are whole 64-byte
-        multiples: large blocks of different windows trade places until the
-        room left over in each one is close to such a multiple too.
+        is spent while a large one is still homeless.  Large blocks of
+        different windows trade places until the room left over in each one is
+        close to what the common sizes of small block add up to.
         """
+        import collections
+        count = collections.Counter(v + guard for v in sz_map.values()
+                                    if v <= 4096)
+        common = [v for v, n in count.items() if n >= 20] or [64]
+        lost, reach = [0], [True]       # bytes no small block can fill
+        for n in range(1, max(s[2] for s in base) + 1):
+            reach.append(any(v <= n and reach[n - v] for v in common))
+            lost.append(0 if reach[n] else lost[-1] + 1)
         def weight(k):
             return sz_map[k] * (1 + rng.uniform(-.1, .1))
         size = {k: v + guard for k, v in sz_map.items()}
@@ -23310,11 +23307,18 @@ def emit_newchars_inc(new_keys, msu_slices):
         for _ in range(60000 if len(used) > 1 else 0):
             i, j = rng.sample(used, 2)
             m, n = rng.randrange(len(held[i])), rng.randrange(len(held[j]))
+            if len(held[i]) > 1 and rng.random() < .2:      # move, not trade
+                d = size[held[i][m]]
+                if d <= room[j] and lost[room[i] + d] + lost[room[j] - d] \
+                        < lost[room[i]] + lost[room[j]]:
+                    room[i], room[j] = room[i] + d, room[j] - d
+                    held[j].append(held[i].pop(m))
+                continue
             d = size[held[i][m]] - size[held[j][n]]
             a, b = room[i] + d, room[j] - d
             if a < 0 or b < 0:
                 continue
-            gain = room[i] % 64 + room[j] % 64 - a % 64 - b % 64
+            gain = lost[room[i]] + lost[room[j]] - lost[a] - lost[b]
             if gain > 0 or not gain and rng.random() < .1:
                 room[i], room[j] = a, b
                 held[i][m], held[j][n] = held[j][n], held[i][m]
@@ -23846,6 +23850,9 @@ PROJ_SOLID_MARK = "ProjFxSolidStart"
 PROJ_LOOP_MARK = "ProjFxLoopStart"
 
 
+PROJ_LOOP_END = "ProjFxLoopEnd"
+
+
 def clip_tag(clip):
     """Label infix of a clip: ryuProjFxAnim, ryuProjFx2Anim, ..."""
     return "" if clip == 1 else str(clip)
@@ -23951,6 +23958,7 @@ def effect_meta(proj_order, clips, art):
     16-bit pointer inside them, palettes included, is shared.
     """
     meta, loops, solids, data = [], [], [], []
+    spun = []                           # opaque and looping
     pals = {None: 0}                    # colours -> ProjFxPal number
     for k in proj_order:
         # A character may keep another fighter's primary clip (projfx_alias)
@@ -23976,10 +23984,11 @@ def effect_meta(proj_order, clips, art):
     for (k, clip), fx in clips.items():
         name = f"{k}ProjFx{clip_tag(clip)}"
         # The engine tells the clip kinds apart by address: the alternates
-        # that loop start at ProjFxLoopStart and the opaque ones at
-        # ProjFxSolidStart.
-        rec = (solids if fx["solid"] else
-               loops if clip in ARCADE_LOOP_CLIPS.get(k, ()) else meta)
+        # that loop go from ProjFxLoopStart to ProjFxLoopEnd and the opaque
+        # ones start at ProjFxSolidStart, between the two.
+        turns = clip in ARCADE_LOOP_CLIPS.get(k, ())
+        rec = ((spun if turns else solids) if fx["solid"] else
+               loops if turns else meta)
         rec.append((f"{name}Anim", f" .db {len(fx['frames'])}\n"))
         rec += [(None, f"    .dw {name}F{i}\n")
                 for i in range(len(fx["frames"]))]
@@ -24001,7 +24010,7 @@ def effect_meta(proj_order, clips, art):
             if pad:
                 data.append((None, "    .db " + ",".join(["0"] * pad) + "\n"))
     out = [*meta, *data, (PROJ_LOOP_MARK, "\n"), *loops,
-           (PROJ_SOLID_MARK, "\n"), *solids]
+           (PROJ_SOLID_MARK, "\n"), *spun, (PROJ_LOOP_END, "\n"), *solids]
     for colours, n in pals.items():
         raw = snes_pal(list(colours or PROJECTILE_PALETTE), 16)
         out.append((f"ProjFxPal{n}",
@@ -24013,8 +24022,8 @@ def effect_meta(proj_order, clips, art):
 # difference is small and a second copy of the art does not fit in the ROM.
 # None = every clip of the fighter.
 SNES_SHARED_FX = {"geese": None, "krauser": None, "mrbig": None,
-                  "kasumi": None, "vega": None, "mai": (3,), "chris": (3,),
-                  "lucky": (3,)}
+                  "kasumi": None, "vega": None, "yuki": None, "john": None,
+                  "mai": (3,), "chris": (3,), "lucky": (3,)}
 
 
 def moved_effect(fx):

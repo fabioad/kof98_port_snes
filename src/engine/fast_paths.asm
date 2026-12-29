@@ -2395,11 +2395,16 @@ DTF_key:
 
 ; Hit or moved: high-table bytes (size bits; X bit 8 is clear on a move)
 ; go to the slot's OAMHI bytes, then oamtop advances.  Y = cache base.
+; The end is always 4-entry aligned but the start is not (a shot of 6 cells
+; before the body): the count rounds up, and the first byte keeps the bits
+; the shot wrote this frame instead of the ones stored with the body.
 DTF_high:
     rep #$30
     .ACCU 16
     .INDEX 16
     lda scr4
+    clc
+    adc #3.w
     lsr a
     lsr a
     sta scr0
@@ -2416,9 +2421,25 @@ DTF_high:
     clc
     adc #OAMHI.w
     tay
+    sta scr6
+    lda.w $0000,y
+    sta scr5
     lda scr0
     dec a
     mvn $7E,$7E
+    lda oamtop
+    and #$000C.w
+    beq DTF_adv
+    lsr a
+    lsr a
+    tax
+    ldy scr6
+    sep #$20
+    .ACCU 8
+    lda.w $0000,y
+    and.l DTF_himask-1,x
+    ora scr5
+    sta.w $0000,y
 DTF_adv:
     rep #$20
     .ACCU 16
@@ -2437,6 +2458,8 @@ DTF_adv:
     .ACCU 16
     sec
     rtl
+DTF_himask:
+    .db $FC,$F0,$C0                     ; 1, 2, 3 entries before the body
 
 ; First move of a stored pose: measure its bbox once.  A8, Y = cache base,
 ; scr4 = padded count.  Any X bit 8 or Y=$F0 (parked/clipped) entry marks the
@@ -2613,6 +2636,8 @@ DSF_fits:
     mvn $7E,$7E
     ldy.w OAMC_PTR
     lda scr4
+    clc
+    adc #3.w                            ; unaligned start: see DTF_high
     lsr a
     lsr a
     beq DSF_done

@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import arcade_moves                                             # noqa: E402
 from calibration.arcade_fx import ARCADE_CLIP_SIDS, ARCADE_FX   # noqa: E402
 
-WHO = ("geese", "krauser", "mrbig", "kasumi", "vega")
+WHO = ("geese", "krauser", "mrbig", "kasumi", "vega", "yuki", "john")
 MOVES = json.loads((ROOT / "tools/mugen_moves.json").read_text())
 
 
@@ -37,7 +37,12 @@ class MugenMovesTests(unittest.TestCase):
                                  set(map(str, arcade_moves.table(who))))
 
     def test_every_move_hurts_somebody(self):
+        # Na origem o Vaulting Over (50) só salta o rival e o hambúrguer (104)
+        # só devolve vida.
+        harmless = {("yuki", 50), ("yuki", 104)}
         for who, sid, e in self.moves():
+            if (who, sid) in harmless:
+                continue
             with self.subTest(who=who, sid=sid):
                 hurt = sum(h["dano"] for _t, h in e.get("hit", ()))
                 hurt += sum(b[5] for b in e.get("bola", ()))

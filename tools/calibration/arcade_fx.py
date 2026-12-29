@@ -176,6 +176,19 @@ ARCADE_FX = {
             "cels": (0, 1, 3), "ticks": {0: 4, 1: 4, 3: 4}, "sids": (85,)},
         3: {"char": "vega", "anim": "3052", "vfold": -90,       # Final
             "cels": (0, 1, 3), "ticks": {0: 4, 1: 4, 3: 4}}},
+    # The script places these objects (`bola`), so the art is centred on them.
+    "yuki": {
+        1: {"char": "yuki", "anim": "1010", "height": 40},      # what is in the bag
+        2: {"char": "yuki", "anim": "3310", "height": 40,       # Kyo running
+            "sids": (89, 109)},
+        3: {"char": "yuki", "anim": "1110", "height": 62},      # "NO!"
+        4: {"char": "yuki", "anim": "3355", "height": 40},      # Kyo's motorcycle
+        5: {"char": "yuki", "anim": "3010", "height": 40},      # the girder
+        6: {"char": "yuki", "anim": "3060", "height": 40}},     # Chang
+    "john": {
+        1: {"char": "john", "anim": "1020", "vfold": 0},       # Mega Smash
+        3: {"char": "john", "anim": "3005", "vfold": 0},       # Mega Smasher
+        4: {"char": "john", "anim": "3105", "vfold": 0}},      # Atomic Smash
     "yamazaki": {1: {"char": "yamazaki", "anim": "091"}},
     "lucky": {1: {"char": "lucky", "anim": "098", "height": 40},
               3: {"char": "lucky", "anim": "0b5",           # Hell Bound
@@ -209,7 +222,7 @@ ARCADE_LOOP_CLIPS = {"ryo": (2,), "robert": (2,), "yuri": (2,), "takuma": (2,),
                      "linfen": (2,),
                      # Kaiser Wave and Blitz Ball, Blaster Wave, Reppuken
                      "krauser": (2, 3, 4), "mrbig": (2, 3), "geese": (3, 4),
-                     "vega": (2, 3)}
+                     "vega": (2, 3), "yuki": (2, 3, 4, 5, 6), "john": (3, 4)}
 
 # Extra clips picked by move: {fighter: {ProjTab row: clip}}.  Dr. Doom's are
 # in DOOM_PROJ_CLIPS (tools/build_fight.py), which also carries flags.
@@ -221,7 +234,9 @@ ARCADE_CLIP_SIDS = {
     "leona": {48: 3, 49: 3, 58: 4, 68: 4, 68 + 128: 5, 108: 6, 109: 6, 52: 6,
               53: 6, 54: 7, 55: 7, 85: 8, 86: 8, 87: 9, 88: 9},
     "krauser": {56: 4, 57: 4, 88: 3}, "geese": {58: 4, 65: 3},
-    "mrbig": {110: 3}, "kasumi": {56: 4, 57: 4, 87: 3}, "vega": {87: 3}}
+    "mrbig": {110: 3}, "kasumi": {56: 4, 57: 4, 87: 3}, "vega": {87: 3},
+    "yuki": {49: 3, 89 + 128: 4, 85: 5, 87: 6},
+    "john": {85: 3, 86: 3, 87: 3, 88: 4, 89: 4, 89 + 128: 3}}
 
 # Hit sparks, one 16-cell page each (SPARK_ANIMS order).  ``cels`` lists
 # (source cel, ticks); a cel needs two ticks to be drawn at all.

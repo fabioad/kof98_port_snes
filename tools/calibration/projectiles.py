@@ -229,23 +229,6 @@ PROJECTILE_ALT_EFFECTS = {
         "sids": (56, 57),
         "release": 6,
     },
-    # Yuki's Ai no Kusanagi (source state 3350) calls the Kyo helper
-    # (state 3355, AIR 1903 / SFF group 2001).  The native engine keeps the
-    # projectile hitbox but has no helper bodies, so draw Kyo as the
-    # alternate ProjFx clip for sid 89.  The primary clip stays the flame
-    # used by sid 88 (Naku Ko).  Squeeze the 63x82 source cel to 63x64 so
-    # the Kyo frame fits the 16-cell effect page at native width; the alt
-    # clip is one-shot, so a 255-tick frame holds the sprite until the shot
-    # hits or reaches its TTL (two source frames would need more unique
-    # tiles and force a downscale to 24x32).
-    "yuki": {
-        "action": 1903,
-        "frames": ((1, 255),),
-        "sids": (89,),
-        "release": 2,
-        "squeeze_w": 64,
-        "squeeze_h": 64,
-    },
     # Athena's Shining Crystal Bit projectile is the helper body (AIR 7700)
     # while the source Projectile controller points at the invisible 7701
     # hitbox.  Compile the grey orb for sid 87 so the finger-point pose
@@ -316,7 +299,7 @@ PROJECTILE_SOLID_CLIPS = {
     "jason": (1,),      # gunshot
     "lucia": (1,),      # gunshot
     "cj": (1, 2),       # gunshot, homie with the bat
-    "yuki": (2,),       # Kyo's body (Ai no Kusanagi)
+    "yuki": (1, 2, 4, 5, 6),    # the bag, Kyo, his motorcycle, the girder, Chang
     "rugal": (2,),      # the running figure of SFF group 1700
 }
 
@@ -476,7 +459,10 @@ PROJECTILE_X_OFFSET = {
     # Code 8 (64/8) forces 12-tick lifetime; use code 7 (56px) as closest
     # travelling-projectile-safe value. Flame Raid (56/57) is a floor wave
     # with code 4 (32px).
-    "john": {48: 56, 49: 56, 56: 32, 57: 32, 85: 56, 86: 56, 87: 56},
+    # Code 7 also makes the shot tall (bit0): the Atomic Smash bullets (88/89)
+    # fly at 68 and 80 px, over the 36 px window of an ordinary shot.
+    "john": {48: 56, 49: 56, 56: 32, 57: 32, 85: 56, 86: 56, 87: 56,
+             88: 56, 89: 56},
     # Raising Storm erupts in front of Geese's hands, like Terry's geyser.
     "geese": {85: 48, 86: 48, 87: 48},
     # Dr. Doom's strong Photon Shot (Terry's Power Geyser clip, sids 56/59)

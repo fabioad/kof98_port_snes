@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Golpes de Krauser, Geese, Mr. Big, Kasumi e M. Bison na ROM (tools/mugen_moves.py).
+"""Golpes de Krauser, Geese, Mr. Big, Kasumi, M. Bison, Yuki e John na ROM
+(tools/mugen_moves.py).
 
 Cada comando é feito no controle, a 30 px (e a 110 px quando o golpe viaja).
 Confere acertos, dano e se há ou não projétil.
@@ -51,6 +52,22 @@ CASES = {
              54: (BOTH, 1, 28, 28, False), 85: (BOTH, 5, 60, 70, True),
              86: (BOTH, 6, 50, 75, False), 87: (BOTH, 6, 95, 100, True),
              88: (BOTH, 7, 90, 120, False)},
+    # O arremesso do 48 e do 55 nasce à frente de quem está colado, como na
+    # origem.  53 e 56 contam o normal que abre a sequência de botões.
+    "yuki": {48: ((90,), 1, 14, 14, None), 52: (BOTH, 1, 8, 20, False),
+             53: (NEAR, 13, 40, 48, False), 56: (NEAR, 13, 50, 60, False),
+             57: (NEAR, 3, 20, 32, False), 58: (NEAR, 1, 13, 13, False),
+             59: (NEAR, 1, 13, 13, False), 64: (NEAR, 2, 30, 35, False),
+             60: (NEAR, 2, 30, 35, False), 85: (NEAR, 2, 80, 92, True),
+             86: (NEAR, 10, 60, 90, False), 87: (NEAR, 2, 115, 124, True),
+             88: (NEAR, 14, 74, 115, False), 89: (BOTH, 5, 115, 124, True),
+             109: (BOTH, 5, 80, 90, True)},
+    "john": {48: (BOTH, 1, 14, 14, None), 49: (BOTH, 1, 16, 16, None),
+             54: (NEAR, 6, 40, 52, False), 55: (NEAR, 6, 40, 52, False),
+             60: (NEAR, 1, 19, 19, False), 62: (NEAR, 2, 33, 38, False),
+             85: (BOTH, 5, 70, 70, True), 86: (BOTH, 5, 70, 70, True),
+             87: (BOTH, 5, 95, 95, True), 88: (BOTH, 5, 75, 75, None),
+             89: (BOTH, 7, 115, 124, None)},
 }
 
 

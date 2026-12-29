@@ -108,14 +108,14 @@ class AiProfileTests(unittest.TestCase):
         # John has ten ground specials + five supers.  The generic eight-row
         # cap dropped everything except Flame Raid, and the projectile floor
         # kept his supers out of clinch range.  The override keeps the whole
-        # ground kit and gives the command grab a close-range window.
+        # ground kit.
         override = bf.AI_MOVE_OVERRIDES["john"]
         self.assertEqual(16, override["max_rows"])   # AI_ScanMove uses &$0F
         self.assertEqual({58, 59}, override["exclude"])
         ground = set(range(48, 58)) | set(range(85, 90))
         self.assertTrue(ground <= set(override["windows"]))
-        self.assertEqual((0, 45), override["windows"][88])
-        self.assertEqual((0, 45), override["windows"][89])
+        self.assertEqual((0, 255), override["windows"][88])
+        self.assertEqual((0, 255), override["windows"][89])
 
         rules = [{"state": sid, "motion": "QCF_X", "dist": 0}
                  for sid in sorted(ground | {74})]
@@ -127,7 +127,7 @@ class AiProfileTests(unittest.TestCase):
         self.assertEqual(255, spec)              # 128 + 8 * 16, capped
         self.assertEqual(184, super_rate)        # five super rows
         by_sid = {row[0]: row for row in rows}
-        self.assertEqual((0, 45), (by_sid[88][1], by_sid[88][2]))
+        self.assertEqual((0, 255), (by_sid[88][1], by_sid[88][2]))
         self.assertEqual((0, 255), (by_sid[85][1], by_sid[85][2]))
 
 
