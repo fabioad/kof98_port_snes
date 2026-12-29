@@ -42,7 +42,8 @@ def verify_cards(core, mode, output):
         size = 4 if fmt == 1 else 2
         pixels = b"".join(raw[y * pitch:y * pitch + w * size] for y in range(h))
         colors = {pixels[i:i + size] for i in range(0, len(pixels), size)}
-        minimum = 8 if state == 10 or 6 <= screen <= 20 else 16
+        # 21 is the PRODUCED BY SNK card: the arcade art has 11 colors.
+        minimum = 8 if state == 10 or 6 <= screen <= 21 else 16
         assert len(colors) > minimum, (
             f"{mode} card {screen}: only {len(colors)} colors (black/flat frame)")
         digest = hashlib.sha256(pixels).digest()

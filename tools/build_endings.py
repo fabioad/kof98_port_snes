@@ -27,7 +27,11 @@ FRAMES = [
     "endinng_001/frame_001010.png",
     "endinng_001/frame_001529.png",
     "ending_002/frame_001603.png",
-    "ending_002/frame_003446.png",
+    # PRODUCED BY SNK: the arcade card itself (kof98.zip in MAME), its 128
+    # pixels centred 1:1 in 256x224 -- the video frame (frame_003446.png) had
+    # to be squeezed from 320 and came out blurred.  survival_ending/12.png,
+    # cj_ending/end21.png and jason_lucia_ending/04.png are copies.
+    "ending_002/produced_by_snk.png",
     "ending_002/frame_004162.png",
 ]
 
