@@ -744,6 +744,27 @@ FSR_have:
 +   clc
     rts
 
+; SprPrepOne at the arcade size, for a fighter of COMPACT_METAS (build_fight.py):
+; lptr = its packed record, cptr = its descriptor (MetaBankX).  Out as
+; FscPrepFar.  X16.
+FscPackFar:
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    lda.w FSC_ON
+    and #$00FF.w
+    bne FPK_out
+    ldy #CH_MBANK.w
+    lda [cptr],y
+    sep #$20
+    .ACCU 8
+    sta lptr+2
+    rep #$20
+    .ACCU 16
+    bra FPR_record
+FPK_out:
+    rtl
+
 ; SprPrepOne under SNES.  fofs = fighter, X = data fighter, scr6 = sprite id.
 ; Expands the pose's compact record into the WRAM buffer that goes with the
 ; hidden tile page.  Out: C=1, scr6 = lptr = that metasprite (bank $7F).
@@ -767,6 +788,7 @@ FscPrepFar:
     tay
     lda [lptr],y
     sta lptr                            ; -> compact record
+FPR_record:
     ldx fofs
     lda FP+F_TILEPG,x
     and #$00FF.w
@@ -804,6 +826,7 @@ FPR_expand:
     rtl
 
 ; Compact record at lptr -> engine metasprite at $7F:scr6.
+;   ($80, then a whole engine metasprite: a pose whose cells share tiles)
 ;   +0 16x16 cells  +1 8x8 cells  +2.w first tile  +4 tiles  +5 x0  +6 y0
 ;   then one byte per 16x16 cell (cy<<4 | cx, in 16 px), then one per 8x8
 ;   cell (hx | hy<<4, in 8 px).  Tile numbers are implied by the order.
@@ -820,7 +843,10 @@ FscExpand:
     stz.w OAMC2
 +   ldx scr6
     lda [lptr]
-    sta scr0                            ; 16x16 count | 8x8 count << 8
+    bit #$0080.w
+    beq +
+    jmp FXE_raw
++   sta scr0                            ; 16x16 count | 8x8 count << 8
     ldy #2
     lda [lptr],y
     sta.l $7F0001,x                     ; first tile
@@ -984,6 +1010,45 @@ FXE_wide:                               ; same cells, explicit hx, hy bytes
 FXE_done:
     rep #$20
     .ACCU 16
+    rts
+FXE_raw:
+    ldy #1                              ; cells, first tile, CHR bytes, box
+-   lda [lptr],y
+    sta.l $7F0000,x
+    inx
+    inx
+    iny
+    iny
+    cpy #9.w
+    bcc -
+    ldx scr6
+    lda.l $7F0000,x
+    and #$00FF.w
+    sta scr0
+    lda lptr                            ; see above: the box makes room for
+    sta.l $7F0005,x                     ;   the record's address
+    lda lptr+2
+    and #$00FF.w
+    sta.l $7F0007,x
+    ldy #10
+    lda scr0
+    beq FXR_done
+FXR_cell:
+    lda [lptr],y
+    sta.l $7F0009,x
+    iny
+    iny
+    lda [lptr],y
+    sta.l $7F000B,x
+    iny
+    iny
+    inx
+    inx
+    inx
+    inx
+    dec scr0
+    bne FXR_cell
+FXR_done:
     rts
 
 ; SprPrepOne: X = data fighter.  Under SNES replace the CHR source it just

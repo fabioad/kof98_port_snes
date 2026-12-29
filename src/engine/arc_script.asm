@@ -6,7 +6,8 @@
 ; small script next to its animation: when the body changes speed, when it
 ; lands, which HitDef line the next contact uses, and where the move goes
 ; after a contact or a landing.  Scripts are emitted by tools/arcade_moves.py
-; into gen_fight/arc_script_tabs.inc, all in ROM bank 0 ($C0).
+; into gen_fight/arc_script_tabs.inc: ROM bank 0 ($C0) from AM_SPLIT up and,
+; for what does not fit there, bank 117 ($75) below it.  AmRd0-AmRdB read either.
 ;
 ; Script: `.db wait, op, args`; wait = ticks since the previous event, $FF ends
 ; it.  Speeds are arcade pixels (8.8) and shrink with FIGHTER SCALE = SNES.
@@ -107,11 +108,19 @@ AmScale:
     lda.w FSC_ON
     and #$00FF.w
     beq +
+    lda.w AP_T1                           ; ArcMul works in these two, and the
+    pha                                   ;   callers keep a slot in them
+    lda.w AP_T2
+    pha
     lda #224.w
     sta.w AP_M
-    pla
+    lda 5,s
     jsl ArcMulFar
-    rts
+    sta 5,s
+    pla
+    sta.w AP_T2
+    pla
+    sta.w AP_T1
 +   pla
     rts
 
@@ -237,7 +246,7 @@ ArcScriptEnterFar:
     lda.l ArcScriptDir,x
     beq ASE_out
     tax
--   lda.l $C00000,x                       ; .db sid .dw script .db meter, 0 ends
+-   jsr AmRd0                            ; .db sid .dw script .db meter, 0 ends
     and #$00FF.w
     beq ASE_out
     cmp.w AM_T
@@ -247,10 +256,10 @@ ArcScriptEnterFar:
     inx
     inx
     bra -
-+   lda.l $C00003,x
++   jsr AmRd3
     and #$00FF.w
     sta.w AM_GAIN,y
-    lda.l $C00001,x
+    jsr AmRd1
     tax
     lda FP+F_Y,y
     bne +
@@ -263,11 +272,41 @@ ASE_out:
     plp
     jml CloseNormalEnterFar
 
+; A = word n of the event at X, in the bank its address tells.  Keeps X/Y; Z and
+; N are those of A.  Any accumulator size.
+.DEFINE AM_SPLIT    $2180
+.MACRO AMRD ARGS _n
+    cpx #AM_SPLIT.w
+    bcc +
+    lda.l $C00000+_n,x
+    rts
++   lda.l $750000+_n,x
+    rts
+.ENDM
+AmRd0:
+    AMRD 0
+AmRd1:
+    AMRD 1
+AmRd2:
+    AMRD 2
+AmRd3:
+    AMRD 3
+AmRd4:
+    AMRD 4
+AmRd5:
+    AMRD 5
+AmRd7:
+    AMRD 7
+AmRd9:
+    AMRD 9
+AmRdB:
+    AMRD 11
+
 ; X = script, Y = fighter: run every event due now, then store the wait.
 AmFetch:
     .ACCU 16
     .INDEX 16
-    lda.l $C00000,x
+    jsr AmRd0
     and #$00FF.w
     beq AMF_run
     cmp #$0080.w
@@ -293,11 +332,11 @@ AMF_end:
     sta.w AM_PTR,y
     rts
 AMF_run:
-    lda.l $C00000,x
+    jsr AmRd0
     and #$00FF.w
     cmp #$0080.w
     bcs +
-    lda.l $C00001,x
+    jsr AmRd1
     and #$00FF.w
     asl a
     phx                                   ; every op pulls it back
@@ -321,7 +360,7 @@ AmOps:
 
 AmoGoto:                                  ; the rest is shared with another part
     plx
-    lda.l $C00002,x
+    jsr AmRd2
     tax
     jmp AmFetch
 AmoTech:                                  ; as long as the C throw allows
@@ -345,7 +384,7 @@ AmoNone:                                  ; long wait: nothing happens
 
 AmoVx:
     plx
-    lda.l $C00002,x
+    jsr AmRd2
     beq ++
 AVX_go:
     pha
@@ -376,10 +415,10 @@ AVX_go:
 
 AmoVy:
     plx
-    lda.l $C00002,x
+    jsr AmRd2
     jsr AmScale
     sta FP+F_VY,y
-    lda.l $C00004,x
+    jsr AmRd4
     jsr AmScale
     sta.w AP_GRAV,y
     cmp #1.w                              ; no gravity: straight line
@@ -420,7 +459,7 @@ AmFloor:
 
 AmoHit:
     plx
-    lda.l $C00002,x
+    jsr AmRd2
     and #$00FF.w
     sta.w AM_LINE,y
     lda FP+F_HITDONE,y
@@ -442,26 +481,26 @@ AmoHit:
 
 AmoContact:
     plx
-    lda.l $C00002,x
+    jsr AmRd2
     sta.w AM_CPTR,y
-    lda.l $C00004,x
+    jsr AmRd4
     and #$00FF.w
     sta.w AM_CFR,y
     bra AmSkip5
 AmoCatch:
     plx
-    lda.l $C00002,x
+    jsr AmRd2
     sta.w AM_CPTR,y
-    lda.l $C00004,x
+    jsr AmRd4
     ora #$8000.w
     and #$80FF.w
     sta.w AM_CFR,y
     bra AmSkip5
 AmoLandTo:
     plx
-    lda.l $C00002,x
+    jsr AmRd2
     sta.w AM_LPTR,y
-    lda.l $C00004,x
+    jsr AmRd4
     and #$00FF.w
     sta.w AM_LFR,y
 AmSkip5:
@@ -474,7 +513,7 @@ AmSkip5:
 
 AmoListen:
     plx
-    lda.l $C00002,x
+    jsr AmRd2
     sta.w AM_KPTR,y
     lda #0.w
     sta.w AM_KT,y
@@ -487,11 +526,11 @@ AmoListen:
 
 AmoHold:
     plx
-    lda.l $C00002,x
+    jsr AmRd2
     sta.w AM_HPOS,y
     lda #1.w
     sta.w AM_HON,y
-    lda.l $C00004,x
+    jsr AmRd4
     and #$00FF.w
     sta.w AM_HPOSE,y
     inx
@@ -510,10 +549,10 @@ AmoFromN:
     plx
     bra AmSkip5
 +   plx                                   ; the version that a hit normal gives
-    lda.l $C00004,x
+    jsr AmRd4
     and #$00FF.w
     pha
-    lda.l $C00002,x
+    jsr AmRd2
     tax
     pla
     jsr AmGoFrame
@@ -521,7 +560,7 @@ AmoFromN:
 
 AmoMul:
     plx
-    lda.l $C00002,x
+    jsr AmRd2
     and #$00FF.w
     sta.w AM_GMUL,y
     inx
@@ -837,6 +876,7 @@ AHD_lost:
     sta FP+F_SLIDE,x
     lda #10.w
     sta FP+F_HTIMER,x
+AmHPose:                                  ; X = rival, Y = us, both kept
     lda.w AM_HPOSE,y
     beq AHD_ok
     phy
@@ -863,6 +903,35 @@ AHD_lost:
     sty fofs
 AHD_ok:
     rts
+
+; Hit-stop freezes the scripts too: a rival held in the air or on the floor
+; would stand up in the hit pose until it ends.
+AmHPoseFar:
+    php
+    rep #$30
+    .ACCU 16
+    .INDEX 16
+    ldy #0.w
+    jsr AHF_one
+    ldy #FP2OFS.w
+    jsr AHF_one
+    plp
+    rtl
+AHF_one:
+    lda.w AM_HON,y
+    cmp #1.w
+    bne AHD_ok
+    lda.w AM_HPOSE,y
+    cmp #40.w
+    bcc AHD_ok
+    tya
+    eor #FP2OFS.w
+    tax
+    lda FP+F_STATE,x
+    and #$00FF.w
+    cmp #S_HIT.w
+    bne AHD_ok
+    bra AmHPose
 
 ; A stun this long (Iori's Ya Sakazuki) binds: the life drips away until it
 ; ends or another blow lands; pressing buttons shortens it.  Y = fighter, kept.
@@ -1039,7 +1108,7 @@ ALN_new:
     beq ALN_pad
     lda.w AM_KPTR,y                       ; ...but holds no button
     tax
-    lda.l $C00000,x
+    jsr AmRd0
     beq ALN_none
     lda FP+F_HITDONE,y
     and #$00FF.w
@@ -1060,7 +1129,7 @@ ALN_none:
 ALN_pad:
     lda.w AM_KPTR,y
     tax
-    lda.l $C00000,x                       ; lo, hi
+    jsr AmRd0                            ; lo, hi
     beq ALN_rows
     sep #$20
     .ACCU 8
@@ -1083,7 +1152,7 @@ ALN_rows:
     tax
 -   inx
     inx
-    lda.l $C00000,x
+    jsr AmRd0
     and #$00FF.w
     beq ALN_no
     cmp #7.w
@@ -1104,17 +1173,17 @@ ALN_asked:                                ; A = row
     jsr AmDue
     bcc ALN_no
 ALN_go:
-    lda.l $C00005,x                       ; a super follow-up spends a stock
+    jsr AmRd5                            ; a super follow-up spends a stock
     and #$00FF.w
     beq +
     lda FP+F_POWER,y
     sec
     sbc #1000.w
     sta FP+F_POWER,y
-+   lda.l $C00004,x
++   jsr AmRd4
     and #$00FF.w
     sta.w AM_T
-    lda.l $C00002,x
+    jsr AmRd2
     sec
     rts
 ALN_hold:
@@ -1137,9 +1206,9 @@ ALN_hold:
     plx
     and FP+F_JOY,y
     beq +
-    lda.l $C00000,x                       ; held: 1 and 3
+    jsr AmRd0                            ; held: 1 and 3
     bra ++
-+   lda.l $C00000,x                       ; let go: 2 and 4
++   jsr AmRd0                            ; let go: 2 and 4
     inc a
 ++  lsr a
     bcc ALN_next
@@ -1155,7 +1224,7 @@ ALN_masks:
 
 ; Row X may start: enough ticks, and a contact if it asks for one.
 AmDue:
-    lda.l $C00001,x
+    jsr AmRd1
     and #$00FF.w
     sta.w AP_T1
     bit #$0080.w
@@ -1163,7 +1232,7 @@ AmDue:
     lda FP+F_HITDONE,y
     and #$00FF.w
     beq ALN_no
-+   lda.l $C00005,x
++   jsr AmRd5
     and #$00FF.w
     beq +
     lda FP+F_POWER,y
@@ -1615,7 +1684,7 @@ ARSH_use:
 
 AmoPower:
     plx
-    lda.l $C00002,x
+    jsr AmRd2
     and #$00FF.w
     sta.w AM_SHD,y
     inx
@@ -1633,7 +1702,7 @@ AmoVx0:
     jmp AmFetch
 AmoVxB:
     plx
-    lda.l $C00002,x
+    jsr AmRd2
     dex                                   ; AmoVx skips four bytes, not three
     and #$00FF.w
     xba
@@ -1647,7 +1716,7 @@ AmoVxB:
 
 AmoFlash:
     plx
-    lda.l $C00002,x
+    jsr AmRd2
     and #$00FF.w
     pha
     phx
@@ -1674,12 +1743,12 @@ AmoFlash:
 
 AmoRev:
     plx
-    lda.l $C00002,x
+    jsr AmRd2
     and #$00FF.w
     sta.w AM_RMASK,y
-    lda.l $C00003,x
+    jsr AmRd3
     sta.w AM_RPTR,y
-    lda.l $C00005,x
+    jsr AmRd5
     and #$00FF.w
     sta.w AM_RFR,y
     inx
@@ -1688,7 +1757,7 @@ AmoRev:
 ; The rival whose blow was caught stays open for so many ticks.
 AmoDaze:
     plx
-    lda.l $C00002,x
+    jsr AmRd2
     and #$00FF.w
     pha
     phx
@@ -1759,12 +1828,12 @@ AmoPut:
     bcs APU_have
     plx
     phx
-    lda.l $C00003,x                       ; flags bit7: only if it still flies
+    jsr AmRd3                            ; flags bit7: only if it still flies
     bpl APU_new
     plx
     jmp APU_next
 APU_new:
-    lda.l $C00004,x                       ; mode bit2: the move's second clip
+    jsr AmRd4                            ; mode bit2: the move's second clip
     and #$0004.w
     beq +
     lda #$0080.w
@@ -1783,14 +1852,14 @@ APU_have:
     stx.w AP_T1
     plx
     phx
-    lda.l $C00004,x                       ; mode bit3: it flies on as it is, only
+    jsr AmRd4                            ; mode bit3: it flies on as it is, only
     and #$0008.w                          ;   its damage and its end change
     beq +
     sep #$20
     .ACCU 8
-    lda.l $C00003,x
+    jsr AmRd3
     xba
-    lda.l $C00002,x
+    jsr AmRd2
     ldx.w AP_T1
     sta.w SPARKS+SPK_AY,x
     xba
@@ -1800,7 +1869,7 @@ APU_have:
     plx
     jmp APU_next
 +
-    lda.l $C00005,x                       ; x, forward +
+    jsr AmRd5                            ; x, forward +
     jsr AmPx
     jsr AmFace
     sta.w AP_T2
@@ -1813,7 +1882,7 @@ APU_have:
     sta.w SPARKS,x
     plx
     phx
-    lda.l $C00007,x                       ; height over the feet
+    jsr AmRd7                            ; height over the feet
     jsr AmScale
     asl a
     asl a
@@ -1832,14 +1901,14 @@ APU_have:
     sta.w SPARKS+2,x
     plx
     phx
-    lda.l $C00009,x
+    jsr AmRd9
     jsr AmScale
     jsr AmFace
     ldx.w AP_T1
     sta.w SPARKS+SPK_VX,x
     plx
     phx
-    lda.l $C0000B,x
+    jsr AmRdB
     jsr AmScale
     ldx.w AP_T1
     sta.w SPARKS+SPK_VY,x
@@ -1847,14 +1916,14 @@ APU_have:
     phx
     sep #$20
     .ACCU 8
-    lda.l $C00002,x
+    jsr AmRd2
     ldx.w AP_T1
     sta.w SPARKS+SPK_AY,x
     plx
     phx
-    lda.l $C00003,x
+    jsr AmRd3
     pha
-    lda.l $C00004,x                       ; bit0 = falls, bit1 = five contacts
+    jsr AmRd4                            ; bit0 = falls, bit1 = five contacts
     ldx.w AP_T1
     lsr a
     pha
@@ -1883,7 +1952,7 @@ APU_have:
     rep #$20
     .ACCU 16
     plx
-    lda.l $C00004,x                       ; bit4: only drawn, on the body
+    jsr AmRd4                            ; bit4: only drawn, on the body
     and #$0010.w
     beq APU_next
     phx
@@ -1928,7 +1997,7 @@ AmFace:                                   ; mirrored when Y faces left
 ; back where he was.  The camera may have moved in between.
 AmoHome:
     plx
-    lda.l $C00002,x
+    jsr AmRd2
     and #$00FF.w
     bne AHM_back
     lda FP+F_X,y

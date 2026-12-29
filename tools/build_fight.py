@@ -31,6 +31,7 @@ import arcade_combat
 import arcade_fx
 import arcade_moves
 import arcade_sounds
+import cel_fit
 import close_normals
 import fighter_scale
 import input_motions
@@ -1999,11 +2000,8 @@ PROJECTILE_EXCLUDE = {
     # the melee super.
     "mrbig": (48, 49, 52, 85, 86),
     # Eiji: keep the super shot (85/86); special_52/53 are teleport/dash
-    # follow-ups.  108 (1600 Mukuro Nui) is compiled as a travelling shot
-    # because the source spawns helper 1610 with the real Projectile, but the
-    # port reuses the 3100 sword clip on that slot, so the shot plus the
-    # slice hit the victim twice (14 + 25).  Keep the melee slice only.
-    "eiji": (52, 53, 108),
+    # follow-ups.
+    "eiji": (52, 53),
     # Geese: 53 (state 1210) is the HCB+P dash whose follow-up HitDef was
     # inferred as a travelling shot; the move itself is melee.  The air
     # Shippuu Ken (58/state 1100) is a real helper projectile (1103) and must
@@ -2025,6 +2023,12 @@ PROJECTILE_EXCLUDE = {
     "mrkarate": (52, 53),
 }
 
+# Fighters whose arcade-size metasprites are stored as compact records
+# (fighter_scale.pack): a third of the ROM, expanded in WRAM when a pose is
+# prepared, as the reduced set already does.
+COMPACT_METAS = {"duckking", "eiji"}
+
+
 REFLECTORS = {
     # Athena's ground Reflective Shields (states 1040/1050): the source
     # HitOverride helper sits at +30,-75 and lives for the whole state.
@@ -2043,6 +2047,8 @@ REFLECTORS = {
     # Yuki's Kaban Barrier (state 1300): the bag's box, from its second
     # element until she puts it away.
     "yuki": [(51, 4, 28, 16, -95, 68, -31)],
+    # Eiji's Ryuuei Jin (state 1201): while he holds the pose.
+    "eiji": [(50, 11, 32, 8, -72, 71, -33), (51, 11, 52, 8, -72, 71, -33)],
 }
 
 # Dr. Doom's per-sid projectile artwork, read by MkNativeProjSpawnFar from
@@ -5225,59 +5231,18 @@ if "mrbig" in CHARS:
     }
 
 if "eiji" in CHARS:
+    # Every one of these is a script (tools/mugen_moves.py), command included.
     POST_CAL_REACTIVATED.setdefault("eiji", []).extend([
         (107, 1000, 1000),     # Kikouhou
-        (108, 1600, 3100),     # Mukuro Nui (reuse the sword clip)
-        (109, 3100, 3100),     # Zantetsu Tourouken weak
-        (110, 3120, 3100),     # MAX Zantetsu
+        (108, 1600, 1600),     # Mukuro Nui, in the air
+        (109, 3100, 3100),     # Zantetsu Tourouken
+        (110, 3120, 3100),     # MAX Zantetsu Tourouken
         (111, 3200, 3200),     # Yamikari
     ])
-    PROJECTILE_RELEASE.setdefault("eiji", {}).update({107: 0})
+    # The script places the shots (`bola`) and gives their damage.
+    PROJECTILE_RELEASE.setdefault("eiji", {}).update({107: 5, 108: 2})
     POST_CAL_PROJS.setdefault("eiji", {}).update({
-        # 1000 Kikouhou: the source's ifelse(var(6),25,20) never parses, so
-        # the row kept the 14 placeholder.  Weak x2 (damage_scale) = 40; the
-        # strong button shares this row.
-        107: (0x0500, 40, 0x0A),
-        # 3000/3010/3020 land in the engine's five-contact super sequence,
-        # so the ProjTab byte is the damage per contact.  Source totals are
-        # 38 / 48 / 2x40, doubled by damage_scale: 75 / 95 / 160.
-        85: (0x0400, 15, 0x0A),     # Zantetsuha weak
-        86: (0x0400, 19, 0x0A),     # Zantetsuha strong
-        87: (0x1100, 32, 0x0A),     # MAX Zantetsuha (two 40-damage waves)
-    })
-    _eiji = POST_CAL_TWEAKS.setdefault("eiji", {})
-    _eiji.setdefault("slice_damage", {}).update({
-        # Source totals x damage_scale 2: Kikouhou 20, Mukuro Nui 11 (the
-        # port maps it to a ground sword slice), 3105 25, 3126 38, 3200 17x4.
-        107: 40, 108: 22, 109: 50, 110: 76, 111: 136})
-    _eiji.setdefault("hitdef_override", {}).update({
-        108: {"active": 7, "damage": 22, "gdamage": 2, "fall": 1},
-        111: {"active": 1, "damage": 136, "gdamage": 2, "p2state": 0xFF,
-              "fall": 1, "throw": 0, "gvx": 0, "gvy": 0},
-    })
-    _eiji.setdefault("cmd_extra", []).extend([
-        {"name": "KIKOUHOU", "label": "KIKOUHOU",
-         "state": 1000, "posture": 3, "time": 26,
-         "elems": [(2, 0), (6, 0), (4, 0), (2, 0), (6, 0), (4, 0), (0, 1)]},
-        {"name": "MUKURO_W", "label": "MUKURO NUI",
-         "state": 1600, "posture": 3, "time": 22,
-         "elems": [(4, 0), (2, 0), (6, 0), (0, 4)]},
-        {"name": "MUKURO_S", "label": "MUKURO NUI S",
-         "state": 1600, "posture": 3, "time": 22,
-         "elems": [(4, 0), (2, 0), (6, 0), (0, 8)]},
-        {"name": "ZANTETSU_W", "label": "ZANTETSU TOUROUKEN",
-         "state": 3100, "posture": 3, "time": 30,
-         "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0), (0, 1)]},
-        {"name": "ZANTETSU_MAX", "label": "MAX ZANTETSU",
-         "state": 3120, "posture": 3, "time": 30,
-         "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0), (0, 3)]},
-        {"name": "YAMIKARI_W", "label": "YAMIKARI",
-         "state": 3200, "posture": 3, "time": 30,
-         "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0), (0, 4)]},
-        {"name": "YAMIKARI_S", "label": "YAMIKARI S",
-         "state": 3200, "posture": 3, "time": 30,
-         "elems": [(2, 0), (10, 0), (8, 0), (2, 0), (10, 0), (8, 0), (0, 8)]},
-    ])
+        _s: (0x0400, 14, 0x0A) for _s in (61, 85, 86, 87, 107, 108)})
 
 if "kensou" in CHARS:
     POST_CAL_REACTIVATED.setdefault("kensou", []).extend([
@@ -7817,32 +7782,26 @@ if "daimon" in CHARS:
     POST_CAL_ACT_OVERRIDE.setdefault("daimon", {}).update({
         1411: [(0, 3, -5, 0), (6, 4, 821, 0)]})
 
-# Duck King Breakspiral (2000) and its MAX/air form (2300).  The source
-# launches the victim and loops 2001/2303 until `enemy,vel y > 0 && enemy,
-# pos y >= -120`, then drains in 2002 until Time=48 and finishes in 2003 /
-# 2304.  None of those triggers fit the TransTab, so the loops are cut to
-# their source length and chained on anim end; 2002 runs on two sids so
-# each branch keeps its own finisher.  Life 1500 -> /7.5 for the 200 bar.
+# Duck King Breakspiral (2000); its MAX/air form (2300) is a script.  The
+# source launches the victim and loops 2001 until `enemy,vel y > 0 && enemy,
+# pos y >= -120`, then drains in 2002 until Time=48 and finishes in 2003.
+# None of those triggers fit the TransTab, so the loop is cut to its source
+# length and chained on anim end.  Life 1500 -> /7.5 for the 200 bar.
 if "duckking" in CHARS:
     POST_CAL_REACTIVATED.setdefault("duckking", []).extend([
-        (108, 2001, 2001), (109, 2002, 2002), (110, 2003, 2003),
-        (111, 2302, 2302), (112, 2303, 2303), (113, 2002, 2002),
-        (114, 2304, 2304)])
+        (108, 2001, 2001), (109, 2002, 2002), (110, 2003, 2003)])
     _duck = POST_CAL_TWEAKS.setdefault("duckking", {})
     _duck.setdefault("extra_trans", []).extend([
-        (108, 109, 0, 0), (109, 110, 0, 0),
-        (112, 113, 0, 0), (113, 114, 0, 0)])
+        (108, 109, 0, 0), (109, 110, 0, 0)])
     # 2001: windup + nine looped spin frames (~the launch airtime);
-    # 2303: one fall cycle; 2002: 12 + 20 + 16 = Time 48.
-    _duck.setdefault("slices", {}).update({
-        108: (2001, 0, 17), 112: (2303, 0, 7)})
-    _duck.setdefault("loop_off", []).extend([108, 109, 112, 113])
+    # 2002: 12 + 20 + 16 = Time 48.
+    _duck.setdefault("slices", {}).update({108: (2001, 0, 17)})
+    _duck.setdefault("loop_off", []).extend([108, 109])
     _duck.setdefault("tail_ticks", {}).update({2002: 16})
     POST_CAL_ACT_OVERRIDE.setdefault("duckking", {}).update({
         2001: [(8, 3, -13, 0)],
         2002: [(i, 3, -1, 0) for i in (1, 5, 9, 13, 17, 21)],
-        2003: [(3, 3, -22, 0), (4, 4, 821, 0)],
-        2304: [(3, 3, -45, 0), (4, 4, 821, 0)]})
+        2003: [(3, 3, -22, 0), (4, 4, 821, 0)]})
 
 # Yuki 1600 -> 1605: five -20/1000 TargetLifeAdds (elems 3/7/11/15/19) and
 # the release on elem 21.  1200 -> 1210 (Kaban Barrier) is a vault over the
@@ -8684,17 +8643,8 @@ if "geese" in POST_CAL_REACTIVATED:
 
 # --- v1.1.5: specials the audit found entered but without their damage ---
 #
-# Eiji's Kotsu Hazaki rush (1200/1210) is only the wind-up; the strike is
-# 1201 (body HitDef, Clsn1 8..71 px), which the source holds for 21 ticks
-# (41 after 1210) before the 1202 recovery.  1201's AIR action is a single
-# one-tick loop, so hold its pose with tail_ticks.
-_wire_followups("eiji", [(58, 1201, 1201), (60, 1202, 1202)],
-                [(50, 58, 0, 0), (51, 58, 0, 0),
-                 (58, 60, 3, 0), (58, 60, 0, 0), (60, 0, 0, 0)])
-_tweak("eiji", "tail_ticks", {1201: 21})
-# Source 1201 deals 16 (19 strong) x damage_scale 2; 22 was under the scale.
-_tweak("eiji", "hitdef_override", {
-    58: {"active": 1, "damage": 32, "gdamage": 2, "fall": 1}})
+# Eiji's air D (640): the damage expression did not evaluate (2 HP).
+_tweak("eiji", "hitdef_override", {26: {"damage": 30}})
 
 # Mai's air Musasabi (1043) is the hover before the dive: 1045 is the
 # diagonal dive (VelSet 7.8, 8.2, the HitDef) and 1047 the landing.  Only
@@ -16092,6 +16042,9 @@ def build_char(name, cfg, global_pal=None):
         return blank
 
     sprites = {key: sprite_or_blank(key) for key in wanted}
+    for _k, _fit in cel_fit.FIT.get(name, {}).items():
+        if _k in sprites and sprites[_k].pix is not None:
+            sprites[_k] = _fit(sprites[_k])
 
     # Recompose a layered pose from two already character-scaled cels.
     # Dr. Doom's win-scene cel (181,2) paints the whole throne room at
@@ -17825,6 +17778,8 @@ def build_char(name, cfg, global_pal=None):
             continue
         if _same not in _where:
             _where[_same] = ofs
+            if name in COMPACT_METAS:
+                meta = fighter_scale.pack(meta)
             _records.append(meta)
             ofs += len(meta)
         inc.append(f"    .dw {name}SprData+{_where[_same]}\n")
@@ -22855,7 +22810,7 @@ def emit_newchars_inc(new_keys, msu_slices):
               f"    .dw {C}PalHi\n",
               f"    .db :{C}PalHi, 0\n",
               f"    .dw {k}ProjTab\n",
-              f"    .db :{k}SprData, 0\n",
+              f"    .db :{k}SprData, {int(k in COMPACT_METAS)}\n",
               f"    .dw {k if 'projfx_alias' not in CHARS[k] or k in PROJECTILE_BLOBS2 else pfx}ProjFxTab, "
               f"{pfx}ProjFxChr\n",
               f"    .dw {k}CmdList\n",
@@ -23202,8 +23157,12 @@ def emit_newchars_inc(new_keys, msu_slices):
                  # Gaps between fixed sections: 31 after the scale code, 82
                  # after EndData18, 117 between the engine's far routines (the
                  # other one, at $8400, is where the linker puts Stg6Anim0).
-                 [31, 0x9300, 0x0D00], [82, 0x3500, 0x0B00],
-                 [117, 0x1400, 0x0C00]]
+                 [31, 0x9300, 0x0D00], [82, 0x3500, 0x0B00]]
+        # The move scripts take what they need of the last one.
+        _b, _lo, _hi = arcade_moves.SPILL
+        _lo += arcade_moves.spilled + 63 & ~63
+        if _hi - _lo >= 256:
+            free.append([_b, _lo, _hi - _lo])
     # Raw data sections need no alignment; leave a small readable map gap.
     pvs_guard = 16
     cancel_size = len(CANCEL_NORMAL_SIDS) * len(CANCEL_OPENS)
@@ -24023,6 +23982,7 @@ def effect_meta(proj_order, clips, art):
 # None = every clip of the fighter.
 SNES_SHARED_FX = {"geese": None, "krauser": None, "mrbig": None,
                   "kasumi": None, "vega": None, "yuki": None, "john": None,
+                  "eiji": None,
                   "mai": (3,), "chris": (3,), "lucky": (3,)}
 
 

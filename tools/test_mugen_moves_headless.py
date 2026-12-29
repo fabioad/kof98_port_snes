@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Golpes de Krauser, Geese, Mr. Big, Kasumi, M. Bison, Yuki e John na ROM
-(tools/mugen_moves.py).
+"""Golpes de Krauser, Geese, Mr. Big, Kasumi, M. Bison, Yuki, John, Duck King e
+Eiji na ROM (tools/mugen_moves.py).
 
 Cada comando é feito no controle, a 30 px (e a 110 px quando o golpe viaja).
 Confere acertos, dano e se há ou não projétil.
 
-    python3 tools/test_mugen_moves_headless.py [personagem...]
+    python3 tools/test_mugen_moves_headless.py [--snes] [personagem...]
+
+--snes roda com FIGHTER SCALE = SNES.
 """
 import contextlib
 import io
@@ -18,8 +20,11 @@ sys.path.insert(0, str(ROOT / "tools"))
 with contextlib.redirect_stdout(io.StringIO()):
     import audit_specials_headless as audit
 from calibration.headless import Core                            # noqa: E402
-from test_counter_grab_headless import boot_select, enter_fight  # noqa: E402
+from test_counter_grab_headless import boot_select as boot      # noqa: E402
+from test_counter_grab_headless import enter_fight              # noqa: E402
+from test_fighter_scale_headless import FSC_ON, FSC_OPT         # noqa: E402
 
+SNES = "--snes" in sys.argv
 CORE = "/usr/lib/x86_64-linux-gnu/libretro/snes9x_libretro.so"
 SPARKS = 0x4200
 WAYS = ({}, {"hold": 3}, {"hold": 3, "combine_finish": True},
@@ -68,7 +73,30 @@ CASES = {
              85: (BOTH, 5, 70, 70, True), 86: (BOTH, 5, 70, 70, True),
              87: (BOTH, 5, 95, 95, True), 88: (BOTH, 5, 75, 75, None),
              89: (BOTH, 7, 115, 124, None)},
+    # O 86 só investe; os golpes seguintes pedem botões (beat_rush).
+    "duckking": {48: (NEAR, 1, 23, 23, False), 49: (NEAR, 4, 29, 29, False),
+                 50: (NEAR, 4, 24, 24, False), 51: (NEAR, 5, 30, 30, False),
+                 52: (NEAR, 1, 23, 23, False), 53: (NEAR, 2, 33, 33, False),
+                 54: (NEAR, 2, 35, 35, False), 55: (NEAR, 4, 44, 44, False),
+                 59: (NEAR, 1, 23, 23, False), 60: (NEAR, 1, 23, 23, False),
+                 64: (NEAR, 2, 22, 23, False), 87: (NEAR, 9, 95, 110, False),
+                 89: (BOTH, 11, 110, 120, False), 104: (NEAR, 1, 4, 12, False)},
+    # A kunai nasce além de quem está colado, como na origem.
+    "eiji": {50: (NEAR, 1, 30, 30, False), 51: (NEAR, 1, 36, 36, False),
+             61: (NEAR, 1, 48, 48, None), 107: (NEAR, 1, 38, 38, None),
+             62: (NEAR, 2, 39, 39, False), 85: (BOTH, 5, 75, 75, True),
+             86: (BOTH, 5, 90, 90, True), 87: (BOTH, 10, 120, 120, True),
+             108: ((60, 90), 1, 21, 21, None), 109: (NEAR, 10, 75, 84, False),
+             110: (NEAR, 12, 110, 120, False), 111: (NEAR, 6, 115, 122, False)},
 }
+
+
+def boot_select(core):
+    state = boot(core)
+    if SNES:
+        core.ram[FSC_ON] = core.ram[FSC_OPT] = 1
+        state = core.save()
+    return state
 
 
 def check(name):
@@ -92,10 +120,14 @@ def check(name):
             rules.setdefault(r["sid"], r)
         for sid, (dists, contacts, low, high, shot) in CASES[name].items():
             for dist in dists:
+                if SNES and dist > 30:           # o alcance encolhe junto
+                    if (name, sid) == ("vega", 48):
+                        continue                 # carregar o põe a 200 px
+                    dist = dist * 7 // 8
                 for way in WAYS:
                     shots[0] = 0
                     res = audit.attempt(core, base, info, rules[sid],
-                                        distance=dist, power=3000, limit=400,
+                                        distance=dist, power=3000, limit=520,
                                         **way)
                     if res["entered"]:
                         break
@@ -193,12 +225,45 @@ def bison(sid, wait, forward, expected):
     return bad
 
 
-EXTRA = {"vega": lambda: bison(52, 28, False, 34) + bison(54, 64, True, 51),
+def beat_rush():
+    """O Beat Rush inteiro, com o botão de cada golpe apertado na sua janela."""
+    core = fight("duckking", 30)
+    try:
+        core.put(audit.P1 + 48, 3000)
+        feed(core, ({5}, {5, 6}, {6}, {5}, {5, 7}, {7}), 1)
+        for _ in range(60):
+            if core.ram[audit.P1 + 8] == 86:
+                break
+            core.step(1)
+        tick = 0
+        for due, button, motion in ((42, 1, 0), (54, 0, 0), (66, 1, 0),
+                                    (78, 9, 0), (92, 9, 0), (106, 8, 0),
+                                    (120, 9, 0), (134, 9, 1), (170, 9, 1)):
+            for at, keys in (((due - 6, {5}), (due - 4, {5, 7}),
+                              (due - 2, {7}), (due, {7, button}))
+                             if motion else ((due, {button}),)) + (
+                                 (due + 2, set()),):
+                core.step(at - tick)
+                tick = at
+                core.buttons[0] = set(keys)
+        core.step(180)
+        loss = 200 - core.word(audit.P2 + 16)
+    finally:
+        core.close()
+    bad = not 105 <= loss <= 120
+    print(f"{'FALHA' if bad else 'OK   '} duckking 86 com os botões: {loss} de "
+          "dano, esperado 105-120")
+    return bad
+
+
+EXTRA = {"duckking": beat_rush,
+         "vega": lambda: bison(52, 28, False, 34) + bison(54, 64, True, 51),
          "kasumi": lambda: senkou_nagashi(),
          "geese": lambda: gedan_atemi(True) + gedan_atemi(False)}
 
 
 if __name__ == "__main__":
-    total = sum(check(n) + EXTRA.get(n, int)() for n in sys.argv[1:] or CASES)
+    names = [n for n in sys.argv[1:] if n != "--snes"]
+    total = sum(check(n) + EXTRA.get(n, int)() for n in names or CASES)
     print(f"{total} falhas")
     sys.exit(bool(total))

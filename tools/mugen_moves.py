@@ -1,5 +1,6 @@
-"""Golpes de Geese, Krauser, Mr. Big, Kasumi, M. Bison, Yuki e John refeitos em
-ticks a partir dos arquivos MUGEN deles (nenhum está no arcade do KOF'98).
+"""Golpes de Geese, Krauser, Mr. Big, Kasumi, M. Bison, Yuki, John, Duck King
+e Eiji refeitos em ticks a partir dos arquivos MUGEN deles (nenhum está no
+arcade do KOF'98).
 
 Grava tools/mugen_moves.json no formato de tools/arcade_moves.json;
 arcade_moves.table() junta os dois.  `Mv.state` toca um estado do CNS e tira
@@ -26,11 +27,14 @@ FILES = {"krauser": ("Krauser-KOF98", "Krauser", "Krauser_SNES"),
          "kasumi": ("Kasumi-KOF98", "Kasumi", "Kasumi_SNES"),
          "vega": ("Vega-KOF98", "Vega", "Vega_SNES"),
          "yuki": ("Yuki-CvSE", "yuki_kushinada", "Yuki_SNES"),
-         "john": ("John-KOF98", "John", "John_SNES")}
+         "john": ("John-KOF98", "John", "John_SNES"),
+         "duckking": ("DUCK", "Duck_XI", "Duckking_SNES"),
+         "eiji": ("Eiji-KOF98", "Eiji", "Eiji_SNES")}
 LIFE = 200 / 104        # vida do port por ponto de dano da origem
 # A Yuki tem 1000 de vida, e os HitDef dela não têm a escala fvar(7): é o
-# fator com que build_fight normaliza os outros golpes dela.
-SCALE = {"yuki": .36}
+# fator com que build_fight normaliza os outros golpes dela.  O Duck King tem
+# 1500: o fator é o que os especiais dele já usavam (107 -> 23).
+SCALE = {"yuki": .36, "duckking": .215}
 BIG = [-80, -140, 80, 8]        # caixa que sempre alcança o rival preso
 DM, SDM = -1000, -3000
 
@@ -94,7 +98,7 @@ class Mv(Reel):
     def _eval(self, src, env):
         s = re.sub(r"\s+", "", src.lower())
         s = re.sub(r"var\(28\):=\d+|var\(16\):=\(var\(16\)\+1\)", "1", s)
-        s = re.sub(r"\b(root|parent),", "", s)
+        s = re.sub(r"\b(root|parent),|\benemy,(?=backedge)", "", s)
         s = re.sub(r"const\([\w.]+\)", "100", s)
         s = re.sub(r"\bfvar\((\d+)\)", r"FV(\1)", s)
         s = re.sub(r"\bvar\((\d+)\)", r"V(\1)", s)
@@ -182,7 +186,7 @@ class Mv(Reel):
                        FV=lambda i: {0: 1, 7: LIFE,
                                      20: max(1, env_v.get("f20", 1) / (1 + len(self.hit) - self.fresh))}.get(i, 0),
                        floor=math.floor, ifelse=lambda c, x, y: x if c else y,
-                       movecontact=0, movehit=0, movereversed=0, moveguarded=0,
+                       movecontact=0, movehit=0, hitcount=0, movereversed=0, moveguarded=0,
                        numtarget=1, p2bodydistx=0, p2distx=66, anim=a, animtime=u - t,
                        roundstate=2, ishelper=0, exp=math.exp, prevstateno=0,
                        p2stateno=0, random=0, frontedgebodydist=100,
@@ -253,6 +257,14 @@ class Mv(Reel):
         self.vel = now
         self._path(t0, path)
         return t0
+
+    def unroll(self, a, first, n):
+        """Loopstart no elemento first: a animação a passa a durar n ticks."""
+        fr = [f for f in self.acts[a] if f[4] > 0]
+        out = list(fr)
+        while sum(f[4] for f in out) < n:
+            out += fr[first - 1:]
+        self.acts[a] = out
 
     def cut(self, t):
         """O golpe acaba em t."""
@@ -381,6 +393,28 @@ def stand(m, t0, t1, dx, pose):
     m.hold = [r for r in m.hold if not t0 <= r[0] < t1]
     for k in range(t0, t1, 2):
         m.hold.append([k, max(-127, min(127, round(dx - m.xs[k] + m.xs[t0]))), 0, pose])
+
+
+def thin(m, step=4):
+    """Freadas (uma velocidade por tick) em degraus de step ticks, com o mesmo
+    percurso; o rival preso, a cada 2 ticks e só quando muda de lugar."""
+    rows, out, i = m.vx, [], 0
+    while i < len(rows):
+        j = i
+        while j + 1 < len(rows) and j - i < step - 1 and rows[j + 1][0] == rows[j][0] + 1 \
+                and 0 < abs(rows[j + 1][1]) < abs(rows[j][1]):
+            j += 1
+        run = [r[1] for r in rows[i:j + 1]]
+        out.append([rows[i][0], round(sum(run) / len(run))])
+        i = j + 1
+    m.vx = [r for k, r in enumerate(out) if not k or r[1] != out[k - 1][1]]
+    keep = []
+    for r in m.hold:
+        if keep and len(r) > 1 and len(keep[-1]) > 1 and r[3] == keep[-1][3] and (
+                r[1:] == keep[-1][1:] or r[0] - keep[-1][0] < 2):
+            continue
+        keep.append(r)
+    m.hold = keep
 
 
 def combo(m, src, cost, n, t, kind="g", **kw):
@@ -1162,9 +1196,373 @@ def john(out):
     out[62] = e
 
 
+def duckking(out):
+    new = lambda: Mv("duckking")
+    D = SCALE["duckking"]
+    dmg = lambda n: max(1, round(n * D))
+    landed = lambda s: s.y >= 0 and s.vel[1] > 0
+
+    def fly(m, st, y=-60.0, **kw):
+        """Estado que acaba no chão, começando no ar; devolve onde começa."""
+        m.y = y
+        return m.state(st, 60, until=landed, **kw)
+
+    # Head Spin Attack.  O fraco volta para trás com o contato; o forte
+    # ricocheteia por cima do rival, com três golpes, e C solta o Overhead Kick.
+    m = new()
+    m.unroll(1000, 7, 23)
+    m.state(1000, 23, var={5: 0})
+    n = after(m, 1005)
+    m.state(1006)
+    # O port só chamava as versões fracas: cada força ganha o seu comando
+    rows_of(out, 48, combo(m, "head_spin/A", 0, n, m.hit[0][0], "c"),
+            48, ["236", "A", 0], "HEAD SPIN")
+    m = new()
+    m.unroll(1001, 7, 35)
+    m.state(1000, 35, anim=1001, var={5: 1})
+    n = after(m, 1005)
+    a = m.state(1007, 60, until=landed)
+    m.land.append(m.t)
+    m.play(47)
+    q = after(m)
+    fly(m, 1010)
+    r = m.state(1011)
+    rows_of(out, 49, m.done(
+        "head_spin/C", 0, n=n, parts=[[0, n], [n, q], [q, r], [r, m.t]],
+        arms=[[0, m.hit[0][0], "c", 1], [2, 0, "l", 3]],
+        escuta=[[a + 1, a + 24, [["C", 1, 1, 2]]]]),
+        48, ["236", "C", 0], "HEAD SPIN")
+
+    # Flying Spin Attack: mergulha girando; cada contato rearma o golpe (até 4,
+    # ou 5 no forte).  Se erra, cai de costas (1102).
+    for sid, v, src in ((50, 0, "flying_spin/A"), (51, 1, "flying_spin/C")):
+        m = new()
+        m.unroll(1100, 4, 60)
+        fly(m, 1100, -100.0, var={5: v})
+        h = m.hit[0][1]
+        m.hit[0][0] = 1
+        n = after(m)
+        m.vel = [6.0, 5.0] if v else [4.0, 6.0]
+        fly(m, 1100, -70.0, start=10, hits=False)
+        for k in range(3 + v):
+            m.hit.append([n + 2 + 3 * k, h])
+        a = m.state(1101)
+        b = m.state(1102)
+        rows_of(out, sid, m.done(
+            src, 0, n=n, ar=1, parts=[[0, n], [n, a], [a, b], [b, m.t]],
+            arms=[[0, 0, "c", 1], [0, 0, "l", 3], [1, 0, "l", 2]]),
+            50, ["214", "AC"[v], 1], "FLYING SPIN")
+
+    # Dancing Dive e Break Storm: o forte começa com um chute baixo
+    for sid, st, end, v, src in ((52, 1200, 1205, 0, "dancing_dive/B"),
+                                 (53, 1200, 1205, 1, "dancing_dive/D"),
+                                 (54, 1300, 1101, 0, "break_storm/B"),
+                                 (55, 1300, 1101, 1, "break_storm/D")):
+        m = new()
+        m.state(st, 90, anim=st + v, var={5: v}, until=landed)
+        m.state(end)
+        m.box = [[t, b if t >= m.hit[0][0] else [], h] for t, b, h in m.box]
+        dive = st == 1200
+        rows_of(out, sid, m.done(src, 0), 52 if dive else 54,
+                ["214" if dive else "623", "BD"[v], 0],
+                "DANCING DIVE" if dive else "BREAK STORM")
+
+    # Beat Rush: a investida, e um botão para cada golpe seguinte
+    m = new()
+    m.unroll(2200, 3, 60)
+    m.state(2200, 60)
+    m.safe(0, 41)
+    hit = m.hit[0][0]
+    m.hit[0][1].update(dano=1, stop=4, st=40)
+    n = after(m, 2201)
+    parts, hear = [[0, n]], [[hit + 1, 60, [["A", 5, 1, 1]]]]
+    NEXT = ((2210, 6, "B"), (2211, 4, "A"), (2212, 7, "C"), (2213, 8, "C"),
+            (2214, 7, "D"), (2215, 8, "C"), (2216, 12, "236+C"), (2217, 11, None))
+    for k, (an, go, b) in enumerate(NEXT):
+        t = m.state(2210, sum(f[4] for f in m.acts[an]), anim=an, hits=False)
+        el = 6 if an in (2213, 2215, 2217) else 5 if an in (2214, 2216) else \
+            4 if an == 2212 else 3          # onde começa a caixa de cada um
+        at = t + sum(f[4] for f in m.acts[an][:el - 1])
+        m.hit.append([at, line(dmg(40), 40, stop=8)])
+        m.vx.append([t, 0])
+        parts.append([t, m.t])
+        hear.append([t + 1, m.t - 1, [[b or "236+C", go, 1, k + 2]]] if b else
+                    [t + 1, m.t - 1, [["236+C", go, 1, len(NEXT) + 1]]])
+    t = after(m)
+    m.state(2218, 90, until=landed)
+    m.state(1101)
+    parts.append([t, m.t])
+    # Na origem o rival não é empurrado pelos socos; aqui também não.
+    out[86] = m.done("beat_rush/DM", DM, n=n, parts=parts, escuta=hear)
+
+    # Super Pumping Machine: rasteira, salto para cima do rival e a dança
+    m = new()
+    m.state(2150)
+    m.safe(0, 40)
+    hit = m.hit[0][0]
+    m.hit[0][1].update(vx=0, vy=0, fall=0, slide=0, st=60)
+    n = after(m)
+    m.unroll(2151, 7, 60)
+    m.state(2151, 60, until=lambda s: s.y >= -10 and s.vel[1] > 0)
+    m.y, m.vel = -10.0, [0.0, 0.0]
+    t = m.state(2152, 260, until=landed)
+    m.state(2153)
+    X = m.xs[t] + 4                         # o rival cai onde ele vai pisar
+    for k in range(0, 28, 2):
+        m.hold.append([n + k, round(60 + (X - 60) * k / 28 - m.xs[n + k]),
+                       max(0, round(6 * k - .225 * k * k)), 40])
+    for k in range(n + 28, t, 2):
+        m.hold.append([k, round(X - m.xs[k]), 0, 41])
+    m.hold.append([t, 4, 0, 41])
+    m.free(t + 184)
+    for k in (0, 43, 62, 85, 105, 118, 128, 137, 150):
+        m.hit.append([t + k + (not k), line(dmg(40), 60, stop=4)])
+    m.hit.append([t + 184, line(dmg(100), 80, 4 * 256, -6 * 256, 1, 10)])
+    m.arm(n)
+    m.safe(n, m.t)
+    out[89] = combo(m, "super_pumping_machine/SDM", DM, n, hit, baixo=1)
+
+    # High Bound Spiral, no chão e no ar: agarra, joga o rival de cabeça e gira
+    # com ele nos pés quando ele volta
+    def bound(ar):
+        m = new()
+        m.state(2300, hits=False)
+        m.safe(0, 36)
+        body = m.box[-1][2]
+        m.box = [[b[0], [], b[2]] for b in m.box if b[0] < 33] + \
+            [[33, [[1, -120, 43, -25]], body]]
+        m.hit = [[33, grab()]]
+        if ar:                              # na origem só a queda agarra
+            m.vy = [[1, 0, 0], [33, 0, 148]]
+        w = m.t
+        if not ar:
+            m.state(2301)
+        n = after(m)
+        m.y = -60.0 * ar
+        a = m.state(2302, 90, until=landed, pose={1: 40})
+        drop = a + 25
+        m.hold = [r for r in m.hold if r[0] < drop]
+        b = m.state(2303, 40)
+        arc(m, drop, b, 34, 26, 0, 0, 2.0, 40)
+        m.hold.append([b, 37, 0, 41])
+        m.hit.append([b, line(dmg(100), 60, stop=8)])
+        m.unroll(2002, 2, 48)
+        c = m.state(2002, 48, pose={1: 40})
+        spin = m.hold[next(i for i, r in enumerate(m.hold) if r[0] >= c):]
+        m.hold = [r for r in m.hold if r[0] < b + 6]
+        arc(m, b + 6, c + 8, 37, 0, 0, -10.2, .4, 40)
+        m.hold += [[max(r[0], c + 8), *r[1:]] for r in spin if r[0] >= c + 8]
+        for k in (12, 16, 20, 24, 28, 32):
+            m.hit.append([c + k, line(dmg(10), 60, stop=1)])
+        d = m.state(2304, pose={1: 40})
+        m.hold = [r for r in m.hold if r[0] < d + 4]
+        m.free(d + 4)
+        m.hit.append([d + 4, line(dmg(338), 80, 6 * 256, -2300, 1, 14)])
+        m.arm(n)
+        m.safe(n, m.t)
+        if not ar:
+            return thrown(m, "high_bound_spiral/SDM", DM, n, 1,
+                          alvo=[0, 1]) | {"arms": [[0, 33, "g", 1]]}
+        z = after(m)
+        m.state(2301)
+        return m.done("high_bound_spiral/SDM", DM, n=n, ar=1, land=[a, b, z],
+                      parts=[[0, n], [n, b], [b, z], [z, m.t]], alvo=[0, 1],
+                      arms=[[0, 33, "g", 1], [0, 34, "l", 3], [1, 26, "l", 2]])
+    out[87] = bound(0)
+    rows_of(out, 105, bound(1), 87, ["264", "AC", 1], "HIGH BOUND SPIRAL")
+
+    # Duck Dance: três golpes que levantam o rival
+    m = new()
+    m.state(2100)
+    m.safe(0, 37)
+    rows_of(out, 104, m.done("duck_dance/DM", DM), 85, ["22", "AC/CD", 0], "DUCK DANCE")
+
+    # Golpes de comando
+    m = new()
+    m.state(250)
+    e = m.done("mad_spin_hammer", 0, alto=1)
+    e["liga"] = {"model": 6, "label": "MAD SPIN HAMMER", "segura": ["6", "A", 0]}
+    out[59] = e
+    m = new()
+    m.state(450)
+    e = m.done("needle_low", 0, baixo=1)
+    e["liga"] = {"model": 8, "label": "NEEDLE LOW", "segura": ["3", "B", 0]}
+    out[60] = e
+
+    # Arremesso com D: o mesmo do C.  No ar, com C ou D, desce sentado no rival.
+    m = new()
+    m.play(800, 12, False)
+    seize(m, [0, -92, 35, 0])
+    n = after(m)
+    t = m.state(801, 90, hits=False, pose={1: 31, 2: 40}, until=landed)
+    b = m.state(802)
+    m.hold = [r for r in m.hold if r[0] < t + 49]
+    m.hold.append([t + 47, 37, 26, 40])
+    m.free(t + 49)
+    m.hit.append([t + 49, line(dmg(100), 80, 8 * 256, 6 * 256, 1, 6)])
+    m.arm(n)
+    e = thrown(m, "rolling_neck_throw", 0, n)
+    e["liga"] = {"model": 6, "label": "ROLLING NECK THROW", "arremesso": 0}
+    out[64] = e
+    m = new()
+    m.play(900, 12, False)
+    seize(m, [1, -105, 34, 0])
+    n = after(m)
+    m.y = -70.0
+    t = m.state(901, 60, hits=False, pose={1: 31, 3: 40}, until=landed)
+    b = m.state(902)
+    m.hold = [r for r in m.hold if r[0] < b] + [[b, 45, 0, 41]]
+    m.free(b + 14)
+    m.hit.append([b, line(dmg(100) - 1, 60, stop=8)])
+    m.hit.append([b + 14, line(1, 80, 4 * 256, -4 * 256, 1)])
+    m.arm(n)
+    m.hit[0][1]["ar"] = 1
+    e = m.done("reverse_breaker", 0, n=n, ar=1, alvo=[0, 40], g=148, cai={"0": 0},
+               parts=[[0, n], [n, b], [b, m.t]], arms=[[1, 0, "l", 2], [0, 1, "g", 1]])
+    e["liga"] = {"model": 24, "label": "REVERSE BREAKER", "arremesso": 1}
+    out[65] = e
+
+
+def eiji(out):
+    new = lambda: Mv("eiji")
+    landed = lambda s: s.y >= 0 and s.vel[1] > 0
+
+    # Kikouhou: a explosão na palma, de curto alcance.  A arte vai com o corpo
+    # (modo 16); quem acerta é a caixa, para alcançar também quem está colado.
+    for sid, dano, src in ((107, 20, "kikouhou/A"), (61, 25, "kikouhou/C")):
+        m = new()
+        m.state(1000)
+        body = next(b[2] for b in reversed(m.box) if b[0] <= 15)
+        m.box += [[15, [[8, -99, 104, -44]], body], [21, [], body]]
+        m.box.sort(key=lambda b: b[0])
+        m.hit = [[15, line(U(dano), 60, 1152, -1664, 1, 8)]]
+        rows_of(out, sid, m.done(src, 0, bola=[[15, 0, 71, 0, 0, 0, 25, 16]]),
+                107, ["236", src[-1], 0], "KIKOUHOU")
+
+    # Ryuuei Jin: a postura dura o dobro no forte, e o contato a encerra
+    for sid, st, w, src in ((50, 1200, 21, "ryuuei_jin/A"), (51, 1210, 41, "ryuuei_jin/C")):
+        m = new()
+        m.state(st)
+        m.unroll(1201, 1, w)
+        t = m.state(1201, w, var={6: st - 1200})
+        m.hit = m.hit[:1]                   # a caixa fica; a linha é uma só
+        n = after(m, 1202)
+        m.state(1202)
+        out[sid] = combo(m, src, 0, n, t, "c")
+
+    # Mukuro Nui: a kunai em diagonal, no ar
+    m = new()
+    m.y = -60.0
+    m.state(1600, 60, until=landed)
+    n = after(m)
+    m.state(1601)
+    rows_of(out, 108, m.done("mukuro_nui", 0, n=n, ar=1, parts=[[0, n], [n, m.t]],
+                             arms=[[0, 0, "l", 1]],
+                             bola=[[8, 56, 48, 6 * 256, 6 * 256, U(11), 40, 0]]),
+            108, ["236", "A", 1], "MUKURO NUI")
+
+    # Arremesso com D: salta por cima do rival e o joga para a frente
+    m = new()
+    m.play(800, 12, False)
+    seize(m, [1, -80, 55, -1])
+    n = after(m)
+    m.state(820, 60, hits=False, pose={1: 31, 2: 40}, until=landed)
+    m.state(821)
+    m.hold = [r for r in m.hold if r[0] < n + 35]
+    m.free(n + 35)
+    thin(m)
+    m.hit.append([n + 35, line(U(20), 80, 6 * 256, 6 * 256, 1, 6)])
+    m.arm(n)
+    e = thrown(m, "arremesso_d", 0, n, vira=[n])
+    e["liga"] = {"model": 6, "label": "KUBI NAGE", "arremesso": 0}
+    out[62] = e
+
+    # Zantetsuha: a meia-lua que cruza a tela (cinco contatos).  O MAX solta
+    # duas; as duas somam o teto dos supers.
+    for sid, st, btn, vx, dano, src in ((85, 3000, "A", 4, 15, "zantetsuha/A/DM"),
+                                        (86, 3010, "C", 17, 18, "zantetsuha/C/DM"),
+                                        (87, 3020, "AC", 17, 12, "zantetsuha/SDM")):
+        m = new()
+        m.state(st, hits=False)
+        m.safe(0, 29)
+        # Nasce a 50 px (64 na origem): o raio de acerto do motor é 40 e o
+        # rival colado fica a 18.
+        ball = [[32, 50, 68, vx * 256, 0, dano, 90 if vx < 9 else 30, 2]]
+        if sid == 87:
+            ball.append([64, 50, 64, vx * 256, 0, dano, 30, 6])
+        rows_of(out, sid, m.done(src, DM, bola=ball), sid, ["2363214", btn, 0],
+                "ZANTETSUHA")
+
+    # Zantetsu Tourouken: a corrida que pega e a sequência inteira
+    for sid, st, btn, src in ((109, 3100, "B", "zantetsu_tourouken/DM"),
+                              (110, 3120, "BD", "zantetsu_tourouken/SDM")):
+        m = new()
+        m.unroll(3100, 7, 64)
+        m.state(st, 64)
+        m.safe(0, 29)
+        hit = m.hit[0][0]
+        n = after(m, 3101)
+        if sid == 109:
+            t = m.state(3105, pose={1: 31})
+        else:                               # recua e atravessa o rival
+            m.state(3125, pose={1: 31})
+            t = m.state(3126, pose={1: 31})
+            stand(m, t + 163, t + 200, 64, 31)
+        m.free(m.hit[-1][0])
+        thin(m)
+        m.arm(n)
+        m.safe(n, m.t)
+        rows_of(out, sid, thrown(m, src, DM if sid == 109 else SDM, n, hit), sid,
+                ["2363214", btn, 0], "ZANTETSU TOUROUKEN")
+
+    # Yamikari: agarra, some num giro da capa e corta quatro vezes sem ser visto
+    m = new()
+    m.state(3200, hits=False)
+    m.safe(0, 29)
+    seize(m, [0, -92, 55, 0], 1, 28)
+    n = after(m)
+    m.state(3200, 28, start=1, hits=False)
+    a = m.state(3210, 191, hits=False)
+    m.spr = [q for q in m.spr if q[0] <= a + 21 or q[1] >= 0]
+    b = m.state(3211)
+    m.vx = [[n, 0], [a + 8, 640], [a + 21, 0]]
+    m.vy = [[a + 8, -1152, 0], [a + 21, 13 * 1152, 0], [a + 22, 0, 0]]
+    m.xs = {k: 2.5 * max(0, min(13, k - a - 8)) for k in range(n, m.t)}
+    X = 30
+    for k in range(n, b, 2):
+        cut = next((c for c in (36, 66, 93, 130) if 0 <= k - a - 52 - c < 8), None)
+        m.hold.append([k, round(X - m.xs[k]), 0,
+                       31 if k < a or cut is None else 34])
+    m.free(b)
+    # Cada corte: o vulto passa e fica o clarão.  Na origem são Explods; aqui
+    # são quadros do corpo, que está invisível.
+    for c, art in ((36, [(635, 2, -48, 16), (635, 2, -16, 32)]
+                    + [(3210, i, 0, 0) for i in range(6)]),
+                   (66, [(3202, 0, 0, 0), (3202, 0, 48, 0)]
+                    + [(3211, i // 2, 0, 0) for i in range(6)]),
+                   (93, [(3202, 1, 0, 0), (3202, 1, 16, -32)]
+                    + [(3212, i // 2, 0, 0) for i in range(6)]),
+                   (130, [(3202, 2, 0, 0), (3202, 3, 0, 48)]
+                    + [(3213, 1, 0, -100)] * 3)):
+        m.hit.append([a + 52 + c, line(U(17), 60, stop=2)])
+        t = a + 52 + c
+        for q in (*art, (-1, 0, 0, 0)):
+            if t < b and m.spr[-1][1:5] != list(q):
+                m.spr.append([t, *q, 0])
+            t += 2
+    m.spr.sort(key=lambda q: q[0])
+    m.hit.append([b, line(1, 80, 1152, -1792, 1, 4)])
+    thin(m)
+    m.arm(n)
+    m.safe(n, m.t)
+    rows_of(out, 111, thrown(m, "yamikari/SDM", SDM, n), 111,
+            ["6321463214", "A/C/AC", 0], "YAMIKARI")
+
+
 MAX_SUPER = 120             # 90% dos SDM do KOF'98 ficam até 124 (de 200)
 BUILD = {"krauser": krauser, "geese": geese, "mrbig": mrbig, "kasumi": kasumi,
-         "vega": vega, "yuki": yuki, "john": john}
+         "vega": vega, "yuki": yuki, "john": john, "duckking": duckking,
+         "eiji": eiji}
 
 
 def main():

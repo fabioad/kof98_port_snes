@@ -259,8 +259,6 @@ PROJECTILE_FX_ALIAS = {
     # Kusanagi flames: the arcade draws all three with the same Yami Barai.
     "shingo": "kyo",
     "saisyu": "kyo",
-    # Eiji's 4-cel super shot is a plain energy orb; Athena's is the closest.
-    "eiji": "athena",
     "shermie": "athena",    # orb
     "daimon": "terry",      # ground shockwave
     "ralf": "terry",        # Galactica shockwave
@@ -300,6 +298,7 @@ PROJECTILE_SOLID_CLIPS = {
     "lucia": (1,),      # gunshot
     "cj": (1, 2),       # gunshot, homie with the bat
     "yuki": (1, 2, 4, 5, 6),    # the bag, Kyo, his motorcycle, the girder, Chang
+    "eiji": (5,),       # the kunai (Mukuro Nui)
     "rugal": (2,),      # the running figure of SFF group 1700
 }
 
@@ -461,6 +460,9 @@ PROJECTILE_X_OFFSET = {
     # with code 4 (32px).
     # Code 7 also makes the shot tall (bit0): the Atomic Smash bullets (88/89)
     # fly at 68 and 80 px, over the 36 px window of an ordinary shot.
+    # Eiji's Zantetsuha flies at 64-68 px, and the kunai (108) starts over the
+    # head: tall as well.
+    "eiji": {85: 56, 86: 56, 87: 56, 108: 56},
     "john": {48: 56, 49: 56, 56: 32, 57: 32, 85: 56, 86: 56, 87: 56,
              88: 56, 89: 56},
     # Raising Storm erupts in front of Geese's hands, like Terry's geyser.

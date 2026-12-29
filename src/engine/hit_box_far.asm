@@ -768,6 +768,22 @@ HBT_next:
 HBT_hit:
     rep #$20
     .ACCU 16
+    ; SparkSpawn takes the middle of the overlap with unsigned compares: a
+    ; box past the left edge or the top counts from 0, or the spark lands
+    ; behind the attacker.
+    lda box0
+    bpl +
+    stz box0
++   lda box0+2
+    bpl +
+    stz box0+2
++   lda box1
+    bpl +
+    stz box1
++   lda box1+2
+    bpl +
+    stz box1+2
++
     lda #1
     rtl
 HBT_no:
@@ -776,4 +792,25 @@ HBT_no:
     lda #0
     rtl
 
+
+; ProjHit: X = shot, Y = victim, A16.  Carry clear = the shot is between the
+; victim's head (3 * FSC_H32) and feet.  Keeps X/Y; clobbers scr5.
+PH_diveFar:
+    .ACCU 16
+    .INDEX 16
+    lda.w FSC_H32
+    asl a
+    adc.w FSC_H32
+    sta scr5
+    lda FP+F_Y,y
+    xba
+    and #$00FF.w
+    clc
+    adc.w SPARKS+2,x
+    clc
+    adc scr5
+    sec
+    sbc #GROUND_Y.w                     ; 0 = at the head
+    cmp scr5                            ; above the head wraps past it
+    rtl
 .ENDS

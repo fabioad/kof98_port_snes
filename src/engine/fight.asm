@@ -5440,11 +5440,14 @@ MetaBankX:
     rep #$20
     .ACCU 16
     ldy #CH_MBANK.w
-    lda [cptr],y                        ; .db :xxxSprData -> low byte = bank
+    lda [cptr],y                        ; .db :xxxSprData, packed
     plx
-    sep #$20
+    cmp #$0100.w                        ; packed metasprites (COMPACT_METAS) are
+    sep #$20                            ;   expanded in WRAM too; keeps C
     .ACCU 8
-    rts                                 ; every caller uses jsr; an rtl here
+    bcc +
+    lda #$7F.b
++   rts                                 ; every caller uses jsr; an rtl here
                                         ;   popped a byte too many and returned
                                         ;   into garbage once FSC_ON became 0
 ; A(16) = state, fofs = fighter offset. DB=$00.
@@ -13464,6 +13467,12 @@ PH_hitbox:
     beq PR_wide
     cmp #johnProjFx4Anim.w              ; Atomic Smash
     beq PR_wide
+    ; Eiji's Zantetsuha: Clsn1 -24..15 (anim 3004) born 64 px ahead, so it
+    ; covers +40..+79 and still reaches a point-blank body.
+    cmp #eijiProjFxAnim.w
+    beq PR_wide
+    cmp #eijiProjFx3Anim.w              ; second wave of the MAX
+    beq PR_wide
     ; Iori's Ya Sakazuki pillar (helper 3120 at +48, Clsn1 -16..15 in anim
     ; 3104) covers +32..+63 in the source, which still reaches the body of
     ; an opponent at point-blank; centre-to-axis there is exactly 24 px.
@@ -13526,6 +13535,15 @@ PH_xin:
     beq PH_normal_height
     rep #$20
     .ACCU 16
+.IFNDEF BASE4
+    lda.w SPARKS+SPK_ANIM,x
+    cmp #eijiProjFx5Anim.w              ; the kunai dives from over the head:
+    bne +                               ;   it connects between head and feet
+    jsl PH_diveFar
+    bcc +
+    jmp PH_miss
++
+.ENDIF
     jmp PH_hit
 PH_normal_height:
     rep #$20
@@ -15915,7 +15933,9 @@ SP_snes:
     jsr DataFighterX
     jsr MetaBankX                       ; SprOfs entries point into CH_MBANK
     sta lptr+2
-    rep #$20
+    bcc +
+    jsl FscPackFar                      ; packed pose -> WRAM metasprite
++   rep #$20
     .ACCU 16
 SP_meta_ready:
     ldy #1
@@ -26774,7 +26794,14 @@ PPM_pin:
     sec
     sbc #40.w
     sta.w SPARKS+2,x
-    stz.w SPARKS+SPK_VX,x
+    ldy fofs                          ; Eiji's waves are drawn around 66 px
+    lda FP+F_CHAR,y
+    cmp #CharEiji.w
+    bne +
+    lda.w SPARKS+2,x
+    sbc #26.w                         ; carry set by the compare
+    sta.w SPARKS+2,x
++   stz.w SPARKS+SPK_VX,x
     stz.w SPARKS+SPK_VY,x
     sep #$20
     .ACCU 8
@@ -27170,6 +27197,7 @@ HitstopCatchUpFar:                      ; any widths in; a8/x16 out
     .ACCU 8
     ldx fofs
     phx
+    jsl AmHPoseFar
     ldx #0.w
     jsr HCU_one
     ldx #FP2OFS.w

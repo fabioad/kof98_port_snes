@@ -1,4 +1,5 @@
-"""Golpes de Geese, Krauser, Mr. Big, Kasumi e M. Bison, dos pacotes MUGEN."""
+"""Golpes de Geese, Krauser, Mr. Big, Kasumi, M. Bison, Yuki, John, Duck King e Eiji,
+dos pacotes MUGEN."""
 import json
 import os
 import subprocess
@@ -12,7 +13,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 import arcade_moves                                             # noqa: E402
 from calibration.arcade_fx import ARCADE_CLIP_SIDS, ARCADE_FX   # noqa: E402
 
-WHO = ("geese", "krauser", "mrbig", "kasumi", "vega", "yuki", "john")
+WHO = ("geese", "krauser", "mrbig", "kasumi", "vega", "yuki", "john",
+       "duckking", "eiji")
 MOVES = json.loads((ROOT / "tools/mugen_moves.json").read_text())
 
 
@@ -80,6 +82,20 @@ class MugenMovesTests(unittest.TestCase):
     def test_final_psycho_crusher_is_never_vulnerable_in_flight(self):
         e = MOVES["vega"]["87"]
         self.assertTrue(all(not hurt for _t, atk, hurt in e["box"] if atk))
+
+    def test_eiji_keeps_the_commands_of_the_package(self):
+        want = {"107": ["236", "A", 0], "61": ["236", "C", 0],
+                "108": ["236", "A", 1], "109": ["2363214", "B", 0],
+                "110": ["2363214", "BD", 0], "85": ["2363214", "A", 0],
+                "86": ["2363214", "C", 0], "87": ["2363214", "AC", 0],
+                "111": ["6321463214", "A/C/AC", 0]}
+        for sid, cmd in want.items():
+            self.assertEqual(MOVES["eiji"][sid]["liga"]["cmd"], cmd, sid)
+
+    def test_duck_king_strong_versions_differ(self):
+        for weak, strong in (("48", "49"), ("50", "51"), ("52", "53"), ("54", "55")):
+            self.assertNotEqual(MOVES["duckking"][weak]["hit"],
+                                MOVES["duckking"][strong]["hit"])
 
     def test_rashomon_has_no_shot(self):
         for sid in ("87", "109"):

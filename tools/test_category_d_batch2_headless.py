@@ -95,11 +95,11 @@ CASES = (
     # next tick, often inside the input feed; either sid is the move.
     ("mrbig", "3100 Rising Spear", DP, {A, B_BTN}, {111, 112}, 10),
     # Eiji
-    ("eiji", "1000 Kikouhou", QCF2, {X, Y}, {107}, 8),
-    ("eiji", "1600 Mukuro Nui", DP, {A, B_BTN}, {108}, 8),
-    ("eiji", "3100 Zantetsu", QCB2, {X}, {109}, 8),
-    ("eiji", "3120 MAX Zantetsu", QCB2, {X, Y}, {110}, 10),
-    ("eiji", "3200 Yamikari", HCB2, {A, B_BTN}, {111}, 10),
+    ("eiji", "1000 Kikouhou", QCF, {X}, {107}, 8),
+    ("eiji", "1000 Kikouhou S", QCF, {Y}, {61}, 8),
+    ("eiji", "3100 Zantetsu", QCFHCB, {A}, {109}, 8),
+    ("eiji", "3120 MAX Zantetsu", QCFHCB, {A, B_BTN}, {110}, 10),
+    ("eiji", "3200 Yamikari", HCB2, {X, Y}, {111}, 10),
 )
 
 

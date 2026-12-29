@@ -189,6 +189,11 @@ ARCADE_FX = {
         1: {"char": "john", "anim": "1020", "vfold": 0},       # Mega Smash
         3: {"char": "john", "anim": "3005", "vfold": 0},       # Mega Smasher
         4: {"char": "john", "anim": "3105", "vfold": 0}},      # Atomic Smash
+    "eiji": {
+        1: {"char": "eiji", "anim": "3002", "vfold": 0},       # Zantetsuha
+        3: {"char": "eiji", "anim": "3022"},                   # ...2nd of the MAX
+        4: {"char": "eiji", "anim": "1002", "vfold": 0},       # Kikouhou
+        5: {"char": "eiji", "anim": "1601"}},                  # Mukuro Nui
     "yamazaki": {1: {"char": "yamazaki", "anim": "091"}},
     "lucky": {1: {"char": "lucky", "anim": "098", "height": 40},
               3: {"char": "lucky", "anim": "0b5",           # Hell Bound
@@ -222,7 +227,8 @@ ARCADE_LOOP_CLIPS = {"ryo": (2,), "robert": (2,), "yuri": (2,), "takuma": (2,),
                      "linfen": (2,),
                      # Kaiser Wave and Blitz Ball, Blaster Wave, Reppuken
                      "krauser": (2, 3, 4), "mrbig": (2, 3), "geese": (3, 4),
-                     "vega": (2, 3), "yuki": (2, 3, 4, 5, 6), "john": (3, 4)}
+                     "vega": (2, 3), "yuki": (2, 3, 4, 5, 6), "john": (3, 4),
+                     "eiji": (3, 5)}
 
 # Extra clips picked by move: {fighter: {ProjTab row: clip}}.  Dr. Doom's are
 # in DOOM_PROJ_CLIPS (tools/build_fight.py), which also carries flags.
@@ -236,7 +242,8 @@ ARCADE_CLIP_SIDS = {
     "krauser": {56: 4, 57: 4, 88: 3}, "geese": {58: 4, 65: 3},
     "mrbig": {110: 3}, "kasumi": {56: 4, 57: 4, 87: 3}, "vega": {87: 3},
     "yuki": {49: 3, 89 + 128: 4, 85: 5, 87: 6},
-    "john": {85: 3, 86: 3, 87: 3, 88: 4, 89: 4, 89 + 128: 3}}
+    "john": {85: 3, 86: 3, 87: 3, 88: 4, 89: 4, 89 + 128: 3},
+    "eiji": {107: 4, 61: 4, 108: 5, 87 + 128: 3}}
 
 # Hit sparks, one 16-cell page each (SPARK_ANIMS order).  ``cels`` lists
 # (source cel, ticks); a cel needs two ticks to be drawn at all.

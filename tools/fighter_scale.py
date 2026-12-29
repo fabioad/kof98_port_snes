@@ -279,6 +279,37 @@ def expand(rec):
     return bytes(out)
 
 
+def pack(meta):
+    """An engine metasprite as a compact record.  A pose the compact form
+    cannot say (cells that share tiles) goes whole, behind a $80."""
+    n, first, dma = struct.unpack_from("<BHH", meta)
+    cells = [struct.unpack_from("<bbH", meta, 9 + 4 * i) for i in range(n)]
+    big = [c for c in cells if not c[2] & 0x8000]
+    small = {c[2] & 0x7FFF: c for c in cells if c[2] & 0x8000}
+    x0 = min((c[0] for c in cells), default=0)
+    y0 = min((c[1] for c in cells), default=0)
+    seq = [t for _, t in zip(range(len(small)), small_tiles(len(big)))]
+    if (len(big) + len(small) != n or set(small) != set(seq)
+            or any(c[2] != big_tile(j) for j, c in enumerate(big))
+            or any((c[0] - x0) % 16 or (c[1] - y0) % 16 for c in big)
+            or any((c[0] - x0) % 8 or (c[1] - y0) % 8 for c in small.values())
+            or dma % 32 or dma >= 0x80 * 32):
+        return b"\x80" + meta
+    half = [((small[t][0] - x0) // 8, (small[t][1] - y0) // 8) for t in seq]
+    wide = any(hx > 15 or hy > 15 for hx, hy in half)
+    rec = struct.pack("<BBHBbb", len(big), len(small), first,
+                      dma // 32 | (0x80 if wide else 0), x0, y0)
+    rec += bytes(c[1] - y0 | c[0] - x0 >> 4 for c in big)
+    rec += b"".join(bytes(p) if wide else bytes([p[0] | p[1] << 4])
+                    for p in half)
+    # The box is not read at run time; the cells must come back the same.
+    back = expand(rec)
+    assert back[:5] == meta[:5] and sorted(
+        back[i:i + 4] for i in range(9, len(back), 4)) == sorted(
+        meta[i:i + 4] for i in range(9, len(meta), 4))
+    return rec
+
+
 SECTOR, PAGE = 512, 8192                # .msu read granularity
 
 

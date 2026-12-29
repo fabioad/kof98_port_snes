@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Projéteis do Geese, Krauser, Mr. Big, Kasumi, M. Bison, Yuki e John.
+"""Projéteis do Geese, Krauser, Mr. Big, Kasumi, M. Bison, Yuki, John e Eiji.
 
 Eles não estão no KOF'98, então a arte vem do SFF dos personagens MUGEN.  Grava em
 assets/projectiles/arcade no formato de tools/import_leona_slashes.py: virado
@@ -75,7 +75,17 @@ PARTS = {
         "john_1020": [([(1001, n, 0, 0, 0)], 3) for n in (0, 1)],   # Mega Smash
         "john_3005": [([(3002, n, 0, 0, 0)], 3) for n in (0, 2)],   # Mega Smasher
         "john_3105": [([(3101, n, 0, 0, 0)], 2) for n in (0, 1)]}), # Atomic Smash
+    # A meia-lua fica centrada no objeto; a explosão da palma sai a 57 px
+    # dele, porque o objeto vai com o corpo.
+    "Eiji-KOF98/Eiji": ("act/act01.act", {
+        "eiji_3002": [([(3001, n, 0, 68, 0)], 3) for n in (0, 2)],  # Zantetsuha
+        "eiji_3022": [([(3021, n, 0, 62, 0)], 3) for n in (1, 3)],  # ...2a do MAX
+        "eiji_1002": [([(1002, n, 57, 0, 0)], t) for n, t in
+                      ((0, 3), (1, 4), (3, 6), (4, 12))],           # Kikouhou
+        "eiji_1601": [([(1601, 0, 1, 3, 0)], 4)]}),                 # a kunai
 }
+# Tiras simétricas: só a metade de cima (ARCADE_FX, ``vfold``).
+FOLD = ("john_1020", "john_3005", "john_3105", "eiji_3002", "eiji_1002")
 
 
 def compose(sff, act, cels, clips, name, fold):
@@ -141,7 +151,7 @@ if __name__ == "__main__":
         sff = Sff(f"{path}.sff")
         for name, cels in table.items():
             compose(sff, path.parent / act, cels, clips, name,
-                    name.startswith("john"))
+                    name in FOLD)
     (OUT / "clips.json").write_text(
         json.dumps(clips, indent=1, sort_keys=True) + "\n")
     art = Image.open(OUT / "vega_3001.png")             # a chama do Final, em azul

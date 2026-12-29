@@ -1,5 +1,10 @@
 # Auditoria do Eiji — correções (2026-11-15)
 
+> **Atualização de 29/12/2026.** Os golpes 50, 51, 61, 62, 85-87 e 107-111 foram
+> refeitos a partir do pacote, e os comandos de Kikouhou, Mukuro Nui, Tourouken
+> e Yamikari voltaram aos da origem (pendências 1, 2 e 3 da §8 resolvidas). Os
+> danos da §7 não valem mais. Ver `GOLPES_MUGEN_2026-12-28.md`.
+
 Escopo: comparar o fonte MUGEN (`assets/characters/Eiji-KOF98/Eiji-S.cns`, `Eiji-H.cns`, `Eiji.cmd`) com o que o port liga em `tools/build_fight.py`, medir o comportamento na ROM e corrigir o que estava errado.
 
 Medições feitas por *headless* (Snes9x libretro) sobre a build de 15/11 15:08 (`kof98-snes.sfc`, sha256 `e6b2a65140cd08a5…`), com log de HP por tick. **Nenhuma ROM foi recompilada nesta rodada**: o código foi corrigido, mas os números pós-correção precisam de um novo build.

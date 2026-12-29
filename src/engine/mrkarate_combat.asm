@@ -1811,5 +1811,7 @@ PS_ClipChars:                           ; fighters with a clip per move
     .db :yukiProjClipTab
     .dw CharJohn, johnProjClipTab
     .db :johnProjClipTab
+    .dw CharEiji, eijiProjClipTab
+    .db :eijiProjClipTab
 PS_ClipChars_End:
 .ENDS
