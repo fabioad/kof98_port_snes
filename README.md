@@ -57,7 +57,7 @@ próprio em **65816 + PVSnesLib**, com assets convertidos de pacotes MUGEN/KOF
 | IA | Níveis **1 a 9** |
 | Resolução | 256×224, padrão SNES |
 | ROM | **8 MiB** (`kof98-snes.sfc`) |
-| Dados MSU-1 | **~104 MB** opcionais (`kof98-snes.msu`) |
+| Dados MSU-1 | **~145 MB** obrigatórios (`kof98-snes.msu`) |
 
 ### Lutadores
 
@@ -79,9 +79,6 @@ Formas ocultas:
 - **Orochi Chris / Orochi Shermie / Orochi Yashiro:** segure **L** na célula
   do Chris, da Shermie ou do Yashiro.
 - **Orochi:** segure **L+R** na célula do Chris.
-- O Rugal normal depende do CHR streamado do MSU-1; sem o arquivo, a célula
-  mostra Omega Rugal e o Rugal normal fica indisponível. As formas Orochi
-  também exigem o `.msu`.
 - Nas campanhas **SINGLE PLAY**, **TEAM PLAY** e **SURVIVOR**, o trio Orochi
   aparece **obrigatoriamente** na **antepenúltima** luta (um dos três; no Team
   Play, o trio inteiro). Na **penúltima**, o **Orochi** é garantido se você
@@ -159,16 +156,17 @@ aparecer como blocos de tiles.
 
 ### Sem MSU-1
 
-Sem o arquivo `.msu`, o jogo continua rodando, mas o único lutador residente
-na ROM é o **Terry**:
+O arquivo `.msu` é **obrigatório** para jogar. Sem ele, o jogo abre, mas
+nenhuma luta começa:
 
-- **Terry** é o único personagem jogável sem o `.msu` — os tiles dele são o
-  único CHR de lutador ligado na ROM.
-- Kyo, Iori, Shingo, Benimaru, Omega Rugal e os convidados têm os tiles
-  streamados do arquivo `.msu` e ficam indisponíveis na seleção.
-- O attract demo, o Survivor e os adversários da campanha usam apenas o
-  elenco da ROM; o final do Survivor cai no final normal.
-- Música, efeitos, HUD, cenários e o núcleo da luta continuam funcionando.
+- Nenhum lutador pode ser escolhido, nem o Terry: os gráficos de todos vêm do
+  `.msu`.
+- A tela de seleção abre, recusa toda escolha e mostra um aviso explicando
+  como resolver.
+- O attract demo também não começa.
+
+A causa mais comum é abrir o jogo direto do `.zip`: extraia tudo para uma
+pasta antes.
 
 ### Controles
 
@@ -238,11 +236,11 @@ Rugal 0.94, Chun-Li 0.99 e Omega Rugal 0.94):
 
 ```text
 kof98-snes.sfc   # ROM de 8 MiB
-kof98-snes.msu   # dados MSU-1 (~104 MB)
+kof98-snes.msu   # dados MSU-1 (~145 MB)
 ```
 
-Para jogar com o roster completo, mantenha os dois arquivos juntos. Para jogar
-sem MSU-1, use apenas o `.sfc`.
+Mantenha os dois arquivos juntos: o `.sfc` precisa do `.msu` para começar uma
+luta.
 
 O perfil **MID** é o antigo default: arte HI ajustada com base 0.88. Ele tem
 artefatos próprios e não altera o build principal:
@@ -358,7 +356,7 @@ emulator).
 | AI | Levels **1 to 9** |
 | Resolution | 256×224, standard SNES |
 | ROM | **8 MiB** (`kof98-snes.sfc`) |
-| MSU-1 data | **~104 MB** optional (`kof98-snes.msu`) |
+| MSU-1 data | **~145 MB** required (`kof98-snes.msu`) |
 
 ### Fighters
 
@@ -384,9 +382,6 @@ Hidden forms:
 - **Orochi Chris / Orochi Shermie / Orochi Yashiro:** hold **L** on Chris,
   Shermie or Yashiro's cell.
 - **Orochi:** hold **L+R** on Chris's cell.
-- Regular Rugal requires streamed MSU-1 CHR; without the data file the cell
-  shows Omega Rugal and regular Rugal is unavailable. The Orochi forms also
-  require the `.msu`.
 - In **SINGLE PLAY**, **TEAM PLAY** and **SURVIVOR**, the Orochi trio shows
   up **unconditionally** in the **antepenultimate** fight (one of the trio;
   the whole trio in Team Play). In the **penultimate** fight **Orochi** is
@@ -451,16 +446,17 @@ sprites may appear as tile blocks.
 
 ### Without MSU-1
 
-Without the `.msu` file, the game still runs, but the only ROM-resident
-fighter is **Terry**:
+The `.msu` file is **required** to play. Without it the game boots, but no
+fight can start:
 
-- **Terry** is the only playable character without the `.msu` — his tiles are
-  the only fighter CHR linked into the ROM.
-- Kyo, Iori, Shingo, Benimaru, Omega Rugal and the guests stream their tiles
-  from the `.msu` file and are unavailable on the select screen.
-- The attract demo, Survivor and campaign opponents use the ROM roster only;
-  the Survivor ending falls back to the normal ending.
-- Music, sound effects, HUD, stages and the core fight still work.
+- No fighter can be picked, Terry included: everyone's graphics come from the
+  `.msu`.
+- The select screen opens, refuses every pick and shows a notice explaining
+  how to fix it.
+- The attract demo does not start either.
+
+The usual cause is opening the game straight from the `.zip`: extract
+everything into one folder first.
 
 ### Controls
 
@@ -532,11 +528,10 @@ with per-character exceptions (Chang 0.80, Billy 0.85, Rugal
 
 ```text
 kof98-snes.sfc   # 8 MiB ROM
-kof98-snes.msu   # MSU-1 data (~104 MB)
+kof98-snes.msu   # MSU-1 data (~145 MB)
 ```
 
-To play with the full roster, keep both files together. To play without
-MSU-1, use only the `.sfc`.
+Keep both files together: the `.sfc` needs the `.msu` to start a fight.
 
 The **MID** profile is the previous default: tuned HI art at a 0.88 base.  It
 has its own artifacts and does not modify the main build:
