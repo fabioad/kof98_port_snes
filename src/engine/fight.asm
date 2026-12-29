@@ -19042,7 +19042,7 @@ TL_no:
 ; The speech is streamed from VoiceTab_drdoom in the .msu (8 chunks built
 ; from assets/dr_doom_ending/doom_reed_vozes_doom_compacto.mp3 by
 ; tools/build_doom_intro_voice.py); without MSU/voices the intro ends
-; normally.  On the last entrance frame, any press on Doom's pad cancels the
+; normally.  On the last entrance frame, any press on either pad cancels the
 ; hold, drops the speech queue and lets the round transition start.
 .IFDEF PVSNESLIB
 .BANK 50 SLOT 0
@@ -19266,19 +19266,20 @@ TransEndGate:
     cmp #2.w
     beq TEG_plain16
     ; Doom-only intro shortcut: once the last entrance frame is reached,
-    ; any press on Doom's own pad cancels the speech hold and lets the
-    ; normal stand transition begin (the round follows READY+GO).
-    ldx fofs
-    bne TEG_pad2
+    ; any press on either pad cancels the speech hold and lets the normal
+    ; stand transition begin (the round follows READY+GO).  Both pads count
+    ; whoever Doom is, so a human can also cut a CPU Doom's or a rival's
+    ; speech.
     lda.l JOY1L
-    bra TEG_padchk
+    beq TEG_pad2
+    inc a                               ; $FFFF = no pad connected
+    bne TEG_skip
 TEG_pad2:
     lda.l JOY2L
-TEG_padchk:
-    cmp #$FFFF.w                        ; no pad connected
     beq TEG_hold
-    and #$FFFF.w
+    inc a
     beq TEG_hold
+TEG_skip:
     sep #$20
     .ACCU 8
     lda #2

@@ -465,48 +465,68 @@ def test_special_cancel(core, select_state, roster, syms):
     print("PASS normal special cancel (light punch -> Plasma weak)")
 
 
-def test_intro_skip(core, select_state, roster, syms):
-    """Doom's last intro frame holds for the speech; any button on Doom's
-    pad at that frame shortens the intro and lets the round start."""
-    global FIGHT_STATE
-    FIGHT_STATE = None                    # force a real intro from select
+def intro_skip_case(core, select_state, roster, doom, cpu, pad):
+    """Doom on side `doom`, side `cpu` (or None) driven by the CPU: a press
+    on `pad` cuts the speech, and only on the last entrance frame."""
+    label = f"Doom P{doom + 1}, " + (
+        f"CPU P{cpu + 1}" if cpu is not None else "two humans")
+    ofs = doom * FP2
+    state = lambda: core.ram[F_STATE + ofs]
+    last = lambda: core.ram[0x400A + ofs] == core.ram[0x4014 + ofs] - 1
     core.load(select_state)
     core.buttons = [set(), set()]
     core.step(4)
-    core.ram[0x1085] = roster["drdoom"]["id"]
-    core.ram[0x1086] = roster["kyo"]["id"]
+    core.ram[0x1085 + doom] = roster["drdoom"]["id"]
+    core.ram[0x1086 - doom] = roster["kyo"]["id"]
     core.ram[0x108E] = 1
     core.ram[0x108F] = 1
-    core.ram[0x1090] = 0
-    core.ram[0x1091] = 0
+    core.ram[0x1090] = int(cpu == 0)
+    core.ram[0x1091] = int(cpu == 1)
     core.step(10)
     tap(core, START)
-    wait(core, lambda: core.word(GS) == 4, "intro gamestate", 300)
-    wait(core, lambda: core.ram[F_STATE] == 92, "Doom intro state", 300)
+    wait(core, lambda: core.word(GS) == 4, f"{label}: intro gamestate", 900)
+    wait(core, lambda: state() == 92, f"{label}: Doom intro state", 300)
+    assert [core.ram[0x1090], core.ram[0x1091]] == [
+        int(cpu == 0), int(cpu == 1)], f"{label}: CPU sides changed"
     # A press before the last frame must not shorten the intro.
-    frame = core.ram[0x400A]
-    nfr = core.ram[0x4014]
-    if frame < nfr - 1:
-        tap(core, B, hold=3, after=2)
-        for _ in range(8):
-            core.step()
-            if core.word(GS) != 4 or core.ram[F_STATE] != 92:
-                raise AssertionError("intro skipped before the last frame")
+    if not last():
+        core.buttons[pad] = {B}
+        core.step(3)
+        core.buttons[pad] = set()
+        core.step(10)
+        assert core.word(GS) == 4 and state() == 92, \
+            f"{label}: intro skipped before the last frame"
     # Wait for the last entrance frame to be reached and the speech hold to
     # be active (digi stream started).
-    wait(core, lambda: core.ram[F_STATE] == 92 and
-         core.ram[0x400A] == core.ram[0x4014] - 1 and
-         core.ram[0x51A9] == 1, "last intro frame + speech", 300)
-    for _ in range(5):
+    wait(core, lambda: state() == 92 and last() and
+         core.ram[0x51A9] == 1, f"{label}: last intro frame + speech", 300)
+    for _ in range(60):
         core.step()
-        assert core.word(GS) == 4 and core.ram[F_STATE] == 92, \
-            "intro did not hold on the last frame"
-    core.buttons[0] = {B}
+        assert core.word(GS) == 4 and state() == 92, \
+            f"{label}: intro did not hold on the last frame"
+    core.buttons[pad] = {B}
     core.step(3)
-    core.buttons[0] = set()
-    wait(core, lambda: core.ram[F_STATE] != 92, "intro shortened", 30)
-    wait(core, lambda: core.word(GS) == 1, "round started", 180)
-    print("PASS intro skip: last-frame button shortened Doom's intro")
+    core.buttons[pad] = set()
+    wait(core, lambda: state() != 92, f"{label}: P{pad + 1} cuts the intro", 30)
+    wait(core, lambda: core.word(GS) == 1, f"{label}: round started", 400)
+    print(f"PASS intro skip: {label}, button on P{pad + 1}", flush=True)
+
+
+def test_intro_skip(core, select_state, roster, syms):
+    """Doom's last intro frame holds for the speech; any button on either
+    pad at that frame shortens the intro and lets the round start."""
+    global FIGHT_STATE
+    FIGHT_STATE = None                    # force a real intro from select
+    failed = []
+    for doom, cpu, pad in ((0, None, 0), (0, None, 1), (1, None, 0),
+                           (1, None, 1), (1, 1, 0), (0, 0, 1),
+                           (0, 1, 0), (1, 0, 1)):
+        try:
+            intro_skip_case(core, select_state, roster, doom, cpu, pad)
+        except AssertionError as error:
+            print("FAIL", error, flush=True)
+            failed.append(str(error))
+    assert not failed, f"{len(failed)} intro skip cases failed"
 
 
 def main(core_path, rom, only):
