@@ -290,11 +290,11 @@ $(TITLE_TEXT_GEN) &: tools/build_title_text.py tools/build_hud_arcade.py VERSION
 		$(GEN_DIR)/hud.inc
 	python3 tools/build_title_text.py $(GEN_DIR)
 
-# MODE SELECT: stone backdrop + arcade chrome 8x8 font.
+# MODE SELECT: stone backdrop + arcade 8x16 font.
 MODES_GEN := src/gen_menu/modes.tiles src/gen_menu/modes.map \
 	src/gen_menu/modes.pal
-$(MODES_GEN) &: tools/build_modes.py tools/build_hud_arcade.py \
-		assets/ui/modes_bg.png assets/arcade_hud/fontes/cromada_8x8.png
+$(MODES_GEN) &: tools/build_modes.py assets/ui/modes_bg.png \
+		assets/arcade_hud/fontes/cromada_8x16.png
 	python3 tools/build_modes.py
 
 src/snes/fight_bridge.obj: $(MODES_GEN) $(ORDER_GEN) $(THUNDER_GEN)

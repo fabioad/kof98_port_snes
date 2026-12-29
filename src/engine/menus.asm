@@ -47,8 +47,8 @@ CurTiles:       .INCBIN "gen_menu/cur.tiles"
 CurTiles_End:
 
 ; ---- menu tables (bank 23 = CPU $E7 under .BASE $C0) --------------------
-; Y of each line: tools/build_modes.py draws them at 54 + 20*n, and a sprite
-; shows one line below its Y.
+; Y of each line: tools/build_modes.py draws its 16 px letters at 50 + 20*n; the
+; 8 px bracket sits at their middle, and a sprite shows one line below its Y.
 MenuCurY:     .db 53, 73, 93, 113, 133, 153, 173, 193
 MenuCurXl:    .db 8, 9, 9, 10, 10, 10, 10, 12
 MenuCurXr:    .db 23, 22, 22, 21, 21, 21, 21, 19

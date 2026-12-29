@@ -21586,7 +21586,7 @@ def build_hud():
     tiles[cursor * 16:(cursor + 1) * 16] = build_hud_arcade.tile2bpp(
         build_hud_arcade.orange_glyph(">", top=1)[:8])
 
-    # --- big font: the arcade's chrome 8x8 letters, a pair of tiles each ---
+    # --- big font: the arcade's chrome 8x16 letters, a pair of tiles each --
     BIGSET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.!'- "
     big_ids = {}
     for ch, (upper, lower) in build_hud_arcade.big_font(BIGSET).items():

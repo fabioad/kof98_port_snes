@@ -373,13 +373,15 @@ def orange_glyph(ch, h=8, top=0):
 
 
 def big_font(chars):
-    """Letreiros laranja (PAUSE, WINS, YOU LOSE): {letra: (topo, base)}.
+    """Fonte cromada 8x16 (tiles $920/$A20): {letra: (topo, base)}.
 
-    A mesma fonte 8x8 do PRESS numa celula 8x16, uma linha abaixo do topo:
-    alinhada com o cursor ">" e com espaco para o contorno."""
+    Letreiros altos: PAUSE, "KYO WINS" e YOU LOSE / CONTINUE.
+    O degrade de sete tons vira dois: 2 em cima e 3 embaixo."""
+    glyph = _sheet("cromada_8x16", 16)
     out = {}
     for ch in chars:
-        g = orange_glyph(ch, 16, 1)
+        g = [[0 if not v else 1 if v >= 14 else 2 if v >= 5 else 3
+              for v in r] for r in glyph(ord(ch) - 0x20)]
         out[ch] = tile2bpp(g[:8]), tile2bpp(g[8:])
     return out
 
