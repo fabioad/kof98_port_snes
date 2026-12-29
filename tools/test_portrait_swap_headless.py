@@ -54,6 +54,7 @@ def main():
                 break
             tap(core, 3)
         wait(core, lambda: core.ram[GS] == 6, "menu", 900)
+        core.step(30)                        # the menu ignores START while loading
         core.ram[M_ITEM] = 2                     # TEAM PLAY
         tap(core, 3)
         wait(core, lambda: core.ram[GS] == 5, "team select")

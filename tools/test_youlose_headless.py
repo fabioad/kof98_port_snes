@@ -74,8 +74,12 @@ def lose_campaign_fight(core):
             break
         tap(core, START)
     wait(core, lambda: core.ram[GS] == 6, "mode menu")
-    core.ram[M_ITEM] = 0
-    tap(core, START)
+    for _ in range(20):                   # the menu ignores START while loading
+        if core.ram[GS] != 6:
+            break
+        core.ram[M_ITEM] = 0
+        tap(core, START)
+        core.step(30)
     wait(core, lambda: core.ram[GS] == 5, "select")
     core.ram[SEL1] = 0
     core.ram[SEL2] = 1

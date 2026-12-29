@@ -135,6 +135,7 @@ def main():
                 break
             tap(core, START)
         wait(core, lambda: core.ram[GS] == 6, "menu")
+        core.step(30)                        # the menu ignores START while loading
         core.ram[MENUITEM] = 1                    # Versus
         tap(core, START)
         wait(core, lambda: core.ram[GS] == 5, "select")

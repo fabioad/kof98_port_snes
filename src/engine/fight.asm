@@ -22545,11 +22545,11 @@ TitleSpritesFar:
     sta.b scr0
     lda #152.w                            ; middle of the gap between THE
     sta.b scr1                            ;   SNESFEST (y<=134) and SNK (178)
-    lda #StrStart.w
+    lda #TitlePress.w
     sta.b scr2
     sep #$20
     .ACCU 8
-    lda #:StrStart
+    lda #:TitlePress
     sta.b scr2+2
     lda #$38.b                            ; prio3, OBJ pal4: orange prompt
     sta.b scr4
@@ -24484,7 +24484,8 @@ HudDrawChr: .INCBIN "gen_fight/huddraw.chr"
 
 ; Title screen text outline: the ring layer goes to BG2 (4bpp, palette 4 =
 ; CGRAM 64-79, which the title art does not use) so the black ring needs no
-; sprite slots.  The gold glyphs are still drawn by MtStr with menufont.chr.
+; sprite slots.  The gold glyphs are still drawn by MtStr (menufont.chr, and
+; titlepress.chr for the PRESS prompt).
 ; Called from TitleSprites with the display blanked; bank 50 has no room.
 .BANK 46 SLOT 0
 .ORGA $FE00
@@ -24518,6 +24519,28 @@ TitleRingFar:
     .ACCU 8
     lda #:TitleRingMap
     jsl VrDmaFar
+    ; --- PRESS prompt: arcade chrome glyphs and their gradient, in the
+    ;     colours TitlePaletteFar leaves alone (OBJ palette 4, 4..11) ---
+    rep #$20
+    .ACCU 16
+    lda #TitlePressChr.w
+    sta scr0
+    lda #(TitlePressChr_End-TitlePressChr).w
+    sta scr1
+    lda #(MENU_OBJW + TITLE_PRESS_TILE*16).w
+    sta scr2
+    sep #$20
+    .ACCU 8
+    lda #:TitlePressChr
+    jsl VrDmaFar
+    lda #196.b
+    sta.l $2121
+    ldx #0.w
+-   lda.l TitlePressPal,x
+    sta.l $2122
+    inx
+    cpx #(TitlePressPal_End-TitlePressPal).w
+    bne -
     ; --- BG2 palette 4 colour 1 = black (colour 0 stays transparent) ---
     rep #$20
     .ACCU 16

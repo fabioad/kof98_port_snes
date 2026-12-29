@@ -179,6 +179,8 @@ i15_pal: .incbin "gen_menu/intro/intro15.pal"
 .SECTION "TitleRingData" FORCE
 TitleRingChr:     .INCBIN "gen_menu/titlering.chr"
 TitleRingChr_End:
+TitlePressChr:    .INCBIN "gen_menu/titlepress.chr"
+TitlePressChr_End:
 .INCLUDE "gen_menu/titlering.inc"
 .ENDS
 

@@ -72,6 +72,7 @@ def boot():
             break
         tap(core, 3)
     wait(core, lambda: core.ram[GS] == 6, "mode menu")
+    core.step(30)                        # the menu ignores START while loading
     return core
 
 

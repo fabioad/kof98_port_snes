@@ -272,8 +272,9 @@ $(THUNDER_GEN) &: tools/build_thunder.py tools/build_endings.py mr_karate.png
 # root) is the project's single version number: bump it and the title
 # follows on the next build.
 TITLE_TEXT_GEN := src/gen_menu/titlering.chr src/gen_menu/titlering.inc \
-	src/gen_menu/menufont.chr
+	src/gen_menu/titlepress.chr src/gen_menu/menufont.chr
 $(TITLE_TEXT_GEN) &: tools/build_title_text.py tools/build_hud_arcade.py VERSION src/engine/menus.asm \
+		assets/arcade_hud/fontes/cromada_8x8.png \
 		$(GEN_DIR)/hud.chr $(GEN_DIR)/hud.inc
 	python3 tools/build_title_text.py $(GEN_DIR)
 

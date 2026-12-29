@@ -1,7 +1,9 @@
 """Black outline layer for the title-screen texts (BG3).
 
-The title prompt and the credit keep the fight HUD font exactly as it is
-(menufont.chr, 8x8 glyphs drawn by MtStr).  The glyphs fill 7x7 of their
+The credit and the version keep the fight HUD font exactly as it is
+(menufont.chr, 8x8 glyphs drawn by MtStr); the PRESS prompt uses the arcade's
+chrome 8x8 letters, the ones of its own INSERT COIN / PRESS START
+(titlepress.chr, colours 4-11 of the same OBJ palette).  The glyphs fill 7x7 of their
 cell, so their own outline is only on the right/bottom edge; a full ring
 does not fit an 8x8 sprite.
 
@@ -15,7 +17,9 @@ project version (top right), read from the root VERSION file -- the one
 place the version is kept; the title shows whatever it holds.
 
 Outputs src/gen_menu/menufont.chr (the HUD font as 4bpp),
-src/gen_menu/titlering.chr (tiles) and src/gen_menu/titlering.inc (tile bases, the map placement, the TitleVersion string and its position).
+src/gen_menu/titlering.chr (ring tiles), src/gen_menu/titlepress.chr (prompt
+glyphs) and src/gen_menu/titlering.inc (tile bases, the map placement, the
+prompt's tiles and colours, the TitleVersion string and its position).
 
 usage: python3 tools/build_title_text.py [gen_dir]
 """
@@ -42,6 +46,13 @@ PRIO = 0x2000 | (BG2_PAL << 10)       # BG2 tile: priority + its own palette
 
 # MtStr positions (x, y) of the glyphs; each ring sits 1 px up/left.
 PRESS_XY = (48, 152)
+PRESS_TILE = 64                      # OBJ tiles 64..: past the menu brackets
+# The fix palette 1 of INSERT COIN, top to bottom: font value -> RGB.  They
+# go to colours 4.. of the prompt's OBJ palette; 14 is the shadow (colour 1).
+PRESS_PAL = {7: (247, 65, 0), 6: (255, 103, 0), 5: (255, 152, 0),
+             4: (255, 182, 14), 3: (255, 217, 95), 2: (255, 233, 160),
+             1: (255, 241, 203), 13: (255, 255, 255)}
+PRESS_COLOR = {0: 0, 14: 1, **{v: 4 + i for i, v in enumerate(PRESS_PAL)}}
 CREDIT_XY = (16, 206)
 # version: top right, mirroring the credit's margins (16 px from the
 # screen edge, its glyphs' last row 11 lines from the border).
@@ -67,6 +78,16 @@ def glyphs():
                      ((raw[y * 2 + 1] >> (7 - x) & 1) << 1) == 3
                      for x in range(8)] for y in range(8)])
     return out
+
+
+def press_glyph(idx):
+    """8x8 OBJ colours of a charset letter in the arcade's chrome font."""
+    from PIL import Image
+    font = Image.open(os.path.join(
+        ROOT, "assets/arcade_hud/fontes/cromada_8x8.png")).load()
+    n = ord(CHARSET[idx]) - 0x20
+    return [[PRESS_COLOR[font[n % 16 * 8 + x, n // 16 * 8 + y]]
+             for x in range(8)] for y in range(8)]
 
 
 def read_strings():
@@ -124,6 +145,12 @@ def enc4(cell):
     return bytes(out)
 
 
+def enc_obj(cell):
+    """8x8 colour indices -> SNES 4bpp tile."""
+    return bytes(sum((cell[y][x] >> p & 1) << (7 - x) for x in range(8))
+                 for lo in (0, 2) for y in range(8) for p in (lo, lo + 1))
+
+
 def main():
     write_menufont()
     g = glyphs()
@@ -132,7 +159,14 @@ def main():
     version_xy = (VERSION_RIGHT - len(version_ids) * PITCH, VERSION_Y)
     lines = [(PRESS_XY, press_ids), (CREDIT_XY, credit_ids),
              (version_xy, version_ids)]
-    imgs = [dilated(ids, g) for _, ids in lines]
+    letters = sorted(set(press_ids))             # the space is a blank tile
+    chrome = {i: press_glyph(i) for i in letters}
+    bodies = {i: [[v > 1 for v in row] for row in c]
+              for i, c in chrome.items()}
+    imgs = [dilated(ids, bodies if ids is press_ids else g)
+            for _, ids in lines]
+    with open(os.path.join(DST, "titlepress.chr"), "wb") as f:
+        f.write(b"".join(enc_obj(chrome[i]) for i in letters))
 
     tiles = bytearray()
     table = [[0] * 32 for _ in range(32)]        # 32x32 BG3 map words
@@ -167,6 +201,14 @@ def main():
            f"TITLE_VERSION_Y = {version_xy[1]}",
            "TitleVersion: .db " + ",".join(str(v) for v in
                                            [len(version_ids)] + version_ids),
+           "; PRESS prompt: OBJ tiles and colours 4-11 (RGB555)",
+           f".DEFINE TITLE_PRESS_TILE {PRESS_TILE}",
+           "TitlePress: .db " + ",".join(str(v) for v in [len(press_ids)] + [
+               PRESS_TILE + letters.index(i) for i in press_ids]),
+           "TitlePressPal: .dw " + ",".join(
+               f"${r >> 3 | g_ >> 3 << 5 | b >> 3 << 10:04X}"
+               for r, g_, b in PRESS_PAL.values()),
+           "TitlePressPal_End:",
            "TitleRingMap:"]
     for row in table:
         inc.append("    .dw " + ",".join(f"${w:04X}" for w in row))
