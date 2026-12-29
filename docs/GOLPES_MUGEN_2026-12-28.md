@@ -141,7 +141,7 @@ as últimas células do corpo encolhiam para 8x8. Os dois casos foram corrigidos
   formato antigo; incluir mais lutadores ali libera mais espaço.
 - Os roteiros passaram dos limites do banco 0: o que não cabe vai para o banco
   117, `$1400-$2000` (`SPILL`). `AmRd0`-`AmRdB` escolhem o banco pelo endereço.
-- Folga: `PVS pool ... slack 28553`, maior buraco 12288 bytes.
+- Folga: `PVS pool ... slack 36380`, maior buraco 20672 bytes.
 
 ## Fora desta rodada
 
