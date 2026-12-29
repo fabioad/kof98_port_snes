@@ -108,7 +108,7 @@ class Captura:
         self.snap = f"{base}/{nome}/snap/kof98"
 
     def tiras(self, f):
-        return strips(self.v[f], self.g[f, 1], bool(self.g[f, 2]))
+        return strips(self.v[f], int(self.g[f, 1]), bool(self.g[f, 2]))
 
 
 class Acoes:
@@ -305,6 +305,9 @@ class Pasta:
                                                  for x in range(x0, max(xs) + 1))
                                         for y in range(y0, max(ys) + 1)])
 
+    def escolhe(self, tiras, alvo):
+        return escolhe(tiras, alvo, self.tem, self.R.lo)
+
     def peca(self, g):
         n = max(altura(s, self.R.lo) for s in g)
         cols = [[t if self.tem(t[0]) else None for t in s["tiles"][:n]] for s in g]
@@ -338,7 +341,7 @@ class Pasta:
                 if i == len(mapas):
                     mapas.append(m)
             pecas = []
-            for g in escolhe(cap.tiras(f), alvo, self.tem, self.R.lo) if usa else ():
+            for g in self.escolhe(cap.tiras(f), alvo) if usa else ():
                 p, l = self.peca(g)
                 pecas.append(p)
                 linhas |= l
@@ -435,13 +438,22 @@ def grava_quadros(arg):
     return pasta, nome, len(vistos), len(ordem), x1 - x0, y1 - y0
 
 
-def visao_geral(out):
-    """Uma imagem por clipe (a de mais pixels opacos), para achar as coisas."""
+def visao_geral(out, mais_tempo=False):
+    """Uma imagem por clipe (a de mais pixels opacos ou a que fica mais tempo), para achar as coisas."""
     from PIL import ImageDraw
     ims, W, x, y, h = [], 1000, 4, 4, 0
     for pasta, nome, *_ in CLIPES:
         fs = sorted(os.listdir(f"{out}/{pasta}/quadros/{nome}"))
         g = [Image.open(f"{out}/{pasta}/quadros/{nome}/{f}").convert("RGBA") for f in fs]
+        if mais_tempo:
+            n = [0] * len(g)
+            for l in open(f"{out}/{pasta}/quadros/{nome}.csv").read().split()[1:]:
+                _, i, d = map(int, l.split(","))
+                n[i] += d
+            # sem os quadros vazios, os clarões e os quase vazios: contam as que têm mais cores
+            rico = [len(i.getcolors(1 << 16)) for i in g]
+            ims.append((f"{pasta}/{nome}", g[max(range(len(g)), key=lambda i: (rico[i] >= max(rico) * .7, n[i]))]))
+            continue
         if nome in ("completa", "fundo"):       # a tela inteira: o quadro 40, com o letreiro parado
             i = [l.split(",") for l in open(f"{out}/{pasta}/quadros/{nome}.csv").read().split()[1:]]
             ims.append((f"{pasta}/{nome}", g[int([x[1] for x in i if int(x[0]) <= 40][-1])]))

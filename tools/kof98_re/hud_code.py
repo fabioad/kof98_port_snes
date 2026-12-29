@@ -1,10 +1,11 @@
 """Exporta o código do HUD e dos letreiros de batalha do KOF'98: assembly
 comentado e C do Ghidra, separados por assunto.
 
-  hud_code.py <prog.bin> <bios sp-j2> <pasta ghidra-headless> <saida.json>
+  hud_code.py <prog.bin> <bios sp-j2> <pasta ghidra-headless> <saida.json> [módulo de nomes]
 
 A saída é um JSON {endereço: {nome, grupo, asm, c}} usado por hud_extract.py.
 """
+import importlib
 import json
 import os
 import re
@@ -13,9 +14,12 @@ import sys
 import ending_code as E
 from dis68k import COND, Prog
 from funcs import FREE, Funcs, split, target, width
-from hud_names import ALEM, FAIXA, GRUPO, NOMES, SALTOS
 from report import Ctx, fields
 from symex import NAMES
+
+# nomes, faixas e grupos das rotinas: hud_names ou o módulo dado no fim da linha de comando
+_N = importlib.import_module(sys.argv[5] if len(sys.argv) > 5 else "hud_names")
+ALEM, FAIXA, GRUPO, NOMES, SALTOS = _N.ALEM, _N.FAIXA, _N.GRUPO, _N.NOMES, _N.SALTOS
 
 INP = {0x3434: {"a0", "d0"}, 0x7A98: {"d0"}, 0x7A6E: {"d0"}, 0x5BA6: set(), 0x72D8: {"a0"},
        0x7438: {"a0"}, 0x75B8: {"a0"}, 0x73B2: {"a0", "d0"}, 0x73EC: {"a0", "d0"}, 0x33A8: set(),
