@@ -2617,7 +2617,8 @@ ST_winner_audio:
     jsr MusPlaySong                       ; start converted W.mid at Winner entry
     lda #1
     sta.b winvoice                        ; TitleTick plays it once the winner
-    rts                                   ;   module's effects are loaded
+    jsl WinnerEnterFar                    ;   module's effects are loaded
+    rts
 ST_round_voice:
     lda wins1                             ; match point -> "FINAL ROUND"
     cmp #1
@@ -24701,28 +24702,14 @@ Lbox3MenuHdma:
 
 ; standalone build has no ORDER SELECT, so it does not emit this section.
 .IFDEF PVSNESLIB
-; BG2 overlay maps (2 KiB DMA blobs) + the six-card palette table.
+; Fight BG2 overlay map (2 KiB DMA blob).
 .BANK 64 SLOT 0
 .ORGA $B700
 .SECTION "OrderPortraitData" FORCE
-OrderPortraitPal: .INCBIN "gen_fight/order_portrait_pal.bin"
-OrderPortraitPal_End:
 .INCLUDE "gen_fight/portrait_maps.inc"
 .ENDS
 
-; 4bpp 32x32 ORDER SELECT faces: one 512 B record per roster entry.  The
-; roster outgrew bank 87's 32 KiB high half (65 * 512 = 33,280 B), so the
-; stream owns the whole bank and the packer gets the 31.5 KiB tail back.
-; BASE $00 is required for a low-half section in the ExHiROM upper 4 MiB:
-; with the inherited BASE $C0, :OrderPortraits resolved to CPU bank $17
-; (WRAM/empty) and the portrait DMA read garbage instead of file bank $57.
-.BASE $00
-.BANK 87 SLOT 0
-.ORGA $0000
-.SECTION "OrderPortraitChr" FORCE
-OrderPortraits: .INCBIN "gen_fight/order_portraits.chr"
-OrderPortraits_End:
-.ENDS
+; Bank 87's first $8200 bytes are ORDER SELECT and WINNER (team_order.asm).
 .BASE $C0                             ; restore the window for the sections below
 .ENDIF
 

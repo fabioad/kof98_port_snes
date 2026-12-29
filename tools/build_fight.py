@@ -21835,23 +21835,6 @@ def _hud_portrait_map():
     return words
 
 
-def _order_portrait_map():
-    """32x32 BG2 map: the six 32x32 cards at x16/x144, rows 8/13/18."""
-    words = [0] * 1024
-    for side in range(2):
-        for card in range(3):
-            slot = side * 3 + card
-            pal = ORDER_PALS[slot]
-            row0 = 8 + card * 5
-            col0 = 2 + side * 16
-            for r in range(4):
-                for c in range(4):
-                    words[(row0 + r) * 32 + col0 + c] = (
-                        (ORDER_TILE + slot * 16 + r * 4 + c)
-                        | (pal << 10) | 0x2000)
-    return words
-
-
 def _face_palette(im, size, colors=15):
     """Opaque face colours; the caller reserves index 0/15 for the backdrop."""
     from PIL import Image
@@ -21951,11 +21934,10 @@ def build_portraits():
         inc.append("    .dw " + ",".join(str(v) for v in otable[i:i + 8])
                    + "\n")
     open(os.path.join(OUT, "portraits.inc"), "w").write("".join(inc))
-    # The two BG2 maps are 2 KiB blobs DMA'd from ROM, so they live in their
-    # own window (bank 64's tail) instead of the portrait data bank.
+    # The BG2 map is a 2 KiB blob DMA'd from ROM, so it lives in its own
+    # window (bank 64's tail) instead of the portrait data bank.
     maps = []
-    for label, words in (("HudPortraitMap", _hud_portrait_map()),
-                         ("OrderBg2Map", _order_portrait_map())):
+    for label, words in (("HudPortraitMap", _hud_portrait_map()),):
         maps.append(f"{label}:\n")
         for i in range(0, len(words), 8):
             maps.append("    .dw " + ",".join(str(v)

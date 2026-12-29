@@ -254,16 +254,26 @@ all: assets audio $(ROMNAME).sfc $(ROMNAME).msu
 # (Brian/Brian's beige, Geese's yellow, ...).  The rename swaps the inode:
 # a running emulator keeps reading the old complete file, and the next
 # launch opens the new one.
-$(ROMNAME).msu: $(ROMNAME).sfc $(GEN_DIR)/$(MSU_NAME).msu
-	cp -f $(GEN_DIR)/$(MSU_NAME).msu $@.tmp
-	mv -f $@.tmp $@
+#
+# The ORDER SELECT and WINNER art (tools/build_pics.py) follows the fight's
+# data in the same file, at the next 32 KiB slice.
+define INSTALL_MSU
+	cp -f $(GEN_DIR)/$(MSU_NAME).msu $(ROMNAME).msu.tmp
+	truncate -s %32768 $(ROMNAME).msu.tmp
+	cat $(GEN_DIR)/pics.bin >> $(ROMNAME).msu.tmp
+	mv -f $(ROMNAME).msu.tmp $(ROMNAME).msu
+endef
+$(ROMNAME).msu: $(ROMNAME).sfc $(GEN_DIR)/$(MSU_NAME).msu $(GEN_DIR)/pics.bin
+	$(INSTALL_MSU)
 
-ORDER_GEN := src/gen_menu/order.chr src/gen_menu/order.map src/gen_menu/order.pal
+ORDER_GEN := $(addprefix src/gen_menu/ord/,order_bg3.pal order_obj.pal order_def.inc \
+	order_tab.inc win_tab.inc) $(GEN_DIR)/pics.bin $(GEN_DIR)/pics_def.inc
 THUNDER_GEN := src/gen_menu/thunder.chr src/gen_menu/thunder.map \
 	src/gen_menu/thunder.pal
 
-$(ORDER_GEN) &: tools/build_order.py tools/build_select.py tools/sff.py
-	python3 tools/build_order.py
+$(ORDER_GEN) &: tools/build_pics.py tools/build_order_arcade.py $(GEN_DIR)/$(MSU_NAME).msu \
+		$(wildcard assets/select_characters/order_select_chars/*.png assets/data/quotes/*.json)
+	python3 tools/build_pics.py $(GEN_DIR)/$(MSU_NAME).msu $(GEN_DIR)/pics.bin $(GEN_DIR)/pics_def.inc
 
 $(THUNDER_GEN) &: tools/build_thunder.py tools/build_endings.py mr_karate.png
 	python3 tools/build_thunder.py
@@ -501,8 +511,7 @@ src/snes/fight_bridge.obj: src/snes/fight_bridge.asm src/engine/fight.asm \
 verify: $(ROMNAME).sfc
 	python3 tools/fix_checksum.py $<
 	python3 tools/verify_pvsnes_rom.py $<
-	cp -f $(GEN_DIR)/$(MSU_NAME).msu $(ROMNAME).msu.tmp
-	mv -f $(ROMNAME).msu.tmp $(ROMNAME).msu
+	$(INSTALL_MSU)
 
 cleanSpcAudio:
 	rm -f build/spc.o build/spc_raw.bin build/link-spc \

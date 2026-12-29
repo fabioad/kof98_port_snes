@@ -85,6 +85,13 @@ HbBuildFar:
     rep #$30
     .ACCU 16
     .INDEX 16
+    lda.b gamestate                       ; ORDER SELECT borrows these buffers
+    and #$00FF.w
+    cmp #GS_TEAM_ORDER.w
+    bne +
+    plp
+    rtl
++
     lda.w HB_ON
     and #$00FF.w
     bne +

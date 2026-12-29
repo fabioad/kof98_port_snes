@@ -253,6 +253,8 @@ StageCenterFar:
     .ACCU 8
     lda nextflag
     beq SCF_out                         ; title: no stage
+    jsl WinnerBlankFar                  ; WINNER has its own wall
+    bcs SCF_out
     lda #0.b
     sta.l NMITIMEN
     sta.l HDMAEN
