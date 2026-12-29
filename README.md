@@ -119,9 +119,9 @@ Formas ocultas:
 - **FIGHTER SCALE** (OPTIONS): **SNES** (padrão sem save) ou **ARCADE**. SNES
   reduz lutadores, projéteis, hitboxes e colisões para 87,8%, a altura do Ryu de
   Street Fighter II no Super Nintendo, sem afinar ninguém. Exige o `.msu`.
-- **Áudio:** 20 músicas com a linha mais variada de cada uma na guitarra,
-  preservando as notas e o andamento. Fontes aprovadas em
-  [`assets/audio/guitarra`](assets/audio/guitarra/README.md).
+- **Áudio:** 20 músicas com os instrumentos de Turtles in Time (SNES).
+  Fontes aprovadas em
+  [`assets/audio/turtles`](assets/audio/turtles/README.md).
 - **Paletas P2:** em espelho, o segundo jogador recebe a próxima paleta do
   pacote de origem.
 - **IA:** perfis de zoner, rush, grappler e equilibrado; a agressividade,
@@ -344,9 +344,8 @@ emulator).
   [framerate technical note](docs/PERF_FRAMERATE_2026-11-09.md).
 - Music and sound effects through SPC700/SNESMOD; graphics, voices and extras
   can be streamed from the MSU-1 file.
-- 20 music tracks with the most varied line of each on a guitar, preserving
-  their notes and timing; sources live in
-  [`assets/audio/guitarra`](assets/audio/guitarra/README.md).
+- 20 music tracks played with the Turtles in Time (SNES) instruments; sources
+  live in [`assets/audio/turtles`](assets/audio/turtles/README.md).
 
 ### Port numbers
 

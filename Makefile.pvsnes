@@ -216,9 +216,9 @@ JL_ITS := build/gen_audio/it/jl_gta6op.it
 AUDIOFILES := assets/audio/esaka/sfx.it $(STG_ITS) $(MENU_ITS) $(CJ_ITS) $(JL_ITS)
 export SOUNDBANK := build/gen_audio/soundbank
 AUDIO_GEN := build/gen_audio/spc_ids.inc build/gen_audio/spc_sfxmap.inc
-# Reviewed music pack: Dracula X timbres with the most varied line of each
-# song on a guitar.  assets/audio/dx (+ cj, jl) and ffg are the older packs.
-MUSIC_PACK := assets/audio/guitarra/manifest.json $(wildcard assets/audio/guitarra/*.it)
+# Reviewed music pack: the instruments of Turtles in Time.  assets/audio/
+# guitarra, dx (+ cj, jl) and ffg are the older packs.
+MUSIC_PACK := assets/audio/turtles/manifest.json $(wildcard assets/audio/turtles/*.it)
 
 # Keep all seven frontend modules identical to the reviewed source pack.
 $(MENU_ITS) &: $(MUSIC_PACK) tools/approved_music.py tools/it_pattern_limit.py \
@@ -468,7 +468,7 @@ $(AUDIO_GEN) &: tools/build_audio.py tools/build_sfx_it.py \
 	python3 tools/build_sfx_it.py
 
 assets/audio/esaka/sfx.it: tools/build_sfx_it.py tools/build_spc_neogeo.py \
-	tools/snes_audio.py assets/audio/guitarra/manifest.json \
+	tools/snes_audio.py assets/audio/turtles/manifest.json \
 	assets/characters/Kyo-KOF98/Kyo.snd \
 	assets/characters/Iori-KOF98/Iori.snd $(ANNOUNCER_WAVS) \
 	$(wildcard assets/ui/*.wav)
