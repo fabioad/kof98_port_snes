@@ -7,8 +7,8 @@ exibido:
   * linhas 0..31 e 208..223 pretas, da entrada da luta em diante;
   * os retratos da barra de vida no lugar (no modo SNES eles piscavam: um
     LDA de 16 bits com A em 8 bits estragava o scroll de BG2);
-  * a moldura das barras de vida comeca na linha 34 e a das barras de power
-    termina na 205, a 2 px das barras pretas.
+  * o fim branco da barra de vida (coluna 80), a borda dos retratos e a base
+    prateada das barras de power (linhas 201 e 203) nunca mudam.
 
 Uso: python3 tools/test_letterbox_hud_headless.py [--rom ROM] [--frames N]
      [--stage N] [--mode snes|arcade] [--shots DIR]
@@ -29,8 +29,10 @@ from test_stages_n64_headless import CORE, Core, enter, pixels  # noqa: E402
 from test_static_stages import pinned_rom, wait              # noqa: E402
 
 GS, BUTTONS = 0x1020, [0, 1, 8, 9, 6, 7, 5, 4]
-# retratos de 24x24, sem a borda, por onde o cenario aparece nos cantos
-FACES = (slice(40, 62), slice(1, 23)), (slice(40, 62), slice(233, 255))
+# retratos de 40x32, sem o canto cortado, por onde o cenario aparece
+FACES = (slice(42, 66), slice(1, 18)), (slice(42, 66), slice(238, 255))
+# (linha, coluna) de pontos fixos da moldura: base dos retratos e do power
+EDGES = (69, 8), (69, 247), (203, 40), (203, 216)
 
 
 def run(rom, snes, frames, shots):
@@ -53,8 +55,7 @@ def run(rom, snes, frames, shots):
             if px[:32].any() or px[208:224].any():
                 bars.append(t)
             faces.append(np.concatenate([px[f] for f in FACES], 1))
-            # azul/vermelho da moldura da vida; branco da moldura do power
-            edges.append((px[34, 2], px[34, 253], px[205, 40], px[205, 216]))
+            edges.append([px[e] for e in EDGES])
             if shots and t in (0, frames // 2):
                 shots.mkdir(parents=True, exist_ok=True)
                 save_frame(c.last_frame, shots / f"hud-{kind}-{t}.png")

@@ -216,9 +216,9 @@ JL_ITS := build/gen_audio/it/jl_gta6op.it
 AUDIOFILES := assets/audio/esaka/sfx.it $(STG_ITS) $(MENU_ITS) $(CJ_ITS) $(JL_ITS)
 export SOUNDBANK := build/gen_audio/soundbank
 AUDIO_GEN := build/gen_audio/spc_ids.inc build/gen_audio/spc_sfxmap.inc
-# Reviewed music pack: Dracula X timbres with the most varied line of each
-# song on a guitar.  assets/audio/dx (+ cj, jl) and ffg are the older packs.
-MUSIC_PACK := assets/audio/guitarra/manifest.json $(wildcard assets/audio/guitarra/*.it)
+# Reviewed music pack: the instruments of Turtles in Time.  assets/audio/
+# guitarra, dx (+ cj, jl) and ffg are the older packs.
+MUSIC_PACK := assets/audio/turtles/manifest.json $(wildcard assets/audio/turtles/*.it)
 
 # Keep all seven frontend modules identical to the reviewed source pack.
 $(MENU_ITS) &: $(MUSIC_PACK) tools/approved_music.py tools/it_pattern_limit.py \
@@ -281,12 +281,23 @@ $(THUNDER_GEN) &: tools/build_thunder.py tools/build_endings.py mr_karate.png
 # Title texts' black outline + the version shown top right.  VERSION (repo
 # root) is the project's single version number: bump it and the title
 # follows on the next build.
-TITLE_TEXT_GEN := src/gen_menu/titlering.chr src/gen_menu/titlering.inc
-$(TITLE_TEXT_GEN) &: tools/build_title_text.py VERSION src/engine/menus.asm \
-		$(GEN_DIR)/hud.chr $(GEN_DIR)/hud.inc
+TITLE_TEXT_GEN := src/gen_menu/titlering.chr src/gen_menu/titlering.inc \
+	src/gen_menu/titlepress.chr src/gen_menu/menufont.chr
+$(TITLE_TEXT_GEN) &: tools/build_title_text.py tools/build_hud_arcade.py VERSION src/engine/menus.asm \
+		assets/arcade_hud/fontes/cromada_8x8.png \
+		assets/arcade_hud/fontes/contorno_8x8.png \
+		assets/arcade_hud/fontes/creditos_8x8.png \
+		$(GEN_DIR)/hud.inc
 	python3 tools/build_title_text.py $(GEN_DIR)
 
-src/snes/fight_bridge.obj: $(ORDER_GEN) $(THUNDER_GEN)
+# MODE SELECT: stone backdrop + arcade chrome 8x8 font.
+MODES_GEN := src/gen_menu/modes.tiles src/gen_menu/modes.map \
+	src/gen_menu/modes.pal
+$(MODES_GEN) &: tools/build_modes.py tools/build_hud_arcade.py \
+		assets/ui/modes_bg.png assets/arcade_hud/fontes/cromada_8x8.png
+	python3 tools/build_modes.py
+
+src/snes/fight_bridge.obj: $(MODES_GEN) $(ORDER_GEN) $(THUNDER_GEN)
 
 assets: $(FIGHT_GEN) $(ORDER_GEN) $(THUNDER_GEN)
 
@@ -396,6 +407,7 @@ $(FIGHT_GEN) &: $(wildcard tools/*.json tools/arcade_combat.py tools/calibration
 	tools/kana_charset.py tools/build_kana_font.py assets/fonts/kana8.chr \
 	$(wildcard assets/survival_ending/*.png) \
 	$(wildcard assets/characters/*/*.snd) \
+	assets/Orochichris.gif assets/Orochishermie97.gif \
 	$(wildcard assets/stages/stages_n64/wide/*) \
 	assets/video/opening_n64/opening.opn assets/video/ending1/ending1.opn assets/video/rugal_intro/rugal_intro.opn assets/video/select_title/select_title.opn \
 	assets/characters/Iori-KOF98/Iori.sff assets/characters/Iori-KOF98/Iori.air \
@@ -404,11 +416,9 @@ $(FIGHT_GEN) &: $(wildcard tools/*.json tools/arcade_combat.py tools/calibration
 	assets/characters/Kyo-KOF98/Kyo_SNES.cns assets/characters/Kyo-KOF98/Kyo_SNES.cmd \
 	assets/stages/stage0.sff assets/stages/stage0.def \
 	assets/data/fightfx.sff assets/data/fightfx.air \
-	assets/kof98data/Lifebar/fight.def assets/kof98data/Lifebar/fight.sff \
-	assets/kof98data/Lifebar/Lifebar_Font/Life\ Names.fnt \
-	assets/kof98data/Lifebar/Lifebar_Font/Life\ Names\ Simul.fnt \
-	$(wildcard assets/kof98data/Lifebar/Lifebar_Font/*.def \
-	           assets/kof98data/Lifebar/Lifebar_Font/*.sff)
+	tools/arcade_portraits.py \
+	$(wildcard assets/arcade_hud/fontes/*.png assets/arcade_hud/*/rom/*.png \
+	           assets/arcade_hud/*/rom/*/*.png)
 	$(FIGHT_ENV) python3 tools/build_fight.py
 endif
 
@@ -472,7 +482,7 @@ $(AUDIO_GEN) &: tools/build_audio.py tools/build_sfx_it.py \
 	python3 tools/build_sfx_it.py
 
 assets/audio/esaka/sfx.it: tools/build_sfx_it.py tools/build_spc_neogeo.py \
-	tools/snes_audio.py assets/audio/guitarra/manifest.json \
+	tools/snes_audio.py assets/audio/turtles/manifest.json \
 	assets/characters/Kyo-KOF98/Kyo.snd \
 	assets/characters/Iori-KOF98/Iori.snd $(ANNOUNCER_WAVS) \
 	$(wildcard assets/ui/*.wav)

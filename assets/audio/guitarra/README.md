@@ -1,6 +1,6 @@
 # Áudio aprovado: linha mais variada na guitarra (3.7.2)
 
-Fonte das 20 músicas do jogo. São os módulos **GUITARRA** ouvidos e aprovados
+Pacote anterior; o jogo usa agora `assets/audio/turtles`. São os módulos **GUITARRA** ouvidos e aprovados
 em `kof98-guitarra-soundtest.sfc`, copiados sem alteração.
 
 - notas, andamento, bateria e acompanhamento: iguais aos do pack anterior

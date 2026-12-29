@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from calibration.headless import Core
 from capture_pair_headless import tap, wait
+from test_counter_grab_headless import boot_select
 from test_roster import parse_tables
 
 GS, FRAME = 0x1020, 0x1024
@@ -26,16 +27,7 @@ def main():
     core = Core("/usr/lib/x86_64-linux-gnu/libretro/snes9x_libretro.so",
                 ROOT / "kof98-snes.sfc")
     try:
-        wait(core, lambda: core.ram[GS] == 7, "opening")
-        tap(core, 3)
-        wait(core, lambda: core.ram[GS] == 0, "title")
-        core.step(4)
-        tap(core, 3)
-        wait(core, lambda: core.ram[GS] == 6, "menu")
-        core.ram[M_ITEM] = 0                     # SINGLE PLAY
-        tap(core, 3)
-        wait(core, lambda: core.ram[GS] == 5, "select")
-        core.step(10)
+        boot_select(core, 0)                     # SINGLE PLAY
         core.ram[0xF052] = roster[0]["cell"]
         for _ in range(12):
             tap(core, 8)
@@ -48,7 +40,8 @@ def main():
         assert core.ram[RSECS] == 99, \
             f"round 1 clock={core.ram[RSECS]}"
         core.step(130)
-        assert core.ram[RSECS] == 97, \
+        # the CPU's hit-stop may hold the clock for part of a second
+        assert core.ram[RSECS] in (97, 98), \
             f"round 1 clock did not count: {core.ram[RSECS]}"
 
         # worst case: round 1 ends at 0:00, so the old code carried 0 into
@@ -71,7 +64,7 @@ def main():
         # require at least one second ticked instead of an exact 97.
         assert core.ram[RSECS] < 99, \
             f"round 2 clock did not count: {core.ram[RSECS]}"
-        print("PASS solo round 1 99->97, time-over, round 2 clock counts")
+        print("PASS solo round 1 99->97/98, time-over, round 2 clock counts")
     finally:
         core.close()
 

@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """TEAM PLAY: the HUD portraits must follow member swaps (P1 and P2).
 
-TeamSwap uploads the 3x3 4bpp face into the BG2 overlay (VrDma).  With the
+TeamSwap uploads the 5x4 4bpp face into the BG2 overlay (VrDma).  With the
 display on, those VMDATA writes were dropped, leaving the first member's
 face on screen while only the palette changed.  The upload now runs under
 forced blank, like PpuInit/StagePick.
 """
 from pathlib import Path
 import ctypes as C
-import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,20 +21,24 @@ TI1, TI2 = 0x10C8, 0x10C9
 M_ITEM = 0xF070
 HP1, HP2 = 0x4010, 0x4050
 
-# 4bpp faces on the BG2 overlay (see build_portraits / HudPortraitMap)
+# 4bpp faces on the BG2 overlay (see LoadPortraits): the 4x4 card shared with
+# ORDER SELECT, then the fifth column.
 BG2CHR = 0x4000
 P1_TILE = 1
-P2_TILE = 11
-FACE_BYTES = 288                      # 3x3 4bpp tiles
+P2_TILE = 21
+CARD_BYTES, EDGE_BYTES = 512, 128     # 4x4 + 1x4 4bpp tiles
+FACE_BYTES = CARD_BYTES + EDGE_BYTES
 P1_BYTE = (BG2CHR + P1_TILE * 16) * 2
 P2_BYTE = (BG2CHR + P2_TILE * 16) * 2
 
-inc = (ROOT / "build/gen_fight/portraits.inc").read_text()
-P1_OFS = [int(x) for x in re.findall(
-    r"\d+", inc.split("PortraitOfs:\n", 1)[1].split("PortraitOfsP2:", 1)[0])]
-P2_OFS = [int(x) for x in re.findall(
-    r"\d+", inc.split("PortraitOfsP2:\n", 1)[1])]
-PORTRAITS = (ROOT / "build/gen_fight/portraits.chr").read_bytes()
+CARDS = (ROOT / "build/gen_fight/order_portraits.chr").read_bytes()
+EDGES = (ROOT / "build/gen_fight/portraits.chr").read_bytes()
+
+
+def face(cid):
+    """VRAM bytes of a fighter's 40x32 portrait."""
+    return CARDS[cid * CARD_BYTES:(cid + 1) * CARD_BYTES] + \
+        EDGES[cid * EDGE_BYTES:(cid + 1) * EDGE_BYTES]
 
 
 def main():
@@ -51,6 +54,7 @@ def main():
                 break
             tap(core, 3)
         wait(core, lambda: core.ram[GS] == 6, "menu", 900)
+        core.step(30)                        # the menu ignores START while loading
         core.ram[M_ITEM] = 2                     # TEAM PLAY
         tap(core, 3)
         wait(core, lambda: core.ram[GS] == 5, "team select")
@@ -73,9 +77,9 @@ def main():
             p1 = bytes(vram[P1_BYTE:P1_BYTE + FACE_BYTES])
             p2 = bytes(vram[P2_BYTE:P2_BYTE + FACE_BYTES])
             s1, s2 = core.ram[SEL1], core.ram[SEL2]
-            assert p1 == PORTRAITS[P1_OFS[s1]:P1_OFS[s1] + FACE_BYTES], \
+            assert p1 == face(s1), \
                 f"{tag}: P1 portrait is not sel {s1}"
-            assert p2 == PORTRAITS[P2_OFS[s2]:P2_OFS[s2] + FACE_BYTES], \
+            assert p2 == face(s2), \
                 f"{tag}: P2 portrait is not sel {s2}"
             print(f"  {tag}: P1 sel {s1} OK, P2 sel {s2} OK")
             return s1, s2

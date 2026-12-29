@@ -5,8 +5,8 @@ The 6x2 K.O. logo used to be written with a 16-bit row-counter decrement:
 the stale high byte of the scratch word turned it into hundreds of rows,
 scribbling HUD tiles down (and past) the BG3 map.  On screen that showed up
 as a garbled vertical column over the falling loser and stalled the KO
-sequence.  The arcade K.O. is now the 13x5 HudKo block (hud2.inc), centred
-over rows 12-16.  This checks that exactly that block is written, nothing
+sequence.  The arcade K.O. is now the HudKo block (hud2.inc), centred
+from row 12 down.  This checks that exactly that block is written, nothing
 spills around it, and that KoTick advances.
 
 Run after a PVSnesLib build:
@@ -105,14 +105,14 @@ def main(core_path=CORE, rom=ROM):
         core.buttons[0] = set()
         wait(core, lambda: core.word(GS) == 2, "KO")
         assert core.word(FP + FP2 + F_HP) == 0
-        # Arcade K.O. = HudKo block, centred over rows 12..16.
+        # Arcade K.O. = HudKo block, centred from row 12.
         cols, rows, words = parse_ko()
         col = (32 - cols) // 2
         for r in range(rows):
             got = hud_row(core, 12 + r, col, cols)
             assert got == words[r * cols:(r + 1) * cols], (12 + r, got)
         # Nothing may spill outside the declared block.
-        for row in (10, 11, 17, 18, 19):
+        for row in (10, 11, 12 + rows, 13 + rows, 14 + rows):
             assert hud_row(core, row, col, cols) == [0] * cols, \
                 f"row {row} spilled: {hud_row(core, row, col, cols)}"
         # KoTick must run immediately, not stall for hundreds of frames.
@@ -128,7 +128,7 @@ def main(core_path=CORE, rom=ROM):
             core.step()
         assert core.ram[FP + FP2 + F_STATE] == 10
         assert core.word(FP + FP2 + F_Y) == 0
-        print("K.O. banner: 13x5 block only, KoTick advances, loser lands cleanly")
+        print("K.O. banner: arcade block only, KoTick advances, loser lands cleanly")
     finally:
         core.close()
 

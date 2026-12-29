@@ -47,6 +47,7 @@ def main():
                 break
             tap(core, 3)
         wait(core, lambda: core.ram[GS] == 6, "mode menu")
+        core.step(30)                        # the menu ignores START while loading
         core.ram[0xF070] = 0               # SINGLE PLAY
         tap(core, 3)
         wait(core, lambda: core.ram[GS] == 5, "select")

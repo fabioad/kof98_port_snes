@@ -1,0 +1,134 @@
+{
+ "rom": "Teenage Mutant Ninja Turtles IV - Turtles in Time (USA) (Beta 2).sfc",
+ "romSha1": "10dcb06832f8f0cd68c703d206afb0f82c96eb05",
+ "samples": {
+  "slap": {
+   "source": 0,
+   "length": 1360,
+   "loop": 1056,
+   "period": 304.0,
+   "brrBytes": 765,
+   "sha1": "e004a91d17"
+  },
+  "orch": {
+   "source": 1,
+   "length": 6016,
+   "loop": null,
+   "period": 97.15,
+   "brrBytes": 3384,
+   "sha1": "e2ef7c72ce"
+  },
+  "power": {
+   "source": 2,
+   "length": 3536,
+   "loop": 608,
+   "period": 122.0,
+   "brrBytes": 1989,
+   "sha1": "594b118bd2"
+  },
+  "clav": {
+   "source": 3,
+   "length": 192,
+   "loop": 112,
+   "period": 80.0,
+   "brrBytes": 108,
+   "sha1": "14c00950b9"
+  },
+  "strings": {
+   "source": 4,
+   "length": 1792,
+   "loop": 592,
+   "period": 60.0,
+   "brrBytes": 1008,
+   "sha1": "fe14732a1b"
+  },
+  "bell": {
+   "source": 5,
+   "length": 192,
+   "loop": 176,
+   "period": 16.0,
+   "brrBytes": 108,
+   "sha1": "60c58b2c04"
+  },
+  "fm": {
+   "source": 6,
+   "length": 224,
+   "loop": 112,
+   "period": 56.0,
+   "brrBytes": 126,
+   "sha1": "752b84da15"
+  },
+  "glass": {
+   "source": 7,
+   "length": 256,
+   "loop": 144,
+   "period": 112.0,
+   "brrBytes": 144,
+   "sha1": "097dd5d8be"
+  },
+  "saw": {
+   "source": 9,
+   "length": 96,
+   "loop": 80,
+   "period": 16.0,
+   "brrBytes": 54,
+   "sha1": "02d62cdf33"
+  },
+  "lead": {
+   "source": 10,
+   "length": 8480,
+   "loop": 848,
+   "period": 122.6,
+   "brrBytes": 4770,
+   "sha1": "10d41f1d09"
+  },
+  "flute": {
+   "source": 11,
+   "length": 304,
+   "loop": 256,
+   "period": 48.0,
+   "brrBytes": 171,
+   "sha1": "3c5221c1b7"
+  },
+  "kick": {
+   "source": 20,
+   "length": 1616,
+   "loop": null,
+   "period": null,
+   "brrBytes": 909,
+   "sha1": "6b1212c28d"
+  },
+  "hat": {
+   "source": 21,
+   "length": 2512,
+   "loop": null,
+   "period": null,
+   "brrBytes": 1413,
+   "sha1": "a12bd2dcc1"
+  },
+  "tom": {
+   "source": 22,
+   "length": 4816,
+   "loop": null,
+   "period": null,
+   "brrBytes": 2709,
+   "sha1": "ffd05bcfde"
+  },
+  "snare": {
+   "source": 25,
+   "length": 10016,
+   "loop": null,
+   "period": null,
+   "brrBytes": 5634,
+   "sha1": "4e42a001bd"
+  },
+  "cymbal": {
+   "source": 26,
+   "length": 6016,
+   "loop": null,
+   "period": null,
+   "brrBytes": 3384,
+   "sha1": "4c76e2c70c"
+  }
+ }
+}

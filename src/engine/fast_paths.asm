@@ -1342,310 +1342,72 @@ BOF_bulk:
 BOF_done:
     rtl
 
+; A = hp 0..200 -> A = hp*2/5, the pixels of the 80 px life bar.
 HpToPxFar:
     .ACCU 16
     .INDEX 16
-.IFDEF KOF_PERF_VERIFY
-    sta.l PV_HP_INPUT
-    lda.l PV_HP_CALLS
-    inc a
-    sta.l PV_HP_CALLS
-    bne HPT_calls_counted
-    lda.l PV_HP_CALLS+2
-    inc a
-    sta.l PV_HP_CALLS+2
-HPT_calls_counted:
-    lda.l PV_HP_INPUT
-.ENDIF
     and #$00FF.w
-    sta scr1
     asl a
-    asl a
-    asl a
+    ldx #0.w
+HPT_tens:                               ; ten pixels at a time, then one
+    cmp #50.w
+    bcc HPT_units
+    sbc #50.w
+    pha
+    txa
     clc
-    adc scr1
-    adc scr1
-    adc scr1
-    ldx #0.w
-HPT_hundreds:
-    cmp #250.w
-    bcc HPT_tens_start
-    sbc #250.w
-    inx
-    bra HPT_hundreds
-HPT_tens_start:
-    stx scr1
-    ldx #0.w
-HPT_tens:
-    cmp #25.w
-    bcc HPT_result
-    sbc #25.w
-    inx
+    adc #10.w
+    tax
+    pla
     bra HPT_tens
-HPT_result:
-    lda scr1
-    asl a
-    sta scr1
-    asl a
-    asl a
-    clc
-    adc scr1
-    stx scr1
-    clc
-    adc scr1
-    tax
-.IFDEF KOF_PERF_VERIFY
-    sta.l PV_HP_FAST_A
-    txa
-    sta.l PV_HP_FAST_X
-    lda.l PV_HP_INPUT
-    jsr HPT_old
-    sta.l PV_HP_OLD_A
-    txa
-    sta.l PV_HP_OLD_X
-    lda.l PV_HP_FAST_A
-    cmp.l PV_HP_OLD_A
-    beq HPT_compare_x
-    lda.l PV_HP_OLD_A
-    sta.l PV_TMP_EXPECTED
-    lda.l PV_HP_FAST_A
-    sta.l PV_TMP_ACTUAL
-    lda #0.w
-    sta.l PV_TMP_OFFSET
-    jmp HPT_mismatch
-HPT_compare_x:
-    lda.l PV_HP_FAST_X
-    cmp.l PV_HP_OLD_X
-    bne HPT_x_mismatch
-    jmp HPT_compare_done
-HPT_x_mismatch:
-    lda.l PV_HP_OLD_X
-    sta.l PV_TMP_EXPECTED
-    lda.l PV_HP_FAST_X
-    sta.l PV_TMP_ACTUAL
-    lda #1.w
-    sta.l PV_TMP_OFFSET
-HPT_mismatch:
-    rep #$20
-    .ACCU 16
-    lda.l PV_HP_MISMATCHES
-    inc a
-    sta.l PV_HP_MISMATCHES
-    bne HPT_mismatch_counted
-    lda.l PV_HP_MISMATCHES+2
-    inc a
-    sta.l PV_HP_MISMATCHES+2
-HPT_mismatch_counted:
-    sep #$20
-    .ACCU 8
-    lda.l PV_FIRST_VALID
-    bne HPT_compare_done
-    lda #1.b
-    sta.l PV_FIRST_VALID
-    lda #2.b
-    sta.l PV_FIRST_TYPE
-    rep #$20
-    .ACCU 16
-    lda.l PV_TMP_OFFSET
-    sta.l PV_FIRST_OFFSET
-    lda.l PV_TMP_EXPECTED
-    sta.l PV_FIRST_EXPECTED
-    lda.l PV_TMP_ACTUAL
-    sta.l PV_FIRST_ACTUAL
-    lda.l PV_HP_INPUT
-    sta.l PV_FIRST_CONTEXT
-    lda.l PV_HP_OLD_A
-    sta.l PV_FIRST_CONTEXT+2
-    lda.l PV_HP_FAST_A
-    sta.l PV_FIRST_CONTEXT+4
-    lda.l PV_HP_OLD_X
-    sta.l PV_FIRST_CONTEXT+6
-    lda.l PV_HP_FAST_X
-    sta.l PV_FIRST_CONTEXT+8
-HPT_compare_done:
-    rep #$30
-    .ACCU 16
-    .INDEX 16
-    lda.l PV_HP_FAST_X
-    tax
-    lda.l PV_HP_FAST_A
-.ENDIF
-    rtl
-.IFDEF KOF_PERF_VERIFY
-HPT_old:
-    and #$00FF.w
-    sta scr1
-    asl a
-    asl a
-    asl a
-    clc
-    adc scr1
-    adc scr1
-    adc scr1
-    ldx #0.w
-HPT_old_loop:
-    cmp #25.w
-    bcc HPT_old_done
-    sec
-    sbc #25.w
+HPT_units:
+    cmp #5.w
+    bcc HPT_done
+    sbc #5.w
     inx
-    bra HPT_old_loop
-HPT_old_done:
+    bra HPT_units
+HPT_done:
     txa
-    rts
-.ENDIF
+    rtl
 
+; A = power 0..3000 -> A = (power mod 1000)*8/125, the 64 px towards the next
+; stock (none left at 3000: the bar is empty with the three boxes lit).
 PowToPxFar:
     .ACCU 16
     .INDEX 16
-.IFDEF KOF_PERF_VERIFY
-    sta.l PV_POW_INPUT
-    lda.l PV_POW_CALLS
-    inc a
-    sta.l PV_POW_CALLS
-    bne PTP_calls_counted
-    lda.l PV_POW_CALLS+2
-    inc a
-    sta.l PV_POW_CALLS+2
-PTP_calls_counted:
-    lda.l PV_POW_INPUT
-.ENDIF
-    sta scr1
-    asl a
-    asl a
-    asl a
-    clc
-    adc scr1
-    adc scr1
-    adc scr1
     ldx #0.w
-PTP_thousands:
-    cmp #3750.w
-    bcc PTP_hundreds_start
-    sbc #3750.w
-    inx
-    bra PTP_thousands
-PTP_hundreds_start:
-    stx scr1
-    ldx #0.w
-PTP_hundreds:
-    cmp #375.w
-    bcc PTP_result
-    sbc #375.w
-    inx
-    bra PTP_hundreds
-PTP_result:
-    lda scr1
-    asl a
-    sta scr1
+PTP_stock:
+    cmp #1000.w
+    bcc PTP_rest
+    sbc #1000.w
+    bra PTP_stock
+PTP_rest:
     asl a
     asl a
-    clc
-    adc scr1
-    stx scr1
-    clc
-    adc scr1
-    tax
-.IFDEF KOF_PERF_VERIFY
-    sta.l PV_POW_FAST_A
+    asl a
+PTP_eights:                             ; eight pixels at a time, then one
+    cmp #1000.w
+    bcc PTP_units
+    sbc #1000.w
+    pha
     txa
-    sta.l PV_POW_FAST_X
-    lda.l PV_POW_INPUT
-    jsr PTP_old
-    sta.l PV_POW_OLD_A
-    txa
-    sta.l PV_POW_OLD_X
-    lda.l PV_POW_FAST_A
-    cmp.l PV_POW_OLD_A
-    beq PTP_compare_x
-    lda.l PV_POW_OLD_A
-    sta.l PV_TMP_EXPECTED
-    lda.l PV_POW_FAST_A
-    sta.l PV_TMP_ACTUAL
-    lda #0.w
-    sta.l PV_TMP_OFFSET
-    jmp PTP_mismatch
-PTP_compare_x:
-    lda.l PV_POW_FAST_X
-    cmp.l PV_POW_OLD_X
-    bne PTP_x_mismatch
-    jmp PTP_compare_done
-PTP_x_mismatch:
-    lda.l PV_POW_OLD_X
-    sta.l PV_TMP_EXPECTED
-    lda.l PV_POW_FAST_X
-    sta.l PV_TMP_ACTUAL
-    lda #1.w
-    sta.l PV_TMP_OFFSET
-PTP_mismatch:
-    rep #$20
-    .ACCU 16
-    lda.l PV_POW_MISMATCHES
-    inc a
-    sta.l PV_POW_MISMATCHES
-    bne PTP_mismatch_counted
-    lda.l PV_POW_MISMATCHES+2
-    inc a
-    sta.l PV_POW_MISMATCHES+2
-PTP_mismatch_counted:
-    sep #$20
-    .ACCU 8
-    lda.l PV_FIRST_VALID
-    bne PTP_compare_done
-    lda #1.b
-    sta.l PV_FIRST_VALID
-    lda #3.b
-    sta.l PV_FIRST_TYPE
-    rep #$20
-    .ACCU 16
-    lda.l PV_TMP_OFFSET
-    sta.l PV_FIRST_OFFSET
-    lda.l PV_TMP_EXPECTED
-    sta.l PV_FIRST_EXPECTED
-    lda.l PV_TMP_ACTUAL
-    sta.l PV_FIRST_ACTUAL
-    lda.l PV_POW_INPUT
-    sta.l PV_FIRST_CONTEXT
-    lda.l PV_POW_OLD_A
-    sta.l PV_FIRST_CONTEXT+2
-    lda.l PV_POW_FAST_A
-    sta.l PV_FIRST_CONTEXT+4
-    lda.l PV_POW_OLD_X
-    sta.l PV_FIRST_CONTEXT+6
-    lda.l PV_POW_FAST_X
-    sta.l PV_FIRST_CONTEXT+8
-PTP_compare_done:
-    rep #$30
-    .ACCU 16
-    .INDEX 16
-    lda.l PV_POW_FAST_X
+    clc
+    adc #8.w
     tax
-    lda.l PV_POW_FAST_A
-.ENDIF
+    pla
+    bra PTP_eights
+PTP_units:
+    cmp #125.w
+    bcc PTP_done
+    sbc #125.w
+    inx
+    bra PTP_units
+PTP_done:
+    txa
     rtl
-.IFDEF KOF_PERF_VERIFY
-PTP_old:
-    sta scr1
-    asl a
-    asl a
-    asl a
-    clc
-    adc scr1
-    adc scr1
-    adc scr1
-    ldx #0.w
-PTP_old_loop:
-    cmp #375.w
-    bcc PTP_old_done
-    sec
-    sbc #375.w
-    inx
-    bra PTP_old_loop
-PTP_old_done:
-    txa
-    rts
-.ENDIF
 
+; FillBar with the last picture of each bar kept in FBM_CACHE + Y: +0 px,
+; +1 attr, +2 group, +3 valid, +4 X, +6 the cells (20 bytes at most).
 FillBarMemoFar:
     rep #$30
     .ACCU 16
@@ -1653,133 +1415,34 @@ FillBarMemoFar:
     pei (scr0)
     pei (scr1)
     pei (scr2)
-.IFDEF KOF_PERF_VERIFY
-    lda.l PV_FB_CALLS
-    inc a
-    sta.l PV_FB_CALLS
-    bne FBM_calls_counted
-    lda.l PV_FB_CALLS+2
-    inc a
-    sta.l PV_FB_CALLS+2
-FBM_calls_counted:
-.ENDIF
     stx scr0
     sty scr1
     tyx
+    ldy #15.w                           ; bytes to copy - 1
     sep #$20
     .ACCU 8
+    lda scr3
+    cmp #LB_BAR.b
+    bne FBM_length
+    ldy #19.w
+FBM_length:
+    sty scr2
     lda.l FBM_CACHE+3,x
-    bne FBM_valid
-    jmp FBM_miss
-FBM_valid:
+    beq FBM_miss
     lda scr5
     cmp.l FBM_CACHE+0,x
-    beq FBM_key_px_ok
-    jmp FBM_miss
-FBM_key_px_ok:
+    bne FBM_miss
     lda scr6
     cmp.l FBM_CACHE+1,x
-    beq FBM_key_attr_ok
-    jmp FBM_miss
-FBM_key_attr_ok:
+    bne FBM_miss
     lda scr3
     cmp.l FBM_CACHE+2,x
-    beq FBM_key_group_ok
-    jmp FBM_miss
-FBM_key_group_ok:
+    bne FBM_miss
     rep #$20
     .ACCU 16
     lda scr0
     cmp.l FBM_CACHE+4,x
-    beq FBM_hit
-    jmp FBM_miss
-FBM_hit:
-.IFDEF KOF_PERF_VERIFY
-    ldx scr0
-    jsl FillBarNearT
-    phx
-    jsr FBM_rowstart
-    sta scr2
-    sep #$20
-    .ACCU 8
-    lda #$7E.b                        ; HUDMAP lives in bank $7E
-    sta scr2+2
-    rep #$20
-    .ACCU 16
-    ldx scr1
-    ldy #0.w
-    sep #$20
-    .ACCU 8
-FBM_verify_row:
-    lda [scr2],y
-    cmp.l FBM_CACHE+6,x
-    beq FBM_verify_equal
-    sta.l PV_TMP_ACTUAL
-    lda.l FBM_CACHE+6,x
-    sta.l PV_TMP_EXPECTED
-    lda #0.b
-    sta.l PV_TMP_ACTUAL+1
-    sta.l PV_TMP_EXPECTED+1
-    rep #$20
-    .ACCU 16
-    tya
-    sta.l PV_TMP_OFFSET
-    jmp FBM_verify_mismatch
-FBM_verify_equal:
-    iny
-    inx
-    cpy #22.w
-    bne FBM_verify_row
-    bra FBM_verify_done
-FBM_verify_mismatch:
-    lda.l PV_FB_MISMATCHES
-    inc a
-    sta.l PV_FB_MISMATCHES
-    bne FBM_verify_counted
-    lda.l PV_FB_MISMATCHES+2
-    inc a
-    sta.l PV_FB_MISMATCHES+2
-FBM_verify_counted:
-    sep #$20
-    .ACCU 8
-    lda.l PV_FIRST_VALID
-    bne FBM_verify_done
-    lda #1.b
-    sta.l PV_FIRST_VALID
-    lda #4.b
-    sta.l PV_FIRST_TYPE
-    rep #$20
-    .ACCU 16
-    lda.l PV_TMP_OFFSET
-    sta.l PV_FIRST_OFFSET
-    lda.l PV_TMP_EXPECTED
-    sta.l PV_FIRST_EXPECTED
-    lda.l PV_TMP_ACTUAL
-    sta.l PV_FIRST_ACTUAL
-    ldx scr1
-    lda.l FBM_CACHE+0,x
-    and #$00FF.w
-    sta.l PV_FIRST_CONTEXT
-    lda.l FBM_CACHE+1,x
-    and #$00FF.w
-    sta.l PV_FIRST_CONTEXT+2
-    lda.l FBM_CACHE+2,x
-    and #$00FF.w
-    sta.l PV_FIRST_CONTEXT+4
-    lda.l FBM_CACHE+4,x
-    sta.l PV_FIRST_CONTEXT+6
-    lda scr0
-    sta.l PV_FIRST_CONTEXT+8
-    lda scr1
-    sta.l PV_FIRST_CONTEXT+10
-FBM_verify_done:
-    rep #$30
-    .ACCU 16
-    .INDEX 16
-    plx
-    ldy #11.w
-    jmp FBM_out
-.ELSE
+    bne FBM_miss
     ; WLA-DX uses source-bank, destination-bank operand order for MVN.
     jsr FBM_rowstart
     tay
@@ -1787,36 +1450,13 @@ FBM_verify_done:
     clc
     adc #((FBM_CACHE+6)&$FFFF).w
     tax
-    lda #21.w
+    lda scr2
     mvn $7F,$7E
-    rep #$30
-    .ACCU 16
-    .INDEX 16
-    lda scr6
-    and #$0040.w
-    bne FBM_cached_x_flip
-    lda scr0
-    clc
-    adc #22.w
-    tax
-    bra FBM_cached_x_done
-FBM_cached_x_flip:
-    lda scr0
-    sec
-    sbc #22.w
-    tax
-FBM_cached_x_done:
-    ldy #11.w
-    jmp FBM_cached_result
-.ENDIF
+    bra FBM_out
 FBM_miss:
-    rep #$30
-    .ACCU 16
-    .INDEX 16
-    ldx scr1
     sep #$20
     .ACCU 8
-    lda #0.b
+    lda #1.b
     sta.l FBM_CACHE+3,x
     lda scr5
     sta.l FBM_CACHE+0,x
@@ -1830,54 +1470,23 @@ FBM_miss:
     sta.l FBM_CACHE+4,x
     ldx scr0
     jsl FillBarNearT
-    phx
     jsr FBM_rowstart
     tax
     lda scr1
     clc
     adc #((FBM_CACHE+6)&$FFFF).w
     tay
-    lda #21.w
+    lda scr2
     mvn $7E,$7F
     sep #$20
     .ACCU 8
     lda #$7E.b
     pha
     plb
-    ldx scr1
-    lda #1.b
-    sta.l FBM_CACHE+3,x
-    plx
-    rep #$30
-    .ACCU 16
-    .INDEX 16
-    ldy #11.w
-    jmp FBM_out
-FBM_cached_result:
-    sep #$20
-    .ACCU 8
-    lda scr5
-    sec
-    sbc #80.b
-    bcs FBM_last_width_ready
-    lda #0.b
-FBM_last_width_ready:
-    cmp #8.b
-    bcc FBM_last_width_store
-    lda #8.b
-FBM_last_width_store:
-    sta scr4
-    lda scr5
-    sec
-    sbc #88.b
-    bcs FBM_remaining_ready
-    lda #0.b
-FBM_remaining_ready:
-    sta scr5
-    rep #$30
-    .ACCU 16
-    .INDEX 16
 FBM_out:
+    rep #$30
+    .ACCU 16
+    .INDEX 16
     pla
     sta scr2
     pla
@@ -1886,13 +1495,15 @@ FBM_out:
     sta scr0
     rtl
 
+; A = address of the leftmost cell of the bar.
 FBM_rowstart:
     lda scr6
     and #$0040.w
     beq FBM_plain_row
     lda scr0
     sec
-    sbc #20.w
+    sbc scr2
+    inc a                               ; X - (cells-1)*2 = X - (scr2-1)
     bra FBM_row_offset
 FBM_plain_row:
     lda scr0

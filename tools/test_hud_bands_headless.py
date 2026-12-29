@@ -9,15 +9,13 @@ wrong dirty bits, leaving HUD tiles blank for the whole fight.
 """
 from pathlib import Path
 import ctypes as C
-import shutil
 import sys
-import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from calibration.headless import Core
-from capture_pair_headless import tap, wait
-from test_roster import parse_tables
+from capture_pair_headless import wait
+from test_counter_grab_headless import boot_select, enter_fight
 
 GS = 0x1020
 RSECS = 0x1076
@@ -31,38 +29,13 @@ TEL_HUD_FRAMES = 0x51BC
 
 
 def main():
-    # no .msu beside the ROM: the MSU handshake can stall Snes9x headless and
-    # this regression only needs the ROM-resident HUD
-    tmp = Path(tempfile.mkdtemp(prefix="kofhud"))
-    rom = tmp / "kof98-snes.sfc"
-    shutil.copyfile(ROOT / "kof98-snes.sfc", rom)
-    core = Core("/usr/lib/x86_64-linux-gnu/libretro/snes9x_libretro.so", rom)
+    core = Core("/usr/lib/x86_64-linux-gnu/libretro/snes9x_libretro.so",
+                ROOT / "kof98-snes.sfc")
     vram = (C.c_ubyte * core.lib.retro_get_memory_size(3)).from_address(
         core.lib.retro_get_memory_data(3))
     try:
-        wait(core, lambda: core.ram[GS] == 7, "opening")
-        tap(core, 3)
-        wait(core, lambda: core.ram[GS] == 0, "title")
-        core.step(4)
-        tap(core, 3)
-        wait(core, lambda: core.ram[GS] == 6, "menu")
-        core.ram[0xF070] = 1                     # SINGLE VS
-        tap(core, 3)
-        wait(core, lambda: core.ram[GS] == 5, "select")
-        core.step(10)
-        roster = parse_tables()
-        core.ram[0x1091] = 0
-        core.ram[0xF053] = roster[1]["cell"]
-        for _ in range(12):
-            tap(core, 8, 1)
-            if core.ram[0x108F]:
-                break
-        core.ram[0xF052] = roster[0]["cell"]
-        for _ in range(12):
-            tap(core, 8, 0)
-            if core.ram[0x108E]:
-                break
-        wait(core, lambda: core.ram[GS] == 1, "fight", 6000)
+        boot_select(core, 1)                     # SINGLE VS
+        enter_fight(core, core.save(), "kyo", "iori")
         wait(core, lambda: core.word(0x4008) == 0
              and core.word(0x4048) == 0, "idle")
         core.step(30)
@@ -107,7 +80,6 @@ def main():
         print(f"PASS HUD bands: timer reached {seen} with LIFE dirty every frame")
     finally:
         core.close()
-        shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":

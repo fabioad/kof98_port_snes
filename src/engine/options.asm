@@ -522,10 +522,7 @@ MD_row:
     tax
     sep #$20
     .ACCU 8
-    lda.l MenuCurRow,x
-    asl a
-    asl a
-    asl a                                 ; row*8 = y px
+    lda.l MenuCurY,x                      ; y px
     sta.b scr1
     lda.l MenuCurXl,x
     asl a

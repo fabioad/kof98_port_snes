@@ -1131,6 +1131,14 @@ OVERRIDES.update({
         # through compound command chains.  projectile_rules follows each
         # Helper into its child HitDef and puts the shot in the shared pool.
         "no_auto_specials": True,
+        # Backdash: state 105 zeroes x only when it lands (`animelem = 2 > 0`
+        # with Pos Y >= 0).  The extractor reads that as "x = 0 at element 2"
+        # and kills the hop the engine has just started (8 px instead of 84).
+        "act_drop": {105: [5]},
+        # Dodge and rolls: HitBy SCA,AT every tick = only throws connect.
+        "act_extra": {700: [(0x80, 11, 0xFF, 0)],
+                      710: [(0x80, 11, 0xFF, 0)],
+                      715: [(0x80, 11, 0xFF, 0)]},
         # Weak (x/a) and strong (y) share the source state; the strong rows
         # are extra engine sids (55-59) that reuse the same statedef with a
         # stronger projectile row and a different shared ProjFx clip.
@@ -1357,9 +1365,9 @@ SYS_STATES = {
     "orochishermie":  (100, 105, 361, 300),
     "orochiyashiro":  (100, 105, None, 500),
     "orochichris":    (900, 950, 900, 370),
-    # Dr. Doom: no evade states; 250 is the synthetic blowback added by
-    # Drdoom_extra.cns.
-    "drdoom":         (None, None, None, 250),
+    # Dr. Doom: 710/715/700 are his own forward/back rolls and standing
+    # dodge; 250 is the synthetic blowback added by Drdoom_extra.cns.
+    "drdoom":         (710, 715, 700, 250),
 }
 
 # Fallback animations for slots the source does not implement.  The state
@@ -1371,9 +1379,6 @@ SYS_ANIM_FALLBACK = {
     # Yashiro 2K2 has no neutral-dodge clip; the back-hop reads as the
     # stationary evade while the forward/back slots use the run/backdash.
     "orochiyashiro": {69: 105},
-    # Dr. Doom ships no evade states; 5400 is his raised-fist jump pose and
-    # has no Clsn1, so the native dodge stays a pure movement.
-    "drdoom": {95: 5400, 94: 5400, 69: 5400},
 }
 # english -1 names that pin down a slot (fallback for non-ikaruga cmds)
 SYS_NAMES = {

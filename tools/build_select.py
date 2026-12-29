@@ -256,45 +256,20 @@ def enc4(tile_pix):
     return tiles4bpp(tile_pix, 8, 8)[0]
 
 
-def _fnt_glyphs(path):
-    """Minimal MUGEN FNT v1 reader for the static select-screen labels."""
-    d = open(path, 'rb').read()
-    pcxstart, pcxsize, txtstart, txtsize = struct.unpack_from("<4I", d, 16)
-    pimg = Image.open(io.BytesIO(d[pcxstart:pcxstart + pcxsize]))
-    bgidx = pimg.getpixel((0, 0))
-    bgcol = tuple(pimg.getpalette()[bgidx * 3:bgidx * 3 + 3])
-    strip = pimg.convert('RGBA')
-    sect = d[txtstart:txtstart + txtsize].decode('ascii', errors='replace')
-    glyphs = {}
-    for line in sect.splitlines():
-        parts = line.split()
-        if len(parts) == 3 and len(parts[0]) == 1 and \
-                parts[1].isdigit() and parts[2].isdigit():
-            ch, x, w = parts[0], int(parts[1]), int(parts[2])
-            g = strip.crop((x, 0, x + w, strip.height))
-            px = g.load()
-            for yy in range(g.height):
-                for xx in range(g.width):
-                    if px[xx, yy][:3] == bgcol:
-                        px[xx, yy] = (0, 0, 0, 0)
-            glyphs[ch] = g
-    return glyphs
+def draw_title(img, y):
+    """Bake "PLAYER SELECT" in the PRESS prompt's chrome font, ring included.
 
-
-def draw_centered(img, glyphs, text, cx, y, color, outline=(2, 6, 20)):
-    """Bake a one-line label into the select background art."""
-    widths = [glyphs[c].width if c in glyphs else 8 for c in text]
-    x = cx - (sum(widths) - 1) // 2
-    for ch, w in zip(text, widths):
-        g = glyphs.get(ch)
-        if g is not None:
-            mask = g.split()[3]
-            if outline is not None:
-                for oy, ox in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-                    img.paste(outline, (x + ox, y + oy), mask)
-            img.paste(color, (x, y), mask)
-        x += w
-
+    Returns the tiles it touches: they get one of the portrait palettes (see
+    title_tiles), because palette 0 has no orange to spare -- its colours 1
+    and 2 belong to the no-MSU notice (sel_nomsu.asm)."""
+    from build_hud_arcade import PRESS_PAL, SHADOW, press_text
+    px, cells = img.load(), set()
+    # half a space between the words: fits the name plates
+    for word, x0 in (("PLAYER", 78), ("SELECT", 130)):
+        for at, v in press_text(word, x0, y).items():
+            px[at] = (2, 6, 20) if v == SHADOW else PRESS_PAL[v]
+            cells.add((at[0] // 8, at[1] // 8))
+    return cells
 
 
 class TileSet:
@@ -380,8 +355,10 @@ def region_tiles(img, tileset, base_tile=0):
 
 # Every icon palette shares these colors. A SNES palette applies to the
 # entire 8x8 tile, including the background beside a portrait.
+# The last three are for PLAYER SELECT (title_tiles): the name plates' frame,
+# the outline and the top of the PRESS gradient.
 CELL_COLORS = [(255, 255, 255), (245, 150, 10),
-               (16, 40, 136), (120, 16, 24), (112, 112, 176)]
+               (230, 180, 40), (2, 6, 20), (255, 103, 0)]
 ICON_FIRST = 1 + len(CELL_COLORS)
 ICON_COLORS = 15 - len(CELL_COLORS)
 
@@ -526,13 +503,7 @@ def main():
     # ---- static arcade-style labels ------------------------------------
     # The title is baked into the BG1 art so the fight bank does not grow
     # for text that never changes.
-    glyphs = _fnt_glyphs(os.path.join(KOF, "Custom_Font", "Stage.fnt"))
-    glyphs = {ch: g.resize((max(1, round(g.width * 0.5)),
-                             max(1, round(g.height * 0.5))),
-                            Image.Resampling.NEAREST)
-              for ch, g in glyphs.items()}
-    draw_centered(bgi, glyphs, "PLAYER SELECT", 128, 199,
-                  (255, 238, 170), (2, 6, 20))
+    title_cells = draw_title(bgi, 200)
     # Thin gold frames around the two bottom name plates.  Static art only;
     # the runtime names are drawn as OBJ text inside these frames.
     dr = ImageDraw.Draw(bgi)
@@ -661,8 +632,7 @@ def main():
     for cid, cell in vis_arcade:
         box = cells[cell]
         bga.paste(faces_px[cid], (box[0] + 1, box[1] + 1), faces_px[cid])
-    draw_centered(bga, glyphs, "PLAYER SELECT", 128, 199,
-                  (255, 238, 170), (2, 6, 20))
+    draw_title(bga, 200)
     dra = ImageDraw.Draw(bga)
     for x0, x1 in ((4, 76), (180, 252)):
         dra.rectangle([x0, 194, x1, 212], outline=(230, 180, 40))
@@ -756,9 +726,26 @@ def main():
             t = ts.append(outpx)
             mp[ty * 32 + tx] = (t, pidx)
 
+    def title_tiles(mp, px):
+        """Remap the label's tiles to the portrait palette that fits best."""
+        def fit(color, pal):
+            return min((sum((a - b) ** 2 for a, b in zip(color, c)), i + 1)
+                       for i, c in enumerate(pal))
+        pixels = {at: [px[at[0] * 8 + x, at[1] * 8 + y]
+                       for y in range(8) for x in range(8)]
+                  for at in title_cells}
+        solid = [c for p in pixels.values() for c in p if c != BG_KEY]
+        pidx = min(range(1, 8), key=lambda n: sum(
+            fit(c, pals[n])[0] for c in solid))
+        for (tx, ty), p in pixels.items():
+            mp[ty * 32 + tx] = (ts.append(
+                [0 if c == BG_KEY else fit(c, pals[pidx])[1] for c in p]), pidx)
+
     mapw = base_map(bpx)
+    title_tiles(mapw, bpx)
     patch_cells(mapw, vis, bpx)
     mapw_arc = base_map(bpx_arc)
+    title_tiles(mapw_arc, bpx_arc)
     patch_cells(mapw_arc, vis_arcade, bpx_arc)
 
     # Discard art tiles replaced by portrait patches. Without compaction

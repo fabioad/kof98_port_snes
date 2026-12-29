@@ -181,7 +181,7 @@ MPS_done:
 .BANK 126 SLOT 0
 .ORGA $F200
 .SECTION "MaxTagsFar" FORCE
-; Flashing MAX tag beside each POWER counter.  Lives here so the Fight bank
+; Flashing MAX tag beside each ADV panel.  Lives here so the Fight bank
 ; only pays the JSL.  Font tile ids: M=13, A=1, X=24; $34 = gold palette.
 ; Rows 21-24 are queued only when a tag really appears or goes away.  Queuing
 ; them every tick re-sent the band each vblank, over the HITBOX rows at the
@@ -192,10 +192,10 @@ DrawMaxTagsFar:
     rep #$30
     .ACCU 16
     .INDEX 16
-    ldx #((22*32+4)*2).w
+    ldx #((23*32+8)*2).w
     lda.w FP+F_MAX
     jsr DMT_side
-    ldx #((22*32+26)*2).w
+    ldx #((23*32+21)*2).w
     lda.w FP+F_MAX+FP2OFS
     jsr DMT_side
     plp

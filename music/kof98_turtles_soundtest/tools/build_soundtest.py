@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Build kof98-turtles-soundtest.sfc: the port's 20 songs, Turtles in Time timbres.
+
+    MIDI + bank/ (extract_bank.py) --turtles_it--> soundtest/it/*.it
+         --smconv--> soundbank --pvsneslib--> kof98-turtles-soundtest.sfc
+
+The MIDIs are the ones the Dracula X sound test uses; the three transcribed
+songs are re-timed with the game's own tools (build_cj_music, build_jl_music).
+Every song is levelled on the emulated S-DSP: same loudness, no clipping.
+The game, assets/audio and the other music trees are only read.
+
+    python3 tools/build_soundtest.py [--only ESAKA,KOF] [--no-rom] [--mp3]
+"""
+import argparse
+import contextlib
+import io
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parents[1]
+ROOT = HERE.parents[1]
+ST, IT, SPC = HERE / "soundtest", HERE / "soundtest/it", HERE / "spc"
+ROM = ROOT / "kof98-turtles-soundtest.sfc"
+
+sys.path[:0] = [str(ROOT / "music/kof98_dx_soundtest/tools"), str(ROOT / "music/ffg_hq/tools"),
+                str(ROOT / "music/ffg_energy"), str(ROOT / "tools")]
+import build_jukebox as DX                                        # noqa: E402
+
+SDK = DX.find_sdk()
+os.environ["PVSNESLIB_HOME"] = str(SDK)
+import numpy as np                                                # noqa: E402
+import build_hq                                                   # noqa: E402
+import build_cj_music as CJ                                       # noqa: E402
+import build_jl_music as JL                                       # noqa: E402
+from it_pattern_limit import MAX_PATTERNS, layout    # noqa: E402
+import extract_bank                                               # noqa: E402
+import songs                                                      # noqa: E402
+import turtles_it                                                 # noqa: E402
+
+TARGET_DB = -22.0                  # A-weighted level of the loudest half
+PEAK = 27500                       # 16-bit peak allowed on the S-DSP output
+RATE = 32000
+
+
+def loudness(x):
+    """A-weighted RMS (dBFS) of the louder half of the 400 ms blocks"""
+    m = x.reshape(-1, 2).astype(float).mean(axis=1) / 32768
+    n = RATE * 2 // 5
+    m = m[: len(m) // n * n].reshape(-1, n)
+    f = np.fft.rfftfreq(n, 1 / RATE)[1:]
+    a = (12194**2 * f**4 / ((f**2 + 20.6**2) * (f**2 + 12194**2)
+         * np.sqrt((f**2 + 107.7**2) * (f**2 + 737.9**2)))) * 1.2589
+    p = (np.abs(np.fft.rfft(m, axis=1)[:, 1:] * a) ** 2).sum(axis=1) * 2 / n**2
+    p = np.sort(p)[len(p) // 2:]
+    return 10 * np.log10(p.mean() + 1e-12)
+
+
+def source(name, midi):
+    """-> MIDI path, extra arguments of turtles_it.convert"""
+    quiet = contextlib.redirect_stdout(io.StringIO())
+    if name in ("CHUNLI1", "CHUNLI2"):
+        track = {"CHUNLI1": "cemiterio", "CHUNLI2": "roupa"}[name]
+        with quiet:
+            mid, rpb, _, intro, _ = CJ.regrid(track, track)
+        return mid, dict(rpb=rpb, loop_tick=intro * CJ.PPQ)
+    if name == "JASONLUCIA":
+        with quiet:
+            mid, _, beats = JL.regrid(JL.Mix(bass_down=False, pad_poly=2))
+        # plays once, like the ending: then its silent last bar loops
+        return mid, dict(rpb=4, loop_tick=beats * JL.PPQ)
+    return DX.MIDI / midi, {}
+
+
+def build(index, label, midi, name):
+    out, spc = IT / f"k{index:02d}_{name}.it", SPC / f"{index + 1:02d}_{name}.spc"
+    mid, extra = source(name, midi)
+    extra.update(songs.OPTIONS.get(name, {}))
+    mix = 100
+    for _ in range(6):
+        info = turtles_it.convert(mid, out, name, songs.PARTS[name], mix=mix, **extra)
+        build_hq.export_spc(out, spc)
+        seconds = info["seconds"]
+        x = JL.render_long(spc, int(seconds) + 1)
+        peak, db = int(abs(x).max()), loudness(x)
+        if not peak:
+            raise SystemExit(f"{name}: silent render")
+        gain = min(10 ** ((TARGET_DB - db) / 20), PEAK / peak)
+        want = max(16, min(128, int(mix * gain)))
+        if abs(want - mix) <= 1 and peak <= PEAK:
+            break
+        mix = want
+    patterns = len(layout(out.read_bytes())[3])
+    if patterns > MAX_PATTERNS:
+        raise SystemExit(f"{name}: {patterns} patterns")
+    if peak > 32000:
+        raise SystemExit(f"{name}: clips ({peak})")
+    aram = build_hq.aram_size(out)
+    info.update(label=label, midi=midi, patterns=patterns, mix=mix, peak=peak,
+                loudnessDb=round(db, 1), aramBytes=aram,
+                fitsGameBudget=aram <= build_hq.REAL_BUDGET)
+    print(f"{label:22s} {seconds:5.0f} s  {aram:6d} B  mix {mix:3d}  {db:6.1f} dBA  "
+          f"peak {peak:5d}  lost {info['lostNotes']}/{info['notes']}  "
+          f"echo+octave {info['softPlaced']}/{info['softWanted']}", flush=True)
+    return info, x
+
+
+def make_rom():
+    DX.ST, DX.IT = ST, IT
+    banks = DX.run_smconv(SDK)
+    with contextlib.redirect_stdout(io.StringIO()):
+        DX.write_headers(banks)
+    h = (ST / "songs.h").read_text()
+    (ST / "songs.h").write_text(re.sub(r"generated by \S+", "generated by "
+                                       "music/kof98_turtles_soundtest/tools/build_soundtest.py", h))
+    env = dict(os.environ)
+    subprocess.run(["make", "-C", str(ST), "clean"], env=env, capture_output=True)
+    r = subprocess.run(["make", "-C", str(ST)], env=env, capture_output=True, text=True)
+    if r.returncode:
+        print(r.stdout[-3000:], r.stderr[-3000:])
+        raise SystemExit("make failed")
+    shutil.copyfile(ST / "turtles.sfc", ROM)
+    print("->", ROM, ROM.stat().st_size, "bytes,", len(banks), "sound banks")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only")
+    ap.add_argument("--no-rom", action="store_true")
+    ap.add_argument("--mp3", action="store_true", help="also previews/*.mp3 (60 s)")
+    args = ap.parse_args()
+    only = set(args.only.split(",")) if args.only else None
+    if not (HERE / "bank/bank.json").exists():
+        sys.argv = sys.argv[:1]
+        extract_bank.main()
+    for d in (IT, SPC):
+        d.mkdir(parents=True, exist_ok=True)
+    path = HERE / "report.json"
+    report = json.loads(path.read_text()) if path.exists() else {}
+    for i, (label, midi, name) in enumerate(DX.SONGS):
+        if only and name not in only:
+            continue
+        report[name], x = build(i, label, midi, name)
+        if args.mp3:
+            (HERE / "previews").mkdir(exist_ok=True)
+            build_hq.mp3(x[:RATE * 2 * 60], HERE / f"previews/{i + 1:02d}_{name}.mp3")
+    report = {n: report[n] for _, _, n in DX.SONGS if n in report}
+    path.write_text(json.dumps(report, indent=1) + "\n")
+    if not args.no_rom:
+        make_rom()
+
+
+if __name__ == "__main__":
+    main()

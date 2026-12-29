@@ -13,8 +13,12 @@ ROOT = Path(__file__).resolve().parents[1]
 CORE = '/usr/lib/x86_64-linux-gnu/libretro/snes9x_libretro.so'
 GS, FRAME, ITEM, OPT, SONG = 0x1020, 0x1024, 0xF070, 0xF079, 0xF07A
 SOUND_ROW = 4                           # OPT_R_SOUND in src/engine/options.asm
-# smconv SPC of each approved module (tools/install_guitar_pack.py there)
-PREVIEWS = ROOT / 'music/kof98_dx_soundtest/guitar_spc'
+# smconv SPC of each approved module (tools/build_soundtest.py there), in the
+# order of the pack's manifest
+PREVIEWS = dict(zip(
+    (Path(row['file']).stem for row in json.loads(
+        (ROOT / 'assets/audio/turtles/manifest.json').read_text())['modules']),
+    sorted((ROOT / 'music/kof98_turtles_soundtest/spc').glob('*.spc')), strict=True))
 ORDER = ['menu_cipher', 'menu_cipher_beta', 'menu_kof', 'menu_lastdance',
          'menu_sunset', 'menu_winner', 'menu_crystal'] + [f'stg{i}' for i in range(10)] + \
         ['cj_cemiterio', 'cj_roupa', 'jl_gta6op']    # CHUN-LI 1/2 and JL (ending songs)
@@ -36,10 +40,12 @@ def main():
         tap(core, 3)
         wait_for(core, lambda: core.word(GS) == 0, 'title', 8000)
         core.step(20)                       # title song load (see test_start_transition)
-        tap(core, 3)                        # opens the ARCADE / SNESFEST choice
-        core.step(20)
-        tap(core, 3)
+        for _ in range(80):                 # through the ARCADE / SNESFEST choice
+            if core.word(GS) == 6:
+                break
+            tap(core, 3)
         wait_for(core, lambda: core.word(GS) == 6, 'mode menu', 8000)
+        core.step(20)                       # menu song load ignores the pad
         core.ram[ITEM] = 6
         tap(core, 3)
         wait_for(core, lambda: core.word(GS) == 11, 'options')
@@ -49,7 +55,7 @@ def main():
         core.capture_audio = True
         for index, name in enumerate(ORDER):
             wait_for(core, lambda: core.ram[SONG] == index, name + ' select')
-            preview = (PREVIEWS / (name+'.spc')).read_bytes()
+            preview = PREVIEWS[name].read_bytes()
             expected = preview[256+0x1a00:256+0x1a20]
             wait_for(core, lambda: apu(core)[0x1a00:0x1a20] == expected,
                      name + ' module uploaded', 1200)
@@ -68,7 +74,7 @@ def main():
             tap(core, 7)
         assert core.ram[SONG] == 0, 'sound-test wrap failed'
         wait_for(core, lambda: apu(core)[0x1a00:0x1a20] ==
-                 (PREVIEWS / 'menu_cipher.spc').read_bytes()[256+0x1a00:256+0x1a20],
+                 PREVIEWS['menu_cipher'].read_bytes()[256+0x1a00:256+0x1a20],
                  'wrap module uploaded')
     finally:
         core.close()

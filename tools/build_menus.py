@@ -3,7 +3,7 @@
 Copies the pre-rendered SNES assets (4bpp tiles + 32x32 maps + 4 banded
 palettes, and the packed mode-7 intro frames) into src/gen_menu/ so the
 ROM build doesn't depend on the sibling tree.  Also emits menufont.chr:
-the fight HUD font (49 tiles of hud.chr, 2bpp) padded out to 4bpp
+the arcade 8x8 font (assets/arcade_hud/fontes) padded out to 4bpp
 so it can live in the OBJ tile area for sprite-drawn menu text.
 
 intro15 (the logo finale frame) is built here from the reconstructed
@@ -29,8 +29,6 @@ GEN_FIGHT = os.path.join(ROOT, "src/gen_fight")
 if not os.path.isdir(GEN_FIGHT):
     GEN_FIGHT = os.path.join(ROOT, "build", "gen_fight")
 
-FONT_TILES = 49          # hud charset + ",@\"" for the MSU credits line
-UNDERSCORE_TILE = (bytes([0, 0] * 7 + [0x7E, 0x7E] + [0] * 16))
 CUR_TILE_IDX = 60        # OBJ tile index the bracket pair lands on
 
 
@@ -115,13 +113,13 @@ def main():
     os.makedirs(INTRO_DST, exist_ok=True)
 
     total = 0
-    for ext in ("tiles", "map", "pal"):
-        total += cp(f"modes.{ext}")
     total += cp("cur.tiles")
     # title art: arcade frame converted here (tools/build_title.py)
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import build_title
     build_title.main()
+    import build_modes
+    build_modes.main()
 
     # intro frames: full-screen stills + packed 16x14 mode-7 windows are
     # rebuilt from the reconstructed scene plates (tools/build_intro.py);
@@ -132,20 +130,13 @@ def main():
     n = 15
     total += build_intro15()
 
-    # hud font -> 4bpp OBJ tiles (2bpp planes 0/1, planes 2/3 zero)
-    hud = open(os.path.join(GEN_FIGHT, "hud.chr"), "rb").read()
-    font = bytearray()
-    for i in range(FONT_TILES):
-        font += hud[i * 16:(i + 1) * 16]
-        font += bytes(16)
-    # Tile 49: the HUD charset has no "_"; append one so the MSU-1 CHECK
-    # screen can spell ARMIN_IUF exactly (row 7, 6 px wide).
-    font += UNDERSCORE_TILE
-    open(os.path.join(DST, "menufont.chr"), "wb").write(bytes(font))
-    total += len(font)
+    # fonte pequena do arcade em 4bpp (tools/build_title_text.py)
+    import build_title_text
+    build_title_text.write_menufont()
+    total += os.path.getsize(os.path.join(DST, "menufont.chr"))
 
     print(f"gen_menu: {n} intro files + title/modes + "
-          f"{FONT_TILES + 1} font tiles = {total} bytes")
+          f"menufont = {total} bytes")
 
 
 if __name__ == "__main__":

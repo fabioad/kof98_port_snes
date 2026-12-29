@@ -34,6 +34,12 @@ ArtModesP:      .INCBIN "gen_menu/modes.pal"
 .SECTION "MenuFontData" FORCE
 MenuFont:       .INCBIN "gen_menu/menufont.chr"
 MenuFont_End:
+; Orange font: same charset, loaded one OBJ page up (TitleRingFar).
+TitlePressChr:  .INCBIN "gen_menu/titlepress.chr"
+TitlePressChr_End:
+; Character select BG palettes: SelArt fills its slot in bank 46.
+SelPal:         .INCBIN "gen_menu/select.pal"
+SelPal_End:
 ; Title roster chooser labels (same 8x8 font, length-prefixed).
 StrArcade:      .db 6,1,18,3,1,4,5                   ; ARCADE
 StrSnesfest:    .db 8,19,14,5,19,6,5,19,20         ; SNESFEST
@@ -41,9 +47,11 @@ CurTiles:       .INCBIN "gen_menu/cur.tiles"
 CurTiles_End:
 
 ; ---- menu tables (bank 23 = CPU $E7 under .BASE $C0) --------------------
-MenuCurRow:   .db 7, 9, 12, 14, 17, 19, 22, 24
-MenuCurXl:    .db 4, 6, 5, 7, 6, 6, 7, 10
-MenuCurXr:    .db 27, 26, 26, 24, 25, 25, 24, 21
+; Y of each line: tools/build_modes.py draws them at 54 + 20*n, and a sprite
+; shows one line below its Y.
+MenuCurY:     .db 53, 73, 93, 113, 133, 153, 173, 193
+MenuCurXl:    .db 8, 9, 9, 10, 10, 10, 10, 12
+MenuCurXr:    .db 23, 22, 22, 21, 21, 21, 21, 19
 ; per-screen asset pointer tables
 MnTileTab:
     .dw ArtTitleT, ArtModesT
@@ -170,7 +178,7 @@ i15_pal: .incbin "gen_menu/intro/intro15.pal"
 
 ; Title text outline: the prompt/credit glyphs' bodies dilated by one pixel,
 ; cut into 4bpp tiles plus a 32x32 BG2 map (tools/build_title_text.py).  The
-; gold text stays exactly as menufont.chr draws it; this ring sits behind it.
+; orange text stays exactly as titlepress.chr draws it; this ring sits behind.
 ; Bank 45's tail is free after the mode-7 intro packs and, like them, is
 ; reached through the $C0 window ($ED).
 .BASE $C0
@@ -483,12 +491,12 @@ SelChr:         .INCBIN "gen_menu/select.chr"
 SelChr_End:
 SelMap:         .INCBIN "gen_menu/select.map"
 SelMap_End:
-SelPal:         .INCBIN "gen_menu/select.pal"
-SelPal_End:
 SelObjChr:      .INCBIN "gen_menu/selobj.chr"
 SelObjChr_End:
 SelObjPal:      .INCBIN "gen_menu/selobj.pal"
 SelObjPal_End:
+; HUD faces that do not fit in bank 87 (HUD_FACES_LOW = 47, fight.asm).
+OrderPortraitsHigh: .INCBIN "gen_fight/order_portraits.chr" SKIP 47*512
 .ENDS
 
 ; Character select BG2: the arcade's scrolling K.O.F. backdrop (one 128 px
