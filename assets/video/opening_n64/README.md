@@ -11,6 +11,11 @@ gerá-lo de novo:
 
     python3 tools/build_opening_stream.py <kof98_snes_port>/game/data/intro
 
+A frase SPECIAL EDITION do arcade virou SNES EDITION, no mesmo centro, com
+`tools/build_opening_snes_edition.py`. Ele parte do `opening.opn` original, que
+lê do git, e só muda os pacotes 795 a 854. Quem gerar a abertura de novo precisa
+rodá-lo depois, passando o arquivo novo e atualizando o `SHA` do script.
+
 - `tools/build_fight.py` copia o arquivo para dentro do `kof98-snes.msu`;
 - `src/engine/msu_opening.asm` é o player;
 - as vozes são o `kof98-snes-1.pcm`, que começa junto com o primeiro pacote, no

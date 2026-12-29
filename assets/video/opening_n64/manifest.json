@@ -2,12 +2,12 @@
   "format": "KOFOPN1",
   "file": "assets/video/opening_n64/opening.opn",
   "bytes": 3074048,
-  "sha256": "91996ded4399626f0d287230d105905a802002d9b52a10716eedf0eab904862b",
+  "sha256": "b9040e8f329ea070b214d6e35f97b3a1813469aa4fbd4bd86857e8b62b282008",
   "packets": 2753,
   "pacing_packets": 42,
   "chunks": 1499,
   "worst_end_line": 262,
-  "packets_past_line_261": 34,
+  "packets_past_line_261": 29,
   "stall_ticks_absorbed": 1,
   "msu": {
     "file": "kof98-snes.msu",
@@ -15,7 +15,7 @@
     "offset": 136577024,
     "offset_hex": "0x8240000",
     "size": 3074048,
-    "sha256": "91996ded4399626f0d287230d105905a802002d9b52a10716eedf0eab904862b",
+    "sha256": "b9040e8f329ea070b214d6e35f97b3a1813469aa4fbd4bd86857e8b62b282008",
     "layout_crc": "0xBEF7",
     "note": "same .msu file as the game data; no second runtime file"
   }
