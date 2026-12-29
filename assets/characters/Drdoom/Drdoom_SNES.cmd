@@ -378,21 +378,21 @@ trigger1 = ctrl
 
 [State -1, sys_95]
 type = ChangeState
-value = 19995
+value = 710
 triggerall = command = "ESQ_F"
 triggerall = statetype = S
 trigger1 = ctrl
 
 [State -1, sys_94]
 type = ChangeState
-value = 19994
+value = 715
 triggerall = command = "ESQ_B"
 triggerall = statetype = S
 trigger1 = ctrl
 
 [State -1, sys_69]
 type = ChangeState
-value = 19969
+value = 700
 triggerall = command = "ESQ_L"
 triggerall = statetype = S
 triggerall = command != "holdfwd"
