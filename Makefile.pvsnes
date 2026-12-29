@@ -394,6 +394,7 @@ $(FIGHT_GEN) &: $(wildcard tools/*.json tools/arcade_combat.py tools/calibration
 	tools/kana_charset.py tools/build_kana_font.py assets/fonts/kana8.chr \
 	$(wildcard assets/survival_ending/*.png) \
 	$(wildcard assets/characters/*/*.snd) \
+	assets/Orochichris.gif assets/Orochishermie97.gif \
 	$(wildcard assets/stages/stages_n64/wide/*) \
 	assets/video/opening_n64/opening.opn assets/video/ending1/ending1.opn assets/video/rugal_intro/rugal_intro.opn assets/video/select_title/select_title.opn \
 	assets/characters/Iori-KOF98/Iori.sff assets/characters/Iori-KOF98/Iori.air \

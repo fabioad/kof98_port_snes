@@ -153,6 +153,8 @@ derrubando com o tiro único.
 
 ## 9. Orochi Chris: chamas assadas no sprite (sem explod nenhum)
 
+> **Substituído em 29/12/2026:** ver a seção "Idle do Orochi Chris e da Orochi Shermie pelos GIFs", no fim deste documento.
+
 As labaredas continuavam aparecendo fora do idle e a movimentação ficava
 lenta porque cada explod reemite a página de *sparks* (2 KiB) e o port não
 prende o efeito ao corpo (o `bindtime = -1` da fonte não existe no motor).
@@ -184,6 +186,8 @@ Vega (`('meta', 'vega'): 66959 bytes do not fit one 64 KiB bank`).
 
 ## 10. Orochi Shermie: raios assados no idle
 
+> **Substituído em 29/12/2026:** ver a seção "Idle do Orochi Chris e da Orochi Shermie pelos GIFs", no fim deste documento.
+
 Mesma técnica das chamas do Chris.  Antes eram 13 linhas de explod (um raio
 por elemento do idle, trocando de lado/altura a cada 28 ticks), com o mesmo
 problema: o efeito não é preso ao corpo, some tarde e cada disparo reemite a
@@ -211,3 +215,23 @@ que é praticamente a mesma cor.
 De quebra, o eixo Y do bake foi corrigido: o `pos` do explod é (x direita,
 y **para cima**), mas o composto usa linhas crescentes para baixo — sem isso
 os raios eram estampados abaixo dos pés.
+
+## Idle do Orochi Chris e da Orochi Shermie pelos GIFs (29/12/2026)
+
+O sid 0 dos dois vem de `assets/Orochichris.gif` (24 quadros, 86 ticks) e
+`assets/Orochishermie97.gif` (77 quadros, 67 desenhos, 372 ticks), lidos por
+`load_idle_gif` (`idle_gif` na configuração do personagem). O corpo dos GIFs é
+o mesmo desenho do pacote, com chama e raio já compostos; `bake_effect` e
+`palette_force` saíram do código.
+
+- `idle_gif.body` leva cada cor de roupa do GIF ao slot que os outros quadros
+  usam para aquele tom; o que sobra é efeito e só pode cair em `effect_slots`.
+- `palette_fixed` fixa os 15 slots do lutador inteiro. O `palette_force` do
+  Chris tinha tomado o slot do vermelho `(194,32,64)`: a camisa saía laranja
+  em todos os quadros.
+- `palette_recolor_donor` da Shermie tinha quatro índices trocados (244, 245,
+  246 e 255): corrida e esquiva saíam de cabelo preto e roupa chapada.
+
+Na escala SNES todos os desenhos aparecem. Na ARCADE, os raios da Shermie
+duram 2 ticks e nem todo upload de 3 KiB termina a tempo: 7 dos 67 desenhos
+não apareceram contra o Chris e 17 no espelho. O motor segura a pose anterior.

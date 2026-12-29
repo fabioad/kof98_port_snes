@@ -5621,29 +5621,32 @@ if "orochishermie" in CHARS:
     ])
     POST_CAL_REACTIVATED_OVERWRITE.setdefault(
         "orochishermie", set()).update({50, 51})
-    # Eletricidade envolta dela no idle.  Era um explod por elemento (13
-    # linhas, um raio de cada vez trocando de lugar), que nao acompanha o
-    # corpo e reemite a pagina de sparks a cada disparo -- o mesmo problema
-    # das chamas do Orochi Chris.  Agora os raios entram nas 52 cels do idle:
-    # tres por quadro, girando por uma lista de posicoes (passo 5 e 4, mod 13,
-    # sempre distintas entre si), com espelhamento alternado para nao repetir
-    # o mesmo desenho lado a lado.
-    _osh["bake_effect"] = {
-        "sid": 0,
-        "layers": [{
-            "sprite": (1630, 0), "scale": 2,
-            "slots": [(-26, -78), (24, -62), (-28, -46), (26, -30),
-                      (-24, -70), (28, -52), (-26, -34), (24, -76),
-                      (-28, -58), (26, -42), (-24, -28), (28, -68),
-                      (-26, -50)],
-            "per_frame": 3, "stride": 5, "offset": 4, "flip_alt": True,
-        }],
+    # Idle do KOF'97: o GIF traz o corpo do proprio pack (o mesmo desenho, com
+    # o eixo em 52,140) mais os raios, que ja fazem parte de cada quadro.  Eles
+    # nao podem ser explods: explod nao acompanha o corpo e reemite a pagina
+    # de sparks a cada disparo.
+    #
+    # A paleta e unica para o lutador inteiro, entao os 15 slots sao fixados
+    # aqui: 13 tons do pack (os dois quase pretos e os dois verdes do colete
+    # se juntam) e dois para o raio.  O median cut nao tem como reservar esses
+    # dois sem tomar o lugar de uma cor da roupa.
+    _osh["palette_fixed"] = [
+        (8, 0, 0), (40, 0, 8), (104, 0, 16), (168, 8, 48), (224, 40, 72),
+        (144, 56, 24), (192, 96, 64), (232, 144, 96), (248, 176, 128),
+        (248, 200, 152), (80, 24, 96), (120, 64, 136), (48, 56, 32),
+        (224, 248, 248), (104, 176, 240),
+    ]
+    _osh["idle_gif"] = {
+        "sid": 0, "path": "assets/Orochishermie97.gif", "axis": (52, 140),
+        "body": {
+            (16, 0, 8): 1, (24, 0, 0): 1, (48, 0, 8): 2, (112, 0, 16): 3,
+            (176, 8, 48): 4, (232, 40, 72): 5, (120, 32, 0): 6,
+            (184, 80, 40): 7, (232, 128, 80): 8, (248, 168, 120): 9,
+            (248, 208, 168): 10, (88, 24, 96): 11, (128, 64, 136): 12,
+            (40, 40, 16): 13, (72, 72, 48): 13,
+        },
+        "effect_slots": (14, 15),
     }
-    # Raios sao ciano/azul e a paleta dela nao tem nenhum dos dois.  Os slots
-    # 2 e 4 sao quase pretos e quase nao aparecem (1 e 2 cores distintas em
-    # todo o pacote, contra 700-3000 dos vizinhos), entao viram o ciano claro
-    # e o azul do raio; os poucos pixels que usavam esses tons caem no slot 1.
-    _osh["palette_force"] = {2: (176, 240, 248), 4: (32, 160, 232)}
     # QCFx2 lightning supers also accept the KOF QCBx2 shortcut.
     _osh.setdefault("cmd_extra", []).extend([
         {"name": "LIGHT_SC_X", "label": "LIGHTNING SC",
@@ -5808,20 +5811,32 @@ if "orochichris" in CHARS:
     # element 6, 0-based 5); the old root state 2000 never reached it, so
     # the shot spawned during the charge with the hand off-axis.
     PROJECTILE_RELEASE.setdefault("orochichris", {}).update({85: 5, 86: 5})
-    # Idle hand fire: source state 0 keeps an Explod alive (anim 2, pos
-    # -1,0, bindtime -1, ownpal 1).  The port's explods are not bound to
-    # the body, so a spawned spark stays behind while the fighter bobs or
-    # walks, outlives the idle and re-uploads the spark page on every
-    # re-spawn (that is what read as slowdown while moving).  The two
-    # flames are therefore baked into the sixteen idle cels: same art, same
-    # -1,0 offset, drawn as part of the pose, so they follow the body and
-    # vanish with it.  No explod rows are emitted for state 0 at all.
-    _oc["bake_effect"] = {"sid": 0, "anim": 2, "pos": (-1, 0)}
-    # The flame ramp (violet) does not exist in Chris's costume palette.
-    # Slot 11 is one of the median cut's duplicate buckets (same colour as
-    # slot 9), so it is safe to hand it the violet: the costume keeps its
-    # shade and the baked flame gets the same purple as the projectile.
-    _oc["palette_force"] = {11: (196, 148, 250)}
+    # Idle do KOF'97 com o fogo nas duas maos.  O GIF traz o corpo do proprio
+    # pack (o mesmo desenho, eixo em 32,100) com as chamas ja compostas, entao
+    # elas acompanham o corpo e somem com ele; nenhum explod sai no estado 0.
+    #
+    # A paleta e unica para o lutador inteiro.  O median cut nao reservava
+    # nada para o violeta, e forcar um slot depois dele tomava o vermelho
+    # (194,32,64) e deixava a camisa laranja em todos os quadros.  Os 15
+    # slots sao fixados aqui: 12 tons da roupa/pele/cabelo do pack e tres
+    # para a chama (o branco dela usa o branco da calca).
+    _oc["palette_fixed"] = [
+        (8, 8, 16), (88, 80, 64), (144, 144, 120), (192, 192, 168),
+        (232, 232, 208), (248, 248, 248), (200, 32, 64), (144, 16, 64),
+        (104, 24, 40), (168, 72, 32), (232, 136, 88), (248, 184, 120),
+        (56, 40, 152), (120, 80, 232), (224, 192, 248),
+    ]
+    _oc["idle_gif"] = {
+        "sid": 0, "path": "assets/Orochichris.gif", "axis": (32, 100),
+        "body": {
+            (16, 0, 16): 1, (64, 40, 48): 2, (64, 64, 120): 2,
+            (104, 104, 152): 3, (160, 160, 184): 4, (208, 208, 232): 5,
+            (232, 240, 248): 6, (208, 40, 72): 7, (152, 16, 64): 8,
+            (96, 8, 56): 9, (104, 16, 24): 9, (152, 56, 48): 10,
+            (224, 128, 88): 11, (248, 176, 112): 12, (248, 224, 168): 5,
+        },
+        "effect_slots": (6, 13, 14, 15),
+    }
     # Sacred Treasure: eight hits, 7 x 91 + 70 of 1000 in the source (141 of
     # our 200).  At 54 each the fourth one already emptied the bar.
     _oc.setdefault("slice_damage", {})[89] = 18
@@ -9453,6 +9468,74 @@ def match_pose_scale(sprites, anim_tables, anim_map, skip=POSE_SCALE_SKIP,
             sprites[key] = scale_sprite_uniform(s, f)
             changed.append((sid, g, n, h, f))
     return changed
+
+
+def load_idle_gif(spec, pal):
+    """Cels and display ticks of an idle supplied as an animated GIF.
+
+    ``body`` maps the GIF's costume colours straight to hardware slots, the
+    same ones the character's other poses use for that shade.  Every other
+    colour is the effect composed over the body and goes to the nearest of
+    ``effect_slots``, so it can never borrow a costume shade.
+
+    Returns ([Sprite], [(cel index, ticks)]) with repeated frames and whole
+    repeated cycles folded.
+    """
+    from PIL import Image
+    path = os.path.join(ROOT, spec["path"])
+    body = {tuple(c): i for c, i in spec["body"].items()}
+    slots = spec["effect_slots"]
+    lut = {}
+    cels, ids, seq = [], {}, []
+    with Image.open(path) as im:
+        for i in range(im.n_frames):
+            im.seek(i)
+            ms = int(im.info.get("duration", 0))
+            w, h = im.size
+            raw = im.convert("RGBA").tobytes()
+            pix = bytearray(w * h)
+            for p in range(w * h):
+                r, g, b, alpha = raw[p * 4:p * 4 + 4]
+                if alpha < 128:
+                    continue
+                c = (r, g, b)
+                if c not in lut:
+                    lut[c] = body[c] if c in body else min(
+                        slots, key=lambda k: sum((pal[k][ch] - c[ch]) ** 2
+                                                 for ch in range(3)))
+                pix[p] = lut[c]
+            pix = bytes(pix)
+            if pix not in ids:
+                rows = [y for y in range(h) if any(pix[y * w:(y + 1) * w])]
+                cols = [x for x in range(w) if any(pix[x::w])]
+                if not rows:
+                    raise ValueError(f"{path}: frame {i} is empty")
+                x0, x1 = cols[0], cols[-1] + 1
+                y0, y1 = rows[0], rows[-1] + 1
+                cel = Sprite()
+                cel.group, cel.number = 0, len(cels)
+                cel.w, cel.h = x1 - x0, y1 - y0
+                cel.ax = spec["axis"][0] - x0
+                cel.ay = spec["axis"][1] - y0
+                cel.palidx, cel.link = None, 0
+                cel.pix = b"".join(pix[y * w + x0:y * w + x1]
+                                   for y in range(y0, y1))
+                ids[pix] = len(cels)
+                cels.append(cel)
+            seq.append((ids[pix], ms))
+    # The Chris GIF stores its 24-frame flame cycle three times over.
+    for n in range(1, len(seq)):
+        if len(seq) % n == 0 and seq == seq[:n] * (len(seq) // n):
+            seq = seq[:n]
+            break
+    # GIF milliseconds to 60 Hz ticks, rounding the running time so that the
+    # loop keeps its length instead of accumulating each frame's error.
+    out, t = [], 0
+    for cel, ms in seq:
+        a = (t * 60 + 500) // 1000
+        t += ms
+        out.append((cel, max(1, (t * 60 + 500) // 1000 - a)))
+    return cels, out
 
 
 def scale_sprite_f(s, f):
@@ -16378,7 +16461,17 @@ def build_char(name, cfg, global_pal=None):
             if focused:
                 hist = focused
                 colors = sorted(focused)
-        if len(colors) > 15:
+        fixed_pal = cfg.get("palette_fixed")
+        if fixed_pal:
+            # Hand-picked slots: every source colour goes to the nearest one.
+            colors = [tuple(c) for c in fixed_pal]
+            remap_color = {
+                c: min(range(1, len(colors) + 1),
+                       key=lambda i: sum((colors[i - 1][ch] - c[ch]) ** 2
+                                         for ch in range(3)))
+                for c in all_hist
+            }
+        elif len(colors) > 15:
             # weighted median cut: split the widest-range bucket at the
             # pixel-count median until 15 buckets remain
             buckets = [sorted(hist)]
@@ -16429,26 +16522,6 @@ def build_char(name, cfg, global_pal=None):
                 for c in all_hist
             }
         global_pal = [(0, 0, 0)] + colors
-    # Forced hardware slots: a colour the source art never carries (an
-    # effect that is baked into a pose, e.g. Orochi Chris's violet hand
-    # flame).  The sacrificed slot is always one of the median cut's
-    # duplicate buckets, and its colours are re-pointed at the surviving
-    # twin so the costume never changes shade.
-    for _fslot, _fcol in (cfg.get("palette_force") or {}).items():
-        _fslot = int(_fslot)
-        if not 0 < _fslot < len(global_pal):
-            continue
-        _old = global_pal[_fslot]
-        global_pal[_fslot] = tuple(_fcol)
-        if remap_color is not None:
-            for _c, _i in list(remap_color.items()):
-                if _i != _fslot:
-                    continue
-                remap_color[_c] = min(
-                    (k for k in range(1, len(global_pal)) if k != _fslot),
-                    key=lambda k: sum((global_pal[k][ch] - _c[ch]) ** 2
-                                      for ch in range(3)))
-        print(f"{name}: palette slot {_fslot} {_old} -> {tuple(_fcol)}")
     palidx = remap_color if remap_color is not None else \
         {c: i for i, c in enumerate(global_pal)}
 
@@ -16528,7 +16601,7 @@ def build_char(name, cfg, global_pal=None):
         (42, 26, 38, 22, 41, 25, 37, 21),
     )
     synthetic = {}
-    baked_cels = set()      # pose-baked effects: pixels are global_pal indices
+    baked_cels = set()      # idle GIF cels: pixels are global_pal indices
     tweened_sids = set()
     tween_group = -32768
     next_synthetic = 0
@@ -16731,12 +16804,9 @@ def build_char(name, cfg, global_pal=None):
         spr_ids[key] = len(spr_ids)
         remap = [0] * 256
         if key in baked_cels:
-            # A baked-effect cel is composed from the character's own sprite
-            # pixels and already holds global_pal indices.  Running the
-            # source-palette remap over it would look the palette centroids
-            # up in `palidx`, which is keyed by *source* colours once a
-            # fighter needs more than 15 of them: every centroid missed and
-            # the cel came out transparent.
+            # An idle GIF cel already holds global_pal indices; the
+            # source-palette remap below is keyed by source colours and would
+            # leave it transparent.
             remap = list(range(256))
             final_remap[key] = remap
             srcpal = []
@@ -17197,136 +17267,27 @@ def build_char(name, cfg, global_pal=None):
             spr_upload_bytes.pop(_k, None)
             spr_shift.pop(_k, None)
 
-    # --- effects baked into a pose -------------------------------------
-    # The source keeps a small Explod alive over the idle (Orochi Chris's
-    # hand flames, pos -1,0 bound to the player).  The port's explods are
-    # not bound: they stay where they spawned while the body bobs, they
-    # outlive the state and every re-spawn re-uploads the spark page (the
-    # fight's CHR stream stalls, which reads as slowdown while moving).
-    # Baking the effect into the idle cels costs one metasprite per frame
-    # and nothing at runtime: the flame is part of the pose, follows the
-    # body and disappears with it.
-    _bf = cfg.get("bake_effect")
-    if _bf:
-        _bsid = int(_bf["sid"])
-        _bframes = anim_tables.get(_bsid, ([], 0))[0]
-        _banim = _bf.get("anim")
-        _bpx, _bpy = _bf.get("pos", (0, 0))
-        _fframes = (air.get(int(_banim), ([], 0))[0]
-                    if _banim is not None else [])
-        _fscale = coord_scale * char_scale
-        _layers = []
-        for _L in (_bf.get("layers") or ()):
-            _lsrc = sff.get(*_L["sprite"])
-            if _lsrc is None or _lsrc.pix is None:
-                continue
-            _ls = spark_sprite(_lsrc, int(_L.get("scale", 1)))
-            if char_scale != 1.0:
-                _ls = scale_sprite_f(_ls, char_scale)
-            _layers.append((_ls, _L))
-        _fg_base = -32000
-        _baked = []
-        for _i, _fr in enumerate(_bframes):
-            _g, _n, _x, _y, _t, _flip, _atk, _hurt = _fr
-            _body = sprites.get((_g, _n))
-            if _body is None or _body.pix is None:
-                _baked.append(_fr)
-                continue
-            # What to stamp over this frame: either one action frame per
-            # idle frame (the source Explod is one bound cel) or a rotating
-            # set of slots (a crackle that jumps around the body).
-            _place = []
-            if _layers:
-                for _ls, _L in _layers:
-                    _slots = _L["slots"]
-                    _cnt = int(_L.get("per_frame", 1))
-                    _stride = int(_L.get("stride", 1))
-                    _off = int(_L.get("offset", 1))
-                    for _k in range(_cnt):
-                        _sx, _sy = _slots[(_i * _stride + _k * _off)
-                                          % len(_slots)]
-                        _fl = bool(_L.get("flip_alt")) and ((_i + _k) & 1)
-                        _place.append((_ls, _sx, _sy, _fl))
-            elif _fframes:
-                _fg, _fn, *_ = _fframes[_i % len(_fframes)]
-                _flame = scale_sprite_f(scale_sprite(sff.get(_fg, _fn),
-                                                     coord_scale), char_scale)
-                if _flame is not None and _flame.pix is not None:
-                    _place.append((_flame, _bpx, _bpy, False))
-            if not _place:
-                _baked.append(_fr)
-                continue
-            _bmap = [source_palette_index(_body, _k,
-                                          sprite_index_map((_g, _n)))
-                     for _k in range(256)]
-            _rects = [(-_body.ax, -_body.ay, _body.w, _body.h)]
-            _imgs = []
-            for _ls, _px, _py, _fl in _place:
-                _ls_pix = _ls.pix
-                _ax, _ay = _ls.ax, _ls.ay
-                if _fl:
-                    _mw, _mh = _ls.w, _ls.h
-                    _mir = bytearray(_mw * _mh)
-                    for _yy in range(_mh):
-                        _row = _yy * _mw
-                        for _xx in range(_mw):
-                            _mir[_row + _xx] = _ls_pix[_row + (_mw - 1 - _xx)]
-                    _ls_pix = bytes(_mir)
-                    _ax = _ls.w - _ls.ax
-                _fpal = (sff.palettes[_ls.palidx]
-                         if _ls.palidx is not None else [])
-                _fmap = [0] * 256
-                for _k in range(1, min(256, len(_fpal))):
-                    _c = _fpal[_k]
-                    _fmap[_k] = min(range(1, len(global_pal)),
-                                    key=lambda j: sum(
-                                        (global_pal[j][ch] - _c[ch]) ** 2
-                                        for ch in range(3)))
-                # body axis = composite origin.  Explod pos is (x right,
-                # y up) measured from the feet; image rows grow downward, so
-                # a negative pos moves the cel up the same way.
-                _tx = int(round(_px * _fscale)) - _ax
-                _ty = int(round(_py * _fscale)) - _ay
-                _imgs.append((_ls_pix, _ls.w, _ls.h, _fmap, _tx, _ty))
-                _rects.append((_tx, _ty, _ls.w, _ls.h))
-            _x0 = min(_r[0] for _r in _rects)
-            _y0 = min(_r[1] for _r in _rects)
-            _x1 = max(_r[0] + _r[2] for _r in _rects)
-            _y1 = max(_r[1] + _r[3] for _r in _rects)
-            _w, _h = _x1 - _x0, _y1 - _y0
-            _pix = bytearray(_w * _h)
-            _bx, _by = _rects[0][0], _rects[0][1]
-            for _yy in range(_body.h):
-                _row = _yy * _body.w
-                _dst = (_yy + _by - _y0) * _w + (_bx - _x0)
-                for _xx in range(_body.w):
-                    _v = _body.pix[_row + _xx]
-                    if _v:
-                        _pix[_dst + _xx] = _bmap[_v]
-            for _src, _pw, _ph, _fmap, _tx, _ty in _imgs:
-                for _yy in range(_ph):
-                    _row = _yy * _pw
-                    _dst = (_yy + _ty - _y0) * _w + (_tx - _x0)
-                    for _xx in range(_pw):
-                        _v = _src[_row + _xx]
-                        if _v:
-                            _pix[_dst + _xx] = _fmap[_v]
-            _key = (_fg_base, _i)
-            _cel = Sprite()
-            _cel.group, _cel.number = _key
-            _cel.w, _cel.h = _w, _h
-            _cel.ax, _cel.ay = -_x0, -_y0
-            _cel.palidx, _cel.link = None, 0
-            _cel.pix = bytes(_pix)
+    # --- idle supplied as an animated GIF ------------------------------
+    # The cels already hold global_pal indices (see baked_cels).  Every slot
+    # that shares the idle action shows the same clip.
+    _ig = cfg.get("idle_gif")
+    if _ig:
+        _isid = int(_ig["sid"])
+        _iold, _iloop = anim_tables[_isid]
+        _icels, _iseq = load_idle_gif(_ig, global_pal)
+        for _i, _cel in enumerate(_icels):
+            _cel = scale_sprite_f(scale_sprite(_cel, coord_scale), char_scale)
+            _cel.group, _cel.number = _key = (-31000, _i)
             baked_cels.add(_key)
             sprites[_key] = _cel
             wanted.add(_key)
-            _baked.append((_key[0], _key[1], _x, _y, _t, _flip,
-                           _atk, _hurt))
-        if _baked:
-            anim_tables[_bsid] = (_baked, anim_tables[_bsid][1])
-            print(f"{name}: baked effect into {len(_baked)} sid {_bsid} "
-                  f"frames (anim {_banim})")
+        _iatk, _ihurt = _iold[0][6], _iold[0][7]
+        _inew = ([(-31000, _i, 0, 0, _t, '', _iatk, _ihurt)
+                  for _i, _t in _iseq], 0)
+        for _s in [_s for _s, _v in anim_tables.items() if _v[0] == _iold]:
+            anim_tables[_s] = _inew
+        print(f"{name}: idle from {_ig['path']}: {len(_iseq)} frames, "
+              f"{len(_icels)} cels, {sum(_t for _i, _t in _iseq)} ticks")
 
     # Emit the normal sprites first, then the staged held poses in slot order,
     # measuring the blob from the records actually emitted.  A pose is kept

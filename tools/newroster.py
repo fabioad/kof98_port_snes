@@ -1811,17 +1811,18 @@ NEW_CHARS['orochishermie']['palette_act_p2'] = \
     'assets/characters/Orochi-Shermie/pal/Shermieb.act'
 NEW_CHARS['orochishermie']['palette_focus_actions'] = [0]
 # Quadros emprestados da Shermie tradicional: casam a paleta 1 acima
-# (cabelo roxo, vestido carmesim, cinto verde) sem lavar a pele.
+# (cabelo roxo, vestido carmesim, cinto verde) sem lavar a pele.  O mapa saiu
+# das 116 poses que os dois packs desenham igual, comparando pixel a pixel.
 NEW_CHARS['orochishermie']['palette_recolor_donor'] = {
     242: (120, 64, 136),  # cabelo
-    243: (104, 0, 16),    # vestido sombra
-    244: (168, 8, 48),    # vestido principal
-    245: (140, 0, 32),    # vestido medio
-    246: (200, 24, 64),   # vestido claro
+    243: (104, 0, 16),    # vestido medio
+    244: (40, 0, 8),      # vestido sombra
+    245: (16, 0, 0),      # contorno do vestido
+    246: (168, 8, 48),    # vestido principal
     252: (64, 72, 48),    # cinto
     253: (32, 40, 16),    # cinto sombra
     254: (224, 40, 72),   # brilho do vestido (tira o branco)
-    255: (40, 0, 8),      # contorno profundo
+    255: (80, 24, 96),    # cabelo sombra
 }
 # O Yashiro e a referencia: os quadros emprestados recebem a camisa
 # carmesim e a calca clara dele, para a esquiva nao trocar de roupa.
