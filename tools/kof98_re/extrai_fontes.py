@@ -7,6 +7,8 @@ celula n (16 por linha) e o caractere ASCII 0x20 + n.
   cromada_8x8    tiles $320-$37F   $341 reta, $361 italica (nomes)
   cromada_8x16   topo $920 / base $A20, idem
   marcas_8x8     tiles $380-$3BF   WIN e quadrados de vitoria
+  creditos_8x8   tiles $3E0-$3FF   linha de baixo: CREDITS, CREDIT, LEVEL- e
+                 os digitos ($3F0-$3F9); letra (1) com contorno (2)
 
 Uso: python3 tools/kof98_re/extrai_fontes.py [kof98.zip]
 """
@@ -55,6 +57,7 @@ def main():
     save("cromada_8x16", sheet([np.vstack((t[0x900 + c], t[0xA00 + c]))
                                 for c in range(0x20, 0x80)]))
     save("marcas_8x8", sheet(t[0x380:0x3C0]))
+    save("creditos_8x8", sheet(t[0x3E0:0x400]))
 
 
 if __name__ == "__main__":

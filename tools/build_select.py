@@ -256,22 +256,20 @@ def enc4(tile_pix):
     return tiles4bpp(tile_pix, 8, 8)[0]
 
 
-ARCADE_FONT = os.path.join(ROOT, "assets/arcade_hud/fontes/contorno_8x8.png")
-
-
 def draw_title(img, y):
-    """Bake "PLAYER SELECT" in the arcade 8x8 font, outline included."""
-    sheet, px = Image.open(ARCADE_FONT).load(), img.load()
-    x0 = 78                              # half a space: fits the name plates
-    for ch in "PLAYER SELECT":
-        n = ord(ch) - 0x20
-        for v in range(8):
-            for u in range(8):
-                c = sheet[n % 16 * 8 + u, n // 16 * 8 + v]
-                if c:
-                    px[x0 + u, y + v] = \
-                        (255, 238, 170) if c == 1 else (2, 6, 20)
-        x0 += 4 if ch == " " else 8
+    """Bake "PLAYER SELECT" in the PRESS prompt's chrome font, ring included.
+
+    Returns the tiles it touches: they get one of the portrait palettes (see
+    title_tiles), because palette 0 has no orange to spare -- its colours 1
+    and 2 belong to the no-MSU notice (sel_nomsu.asm)."""
+    from build_hud_arcade import PRESS_PAL, SHADOW, press_text
+    px, cells = img.load(), set()
+    # half a space between the words: fits the name plates
+    for word, x0 in (("PLAYER", 78), ("SELECT", 130)):
+        for at, v in press_text(word, x0, y).items():
+            px[at] = (2, 6, 20) if v == SHADOW else PRESS_PAL[v]
+            cells.add((at[0] // 8, at[1] // 8))
+    return cells
 
 
 class TileSet:
@@ -357,8 +355,10 @@ def region_tiles(img, tileset, base_tile=0):
 
 # Every icon palette shares these colors. A SNES palette applies to the
 # entire 8x8 tile, including the background beside a portrait.
+# The last three are for PLAYER SELECT (title_tiles): the name plates' frame,
+# the outline and the top of the PRESS gradient.
 CELL_COLORS = [(255, 255, 255), (245, 150, 10),
-               (16, 40, 136), (120, 16, 24), (112, 112, 176)]
+               (230, 180, 40), (2, 6, 20), (255, 103, 0)]
 ICON_FIRST = 1 + len(CELL_COLORS)
 ICON_COLORS = 15 - len(CELL_COLORS)
 
@@ -503,7 +503,7 @@ def main():
     # ---- static arcade-style labels ------------------------------------
     # The title is baked into the BG1 art so the fight bank does not grow
     # for text that never changes.
-    draw_title(bgi, 200)
+    title_cells = draw_title(bgi, 200)
     # Thin gold frames around the two bottom name plates.  Static art only;
     # the runtime names are drawn as OBJ text inside these frames.
     dr = ImageDraw.Draw(bgi)
@@ -726,9 +726,26 @@ def main():
             t = ts.append(outpx)
             mp[ty * 32 + tx] = (t, pidx)
 
+    def title_tiles(mp, px):
+        """Remap the label's tiles to the portrait palette that fits best."""
+        def fit(color, pal):
+            return min((sum((a - b) ** 2 for a, b in zip(color, c)), i + 1)
+                       for i, c in enumerate(pal))
+        pixels = {at: [px[at[0] * 8 + x, at[1] * 8 + y]
+                       for y in range(8) for x in range(8)]
+                  for at in title_cells}
+        solid = [c for p in pixels.values() for c in p if c != BG_KEY]
+        pidx = min(range(1, 8), key=lambda n: sum(
+            fit(c, pals[n])[0] for c in solid))
+        for (tx, ty), p in pixels.items():
+            mp[ty * 32 + tx] = (ts.append(
+                [0 if c == BG_KEY else fit(c, pals[pidx])[1] for c in p]), pidx)
+
     mapw = base_map(bpx)
+    title_tiles(mapw, bpx)
     patch_cells(mapw, vis, bpx)
     mapw_arc = base_map(bpx_arc)
+    title_tiles(mapw_arc, bpx_arc)
     patch_cells(mapw_arc, vis_arcade, bpx_arc)
 
     # Discard art tiles replaced by portrait patches. Without compaction

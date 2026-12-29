@@ -187,25 +187,96 @@ def _sheet(name, h):
 ARROWS = {"↑": 0x9C, "↓": 0x9D, "←": 0x9E, "→": 0x9F}
 
 
-def small_font(charset, extra):
-    """Fonte 8x8 com contorno (tiles $F20): letra = 3, contorno = 1.
+# Fonte branca: a da linha "CREDITS / LEVEL-" do arcade (tiles $3E0-$3FF).
+# De la saem os digitos, o hifen e C R E D I T; o arcade nao tem as outras
+# letras nela, e elas foram desenhadas no mesmo traco: 6x6 pixels, hastes de
+# 2 pixels e horizontais de 1.  M e W tem 7 de largura para nao virarem A e H.
+# S, L e V existem na linha do arcade, mas com 5 pixels.
+CREDIT_COLS = {"C": (1, 6), "R": (8, 6), "E": (15, 6), "D": (22, 6),
+               "I": (29, 2), "T": (32, 6)}      # letra: (coluna, largura)
+WHITE_LETTERS = {
+    "A": ".####. ##..## ##..## ###### ##..## ##..##",
+    "B": "#####. ##..## #####. ##..## ##..## #####.",
+    "F": "###### ##.... #####. ##.... ##.... ##....",
+    "G": ".####. ##..## ##.... ##.### ##..## .####.",
+    "H": "##..## ##..## ###### ##..## ##..## ##..##",
+    "J": "....## ....## ....## ....## ##..## .####.",
+    "K": "##..## ##.##. ####.. ####.. ##.##. ##..##",
+    "L": "##.... ##.... ##.... ##.... ##.... ######",
+    "M": "##...## ###.### ####### ##.#.## ##...## ##...##",
+    "N": "##..## ###.## ###### ##.### ##..## ##..##",
+    "O": ".####. ##..## ##..## ##..## ##..## .####.",
+    "P": "#####. ##..## ##..## #####. ##.... ##....",
+    "Q": ".####. ##..## ##..## ##..## ##.##. .##.##",
+    "S": ".####. ##..## ###... ...### ##..## .####.",
+    "U": "##..## ##..## ##..## ##..## ##..## .####.",
+    "V": "##..## ##..## ##..## ##..## .####. ..##..",
+    "W": "##...## ##...## ##.#.## ####### ###.### ##...##",
+    "X": "##..## .####. ..##.. ..##.. .####. ##..##",
+    "Y": "##..## ##..## .####. ..##.. ..##.. ..##..",
+    "Z": "###### ...##. ..##.. .##... ##.... ######",
+}
 
+
+def outlined(g, diagonal=False):
+    """Contorno (1) em volta do corpo (3) de uma grade."""
+    near = [(i, j) for i in (-1, 0, 1) for j in (-1, 0, 1)
+            if (i or j) and (diagonal or not i or not j)]
+    h, w = len(g), len(g[0])
+    for y in range(h):
+        for x in range(w):
+            if not g[y][x] and any(
+                    0 <= x + i < w and 0 <= y + j < h
+                    and g[y + j][x + i] == 3 for i, j in near):
+                g[y][x] = 1
+    return g
+
+
+def _credit_ink():
+    """Linhas de "CREDIT" ($3E6-$3EA) em 40x8, so o corpo."""
+    glyph = _sheet("creditos_8x8", 8)
+    tiles = [glyph(6 + i) for i in range(5)]
+    return [[v == 1 for t in tiles for v in t[y]] for y in range(8)]
+
+
+def white_glyph(ch):
+    """Celula 8x8 da fonte branca (corpo 3, contorno 1), ou None."""
+    if ch.isdigit() or ch == "-":
+        raw = _sheet("creditos_8x8", 8)(0x0F if ch == "-" else 0x10 + int(ch))
+        return [[{1: 3, 2: 1}.get(v, 0) for v in r] for r in raw]
+    g = grid(8, 8)
+    if ch in CREDIT_COLS:
+        x0, w = CREDIT_COLS[ch]
+        for y, row in enumerate(_credit_ink()):
+            for x in range(w):
+                if row[x0 + x]:
+                    g[y][(8 - w) // 2 + x] = 3
+    elif ch in WHITE_LETTERS:
+        for y, row in enumerate(WHITE_LETTERS[ch].split()):
+            for x, c in enumerate(row):
+                if c == "#":
+                    g[1 + y][x + (len(row) == 6)] = 3
+    else:
+        return None
+    return outlined(g)
+
+
+def small_font(charset, extra):
+    """Fonte 8x8 dos textos brancos: letra = 3, contorno = 1.
+
+    Letras, digitos e hifen na fonte da linha de creditos (white_glyph); a
+    pontuacao e as setas vem da fonte com contorno ($F20).
     extra: pixels das setas diagonais, que a fonte do arcade nao tem."""
     glyph = _sheet("contorno_8x8", 8)
     out = bytearray()
     for ch in charset:
-        if ch in extra and ch not in ARROWS:
+        g = white_glyph(ch)
+        if g is None and ch in extra and ch not in ARROWS:
             g = grid(8, 8)
             for x, y in extra[ch]:
                 g[y][x] = 3
-            for y in range(8):
-                for x in range(8):
-                    if not g[y][x] and any(
-                            0 <= x + i < 8 and 0 <= y + j < 8
-                            and g[y + j][x + i] == 3
-                            for i, j in ((0, 1), (0, -1), (1, 0), (-1, 0))):
-                        g[y][x] = 1
-        else:
+            outlined(g)
+        elif g is None:
             g = [[{1: 3, 2: 1}.get(v, 0) for v in r]
                  for r in glyph(ARROWS.get(ch, ord(ch) - 0x20))]
         out += tile2bpp(g)
@@ -230,16 +301,16 @@ def menu_font(charset):
 def level_tiles():
     """hudlevel.chr: "LEVEL n" entre as barras de power (linha 25).
 
-    O vao tem 46 pixels (x = 105..150), menos que os 64 do texto em 8x8:
-    LEVEL perde uma coluna por letra e divide o contorno com a vizinha.  As
-    pontas das barras (x = 104 e 151) caem nos mesmos tiles e vao junto.
+    O vao tem 46 pixels (x = 105..150).  LEVEL e o desenho do arcade
+    ($3EB-$3EE), que ja vem com as letras juntas em 33 pixels.  As pontas das
+    barras (x = 104 e 151) caem nos mesmos tiles e vao junto.
     Saida: 4 tiles fixos (colunas 13-16) e 2 por digito 1..8 (17 e 18)."""
-    glyph = _sheet("contorno_8x8", 8)
-    left, start = 104, 107
+    glyph = _sheet("creditos_8x8", 8)
+    level = [glyph(0x0B + i) for i in range(5)]
+    left, start = 104, 106
 
-    def put(g, ch, x0, narrow):
-        for y, row in enumerate(glyph(ord(ch) - 0x20)):
-            row = row[:4] + row[5:] if narrow else row
+    def put(g, rows, x0):
+        for y, row in enumerate(rows):
             for x, v in enumerate(row):
                 if v and g[y][x0 + x] != 3:
                     g[y][x0 + x] = 3 if v == 1 else 1
@@ -248,23 +319,67 @@ def level_tiles():
         g = grid(48, 8)
         for y in range(8):
             g[y][0] = g[y][47] = 3
-        for i, ch in enumerate("LEVEL"):
-            put(g, ch, start - left + 6 * i, True)
-        put(g, digit, start - left + 34, False)
+        put(g, [[v for t in level for v in t[y]][:33] for y in range(8)],
+            start - left)
+        put(g, glyph(0x10 + int(digit)), start - left + 36)
         raw = [tile2bpp(c) for c in cells(g)]
         out += raw[4:] if out else raw
     return b"".join(out)
 
 
-def big_font(chars):
-    """Fonte cromada 8x16 (tiles $920/$A20): {letra: (topo, base)}.
+# Fonte laranja: a cromada 8x8 do INSERT COIN / PRESS START do arcade.  Cores
+# da paleta 1 da fix, de cima para baixo: valor na folha -> RGB; 14 e a sombra.
+PRESS_PAL = {7: (247, 65, 0), 6: (255, 103, 0), 5: (255, 152, 0),
+             4: (255, 182, 14), 3: (255, 217, 95), 2: (255, 233, 160),
+             1: (255, 241, 203), 13: (255, 255, 255)}
+SHADOW = 14
 
-    O degrade de sete tons vira dois: 2 em cima e 3 embaixo."""
-    glyph = _sheet("cromada_8x16", 16)
+
+def press_glyph(ch):
+    """Celula 8x8 da fonte laranja, nos valores da folha."""
+    return _sheet("cromada_8x8", 8)(ord(ch) - 0x20)
+
+
+def press_text(text, x0, y0):
+    """{(x, y): valor da folha} de uma linha, com o contorno completo."""
+    out = {}
+    for i, ch in enumerate(text):
+        for y, row in enumerate(press_glyph(ch)):
+            for x, v in enumerate(row):
+                if v and v != SHADOW:
+                    out[x0 + i * 8 + x, y0 + y] = v
+    for x, y in list(out):
+        for i in (-1, 0, 1):
+            for j in (-1, 0, 1):
+                out.setdefault((x + i, y + j), SHADOW)
+    return out
+
+
+def orange_glyph(ch, h=8, top=0):
+    """Letra do PRESS em 2bpp, com contorno, na linha `top` de uma celula 8xh.
+
+    No BG3 so cabem duas cores de corpo: 2 na metade de cima e 3 na de baixo."""
+    g = grid(8, h)
+    body = [(x, top + y, v) for y, row in enumerate(press_glyph(ch))
+            for x, v in enumerate(row) if v and v != SHADOW]
+    body = [(x, y, v) for x, y, v in body if y < h]
+    for x, y, _ in body:
+        g[y][x] = 3
+    outlined(g, diagonal=True)
+    for x, y, v in body:
+        if 4 <= v <= 7:
+            g[y][x] = 2
+    return g
+
+
+def big_font(chars):
+    """Letreiros laranja (PAUSE, WINS, YOU LOSE): {letra: (topo, base)}.
+
+    A mesma fonte 8x8 do PRESS numa celula 8x16, uma linha abaixo do topo:
+    alinhada com o cursor ">" e com espaco para o contorno."""
     out = {}
     for ch in chars:
-        g = [[0 if not v else 1 if v >= 14 else 2 if v >= 5 else 3
-              for v in r] for r in glyph(ord(ch) - 0x20)]
+        g = orange_glyph(ch, 16, 1)
         out[ch] = tile2bpp(g[:8]), tile2bpp(g[8:])
     return out
 

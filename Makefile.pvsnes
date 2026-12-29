@@ -180,7 +180,7 @@ FIGHT_GEN := $(GEN_DIR)/iori.chr $(GEN_DIR)/iori_pal.bin \
 	$(GEN_DIR)/quote_strings_ja.inc \
 	$(GEN_DIR)/quote_tables.inc $(GEN_DIR)/char_names.inc \
 	$(GEN_DIR)/hud.chr $(GEN_DIR)/hud2.chr $(GEN_DIR)/hud_pal.bin \
-	$(GEN_DIR)/hudkana.chr $(GEN_DIR)/hudlevel.chr \
+	$(GEN_DIR)/hudkana.chr $(GEN_DIR)/hudlevel.chr $(GEN_DIR)/order_text.inc \
 	$(GEN_DIR)/$(MSU_NAME).msu
 
 ifeq ($(TINY),1)
@@ -275,14 +275,16 @@ TITLE_TEXT_GEN := src/gen_menu/titlering.chr src/gen_menu/titlering.inc \
 	src/gen_menu/titlepress.chr src/gen_menu/menufont.chr
 $(TITLE_TEXT_GEN) &: tools/build_title_text.py tools/build_hud_arcade.py VERSION src/engine/menus.asm \
 		assets/arcade_hud/fontes/cromada_8x8.png \
-		$(GEN_DIR)/hud.chr $(GEN_DIR)/hud.inc
+		assets/arcade_hud/fontes/contorno_8x8.png \
+		assets/arcade_hud/fontes/creditos_8x8.png \
+		$(GEN_DIR)/hud.inc
 	python3 tools/build_title_text.py $(GEN_DIR)
 
-# MODE SELECT: stone backdrop + arcade 8x16 font.
+# MODE SELECT: stone backdrop + arcade chrome 8x8 font.
 MODES_GEN := src/gen_menu/modes.tiles src/gen_menu/modes.map \
 	src/gen_menu/modes.pal
-$(MODES_GEN) &: tools/build_modes.py assets/ui/modes_bg.png \
-		assets/arcade_hud/fontes/cromada_8x16.png
+$(MODES_GEN) &: tools/build_modes.py tools/build_hud_arcade.py \
+		assets/ui/modes_bg.png assets/arcade_hud/fontes/cromada_8x8.png
 	python3 tools/build_modes.py
 
 src/snes/fight_bridge.obj: $(MODES_GEN) $(ORDER_GEN) $(THUNDER_GEN)

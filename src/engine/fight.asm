@@ -22551,7 +22551,7 @@ TitleSpritesFar:
     .ACCU 8
     lda #:TitlePress
     sta.b scr2+2
-    lda #$38.b                            ; prio3, OBJ pal4: orange prompt
+    lda #$39.b                            ; prio3, OBJ pal4, page 1: orange font
     sta.b scr4
     jsl OptCall_MtStr
     ; one compact credit row sits in the black strip directly below the
@@ -22568,7 +22568,7 @@ TitleSpritesFar:
     .ACCU 8
     lda #:TitleCredit2
     sta.b scr2+2
-    jsl OptCall_MtStr                             ; scr4 still $38 (MtStr only reads
+    jsl OptCall_MtStr                             ; scr4 still $39 (MtStr only reads
                                           ;   it): same orange as the prompt.
                                           ;   Those 4 bytes pay for the jsl:
                                           ;   bank 50 has no slack.
@@ -22672,7 +22672,7 @@ TitleChoiceDraw:
     sta.b scr1
     lda.w TITLE_SEL
     bne +
-    lda #$38.b                            ; selected: gold
+    lda #$39.b                            ; selected: orange font
     bra ++
 +   lda #$30.b                            ; unselected: white
 ++  sta.b scr4
@@ -22694,7 +22694,7 @@ TitleChoiceDraw:
     sta.b scr1
     lda.w TITLE_SEL
     beq +
-    lda #$38.b
+    lda #$39.b
     bra ++
 +   lda #$30.b
 ++  sta.b scr4
@@ -22756,7 +22756,7 @@ TC_cur_draw:
     .ACCU 8
     lda #:TitleCredit2
     sta.b scr2+2
-    lda #$38.b
+    lda #$39.b
     sta.b scr4
     jsl OptCall_MtStr
     jsl TitleVersionFar
@@ -24484,8 +24484,8 @@ HudDrawChr: .INCBIN "gen_fight/huddraw.chr"
 
 ; Title screen text outline: the ring layer goes to BG2 (4bpp, palette 4 =
 ; CGRAM 64-79, which the title art does not use) so the black ring needs no
-; sprite slots.  The gold glyphs are still drawn by MtStr (menufont.chr, and
-; titlepress.chr for the PRESS prompt).
+; sprite slots.  The orange glyphs are drawn by MtStr (titlepress.chr, one OBJ
+; page above menufont.chr: attribute $39 instead of $38).
 ; Called from TitleSprites with the display blanked; bank 50 has no room.
 .BANK 46 SLOT 0
 .ORGA $FE00
@@ -24519,7 +24519,7 @@ TitleRingFar:
     .ACCU 8
     lda #:TitleRingMap
     jsl VrDmaFar
-    ; --- PRESS prompt: arcade chrome glyphs and their gradient, in the
+    ; --- orange font: arcade chrome glyphs and their gradient, in the
     ;     colours TitlePaletteFar leaves alone (OBJ palette 4, 4..11) ---
     rep #$20
     .ACCU 16
@@ -24567,7 +24567,7 @@ TitleRingFar:
     rtl
 
 ; Project version (root VERSION file -> TitleVersion, tools/build_title_text.py)
-; in the title's top-right corner: same 8x8 font and orange OBJ palette as
+; in the title's top-right corner: same orange 8x8 font as
 ; the credit (MtStr's cell layout), drawn after it so the PRESS prompt keeps
 ; OAM entries 0-19 for its blink.  Far because bank 50 is full.
 TitleVersionFar:
@@ -24592,7 +24592,7 @@ TitleVersionFar:
     lda.l TitleVersion+1,x                ; glyph = charset index
     plx
     sta.w OAMBUF+2,x
-    lda #$38.b                            ; prio3, OBJ pal4 (orange)
+    lda #$39.b                            ; prio3, OBJ pal4, page 1 (orange)
     sta.w OAMBUF+3,x
     inx
     inx

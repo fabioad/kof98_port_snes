@@ -21598,11 +21598,14 @@ def build_portraits():
           f"{len(pal1) + len(pal2)}B pal")
 
 
+ORDER_ORANGE = "123 >ACDEIKPRY"
+
+
 def build_hud():
     """Fight HUD and fonts from the arcade art (assets/arcade_hud)."""
     import build_hud_arcade
 
-    # --- small font: the arcade's outlined 8x8 letters --------------------
+    # --- small font: the arcade's credit-line 8x8 letters -----------------
     tiles = bytearray(build_hud_arcade.small_font(ASCII_CHARSET, ARROW_GLYPHS))
     # Reuse the otherwise-unused '"' glyph slot as a solid 2bpp block for
     # panel fills (ORDER SELECT headers/frames).  Colour index 2 keeps it
@@ -21611,7 +21614,12 @@ def build_hud():
     tiles[solid_idx * 16:(solid_idx + 1) * 16] = tiles2bpp(
         bytes([2] * 64), 8, 8)
 
-    # --- big font: the arcade's chrome 8x16 letters, a pair of tiles each --
+    # '>' is only the menu cursor, always in the orange palette.
+    cursor = char_code(">")
+    tiles[cursor * 16:(cursor + 1) * 16] = build_hud_arcade.tile2bpp(
+        build_hud_arcade.orange_glyph(">", top=1)[:8])
+
+    # --- big font: the arcade's chrome 8x8 letters, a pair of tiles each ---
     BIGSET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.!'- "
     big_ids = {}
     for ch, (upper, lower) in build_hud_arcade.big_font(BIGSET).items():
@@ -21631,6 +21639,13 @@ def build_hud():
     # 384-tile window (src/engine/hitbox_overlay.asm).
     hb_cells = _hitbox_tiles()
     hb_tile0 = 384 - len(hb_cells)
+    # Orange 8x8 letters of ORDER SELECT (PICK, READY and the ranks 1-3).
+    orange_tile0 = len(tiles) // 16
+    for ch in ORDER_ORANGE:
+        tiles += build_hud_arcade.tile2bpp(build_hud_arcade.orange_glyph(ch))
+    if not 256 <= orange_tile0 <= 512 - len(ORDER_ORANGE):
+        raise ValueError("ORDER SELECT's orange letters must stay in BG3 tile "
+                         "page 1 (attribute $3D)")
     if len(tiles) // 16 > hb_tile0:
         raise ValueError(f"HUD uses {len(tiles) // 16} BG3 tiles; the HITBOX "
                          f"overlay needs tiles {hb_tile0}..383")
@@ -21733,6 +21748,13 @@ def build_hud():
                f"KANA_SLOT_FREE = {KANA_SLOT_FREE}\n"
                f"KANA_SLOT_FREE_BASE = {KANA_SLOT_FREE_BASE}\n"
                f"KANA_SLOT_LOW_BASE = {KANA_SLOT_LOW_BASE}\n")
+    # Included by team_order.asm: its strings must share that bank.
+    with open(os.path.join(OUT, "order_text.inc"), "w") as f:
+        f.write(f"OR_RANK_TILE = {orange_tile0 + ORDER_ORANGE.index('1')}\n")
+        for label, s in (("OrderReady", "READY"), ("OrderPickText", "> PICK")):
+            f.write(f"{label}: .db {len(s)}," + ",".join(
+                str(orange_tile0 - 256 + ORDER_ORANGE.index(c))
+                for c in s) + "\n")
     for label, s in strs.items():
         ids = [char_code(c) for c in s]
         inc.append(f"{label}: .db {len(ids)}," +

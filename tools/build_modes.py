@@ -1,51 +1,38 @@
 """MODE SELECT -> src/gen_menu/modes.tiles / modes.map / modes.pal.
 
 The stone backdrop (assets/ui/modes_bg.png, 256x224, no lettering) with the
-menu written in the arcade 8x16 font (assets/arcade_hud/fontes), 1:1.  4bpp
+menu written in the PRESS prompt's chrome 8x8 font, black ring included.  4bpp
 tiles, 32x28 map, four 7-row bands of 15 colours, like the title screen.
 The cursor columns that hug each line are in menus.asm (MenuCurXl/Xr).
 """
 import os
 import struct
+import sys
 
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from build_hud_arcade import PRESS_PAL, SHADOW, press_text  # noqa: E402
+
 DST = os.path.join(ROOT, "src/gen_menu")
 BACK = os.path.join(ROOT, "assets/ui/modes_bg.png")
-FONT = os.path.join(ROOT, "assets/arcade_hud/fontes/cromada_8x16.png")
 
 LINES = [("MODE SELECT", 22)] + [(t, 50 + 20 * i) for i, t in enumerate((
     "SINGLE PLAY", "SINGLE VS", "TEAM PLAY", "TEAM VS", "SURVIVOR",
     "PRACTICE", "OPTIONS", "EXIT"))]
-BLACK, LIGHT, DEEP = (0, 0, 0), (255, 241, 152), (255, 140, 14)
-SHADES = 5                       # gold steps kept from the font's gradient
-OUTLINE = 14                     # font indices from here up are the outline
-
-
-def gold(v):
-    """Font index 1 (light, bottom) .. 13 (deep, top) -> colour."""
-    k = round((v - 1) / 12 * (SHADES - 1)) / (SHADES - 1)
-    return tuple(round(a + (b - a) * k) for a, b in zip(LIGHT, DEEP))
-
-
-GOLDS = sorted({gold(v) for v in range(1, OUTLINE)})
+BLACK = (0, 0, 0)
+# The two lightest steps share a colour: every one costs the stone a shade.
+GOLD = {**PRESS_PAL, 13: PRESS_PAL[1]}
+GOLDS = sorted(set(GOLD.values()))
 
 
 def letters():
     """{(x, y): colour} of every lettering pixel, outline included."""
-    sheet = Image.open(FONT)
-    px, out = sheet.load(), {}
+    out = {}
     for text, y0 in LINES:
-        x0 = 128 - 4 * len(text)
-        for i, ch in enumerate(text):
-            n = ord(ch) - 0x20
-            for y in range(16):
-                for x in range(8):
-                    v = px[n % 16 * 8 + x, n // 16 * 16 + y]
-                    if v:
-                        out[x0 + i * 8 + x, y0 + y] = \
-                            BLACK if v >= OUTLINE else gold(v)
+        for at, v in press_text(text, 128 - 4 * len(text), y0 + 4).items():
+            out[at] = BLACK if v == SHADOW else GOLD[v]
     return out
 
 

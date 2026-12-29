@@ -698,6 +698,8 @@ OD_clear:
 OD_side:
     rep #$20
     .ACCU 16
+    lda #$3800.w
+    sta.w OR_ATTR                      ; side 1 may have left READY's orange
     lda.w OR_SIDE
     and #$00FF.w
     tax
@@ -817,7 +819,7 @@ OD_cards_done:
 OD_ready:
     rep #$20
     .ACCU 16
-    lda #$3C00.w
+    lda #$3D00.w
     sta.w OR_ATTR
     lda #OrderReady.w
     bra OD_status
@@ -1015,7 +1017,7 @@ ODR_rank:
     .ACCU 16
     txa
     clc
-    adc #28.w
+    adc #OR_RANK_TILE.w
     ora #$3C00.w
     ldx.w OR_POS
     sta.w HUDMAP,x
@@ -1035,7 +1037,7 @@ ODR_unpicked:
     bne ODR_out
     rep #$20
     .ACCU 16
-    lda #$3C00.w
+    lda #$3D00.w
     sta.w OR_ATTR
     lda #OrderPickText.w
     jsr OrderLocalText
@@ -1138,11 +1140,12 @@ OB_done:
     plx
     rts
 
-OrderReady: .db 5,18,5,1,4,25
+; OrderReady and OrderPickText: orange letters of hud.chr, tile page 1.
+.INCLUDE "gen_fight/order_text.inc"
 OrderChoose: .db 6,3,8,15,15,19,5
 OrderFixed: .db 5,6,9,24,5,4
 OrderBits: .db 1,2,4
-OrderPalette: .dw $0000,$1441,$1441,$6318, $0000,$1441,$1441,$1ABF
+OrderPalette: .dw $0000,$1441,$1441,$6318, $0000,$1441,$067F,$4FDF
 ; CGRAM colour index of each card's 16-colour BG2 palette (palette 0/3/4/5/6/7).
 ; Byte table: lda.l OrderPalBase,x indexes bytes, not words.
 OrderPalBase: .db 0,48,64,80,96,112
@@ -1152,7 +1155,6 @@ OrderTitle: .db 12,15,18,4,5,18,0,19,5,12,5,3,20
 OrderStage: .db 5,19,20,1,7,5
 OrderPlayer: .db 6,16,12,1,25,5,18
 OrderCpu: .db 3,3,16,21
-OrderPickText: .db 6,45,0,16,9,3,11
 OrderHint: .db 27,1,38,0,16,9,3,11,0,0,2,38,0,21,14,4,15,0,0,4,9,18,38,0,13,15,22,5
 OrderStart: .db 18,19,20,1,18,20,38,0,11,5,5,16,0,15,18,4,5,18,0,0
 .ENDS
