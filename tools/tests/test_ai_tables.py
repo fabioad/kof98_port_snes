@@ -63,8 +63,8 @@ class AiTableTests(unittest.TestCase):
         self.assertEqual(set(range(48, 58)) | set(range(85, 90)) | {74},
                          {row[0] for row in rows})
         by_sid = {row[0]: row for row in rows}
-        self.assertEqual((0, 45), (by_sid[88][1], by_sid[88][2]))
-        self.assertEqual((0, 45), (by_sid[89][1], by_sid[89][2]))
+        self.assertEqual((0, 255), (by_sid[88][1], by_sid[88][2]))
+        self.assertEqual((0, 255), (by_sid[89][1], by_sid[89][2]))
         self.assertEqual((0, 255), (by_sid[85][1], by_sid[85][2]))
 
     def test_every_row_sid_is_dispatchable(self):
