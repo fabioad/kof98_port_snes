@@ -2460,23 +2460,6 @@ if "kasumi" in CHARS:
         85: (0, 18, 4), 86: (0, 22, 4), 87: (0, 28, 4),
     })
 
-# Imported walk cycles (Jason, Lucia) rotate the torso far enough on one or
-# two frames that the body reads noticeably thinner than on the rest of the
-# cycle -- it looks like the fighter "pinches" while walking.  Widen those
-# frames horizontally to the clip's median width; the stride poses already at
-# or above the median keep their size.
-for _wm_c in ("jason", "lucia"):
-    if _wm_c in CHARS:
-        CHARS[_wm_c].setdefault("width_match_sids", []).extend([1, 2])
-
-# The same redraw shrank some of the other poses inside their canvases, so a
-# kick or special swaps to a visibly smaller fighter while the stand, walk
-# and floor art kept the full size.  Enlarge only the frames that are still
-# upright but clearly below the stand height, uniformly on both axes.
-for _ps_c in ("jason", "lucia"):
-    if _ps_c in CHARS and not os.environ.get("KOF_NO_POSE_SCALE"):
-        CHARS[_ps_c]["pose_scale_match"] = True
-
 # Re-apply the face-button contract after the mass-import configs join CHARS
 # (the pre-import loop above only covered the fixed descriptors).
 for _cfg in CHARS.values():
@@ -22347,6 +22330,11 @@ def emit_newchars_inc(new_keys, msu_slices):
     # 27-42 free (Kyo's CHR uses only their high halves).
     PVS_SLOTS += [(bank, 0, 0x8000) for bank in range(27, 43)]
     # Bank 56's low half carries SOUNDBANK__5: never pack there.
+    # The sound bank starts at bank 51; since it shrank to four 64 KiB chunks
+    # nothing uses bank 55.  Give it to the packer while that holds.
+    _snd = os.path.join(ROOT, "build/gen_audio/soundbank.bnk")
+    if os.path.exists(_snd) and os.path.getsize(_snd) <= 4 * 65536:
+        PVS_SLOTS += [(55, 0, 65536)]
     # Daimon's tables occupy the low part of bank 63; the tail is still ROM
     # and gives the 12 KiB projectile atlases a window that does not depend
     # on the per-character table packing above.
@@ -22560,7 +22548,7 @@ def emit_newchars_inc(new_keys, msu_slices):
                  # Gaps between fixed sections: 31 after the scale code, 82
                  # after EndData18, 117 between the engine's far routines (the
                  # other one, at $8400, is where the linker puts Stg6Anim0).
-                 [31, 0x9300, 0x0D00], [82, 0x3500, 0x0B00]]
+                 [31, 0x9500, 0x0B00], [82, 0x3500, 0x0B00]]
         # The move scripts take what they need of the last one.
         _b, _lo, _hi = arcade_moves.SPILL
         _lo += arcade_moves.spilled + 63 & ~63
