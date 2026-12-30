@@ -563,8 +563,11 @@ VPF_scan:
     bra VPF_scan
 VPF_got:
     stx scr4
-    lda.l VoicePtrTab+5,x
-    beq VPF_rom
+    lda.l VoicePtrTab+6,x               ; address high byte + bank: 0 only for a
+    beq VPF_rom                         ;   ROM voice.  +5 (the address) is also 0
+                                        ;   for a table linked at $xx:0000 (Jason
+                                        ;   in 4.0.1): garbage went to the SPC,
+                                        ;   which died and hung the next load
     lda msuok
     and #$00FF.w
     beq VPF_out
