@@ -8065,7 +8065,16 @@ ThrowBind:                              ; victim in S_VHELD tracks this
     lda FP+F_SHOWN,x                    ; elem whose tiles are on screen
     and #$00FF.w
     sta scr6
-    sep #$20
+    lda FP+F_STIME,x                    ; just entered: the tiles are still the
+    cmp #8.w                            ;   previous state's, and so is the elem
+                                        ;   (Heidern's hold opened 72 px away)
+    bcs +
+    lda FP+F_FRAME,x
+    and #$00FF.w
+    cmp scr6
+    bcs +
+    sta scr6
++   sep #$20
     .ACCU 8
     lda [sptr]                          ; empty table: leave the victim be
     cmp #$FF
@@ -13319,12 +13328,14 @@ PH_hitbox:
     ; point-blank.  Its source Clsn1 (anim 1021/3006, 40 px wide -> 16 px
     ; half-width at 0.81) still overlaps the victim's ~24 px body there, so
     ; the MUGEN shot connects; a 24 px centre radius made it whiff.
+    ; Bodies touching (24 px apart) leave the victim exactly 40 px behind the
+    ; muzzle, so a victim behind the shot gets the 48 px radius.
     cmp #johnProjFxAnim.w
-    beq PR_wide
+    beq PR_muzzle
     cmp #johnProjFx3Anim.w              ; Mega Smasher
-    beq PR_wide
+    beq PR_muzzle
     cmp #johnProjFx4Anim.w              ; Atomic Smash
-    beq PR_wide
+    beq PR_muzzle
     ; Eiji's Zantetsuha: Clsn1 -24..15 (anim 3004) born 64 px ahead, so it
     ; covers +40..+79 and still reaches a point-blank body.
     cmp #eijiProjFxAnim.w
@@ -13335,7 +13346,19 @@ PH_hitbox:
     ; 3104) covers +32..+63 in the source, which still reaches the body of
     ; an opponent at point-blank; centre-to-axis there is exactly 24 px.
     cmp #ioriProjFx2Anim.w
-    bne +
+    beq PR_wide
+    bra +
+PR_muzzle:
+    lda FP+F_X,y
+    xba
+    and #$00FF.w
+    sec
+    sbc.w SPARKS,x
+    eor.w SPARKS+SPK_VX,x               ; opposite signs: the victim is behind
+    bpl PR_wide
+    lda.w FSC_R48
+    sta scr5
+    bra +
 PR_wide:
     ; Power Wave extends ~24px from its origin and the geyser pillar is
     ; ~32px wide. Include the opponent's ~16px body radius so their leading

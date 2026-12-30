@@ -61,11 +61,13 @@ ficava na altura do contato e encolhia até 22 px.
 | Ryo 88/89, 111 | 67 px | `SUPER_CAPTURE` (`tools/build_fight.py`) |
 | Robert / Mr. Karate 87 | 67 px | idem |
 | Takuma 88/89, 58 | 70 px; 30 no canto | idem, com `CAPTURE_STAY` |
-| Yuri 86/66 | 40 px | idem, com `CAPTURE_STAY` |
+| Yuri 86/66 | 40 px no 1º hit, caindo até 30; 30 no canto | idem, com `CAPTURE_STAY` e `SUPER_CAPTURE_CLOSING` |
 | Robert / Mr. Karate 85/86, King 85/86/108, Kim 107/108, Choi 114 | 67 px | `CAPTURE` (`tools/arcade_moves.py`) |
 
 - `SUPER_CAPTURE` vai na 5ª coluna do LockTab (bit 7 = `CAPTURE_STAY`). O
   motor é `SLH_capture`/`LkCarry`, em `super_lock.asm`.
+- `SUPER_CAPTURE_CLOSING` (bit 0 do LockTab) tira 1 px a cada 4 elementos da
+  animação: o rival fica parado e a Yuri avança, como no arcade.
 - `CAPTURE` vira os eventos 11 (prende) e 12 (solta) do roteiro, na trava de
   `AmHeld` (`arc_script.asm`).
 - No canto o atacante recua até a distância cheia. Com `CAPTURE_STAY` ele

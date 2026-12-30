@@ -53,7 +53,9 @@ na primeira versão todas saíam com a cauda na frente, dos dois lados.
 O Dr. Doom dispara em todas as direções, então a arte emprestada (Yuri e
 Shermie) é centrada no disparo: por isso o `height` negativo.
 
-O primeiro quadro da faísca de acerto é uma silhueta escura. É do arcade.
+A faísca de acerto começa no quadro 2 do arcade. O quadro 1 é uma silhueta
+quase preta que lá dura 2 ticks entre dois quadros claros; como primeiro
+quadro do port ela congelava na pausa do impacto e a faísca parecia preta.
 
 ## Quem não mudou
 

@@ -9,6 +9,9 @@
 ;   b0 0-5   last MoveHitReset elem; a contact at or after it in a terminal
 ;            sid is the chain's final one (63 = not frame-known: projectile
 ;            or time-based re-arms, the final contact comes from elsewhere)
+;   b0 bit0  capture that closes in: 1 px less every 4 elements (Yuri's Hien
+;            Hou'ou Kyaku, MAME: 40 px at the first kick, 29 at the last one;
+;            the victim stays and she walks)
 ;   b1       last elem with an attack box (63 = unknown / looping)
 ;   b2       capture distance in px, 0 = none.  Arcade (MAME, 30/12/2026):
 ;            Ryuuko Ranbu and its kin put the victim on the floor at a fixed
@@ -308,6 +311,20 @@ SLH_out:
 SLH_capture:
     .ACCU 16
     and #$007F.w
+    pha
+    ldy aofs
+    lda scr2
+    and #$0001.w
+    beq +
+    lda FP+F_FRAME,y                     ; closing in: 1 px every 4 elements
+    and #$00FF.w
+    lsr a
+    lsr a
+    eor #$FFFF.w
+    sec
+    adc 1,s
+    sta 1,s
++   pla
     jsl FscPxXFar
     ldy aofs
     ldx FP+F_FACING,y
@@ -315,6 +332,22 @@ SLH_capture:
     eor #$FFFF.w
     inc a
 +   ldx vofs
+    pha
+    lda scr2
+    and #$0001.w
+    beq +
+    lda FP+F_LOCK,x                      ; already captured: the owner walks
+    and #$0010.w                         ;   the difference, not the victim
+    beq +
+    lda FP+F_LOCKDX,x
+    sec
+    sbc 1,s
+    xba
+    and #$FF00.w
+    clc
+    adc FP+F_X,y
+    sta FP+F_X,y
++   pla
     sta FP+F_LOCKDX,x
     stz FP+F_Y,x
     lda scr6
@@ -334,7 +367,7 @@ SLH_capture:
     lda FP+F_LOCK,x
     and #$E7.b
     ora scr3
-    bra SLH_mark
+    jmp SLH_mark
 
 ; StHit entry, fofs = victim.  Keeps a held victim in hitstun, in place and
 ; (airborne) hanging while the owner is still inside its chain, before the

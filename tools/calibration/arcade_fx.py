@@ -246,9 +246,11 @@ ARCADE_CLIP_SIDS = {
     "eiji": {107: 4, 61: 4, 108: 5, 87 + 128: 3}}
 
 # Hit sparks, one 16-cell page each (SPARK_ANIMS order).  ``cels`` lists
-# (source cel, ticks); a cel needs two ticks to be drawn at all.
+# (source cel, ticks); a cel needs two ticks to be drawn at all.  Cel 1 of
+# 003/004/005 is a one-colour, almost black silhouette that the arcade shows
+# between two bright cels; opening on it made the spark look black.
 ARCADE_SPARKS = {
-    "SparkHit": {"anim": "003", "cels": ((1, 2), (3, 2), (5, 3), (8, 2))},
+    "SparkHit": {"anim": "003", "cels": ((2, 2), (3, 2), (5, 3), (8, 2))},
     "SparkGuard": {"anim": "00e", "cels": ((2, 2), (4, 2), (5, 2), (6, 2))},
     "SparkSuper": {"anim": "004", "cels": ((4, 4), (8, 3), (9, 2))},
     "SparkMax": {"anim": "005", "cels": ((6, 5), (9, 3))},

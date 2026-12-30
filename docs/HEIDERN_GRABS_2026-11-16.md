@@ -55,6 +55,18 @@ PASS Heidern End MAX:     dmg=102 path=[66,116,0]                 vpath=[0,76,77
 
 Build `make -f Makefile.pvsnes verify`: OK, checksum **`$8F39`**.
 
+## Correção de 30/12/2026: distâncias e lado do arcade
+
+Medido no MAME: o Heidern pousa sobre o rival, vira e o segura do lado de
+onde veio, a 48, 72 (12 px acima do chão), 84, 48 e, no dreno, 44 px. O port
+usava os 48/76/56 do MUGEN e não virava; no canto a distância caía para 9 px.
+
+- `cns_binds` do Heidern em `tools/build_fight.py` tem as distâncias novas.
+- O 3021 volta a ter o `Turn`, e o rival vira junto (`_late_act`).
+- `ThrowBind`: nos 8 primeiros ticks de um estado não usa mais o elemento que
+  o estado anterior deixou na tela (o rival abria a 72 px por 2 ticks). Vale
+  para todos os agarrões.
+
 ## Limites
 
 - A vítima usa a pose genérica de preso (76) em vez das animações custom

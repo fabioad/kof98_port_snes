@@ -81,7 +81,9 @@ def run(core, select_state, dist, seq, buttons):
             vpath.append(victim)
         if victim in (76, 100, 102):
             held = True
-            if (core.word(P2) >> 8) > (core.word(P1) >> 8):
+            # In front = on the side he faces: the Final Bringer turns.
+            ahead = (core.word(P2) >> 8) - (core.word(P1) >> 8)
+            if ahead and (ahead > 0) == (core.word(P1 + 14) == 1):
                 front = True
         if victim == 77:
             threw = True

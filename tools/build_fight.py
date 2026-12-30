@@ -8181,9 +8181,10 @@ if "heidern" in CHARS:
     _hei_pos = CHARS["heidern"].setdefault("posadd_override", {})
     for _st in (1100, 1110):
         _hei_pos[_st] = [(4, 8), (5, 8), (6, 8)]
-    # The source 3021 starts with a Turn, but the native bind is
-    # facing-relative: after the turn the 48/76/56 px holds put the victim
-    # behind Heidern.  Keep him facing the victim for the whole grab.
+    # The source 3021 starts with a Turn, and so does the arcade (MAME
+    # 30/12/2026): he lands on the victim, turns and holds it on the side he
+    # came from, which is what leaves room for the hold at the wall.  Both
+    # turn in the late row below; the authored one goes.
     _hei_drop = CHARS["heidern"].setdefault("act_drop", {})
     _hei_drop.setdefault(3021, []).append(0)
 POST_CAL_REACTIVATED.setdefault("heidern", []).extend([
@@ -8219,6 +8220,7 @@ _tweak("heidern", "tail_ticks", {1311: 110})
 # source life adds and the throw at element 132.
 _late_act("heidern", {
     3001: [(0, 5, 2, 0), (0, 15, (-16) & 0xFF, 0)],
+    3021: [(0, 0, 0, 0), (0, 2, 0xFF, 0)],
     3022: [(0x80 | t, 3, -3, 0) for t in (8, 20, 32, 44, 56)],
     3023: [(4, 4, 77, 0)],
     3120: [(0x80 | 64, 3, -28, 0), (0x80 | 120, 3, -28, 0),
@@ -14447,8 +14449,13 @@ SUPER_CAPTURE = {
     "ryo": dict.fromkeys((88, 89, 115, 116, 111, 112, 113), 67),
     "robert": dict.fromkeys((87, 112, 113, 114), 67),
     "takuma": dict.fromkeys((88, 89, 66, 68, 58, 98, 103), 70 | CAPTURE_STAY),
-    "yuri": dict.fromkeys((86, 66, 63, 64, 65), 40 | CAPTURE_STAY),
+    "yuri": {86: 40 | CAPTURE_STAY, 66: 40 | CAPTURE_STAY,
+             63: 40 | CAPTURE_STAY, 64: 40 | CAPTURE_STAY,
+             65: 29 | CAPTURE_STAY},
 }
+# Captures that lose 1 px every 4 elements (LockTab b0 bit0): Yuri's kicks land
+# from element 7 on and go from 38 to 30 px, one arcade value per hit.
+SUPER_CAPTURE_CLOSING = {"yuri": (63, 64)}
 SUPER_CAPTURE["mrkarate"] = SUPER_CAPTURE["robert"]
 # AA_row scans at most 63 element rows (252 bytes) of a super-chain sid.
 SUPER_LOCK_MAX_ROWS = 63
@@ -14566,7 +14573,8 @@ def emit_super_lock_tabs(names):
         out.append(f"{name}LockTab:\n")
         for sid in sorted(rows, key=int):
             row = rows[sid]
-            flags = 0x80 | (0x40 if row["terminal"] else 0)
+            flags = (0x80 | (0x40 if row["terminal"] else 0)
+                     | (int(sid) in SUPER_CAPTURE_CLOSING.get(name, ())))
             out.append(f"    .db {int(sid)},${flags:02X},{row['last_rearm']},"
                        f"{row['last_attack']},{row.get('capture', 0)}\n")
         out.append("    .db $FF\n")
@@ -15166,6 +15174,14 @@ def build_char(name, cfg, global_pal=None):
     # source's: her victim clip draws 5012, whose axis is the head.
     if name == "yuri" and 301 in cns_binds:
         cns_binds[301] = [(0, 1, 25, -90), (2, 2, 40, -60)]
+    # Heidern's Final Bringer hold, MAME 30/12/2026: 48 px, 72 (12 px off the
+    # floor) and 84 while he swings the victim, 48, then 44 for the drain.
+    # The source has 48/76/56.
+    if name == "heidern":
+        cns_binds[3021] = [(0, 3, 48, 0), (4, 5, 72, -12), (6, 6, 84, 0),
+                           (7, 254, 48, 0)]
+        cns_binds[3022] = [(0, 254, 44, 0)]
+        cns_binds[3023] = [(0, 3, 44, 0)]
     if name in COUNTER_GRAB_POST_CAL:
         _rows = COUNTER_GRAB_POST_CAL[name]
         wire_counter_grabs(cfg, _rows)
