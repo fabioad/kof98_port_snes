@@ -48,3 +48,37 @@ reescalonado; os demais ficaram como estavam.
 
 `work/supers_lock_video.mp4`: guia completo regravado com a trava ativa,
 todos os 58 lutadores.
+
+## Captura no chão (30/12/2026)
+
+No arcade (medido no MAME), o Ryuuko Ranbu e os golpes do mesmo tipo põem o
+rival **no chão, a uma distância fixa**, no quadro seguinte ao primeiro
+contato, mesmo se ele foi pego no ar, e só o lançam no final. No port ele
+ficava na altura do contato e encolhia até 22 px.
+
+| Golpe | Distância | Onde está |
+|---|---|---|
+| Ryo 88/89, 111 | 67 px | `SUPER_CAPTURE` (`tools/build_fight.py`) |
+| Robert / Mr. Karate 87 | 67 px | idem |
+| Takuma 88/89, 58 | 70 px; 30 no canto | idem, com `CAPTURE_STAY` |
+| Yuri 86/66 | 40 px | idem, com `CAPTURE_STAY` |
+| Robert / Mr. Karate 85/86, King 85/86/108, Kim 107/108, Choi 114 | 67 px | `CAPTURE` (`tools/arcade_moves.py`) |
+
+- `SUPER_CAPTURE` vai na 5ª coluna do LockTab (bit 7 = `CAPTURE_STAY`). O
+  motor é `SLH_capture`/`LkCarry`, em `super_lock.asm`.
+- `CAPTURE` vira os eventos 11 (prende) e 12 (solta) do roteiro, na trava de
+  `AmHeld` (`arc_script.asm`).
+- No canto o atacante recua até a distância cheia. Com `CAPTURE_STAY` ele
+  fica a 30 px. A partir de 60 px (`HOLD_WALL`) vale também para o Chang 108,
+  que antes atravessava o rival encurralado.
+- Ficam de fora os golpes que no arcade seguram o rival no ar (Hou'ou Tenbu
+  Kyaku, Hou'ou no Mai SDM, Haoh Shoukou Ken SDM, Ya Sakazuki).
+
+Hits contra rival no ar, antes e depois: Takuma 88/89 1 → 10, Takuma 58
+3 → 13, Ryo 88 7 → 15, Ryo 89 6 → 15, Ryo 111 19 → 24, Robert 85 13 → 14,
+Robert 87 24 → 26, Kim 108 18 → 20. Entre 137 supers do elenco testados no
+chão, só o SDM do Ryo mudou de dano (90 → 101; o último hit errava; no
+arcade são 51 de 103, ou 99 de 200).
+
+`src/snes/boot64.asm` passou a reservar $C0:FFE0-FFFF: o cabeçalho é gravado
+ali depois da ligação e, com o banco 0 cheio, apagava `main`.

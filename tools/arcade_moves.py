@@ -41,6 +41,23 @@ def measured(rows, name):
 SCALE = os.path.join(ROOT, "tools", "arcade_grab_scale.json")
 
 
+# Corridas que prendem o rival (30/12/2026, MAME): do contato até o último
+# acerto da série ele fica no chão a CAPTURE_DX px, venha do chão ou do ar.  O
+# medidor só viu os acertos.  {sid: acertos com o rival preso}
+CAPTURE_DX = 67
+CAPTURE = {"robert": {85: 12, 86: 12}, "king": {85: 9, 86: 9, 108: 15},
+           "kim": {107: 7, 108: 12}, "choi": {114: 11}}
+CAPTURE["mrkarate"] = CAPTURE["robert"]
+
+
+def held(name, sid, e):
+    """Linhas "preso": [tick, dx, altura, pose] prende, [tick] solta."""
+    n = CAPTURE.get(name, {}).get(sid)
+    if not n or e.get("preso"):
+        return e.get("preso", ())
+    return [[e["parts"][1][0], CAPTURE_DX, 0, 0], [e["hit"][n - 1][0]]]
+
+
 def table(name):
     global _cache
     if _cache is None:
@@ -1069,7 +1086,7 @@ def script(name, cfg, scale):
             ev.append((t, 2, f".db {{w}},4,{line}", 3))
         if e.get("liga", {}).get("arremesso") == 0:     # dá para escapar
             ev.append((e["parts"][1][0], 1.4, ".db {w},18", 2))
-        for r in e.get("preso", ()):        # rival preso, tick a tick
+        for r in held(name, sid, e):        # rival preso, tick a tick
             ev.append((r[0], 1.5, f".db {{w}},11,{r[1] & 255},{r[2]},{r[3] if len(r) > 3 else 0}", 5) if len(r) > 1
                       else (r[0], 1.6, ".db {w},12", 2))
         if "cv" in e:                       # versão que sai de um normal

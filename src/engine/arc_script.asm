@@ -30,6 +30,8 @@
 .DEFINE AM_KL       $5392               ; follow-up already asked for, 0 = none
 
 .DEFINE AM_HPOS     $5396               ; held rival: x from us (s8), height (u8)
+; held at this distance or more: the wall pushes the holder back
+.DEFINE HOLD_WALL   60
 .DEFINE AM_HPOSE    $53B4               ; ...and the animation it shows, 0 = its own
 .DEFINE AM_BIND     $53B6               ; bound (long stun): its last timer, 0 = not
 .DEFINE AM_BT       $53B8               ; ...ticks to the next loss of life
@@ -860,6 +862,35 @@ AHD_lost:
     bcs +++
     lda #$0100.w
 +++ sta FP+F_X,x
+    lda.w AM_HPOS,y                       ; a rush that pins its rival this far
+    and #$00FF.w                          ;   backs off from the wall instead
+    cmp #HOLD_WALL.w                      ;   of closing in (arcade: 64 px of
+    bcc AHD_y                             ;   its 67)
+    cmp #$0080.w
+    bcs AHD_y
+    lda.w AP_T1
+    bmi AHD_left
+    lda #STAGE_R<<8.w
+    cmp FP+F_X,x
+    bcs AHD_y
+    sta FP+F_X,x
+    sbc.w AP_T1                           ; (off by 1/256 px: carry is clear)
+    cmp FP+F_X,y
+    bcs AHD_y
+    bra AHD_back
+AHD_left:
+    lda FP+F_X,x
+    cmp #STAGE_L<<8.w
+    bcs AHD_y
+    lda #STAGE_L<<8.w
+    sta FP+F_X,x
+    sec
+    sbc.w AP_T1
+    cmp FP+F_X,y
+    bcc AHD_y
+AHD_back:
+    sta FP+F_X,y
+AHD_y:
     lda.w AM_HPOS+1,y
     and #$00FF.w
     phx

@@ -3,17 +3,24 @@
 ; between hits or being knocked down by an early contact.
 ;
 ; The generator marks every sid of a meter-cost move's chain in the
-; per-character LockTab (CH_LOCKTAB, 2 bytes per sid):
+; per-character LockTab (CH_LOCKTAB, 4 bytes per sid):
 ;   b0 bit7  sid belongs to a super chain (root or continuation)
 ;   b0 bit6  terminal: no later sid of the chain can still attack
 ;   b0 0-5   last MoveHitReset elem; a contact at or after it in a terminal
 ;            sid is the chain's final one (63 = not frame-known: projectile
 ;            or time-based re-arms, the final contact comes from elsewhere)
 ;   b1       last elem with an attack box (63 = unknown / looping)
+;   b2       capture distance in px, 0 = none.  Arcade (MAME, 30/12/2026):
+;            Ryuuko Ranbu and its kin put the victim on the floor at a fixed
+;            distance on the tick after the first contact, also one caught in
+;            the air, and keep it there until the finisher.  bit7: against
+;            the wall the owner keeps his ground (Takuma, Yuri); without it he
+;            backs off to the whole distance (Ryo, Robert).
 ;
 ; Victim side (fighter page tail): F_LOCK bit7 held, bit6 a held contact
-; deferred its knockdown (launch velocity in F_LOCKVX/F_LOCKVY), F_LOCKT
-; ticks since the last held contact.  EnterState drops the lock whenever
+; deferred its knockdown (launch velocity in F_LOCKVX/F_LOCKVY), bit4
+; captured (F_LOCKDX is fixed), bit3 capture bit7 above, F_LOCKT ticks since
+; the last held contact.  EnterState drops the lock whenever
 ; the victim leaves S_HIT.
 ;
 ; Every entry point is far (JSL) and restores the caller's P register.
@@ -25,10 +32,10 @@
 
 ; A(16) = fighter offset -> LockTab row of its current state:
 ;   A(16) = flags (bit7 chain, bit6 terminal) | last re-arm elem << 8
-;   Y(16) = last attack elem
+;   Y(16) = last attack elem | capture distance << 8
 ; (255 = unknown; a sid outside every chain returns flags 0).  The
 ; descriptor's CH_LOCKTAB word points into SuperLockTabs: rows
-; `.db sid, flags, last re-arm, last attack`, $FF terminated.  Preserves X
+; `.db sid, flags, last re-arm, last attack, distance`, $FF terminated.  Preserves X
 ; and fofs; clobbers boxp.  Callable from any bank.
 SuperLockRowFar:
     php
@@ -61,7 +68,8 @@ SLR_scan:
     iny
     iny
     iny
-    cpy #(4*64).w                        ; malformed-table guard
+    iny
+    cpy #(5*64).w                        ; malformed-table guard
     bcc SLR_scan
 SLR_none:
     rep #$20
@@ -76,15 +84,14 @@ SLR_hit:
     iny
     iny
     iny
-    lda [boxp],y                         ; last attack elem
-    and #$00FF.w
+    lda [boxp],y                         ; last attack elem | distance << 8
     sta 1,s
     dey
     dey
     lda [boxp],y                         ; flags | last re-arm << 8
 SLR_out:
     tax
-    ply                                  ; Y = last attack elem
+    ply                                  ; Y = last attack elem | distance
     pla
     sta fofs
     txa
@@ -163,7 +170,8 @@ SLS_no:
 ; HitOne normal-hit path, after MoveHitFinisher/AirBlowForce and before the
 ; knockdown branch.  aofs/vofs set, scr4 = sid*2 (kept), scr5 = HitDef flags
 ; (bit0 knockdown, bit11 trip; rewritten here), victim F_VX/F_VY already
-; hold this contact's knockback.  Preserves X/Y, scr4 and scr6.
+; hold this contact's knockback.  scr6 = the hit pose: a capture swaps the
+; airborne one for a standing one.  Preserves X/Y and scr4.
 SuperLockHitFar:
     php
     rep #$30
@@ -174,6 +182,11 @@ SuperLockHitFar:
     lda aofs
     jsr LkRow
     sta scr2
+    tya
+    xba
+    and #$00FF.w
+    sta scr1                             ; capture distance
+    lda scr2
     ldx vofs
     and #$0080.w
     bne SLH_super
@@ -229,6 +242,12 @@ SLH_free:
     jmp SLH_out
 SLH_hold:
     .ACCU 16
+    lda scr1                             ; the blow that starts a capture may
+    beq SLH_defer                        ;   floor on its own: the finisher
+    lda FP+F_LOCK,x                      ;   brings the launch
+    and #$0080.w
+    beq +
+SLH_defer:
     lda scr5
     and #$0001.w
     beq +
@@ -248,6 +267,8 @@ SLH_hold:
     sta scr5
     stz FP+F_VX,x                        ; pinned: no pushback, no launch
     stz FP+F_VY,x
+    lda scr1
+    bne SLH_capture
     lda FP+F_X,x                         ; spacing to carry: victim px minus
     xba                                  ;   owner px (a rush keeps pushing
     and #$00FF.w                         ;   the victim instead of running
@@ -265,7 +286,9 @@ SLH_hold:
     sep #$20
     .ACCU 8
     lda FP+F_LOCK,x
+    and #$E7.b
     ora #$80.b
+SLH_mark:
     sta FP+F_LOCK,x
     stz FP+F_LOCKT,x
     lda pausecnt                         ; a held contact keeps a short
@@ -280,6 +303,38 @@ SLH_out:
     plx
     plp
     rtl
+
+; Capture: on the floor, standing, at the row's distance ahead of the owner.
+SLH_capture:
+    .ACCU 16
+    and #$007F.w
+    jsl FscPxXFar
+    ldy aofs
+    ldx FP+F_FACING,y
+    bpl +
+    eor #$FFFF.w
+    inc a
++   ldx vofs
+    sta FP+F_LOCKDX,x
+    stz FP+F_Y,x
+    lda scr6
+    cmp #ANIM_HIT_AIR.w
+    bne +
+    lda #ANIM_HIT_HI+2.w
+    sta scr6
++   sep #$20
+    .ACCU 8
+    stz FP+F_NOGRAV,x
+    lda scr1
+    and #$80.b
+    beq +
+    lda #$08.b
++   ora #$90.b
+    sta scr3
+    lda FP+F_LOCK,x
+    and #$E7.b
+    ora scr3
+    bra SLH_mark
 
 ; StHit entry, fofs = victim.  Keeps a held victim in hitstun, in place and
 ; (airborne) hanging while the owner is still inside its chain, before the
@@ -306,7 +361,10 @@ SLT_locked:
     sta scr3                             ; owner
     jsr LkRow
     sta scr2
-    sty scr1                             ; last attack elem of this sid
+    tya
+    and #$00FF.w
+    sta scr1                             ; last attack elem of this sid
+    lda scr2
     and #$0080.w
     beq SLT_shot                         ; owner left its chain
     lda scr2
@@ -492,6 +550,7 @@ SLP_out:
     rtl
 
 .DEFINE LKC_CLOSE   22                  ; rush-in target spacing (px)
+.DEFINE LKC_WALL    30                  ; cornered capture, owner not moved
 
 ; Carry the held victim (X = fofs) in front of the owner (scr3) at the
 ; spacing of the last held contact (F_LOCKDX px, signed; 0 = none), like a
@@ -512,6 +571,9 @@ LkCarry:
     ;   follow-up whiffed (Benimaru's Raiko Katategoma, Choi's Zan En
     ;   Getsu Rin, Mai's MAX2 dance, Mature's Nocturnal Rites).
     sta scr1
+    lda FP+F_LOCK,x                        ; captured: the distance is fixed
+    and #$0010.w
+    bne LKC_have
     lda FP+F_LOCKT,x                       ; alternate ticks: 1 px per 2 ticks
     and #$0001.w
     bne LKC_have
@@ -541,7 +603,17 @@ LKC_have:
     xba
     and #$00FF.w
     sta scr2                             ; victim px
-    lda scr1
+    lda FP+F_LOCK,x                      ; this owner stays close at the wall
+    and #$0008.w
+    beq ++
+    lda #LKC_WALL.w
+    jsl FscPxXFar
+    bit scr1
+    bpl +
+    eor #$FFFF.w
+    inc a
++   sta scr1
+++  lda scr1
     bmi LKC_left
     lda scr0                             ; victim on the owner's right
     sec

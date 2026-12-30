@@ -28,3 +28,12 @@ StubNMI:    jml FightNmi                      ; NMI (engine/fast_paths.asm)
 StubEmpty:  rti                               ; COP/BRK/IRQ/ABORT
 
 .ENDS
+
+; .SNESHEADER also writes the vectors to file bank 0 ($C0:FFE0-FFFF), after
+; the linker has placed the sections and without reserving the bytes: with a
+; full bank 0 `main` landed there and the ROM died at boot (30/12/2026).
+.BANK 0 SLOT 0
+.ORGA $FFE0
+.SECTION "Bank0Vectors" FORCE KEEP
+    .DSB 32, 0
+.ENDS

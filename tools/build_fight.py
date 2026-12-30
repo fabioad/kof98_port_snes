@@ -14456,6 +14456,17 @@ def arcade_super_scale(name, sid, dmg, cap):
 # system states, win/lose/intro/MAX burst/evades and held victims.
 SUPER_LOCK_EXCLUDE = {67, 69} | set(range(70, 78)) | set(range(90, 98)) \
     | {100, 102}
+# Rushes that capture their victim: {sid: px} between the bodies while the
+# chain lasts (engine/super_lock.asm).  Arcade values, MAME 30/12/2026;
+# CAPTURE_STAY = against the wall the owner does not back off.
+CAPTURE_STAY = 128
+SUPER_CAPTURE = {
+    "ryo": dict.fromkeys((88, 89, 115, 116, 111, 112, 113), 67),
+    "robert": dict.fromkeys((87, 112, 113, 114), 67),
+    "takuma": dict.fromkeys((88, 89, 66, 68, 58, 98, 103), 70 | CAPTURE_STAY),
+    "yuri": dict.fromkeys((86, 66, 63, 64, 65), 40 | CAPTURE_STAY),
+}
+SUPER_CAPTURE["mrkarate"] = SUPER_CAPTURE["robert"]
 # AA_row scans at most 63 element rows (252 bytes) of a super-chain sid.
 SUPER_LOCK_MAX_ROWS = 63
 
@@ -14494,7 +14505,9 @@ def super_lock_rows(name, cfg, nsid, rules, pow_costs, max_sids, move_rows,
             continue
         chain.add(sid)
         todo.extend(edges.get(sid, ()))
-    chain -= set(cfg.get("super_lock_off", ()))
+    # The opening contact of a capture holds too, although its timeline is the
+    # arcade's (arcade_moves.inject turns the lock off for those).
+    chain -= set(cfg.get("super_lock_off", ())) - set(SUPER_CAPTURE.get(name, ()))
 
     def attacks(sid):
         # A grab finisher (Iori's Ya Otome 115) hurts through target ops
@@ -14558,7 +14571,7 @@ SUPER_LOCK_FIXED = ("iori", "kyo", "shingo", "rugal", "omegarugal", "saisyu",
 
 def emit_super_lock_tabs(names):
     """super_lock_tabs.inc: one sparse table per character, rows
-    `.db sid, flags, last re-arm, last attack` terminated by $FF, all in
+    `.db sid, flags, last re-arm, last attack, capture distance`, $FF, all in
     the SuperLockTabs bank.  A
     character whose tables failed to regenerate keeps its previous rows
     (OUT/super_lock/<name>.json); an unknown one gets an empty table."""
@@ -14572,7 +14585,7 @@ def emit_super_lock_tabs(names):
             row = rows[sid]
             flags = 0x80 | (0x40 if row["terminal"] else 0)
             out.append(f"    .db {int(sid)},${flags:02X},{row['last_rearm']},"
-                       f"{row['last_attack']}\n")
+                       f"{row['last_attack']},{row.get('capture', 0)}\n")
         out.append("    .db $FF\n")
     open(os.path.join(OUT, "super_lock_tabs.inc"), "w").write("".join(out))
 
@@ -19240,13 +19253,14 @@ def build_char(name, cfg, global_pal=None):
             f"{name}Pos{sid}" if _slice_rows(cns_posadds, sid) else 0,
             f"{name}Act{sid}" if act_sids[sid] else 0)
 
-    # LockTab: super lock rows (engine/super_lock.asm), 2 bytes per sid.
+    # LockTab: super lock rows (engine/super_lock.asm).
     lock_rows = super_lock_rows(
         name, cfg, nsid, rules, pow_costs, max_sids, move_rows, projs,
         trows, act_sids, anim_tables, state_to_sid)
     SUPER_LOCK_REPORT[name] = {
         sid: {"terminal": bool(fl & 0x40), "last_rearm": lr,
-              "last_attack": la}
+              "last_attack": la,
+              "capture": SUPER_CAPTURE.get(name, {}).get(sid, 0)}
         for sid, (fl, lr, la) in enumerate(lock_rows) if fl & 0x80}
     # The rows are emitted after the roster loop into the shared, sparse
     # super_lock_tabs.inc (engine/super_lock.asm's bank): the fixed table
